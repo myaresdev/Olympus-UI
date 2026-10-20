@@ -1,0 +1,763 @@
+/* Private chat drawn in the pear phone (PearPhoneShell): the shell classes come
+   from CameraWidget.css, this file owns the screen. Positions are in the 480x671
+   body: the neck holds title and close, the thread strip sits where the pear
+   widens, the conversation fills the belly and the compose pill the base. */
+.nitro-camera-phone__body--messenger {
+    color: var(--ui-text, #101828);
+    background: var(--ui-surface, #ffffff);
+    font-family: var(--ui-font, Ubuntu, sans-serif);
+}
+
+.nitro-camera-phone__body--messenger .nitro-camera-phone__lens {
+    box-shadow: 0 0 0 2px var(--ui-surface, #ffffff);
+}
+
+.nitro-camera-phone__body--messenger .nitro-camera-phone__round:hover {
+    background: var(--ui-surface-hover, rgba(16, 24, 40, 0.08));
+}
+
+/* the neck: title, then the search pill. The pear leans: its axis in the neck is at
+   x~190 (the camera title uses the same left 100 / right 190), the base axis at x~234. */
+.nitro-messenger-phone__header {
+    right: 190px;
+    left: 100px;
+    justify-content: center;
+    gap: 8px;
+}
+
+.nitro-messenger-phone__search {
+    position: absolute;
+    top: 136px;
+    right: 186px;
+    left: 96px;
+    z-index: 5;
+    display: flex;
+    height: 36px;
+    align-items: center;
+    gap: 6px;
+    padding: 0 6px 0 12px;
+    border: 1.5px solid var(--ui-border-strong, #d0d5dd);
+    border-radius: var(--ui-radius-pill, 999px);
+    color: var(--ui-text-muted, #667085);
+    background: var(--ui-surface, #ffffff);
+    cursor: default;
+}
+
+.nitro-messenger-phone__search:focus-within {
+    border-color: var(--ui-primary, #2f6feb);
+}
+
+.nitro-messenger-phone__search > svg {
+    flex: 0 0 auto;
+}
+
+.nitro-messenger-phone__search-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    color: var(--ui-text, #101828);
+    background: transparent;
+    box-shadow: none;
+    font-family: inherit;
+    font-size: 12.5px;
+}
+
+.nitro-messenger-phone__search-input::placeholder {
+    color: var(--ui-text-muted, #667085);
+}
+
+.nitro-messenger-phone__search-clear {
+    display: flex;
+    width: 24px;
+    height: 24px;
+    flex: 0 0 24px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: var(--ui-text-muted, #667085);
+    background: transparent;
+    cursor: pointer;
+}
+
+.nitro-messenger-phone__search-clear:hover {
+    color: var(--ui-text, #101828);
+    background: var(--ui-surface-hover, rgba(16, 24, 40, 0.08));
+}
+
+.nitro-messenger-phone__search-clear svg {
+    width: 14px;
+    height: 14px;
+}
+
+/* thread strip: arrows always there (dimmed when nothing to scroll) and six round heads */
+.nitro-messenger-phone__tabs {
+    position: absolute;
+    top: 192px;
+    right: 128px;
+    left: 76px;
+    z-index: 5;
+    display: flex;
+    height: 44px;
+    align-items: center;
+    gap: 2px;
+    cursor: default;
+}
+
+.nitro-messenger-phone__strip {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 44px;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 4px;
+    overflow: hidden;
+}
+
+.nitro-messenger-phone__arrow {
+    display: flex;
+    width: 20px;
+    height: 32px;
+    flex: 0 0 20px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ui-radius-pill, 999px);
+    color: var(--ui-text-muted, #667085);
+    background: transparent;
+    cursor: pointer;
+}
+
+.nitro-messenger-phone__arrow svg {
+    width: 18px;
+    height: 18px;
+}
+
+.nitro-messenger-phone__arrow--next svg {
+    transform: scaleX(-1);
+}
+
+.nitro-messenger-phone__arrow:hover {
+    color: var(--ui-text, #101828);
+    background: var(--ui-surface-hover, rgba(16, 24, 40, 0.08));
+}
+
+.nitro-messenger-phone__arrow:disabled {
+    color: var(--ui-text-muted, #667085);
+    background: transparent;
+    opacity: .3;
+    cursor: default;
+}
+
+.nitro-messenger-phone__tab {
+    position: relative;
+    display: flex;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ui-radius-pill, 999px);
+    background: transparent;
+    box-shadow: inset 0 0 0 2px transparent;
+    cursor: pointer;
+    transition: background-color .12s ease, box-shadow .12s ease;
+}
+
+.nitro-messenger-phone__tab:hover {
+    background: var(--ui-surface-hover, rgba(16, 24, 40, 0.08));
+}
+
+.nitro-messenger-phone__tab--active {
+    background: var(--ui-accent-soft, #feedbc);
+    box-shadow: inset 0 0 0 2px var(--ui-accent, #ffc638);
+}
+
+.nitro-messenger-phone__tab--unread::after {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--ui-surface, #ffffff);
+    border-radius: 50%;
+    background: var(--ui-danger, #d92d20);
+    content: "";
+}
+
+.nitro-messenger-phone__tab .avatar-image {
+    position: relative;
+    inset: auto;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    border-radius: 50%;
+}
+
+.nitro-messenger-phone__thread-head .avatar-image {
+    position: relative;
+    inset: auto;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    border-radius: 50%;
+}
+
+/* conversation header: head, "You + name", round actions */
+.nitro-messenger-phone__thread {
+    position: absolute;
+    top: 250px;
+    right: 76px;
+    left: 44px;
+    z-index: 5;
+    display: flex;
+    height: 44px;
+    align-items: center;
+    gap: 10px;
+    cursor: default;
+}
+
+.nitro-messenger-phone__thread-head {
+    display: flex;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--ui-pane-strong, rgba(238, 242, 250, .96));
+}
+
+.nitro-messenger-phone__thread-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 20px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nitro-messenger-phone__actions {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 6px;
+}
+
+.nitro-messenger-phone__action {
+    display: flex;
+    width: 32px;
+    height: 32px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1.5px solid var(--ui-border-strong, #d0d5dd);
+    border-radius: var(--ui-radius-pill, 999px);
+    color: var(--ui-text, #101828);
+    background: var(--ui-surface, #ffffff);
+    cursor: pointer;
+    transition: background-color .12s ease, border-color .12s ease;
+}
+
+.nitro-messenger-phone__action svg {
+    width: 17px;
+    height: 17px;
+}
+
+.nitro-messenger-phone__action:hover {
+    border-color: var(--ui-text-muted, #667085);
+    background: var(--ui-surface-hover, rgba(16, 24, 40, 0.08));
+}
+
+.nitro-messenger-phone__action--danger {
+    color: var(--ui-danger, #d92d20);
+}
+
+.nitro-messenger-phone__action--danger:hover {
+    border-color: var(--ui-danger, #d92d20);
+    background: rgba(217, 45, 32, .08);
+}
+
+/* conversation: bubbles against the belly, mine on the right */
+.nitro-messenger-phone__messages {
+    position: absolute;
+    top: 302px;
+    right: 48px;
+    bottom: 114px;
+    left: 44px;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 4px 6px 4px 2px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    cursor: default;
+    font-size: 13px;
+    line-height: 17px;
+}
+
+.nitro-messenger-phone .messenger-message-row {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: flex-end;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.nitro-messenger-phone .messenger-message-row.own {
+    justify-content: flex-start;
+}
+
+.nitro-messenger-phone .message-avatar {
+    display: flex;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--ui-pane-strong, rgba(238, 242, 250, .96));
+}
+
+.nitro-messenger-phone .message-avatar .avatar-image {
+    position: relative;
+    inset: auto;
+    width: 40px;
+    height: 40px;
+    margin: 0;
+    border-radius: 50%;
+}
+
+.nitro-messenger-phone .message-avatar--mirrored .avatar-image {
+    transform: scaleX(-1);
+}
+
+.nitro-messenger-phone .messenger-message-body {
+    display: flex;
+    max-width: 78%;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+}
+
+.nitro-messenger-phone .messenger-message-row.own .messenger-message-body {
+    align-items: flex-end;
+}
+
+.nitro-messenger-phone .messenger-message-name {
+    padding: 0 6px;
+    color: var(--ui-text-muted, #667085);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 14px;
+}
+
+.nitro-messenger-phone .messenger-message-row.own .messenger-message-name {
+    display: none;
+}
+
+.nitro-messenger-phone .messenger-message-bubble {
+    max-width: 100%;
+    padding: 8px 12px;
+    border-radius: 16px 16px 16px 6px;
+    color: var(--ui-text, #101828);
+    background: var(--ui-pane-strong, rgba(238, 242, 250, .96));
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.nitro-messenger-phone .messenger-message-row.own .messenger-message-bubble {
+    border-radius: 16px 16px 6px 16px;
+    color: var(--ui-text-inverse, #ffffff);
+    background: var(--ui-primary, #2f6feb);
+}
+
+.nitro-messenger-phone .messenger-message-meta {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 6px;
+    color: var(--ui-text-muted, #667085);
+}
+
+.nitro-messenger-phone .messenger-message-time {
+    padding: 0;
+    color: inherit;
+    font-size: 10.5px;
+    line-height: 13px;
+}
+
+/* WhatsApp ticks: one sent, two delivered, two in the primary colour once read */
+.nitro-messenger-phone .messenger-message-status {
+    display: inline-flex;
+    align-items: center;
+    height: 13px;
+    color: inherit;
+}
+
+.nitro-messenger-phone .messenger-status-check {
+    width: 11px;
+    height: 11px;
+}
+
+.nitro-messenger-phone .messenger-status-check.second {
+    margin-left: -6px;
+}
+
+.nitro-messenger-phone .messenger-message-status.read .messenger-status-check {
+    color: var(--ui-primary, #2f6feb);
+}
+
+.nitro-messenger-phone .messenger-translation-block + .messenger-translation-block {
+    margin-top: 6px;
+}
+
+.nitro-messenger-phone .messenger-notification {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: var(--ui-radius-card, 16px);
+    background: var(--ui-accent-soft, #feedbc);
+    color: var(--ui-accent-soft-text, #3d2c00);
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.nitro-messenger-phone .messenger-notification img {
+    width: auto;
+    height: auto;
+    image-rendering: pixelated;
+}
+
+.nitro-messenger-phone .messenger-status-notification {
+    align-self: center;
+    padding: 2px 12px;
+    border-radius: var(--ui-radius-pill, 999px);
+    color: var(--ui-text-muted, #667085);
+    background: var(--ui-surface-muted, rgba(16, 24, 40, .05));
+    font-size: 11px;
+    line-height: 16px;
+    text-align: center;
+}
+
+.nitro-messenger-phone .messenger-message-bubble:has(.messenger-habbicon-message) {
+    padding: 6px;
+    background: transparent;
+}
+
+.nitro-messenger-phone .messenger-habbicon-message {
+    display: block;
+    width: 80px;
+    height: 80px;
+    overflow: hidden;
+    background-repeat: no-repeat;
+    image-rendering: pixelated;
+}
+
+.nitro-messenger-phone .messenger-habbicon-message.mirrored {
+    transform: scaleX(-1);
+}
+
+.nitro-messenger-phone__typing {
+    position: absolute;
+    right: 100px;
+    bottom: 98px;
+    left: 100px;
+    z-index: 5;
+    height: 14px;
+    color: var(--ui-text-muted, #667085);
+    font-size: 11px;
+    font-style: italic;
+    line-height: 14px;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* nothing to read yet */
+.nitro-messenger-phone__empty {
+    position: absolute;
+    top: 320px;
+    right: 96px;
+    left: 96px;
+    z-index: 5;
+    color: var(--ui-text-muted, #667085);
+    font-size: 13px;
+    line-height: 18px;
+    text-align: center;
+}
+
+/* the base, laid out like the camera controls: round close at the left, compose pill beside it.
+   Same vertical centre as the camera's 80px control band (bottom 32): the pear is already
+   narrowing there, 18px lower the send button and the close ring meet the bezel. */
+.nitro-messenger-phone__bottom {
+    position: absolute;
+    right: 106px;
+    bottom: 50px;
+    left: 106px;
+    z-index: 6;
+    display: flex;
+    height: 44px;
+    align-items: center;
+    gap: 10px;
+}
+
+/* a flex item: without this the compose pill squeezes the ring into an oval */
+.nitro-messenger-phone__close {
+    flex: 0 0 auto;
+}
+
+.nitro-messenger-phone__compose {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 44px;
+    align-items: center;
+    gap: 6px;
+    padding: 0 6px 0 4px;
+    border: 1.5px solid var(--ui-border-strong, #d0d5dd);
+    border-radius: var(--ui-radius-pill, 999px);
+    background: var(--ui-surface, #ffffff);
+    cursor: default;
+}
+
+.nitro-messenger-phone__compose:focus-within {
+    border-color: var(--ui-primary, #2f6feb);
+}
+
+.nitro-messenger-phone__input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 36px;
+    padding: 0 10px;
+    border: 0;
+    outline: 0;
+    color: var(--ui-text, #101828);
+    background: transparent;
+    box-shadow: none;
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.nitro-messenger-phone__input::placeholder {
+    color: var(--ui-text-muted, #667085);
+}
+
+.nitro-messenger-phone__send,
+.nitro-messenger-phone__habbicon {
+    display: flex;
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ui-radius-pill, 999px);
+    cursor: pointer;
+    transition: background-color .12s ease, opacity .12s ease;
+}
+
+.nitro-messenger-phone__habbicon {
+    color: var(--ui-text-muted, #667085);
+    background: transparent;
+}
+
+.nitro-messenger-phone__habbicon:hover {
+    background: var(--ui-surface-hover, rgba(16, 24, 40, 0.08));
+}
+
+.nitro-messenger-phone__habbicon img {
+    display: block;
+    max-width: 22px;
+    max-height: 22px;
+}
+
+.nitro-messenger-phone__send {
+    color: var(--ui-text-inverse, #ffffff);
+    background: var(--ui-primary, #2f6feb);
+}
+
+.nitro-messenger-phone__send:hover {
+    background: var(--ui-primary-hover, #1d54cf);
+}
+
+.nitro-messenger-phone__send:disabled {
+    cursor: default;
+    opacity: .35;
+}
+
+/* Habbicon picker: card above the compose pill */
+.nitro-messenger-phone .messenger-habbicon-picker {
+    position: absolute;
+    right: 84px;
+    bottom: 86px;
+    left: 84px;
+    z-index: 20;
+    box-sizing: border-box;
+    padding: 8px 10px 6px;
+    border: 1px solid var(--ui-border, #e4e7ec);
+    border-radius: var(--ui-radius-card, 16px);
+    background: var(--ui-surface, #ffffff);
+    box-shadow: var(--ui-shadow-soft, 0 8px 24px rgba(16, 24, 40, .12));
+    cursor: default;
+}
+
+.nitro-messenger-phone .messenger-habbicon-controls {
+    display: flex;
+    height: 30px;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 6px;
+}
+
+.nitro-messenger-phone .messenger-habbicon-search {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 30px;
+    border: 1.5px solid var(--ui-border-strong, #d0d5dd);
+    border-radius: var(--ui-radius-pill, 999px);
+    background: var(--ui-surface, #ffffff);
+}
+
+.nitro-messenger-phone .messenger-habbicon-search input {
+    width: 100%;
+    height: 100%;
+    padding: 0 28px 0 12px;
+    border: 0;
+    border-radius: inherit;
+    outline: 0;
+    color: var(--ui-text, #101828);
+    background: transparent;
+    box-shadow: none;
+    font-family: inherit;
+    font-size: 12px;
+}
+
+.nitro-messenger-phone .messenger-habbicon-search span {
+    position: absolute;
+    top: 0;
+    left: 12px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    color: var(--ui-text-muted, #667085);
+    font-size: 12px;
+    pointer-events: none;
+}
+
+.nitro-messenger-phone .messenger-habbicon-search button {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent url("@/assets/images/habbicons/slices/promo-arrow-close.png") center no-repeat;
+    opacity: .7;
+    transform: translateY(-50%);
+    cursor: pointer;
+}
+
+.nitro-messenger-phone .messenger-btn.messenger-habbicon-get-more {
+    height: 30px;
+    flex: 0 0 auto;
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--ui-radius-pill, 999px);
+    color: var(--ui-accent-text, #3d2c00);
+    background: var(--ui-pill-active-fill, var(--ui-accent, #ffc638));
+    box-shadow: var(--ui-pill-active-glow, none);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.nitro-messenger-phone .messenger-habbicon-scroll {
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+.nitro-messenger-phone .messenger-habbicon-scroll section {
+    margin: 0 0 4px;
+}
+
+.nitro-messenger-phone .messenger-habbicon-scroll strong {
+    display: block;
+    height: 18px;
+    margin: 0 0 2px;
+    color: var(--ui-text-muted, #667085);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 18px;
+}
+
+.nitro-messenger-phone .messenger-habbicon-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 44px);
+    gap: 2px;
+}
+
+.nitro-messenger-phone .messenger-habbicon-grid button,
+.nitro-messenger-phone .messenger-habbicon-grid .empty {
+    position: relative;
+    box-sizing: border-box;
+    width: 44px;
+    height: 45px;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--ui-radius-md, 10px);
+    background: var(--ui-pane-strong, rgba(238, 242, 250, .96));
+    cursor: pointer;
+}
+
+.nitro-messenger-phone .messenger-habbicon-grid .empty {
+    background: transparent;
+    cursor: default;
+}
+
+.nitro-messenger-phone .messenger-habbicon-grid button:hover {
+    background: var(--ui-accent-soft, #feedbc);
+}
+
+.nitro-messenger-phone .messenger-habbicon-grid button span {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    display: block;
+    width: 40px;
+    height: 40px;
+    overflow: hidden;
+    background-repeat: no-repeat;
+    image-rendering: pixelated;
+    pointer-events: none;
+}
+
+.nitro-messenger-phone .messenger-habbicon-empty {
+    display: flex;
+    height: 88px;
+    align-items: center;
+    justify-content: center;
+    color: var(--ui-text-muted, #667085);
+    font-size: 12px;
+    text-align: center;
+}

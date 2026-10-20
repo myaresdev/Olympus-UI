@@ -1,0 +1,1541 @@
+/* Mobile sheet: the touch-layout launcher that replaces the bottom bar. Only the
+   `.mobile-sheet*` classes are new; everything else here is scoped to coarse
+   pointers so the desktop chrome never sees it. */
+
+.mobile-sheet__handle {
+    position: absolute;
+    left: 50%;
+    bottom: 3px;
+    z-index: 72;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 24px 0;
+    border: 0;
+    background: transparent;
+    transform: translateX(-50%);
+    touch-action: none;
+    cursor: pointer;
+}
+
+.mobile-sheet__handle-pill {
+    position: relative;
+    display: flex;
+    height: 24px;
+    align-items: center;
+    gap: 7px;
+    padding: 0 12px 0 10px;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    color: var(--ui-text);
+    box-shadow: var(--ui-pill-glow);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    white-space: nowrap;
+}
+
+.mobile-sheet__handle-arrow {
+    font-size: 11px;
+    animation: mobile-sheet-nudge 1.6s ease-in-out infinite;
+}
+
+@keyframes mobile-sheet-nudge {
+    0%,
+    100% {
+        transform: translateY(1px);
+    }
+    50% {
+        transform: translateY(-2px);
+    }
+}
+
+.mobile-sheet__handle-badge {
+    position: absolute;
+    top: -9px;
+    right: -8px;
+}
+
+/* Most of the screen, no box: the game fades into the sheet through a gradient
+   and a blur that itself fades in, so the top edge never reads as a window. The
+   profile card takes ~220px of it; the floor keeps the tabs and their content
+   usable on a short viewport (384x723 CSS: half the screen left them 72px), the
+   ceiling keeps a strip of room in view. */
+.mobile-sheet {
+    --mobile-sheet-h: min(max(58dvh, 500px), calc(100dvh - 100px));
+    --mobile-sheet-fade: 220px;
+    /* Opaque on purpose: the hotel view's avatar would show through a glass tint. */
+    --mobile-sheet-ink: color-mix(in srgb, var(--ui-surface), var(--ui-pill-fill) 40%);
+    position: fixed;
+    inset: 0;
+    /* Above room tools (71) and the toolbar (70), below windows (400+). */
+    z-index: 300;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    font-family: var(--ui-font);
+    color: var(--ui-text);
+    pointer-events: none;
+}
+
+.mobile-sheet__dismiss {
+    flex: 1 1 auto;
+    pointer-events: auto;
+}
+
+.mobile-sheet__panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: var(--mobile-sheet-h);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    pointer-events: auto;
+    touch-action: pan-y;
+    animation: mobile-sheet-rise 240ms ease-out;
+}
+
+.mobile-sheet__panel::before {
+    content: '';
+    position: absolute;
+    /* Solid from the panel's top edge down; only the strip above it dissolves
+       into the room, so the content sits on one flat colour. */
+    inset: calc(var(--mobile-sheet-fade) * -1) 0 0;
+    z-index: -1;
+    /* Ease-in ramp: the colour arrives slowly and the last stops are close
+       together, so the strip meets the flat panel without a readable line. */
+    background: linear-gradient(
+        180deg,
+        transparent 0,
+        color-mix(in srgb, var(--mobile-sheet-ink), transparent 94%) calc(var(--mobile-sheet-fade) * .18),
+        color-mix(in srgb, var(--mobile-sheet-ink), transparent 82%) calc(var(--mobile-sheet-fade) * .36),
+        color-mix(in srgb, var(--mobile-sheet-ink), transparent 62%) calc(var(--mobile-sheet-fade) * .54),
+        color-mix(in srgb, var(--mobile-sheet-ink), transparent 38%) calc(var(--mobile-sheet-fade) * .7),
+        color-mix(in srgb, var(--mobile-sheet-ink), transparent 16%) calc(var(--mobile-sheet-fade) * .84),
+        color-mix(in srgb, var(--mobile-sheet-ink), transparent 4%) calc(var(--mobile-sheet-fade) * .95),
+        var(--mobile-sheet-ink) var(--mobile-sheet-fade)
+    );
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    mask-image: linear-gradient(180deg, transparent 0, black var(--mobile-sheet-fade));
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, black var(--mobile-sheet-fade));
+}
+
+.mobile-sheet__main {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+}
+
+/* Own profile card, laid out like the in-room infostand: avatar on the left, and
+   beside it name and score, motto, favourite group, then the worn badges in two
+   rows of four, all on one left edge. Portrait stacks it above the tabs, landscape
+   puts it on the left. */
+.mobile-sheet__profile {
+    display: grid;
+    flex: 0 0 auto;
+    grid-template-columns: 90px minmax(0, 1fr) auto;
+    grid-template-areas:
+        'avatar name score'
+        'avatar motto motto'
+        'avatar group group'
+        'avatar badges badges';
+    grid-template-rows: auto auto auto auto;
+    column-gap: 12px;
+    row-gap: 4px;
+    align-items: center;
+    overflow: hidden;
+    margin: 0 12px 0 0;
+    padding: 14px 14px 12px 20px;
+    /* Grows out of the panel's top-left corner: no edge on the sides it shares
+       with the sheet, a faint ring on the other two, and only a light lift of
+       the sheet's own ink rather than the windows' glass. */
+    border: 1.5px solid color-mix(in srgb, var(--ui-window-ring) 55%, transparent);
+    border-top: 0;
+    border-left: 0;
+    border-radius: 0 0 var(--ui-window-radius) 0;
+    background: color-mix(in srgb, var(--ui-window-fill) 35%, transparent);
+}
+
+/* The figure at its native 90x130: a smaller sprite is hard to read on a phone and
+   a transform next to the blurred backdrop leaves a ghost copy behind in Chrome. */
+.mobile-sheet__profile-avatar {
+    position: relative;
+    grid-area: avatar;
+    align-self: start;
+    width: 90px;
+    height: 130px;
+    overflow: hidden;
+}
+
+.mobile-sheet__profile-avatar .avatar-image {
+    position: relative;
+    width: 90px;
+    height: 130px;
+    background-size: auto;
+    background-position: center -8px;
+}
+
+/* The name is the way to the full profile, so it is a button that looks like a title. */
+.mobile-sheet__profile-name {
+    grid-area: name;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ui-text);
+    overflow: hidden;
+    font: inherit;
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: .06em;
+    line-height: 1.1;
+    text-align: left;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.mobile-sheet__profile-name:active {
+    color: var(--ui-accent);
+}
+
+.mobile-sheet__profile-score {
+    display: flex;
+    grid-area: score;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow);
+    color: var(--ui-text);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 900;
+    line-height: 1.1;
+    /* Portrait: the X sits in the panel's corner, on this row of the card. */
+    margin-right: calc(var(--ui-close-size) + 8px);
+}
+
+.mobile-sheet__profile-score:active {
+    background: var(--ui-pill-active-fill);
+}
+
+.mobile-sheet__profile-score-star {
+    font-size: 12px;
+    color: var(--ui-accent);
+}
+
+.mobile-sheet__profile-motto {
+    grid-area: motto;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ui-text-muted);
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Favourite group row: its badge and name, the chevron says it opens. */
+.mobile-sheet__profile-group {
+    display: flex;
+    grid-area: group;
+    align-self: start;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    height: 40px;
+    margin-top: 6px;
+    padding: 0 12px 0 6px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow);
+    color: var(--ui-text);
+    font: inherit;
+    text-align: left;
+}
+
+.mobile-sheet__profile-group:active {
+    background: var(--ui-pill-active-fill);
+}
+
+.mobile-sheet__profile-group-badge {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    color: var(--ui-text-muted);
+    font-size: 15px;
+}
+
+.mobile-sheet__profile-group-badge .badge-image,
+.mobile-sheet__profile-group-badge .group-badge {
+    max-width: 100%;
+    max-height: 100%;
+    background-size: contain;
+}
+
+.mobile-sheet__profile-group-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 12px;
+    font-weight: 800;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mobile-sheet__profile-group:not(.has-group) .mobile-sheet__profile-group-name {
+    color: var(--ui-text-muted);
+    font-weight: 700;
+}
+
+.mobile-sheet__profile-group-chevron {
+    flex: none;
+    font-size: 11px;
+    color: var(--ui-text-muted);
+}
+
+/* Worn badges: two rows of four 44px discs under the group. Eight in a row only
+   fit a 430px portrait card; a 384px phone clipped the last one. */
+.mobile-sheet__profile-badges {
+    display: grid;
+    grid-area: badges;
+    grid-template-columns: repeat(4, 44px);
+    gap: 6px;
+    margin-top: 4px;
+}
+
+.mobile-sheet__profile-badge {
+    position: relative;
+    aspect-ratio: 1;
+    min-width: 44px;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-glow);
+}
+
+/* The badge view sets the sprite's native size inline, and custom badges run well
+   past 40px: cap them inside the disc with a 2px breathing space. A 40px sprite is
+   never scaled, a bigger one is shrunk whole, not cropped. Absolute so the disc
+   stays a circle: an in-flow child taller than the disc would stretch it. The
+   view carries no .badge-image class (only Tailwind utilities), hence the child
+   selector. */
+.mobile-sheet__profile-badge > * {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    max-width: calc(100% - 4px);
+    max-height: calc(100% - 4px);
+    background-size: contain;
+    background-position: center;
+}
+
+.mobile-sheet__profile-badge.is-empty {
+    border: 1.5px dashed var(--ui-window-ring);
+    background: transparent;
+    box-shadow: none;
+    opacity: .6;
+}
+
+@keyframes mobile-sheet-rise {
+    from {
+        transform: translateY(32px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.mobile-sheet__header {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 16px 6px;
+}
+
+/* Sideways rows: touch scrolls the track, the arrows page it and only show up on
+   the side that still has content. Under a visible arrow the track dissolves,
+   so a button sliding towards it fades out instead of being covered. */
+.mobile-sheet__scroller {
+    --mobile-sheet-fade-l: 0px;
+    --mobile-sheet-fade-r: 0px;
+    position: relative;
+    min-width: 0;
+}
+
+.mobile-sheet__scroller.has-left {
+    --mobile-sheet-fade-l: 56px;
+}
+
+.mobile-sheet__scroller.has-right {
+    --mobile-sheet-fade-r: 56px;
+}
+
+.mobile-sheet__scroller-track {
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-behavior: smooth;
+    mask-image: linear-gradient(90deg, transparent 0, black var(--mobile-sheet-fade-l), black calc(100% - var(--mobile-sheet-fade-r)), transparent 100%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, black var(--mobile-sheet-fade-l), black calc(100% - var(--mobile-sheet-fade-r)), transparent 100%);
+}
+
+.mobile-sheet__scroller-track::-webkit-scrollbar {
+    display: none;
+}
+
+.mobile-sheet__scroll-arrow {
+    position: absolute;
+    top: 50%;
+    z-index: 1;
+    display: flex;
+    width: 26px;
+    height: 26px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ui-pill-active-fill);
+    color: var(--ui-text);
+    box-shadow: var(--ui-pill-glow), 0 2px 8px color-mix(in srgb, var(--ui-ink), transparent 60%);
+    font-size: 11px;
+    transform: translateY(-50%);
+}
+
+.mobile-sheet__scroll-arrow.is-left {
+    left: 4px;
+}
+
+.mobile-sheet__scroll-arrow.is-right {
+    right: 4px;
+}
+
+.mobile-sheet__tabs-scroller {
+    flex: 1 1 auto;
+}
+
+.mobile-sheet__tabs {
+    display: flex;
+    gap: 22px;
+}
+
+/* The tab row has no side padding, so its arrows shift the track clear of them. */
+.mobile-sheet__tabs-scroller .mobile-sheet__scroll-arrow {
+    top: calc(50% - 2px);
+}
+
+.mobile-sheet__tab {
+    position: relative;
+    flex: 0 0 auto;
+    padding: 6px 0 10px;
+    border: 0;
+    background: transparent;
+    color: var(--ui-text);
+    opacity: .5;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.mobile-sheet__tab::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 4px;
+    height: 3px;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-text);
+    opacity: 0;
+    transform: scaleX(.4);
+    transition: opacity 160ms, transform 160ms;
+}
+
+.mobile-sheet__tab.is-active {
+    opacity: 1;
+}
+
+.mobile-sheet__tab-badge {
+    position: absolute;
+    top: -2px;
+    right: -14px;
+}
+
+.mobile-sheet__tab.is-active::after {
+    opacity: 1;
+    transform: scaleX(1);
+}
+
+/* The windows' close button (FlatSkin), pinned to the panel's top-right corner
+   whatever the orientation: portrait puts it on the profile card's name row,
+   landscape on the tab row. Centred on that row whatever size the token takes. */
+.mobile-sheet__close {
+    position: absolute;
+    top: calc(26px - var(--ui-close-size) / 2);
+    right: 16px;
+    z-index: 2;
+    width: var(--ui-close-size);
+    height: var(--ui-close-size);
+    padding: 0;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-close-fill);
+    box-shadow: var(--ui-close-shadow);
+}
+
+.mobile-sheet__close:active {
+    background: var(--ui-danger-hover);
+}
+
+.mobile-sheet__close::before,
+.mobile-sheet__close::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 14px;
+    height: 2px;
+    margin: auto;
+    border-radius: 2px;
+    background: var(--ui-text-inverse);
+}
+
+.mobile-sheet__close::before {
+    transform: rotate(45deg);
+}
+
+.mobile-sheet__close::after {
+    transform: rotate(-45deg);
+}
+
+.mobile-sheet__body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+    padding: 4px 0 10px;
+    overflow-y: auto;
+}
+
+/* Actions: one scrolling row of small pills, the inline content takes the room below. */
+/* Flex child of the scrolling body: without this the tallest tab squashes it to 0. */
+.mobile-sheet__chips-scroller {
+    flex: 0 0 auto;
+}
+
+.mobile-sheet__chips {
+    display: flex;
+    gap: 8px;
+    padding: 0 16px;
+}
+
+.mobile-sheet__chip {
+    position: relative;
+    display: flex;
+    flex: 0 0 auto;
+    height: 38px;
+    align-items: center;
+    gap: 8px;
+    padding: 0 14px 0 8px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    color: var(--ui-text);
+    box-shadow: var(--ui-pill-glow);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.mobile-sheet__chip:active {
+    background: var(--ui-pill-active-fill);
+}
+
+.mobile-sheet__chip-icon {
+    position: relative;
+    display: flex;
+    width: 26px;
+    height: 26px;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Toolbar icons come in many sizes: fit each one into the same box. */
+.mobile-sheet__chip-icon .nitro-icon {
+    width: 26px;
+    height: 26px;
+    background-size: contain;
+    image-rendering: auto;
+}
+
+.mobile-sheet__chip-badge {
+    position: absolute;
+    top: -8px;
+    right: -10px;
+}
+
+.mobile-sheet__empty {
+    margin: 0;
+    padding: 6px 16px;
+    color: var(--ui-text-muted);
+    font-size: 13px;
+}
+
+/* Rooms: thumbnail cards you can enter with one tap. */
+.mobile-sheet__room {
+    position: relative;
+    display: flex;
+    flex: 0 0 auto;
+    width: 128px;
+    flex-direction: column;
+    gap: 6px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ui-text);
+    font: inherit;
+    text-align: left;
+}
+
+.mobile-sheet__room-thumb {
+    width: 128px;
+    height: 86px;
+    overflow: hidden;
+    border-radius: 14px;
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow);
+}
+
+.mobile-sheet__room-thumb img,
+.mobile-sheet__room-thumb canvas {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.mobile-sheet__room-name {
+    overflow: hidden;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mobile-sheet__room-users {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    min-width: 22px;
+    padding: 2px 7px;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-window-glass, rgba(28, 33, 48, .88));
+    font-size: 11px;
+    font-weight: 800;
+    text-align: center;
+}
+
+/* Navigator: search, one row of section pills, then one block of room cards per result list. */
+.mobile-sheet__nav {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    gap: 10px;
+    padding: 0 16px;
+}
+
+.mobile-sheet__nav-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+}
+
+.mobile-sheet__nav-search .mobile-sheet__search {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.mobile-sheet__nav-clear {
+    flex: 0 0 auto;
+    padding: 0 4px;
+    border: 0;
+    background: transparent;
+    color: var(--ui-text-muted);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.mobile-sheet__nav-sections-scroller {
+    margin: 0 -16px;
+}
+
+.mobile-sheet__nav-sections {
+    display: flex;
+    gap: 6px;
+    padding: 0 16px;
+}
+
+.mobile-sheet__nav-section {
+    display: flex;
+    flex: 0 0 auto;
+    height: 30px;
+    align-items: center;
+    gap: 6px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    color: var(--ui-text-muted);
+    box-shadow: var(--ui-pill-glow);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.mobile-sheet__nav-section svg {
+    width: 12px;
+    height: 12px;
+}
+
+.mobile-sheet__nav-section.is-active {
+    background: var(--ui-pill-active-fill);
+    color: var(--ui-text);
+}
+
+/* Cards stretch to fill the row instead of keeping the strip's fixed width. */
+.mobile-sheet__nav-rooms {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+    gap: 10px 8px;
+}
+
+.mobile-sheet__nav-rooms .mobile-sheet__room,
+.mobile-sheet__nav-rooms .mobile-sheet__room-thumb {
+    width: 100%;
+}
+
+.mobile-sheet__nav-rooms .mobile-sheet__room-thumb {
+    height: auto;
+    aspect-ratio: 3 / 2;
+}
+
+/* Social: search, then rows of friends; landscape has room for two columns. */
+.mobile-sheet__social {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    gap: 10px;
+    padding: 0 16px;
+}
+
+.mobile-sheet__search {
+    width: 100%;
+    height: 34px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    color: var(--ui-text);
+    box-shadow: var(--ui-pill-glow);
+    font: inherit;
+    font-size: 13px;
+    outline: none;
+}
+
+.mobile-sheet__search::placeholder {
+    color: var(--ui-text-muted);
+}
+
+.mobile-sheet__section {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.mobile-sheet__section-title {
+    margin: 0;
+    color: var(--ui-text-muted);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+.mobile-sheet__friends {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 4px 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.mobile-sheet__friend {
+    display: flex;
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 0;
+}
+
+.mobile-sheet__friend-main {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    align-items: center;
+    gap: 10px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ui-text);
+    font: inherit;
+    text-align: left;
+}
+
+/* A button where the row has a profile to open, a span elsewhere: one look. */
+.mobile-sheet__friend-head {
+    position: relative;
+    display: flex;
+    flex: 0 0 auto;
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow);
+    overflow: hidden;
+}
+
+.mobile-sheet__friend-head:is(button):active {
+    background: var(--ui-pill-active-fill);
+}
+
+/* .avatar-image is absolute by default and would escape the disc. */
+.mobile-sheet__friend-head .avatar-image {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+.mobile-sheet__friend:not(.is-online) .mobile-sheet__friend-head {
+    opacity: .55;
+    filter: grayscale(1);
+}
+
+.mobile-sheet__friend-text {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.mobile-sheet__friend-name,
+.mobile-sheet__friend-where {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mobile-sheet__friend-name {
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.mobile-sheet__friend-where {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--ui-text-muted);
+    font-size: 11px;
+}
+
+.mobile-sheet__friend.is-online .mobile-sheet__friend-where::before {
+    content: '';
+    flex: 0 0 auto;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: mediumseagreen;
+}
+
+.mobile-sheet__friend-go {
+    flex: 0 0 auto;
+    height: 28px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    color: var(--ui-text);
+    box-shadow: var(--ui-pill-glow);
+    font: inherit;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.mobile-sheet__friend-go.is-muted {
+    opacity: .6;
+}
+
+.mobile-sheet__friend-go:active {
+    background: var(--ui-pill-active-fill);
+}
+
+/* Message, follow, invite: the dock's three icons, sized for a thumb. */
+.mobile-sheet__friend-actions {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 6px;
+}
+
+.mobile-sheet__friend-act {
+    display: flex;
+    width: 34px;
+    height: 34px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ui-pill-fill);
+    color: var(--ui-text);
+    box-shadow: var(--ui-pill-glow);
+    font-size: 14px;
+}
+
+.mobile-sheet__friend-act:disabled {
+    opacity: .35;
+}
+
+.mobile-sheet__friend-act:active,
+.mobile-sheet__friend-act.is-active {
+    background: var(--ui-pill-active-fill);
+}
+
+/* The invite message unfolds under the row, full width. */
+.mobile-sheet__friend-invite {
+    display: flex;
+    flex: 1 0 100%;
+    gap: 8px;
+    align-items: center;
+    padding-bottom: 4px;
+}
+
+.mobile-sheet__friend-invite .mobile-sheet__search {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+}
+
+.mobile-sheet__friend-go:disabled {
+    opacity: .4;
+}
+
+/* Another avatar tapped in the room: the profile card already carries the name,
+   so the header is a quiet eyebrow over the actions. */
+.mobile-sheet__peer-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    padding: 6px 0 10px;
+    overflow: hidden;
+    color: var(--ui-text-muted);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .14em;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.mobile-sheet__peer {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.mobile-sheet__peer-title {
+    display: flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 4px;
+    margin: 0 16px;
+    padding: 0 12px 0 6px;
+    height: 28px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    color: var(--ui-text-muted);
+    box-shadow: var(--ui-pill-glow);
+    font: inherit;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.mobile-sheet__chip:disabled {
+    opacity: .45;
+}
+
+.mobile-sheet__chip-sub {
+    margin-left: -6px;
+    opacity: .6;
+}
+
+/* Contact card: the primary actions as discs with a label under each, like a
+   phone's contact sheet; the row fills the width up to a comfortable disc pitch. */
+.mobile-sheet__peer-quick {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 16px;
+}
+
+/* The own avatar's signs: eighteen discs, wrapped. */
+.mobile-sheet__peer-quick.is-grid {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    row-gap: 12px;
+}
+
+.mobile-sheet__peer-quick.is-grid .mobile-sheet__peer-quick-btn {
+    flex: 0 0 auto;
+    width: 72px;
+}
+
+.mobile-sheet__peer-quick-btn {
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 92px;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ui-text);
+    font: inherit;
+}
+
+.mobile-sheet__peer-quick-btn:disabled {
+    opacity: .45;
+}
+
+.mobile-sheet__peer-quick-disc {
+    position: relative;
+    display: flex;
+    width: 52px;
+    height: 52px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow);
+}
+
+.mobile-sheet__peer-quick-btn:active .mobile-sheet__peer-quick-disc {
+    background: var(--ui-pill-active-fill);
+}
+
+.mobile-sheet__peer-quick-count {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-accent);
+    color: var(--ui-accent-text);
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 20px;
+    text-align: center;
+}
+
+.mobile-sheet__peer-quick-label {
+    display: flex;
+    max-width: 100%;
+    align-items: center;
+    gap: 1px;
+    overflow: hidden;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mobile-sheet__peer-quick-sub {
+    flex: 0 0 auto;
+    opacity: .6;
+}
+
+/* The rest as a list in a card: same glass as the profile card beside it, rows
+   split by a hairline, a chevron on the ones that open a sub-menu. */
+.mobile-sheet__peer-list {
+    display: flex;
+    flex-direction: column;
+    margin: 0 16px;
+    overflow: hidden;
+    border: 1.5px solid color-mix(in srgb, var(--ui-window-ring) 55%, transparent);
+    border-radius: var(--ui-radius-card);
+    background: color-mix(in srgb, var(--ui-window-fill) 35%, transparent);
+}
+
+.mobile-sheet__peer-row {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 12px;
+    padding: 0 14px;
+    border: 0;
+    background: transparent;
+    color: var(--ui-text);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: left;
+}
+
+.mobile-sheet__peer-row + .mobile-sheet__peer-row {
+    border-top: 1px solid color-mix(in srgb, var(--ui-window-ring) 35%, transparent);
+}
+
+.mobile-sheet__peer-row:active {
+    background: color-mix(in srgb, var(--ui-pill-fill) 45%, transparent);
+}
+
+.mobile-sheet__peer-row:disabled {
+    opacity: .45;
+}
+
+.mobile-sheet__peer-row.is-danger {
+    color: var(--ui-danger);
+}
+
+.mobile-sheet__peer-row-icon {
+    display: flex;
+    flex: 0 0 auto;
+    width: 24px;
+    justify-content: center;
+}
+
+.mobile-sheet__peer-row-label {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mobile-sheet__peer-row-sub {
+    flex: 0 0 auto;
+    opacity: .6;
+}
+
+/* Mentions tab: the same rows as the friends list, no hover states on touch so
+   time and actions are both always visible; unread rows carry the accent edge. */
+.mobile-sheet__mentions {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    gap: 10px;
+    padding: 0 16px;
+}
+
+.mobile-sheet__mentions-markall {
+    align-self: flex-start;
+}
+
+.mobile-sheet__mentions .mention-row {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 10px;
+    padding: 3px 0 3px 8px;
+    border-left: 3px solid transparent;
+    cursor: pointer;
+}
+
+.mobile-sheet__mentions .mention-row.is-unread {
+    border-left-color: var(--ui-accent);
+}
+
+.mobile-sheet__mentions .mention-row-unread-dot {
+    display: none;
+}
+
+.mobile-sheet__mentions .mention-row-avatar {
+    position: relative;
+    display: flex;
+    flex: 0 0 auto;
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow);
+}
+
+.mobile-sheet__mentions .mention-row-avatar .avatar-image {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+}
+
+.mobile-sheet__mentions .mention-row-type {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    display: inline-flex;
+    min-width: 16px;
+    height: 16px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 3px;
+    border-radius: var(--ui-radius-pill);
+    box-shadow: 0 0 0 2px var(--mobile-sheet-ink);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.mobile-sheet__mentions .mention-row-type.is-direct {
+    background: var(--ui-pill-active-fill);
+    color: var(--ui-text);
+}
+
+.mobile-sheet__mentions .mention-row-type.is-room {
+    background: var(--ui-accent);
+    color: var(--ui-accent-text);
+}
+
+.mobile-sheet__mentions .mention-row-body {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.mobile-sheet__mentions .mention-row-head {
+    display: flex;
+    min-width: 0;
+    align-items: baseline;
+    gap: 6px;
+}
+
+.mobile-sheet__mentions .mention-row-name,
+.mobile-sheet__mentions .mention-row-room,
+.mobile-sheet__mentions .mention-row-msg {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mobile-sheet__mentions .mention-row-name {
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.mobile-sheet__mentions .mention-row-room,
+.mobile-sheet__mentions .mention-row-msg {
+    color: var(--ui-text-muted);
+    font-size: 11px;
+}
+
+.mobile-sheet__mentions .mention-row-msg {
+    display: block;
+}
+
+.mobile-sheet__mentions .mention-row-meta {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+}
+
+.mobile-sheet__mentions .mention-row-time {
+    color: var(--ui-text-muted);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+}
+
+.mobile-sheet__mentions .mention-row-actions {
+    display: flex;
+    gap: 4px;
+}
+
+.mobile-sheet__mentions .mention-row-action {
+    display: inline-flex;
+    width: 28px;
+    height: 28px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    color: var(--ui-text);
+    box-shadow: var(--ui-pill-glow);
+    font-size: 11px;
+    line-height: 1;
+}
+
+.mobile-sheet__mentions .mention-row-action:active {
+    background: var(--ui-pill-active-fill);
+}
+
+/* Landscape phones give the sheet ~215px: tighter header, shorter room cards. */
+@media (orientation: landscape) {
+    /* Half the screen: the card sits beside the menu, so the portrait floor does not
+       apply. The small floor is the card's own minimum (name, group, two rows of 36px
+       discs): with the browser bars showing, a 283px viewport gave it 142px. */
+    .mobile-sheet {
+        --mobile-sheet-h: max(50dvh, 168px);
+        --mobile-sheet-fade: 150px;
+    }
+
+    .mobile-sheet__panel {
+        flex-direction: row;
+    }
+
+    /* The card stretches to the panel so the badge row is whatever height is left:
+       the discs size themselves from that space instead of the card growing wider.
+       Half a 384px phone leaves them ~37px, so the group pill slims down a little. */
+    .mobile-sheet__profile {
+        grid-template-rows: auto auto auto 1fr;
+        width: 42%;
+        max-width: 380px;
+        min-height: 0;
+        align-self: stretch;
+        align-content: start;
+        margin: 0 0 6px;
+        padding-top: 8px;
+        padding-bottom: 8px;
+    }
+
+    /* The badge area is a size container: container-type: size zeroes its own
+       contribution, so the 1fr row is purely what the text rows leave, and the
+       card centres its items, so it must stretch or it is 0px tall. */
+    .mobile-sheet__profile-badges {
+        container-type: size;
+        grid-template-columns: repeat(4, max-content);
+        grid-auto-rows: max-content;
+        gap: 4px;
+        align-self: stretch;
+        /* Start, not end: should the area still come up short, the discs clip at the card's bottom edge instead of riding up over the group. */
+        align-content: start;
+        margin-top: 4px;
+    }
+
+    /* Disc = the largest circle that fits four across and two down that area,
+       never under the 40px sprite plus its breathing space, nor absurdly large on
+       a tablet. Set on the disc, not the container: cq units resolve against the
+       nearest ancestor container, on the container itself they would be the viewport. */
+    .mobile-sheet__profile-badge {
+        width: clamp(36px, min((100cqw - 12px) / 4, (100cqh - 4px) / 2), 72px);
+        min-width: 0;
+    }
+
+    .mobile-sheet__profile-group {
+        height: 34px;
+        margin-top: 4px;
+    }
+
+    /* A phone on its side: half of 384px holds name, group and two rows of 44px
+       discs only without the motto row (the tabs' content is 8px short otherwise and
+       the discs ride up over the group). Tablets keep it. */
+    @media (max-height: 420px) {
+        .mobile-sheet__profile-motto {
+            display: none;
+        }
+    }
+
+    .mobile-sheet__header {
+        padding-top: 6px;
+        padding-right: calc(16px + var(--ui-close-size) + 8px);
+    }
+
+    .mobile-sheet__close {
+        top: calc(20px - var(--ui-close-size) / 2);
+    }
+
+    .mobile-sheet__profile-score {
+        margin-right: 0;
+    }
+
+    .mobile-sheet__tab {
+        padding: 4px 0 8px;
+        font-size: 13px;
+    }
+
+    .mobile-sheet__room,
+    .mobile-sheet__room-thumb {
+        width: 108px;
+    }
+
+    .mobile-sheet__room-thumb {
+        height: 60px;
+    }
+
+    .mobile-sheet__nav-rooms {
+        grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    }
+}
+
+/* ---------- touch chrome: shrink what stays, hide what the sheet replaces ---------- */
+
+@media (pointer: coarse), (hover: none) {
+    /* Fractional dock scales turn nearest-neighbour icons into uneven pixels. */
+    .nitro-app-root.image-rendering-pixelated {
+        image-rendering: auto;
+    }
+
+    .purse-arc {
+        zoom: 0.72;
+    }
+
+    /* The same thumb-sized X the windows get on touch. */
+    .mobile-sheet {
+        --ui-close-size: 40px;
+    }
+
+    .friends-dock {
+        display: none;
+    }
+
+    /* FlatChrome lifts the infostand over the friends sphere; with the sphere
+       gone only the chat frame is under it (ToolbarView pins that at 34px, its
+       pill is 48px tall), so the card drops to a 6px gap above the pill and no
+       longer reaches up into the purse arc. */
+    .nitro-infostand-dock {
+        bottom: calc(34px + 48px + 6px);
+    }
+
+    .nitro-room-tools-container {
+        zoom: 0.85;
+    }
+
+    .nitro-rightside-notifications {
+        --room-card-w: min(224px, calc(100vw - 24px));
+    }
+
+    /* Every window fills the screen; alerts keep their own size. */
+    .draggable-window:has(> .nitro-card:not(.nitro-alert)) {
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100vw !important;
+        height: 100dvh !important;
+        transform: none !important;
+    }
+
+    /* Not while useWindowFitZoom reads it: the window has to measure the size its own
+       CSS states, or a 720px editor on a 430px screen would never be zoomed to fit. */
+    .draggable-window > .nitro-card:not(.nitro-alert):not(.nitro-card-measuring) {
+        /* Touch chrome: taller title bar, a close button a thumb can hit. */
+        --ui-header-h: 52px;
+        --ui-close-size: 40px;
+        width: 100% !important;
+        height: 100% !important;
+        max-width: none !important;
+        max-height: none !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        border-radius: 0;
+        resize: none;
+    }
+
+    /* A fullscreen window owns the screen: the room tools, the purse, the client
+       controls and the sheet handle would otherwise float over its title bar. */
+    body:has(#draggable-windows-container .draggable-window > .nitro-card:not(.nitro-alert)) .nitro-room-tools-container,
+    body:has(#draggable-windows-container .draggable-window > .nitro-card:not(.nitro-alert)) .purse-arc,
+    body:has(#draggable-windows-container .draggable-window > .nitro-card:not(.nitro-alert)) .client-controls,
+    body:has(#draggable-windows-container .draggable-window > .nitro-card:not(.nitro-alert)) .mobile-sheet__handle {
+        display: none;
+    }
+
+    /* Tab strips scroll instead of squeezing; form controls grow to finger size. */
+    .draggable-window > .nitro-card:not(.nitro-alert) .nitro-card-tabs-shell {
+        justify-content: flex-start;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .draggable-window > .nitro-card:not(.nitro-alert) .nitro-card-tabs-shell::-webkit-scrollbar {
+        display: none;
+    }
+
+    .draggable-window > .nitro-card:not(.nitro-alert) .ui-input,
+    .draggable-window > .nitro-card:not(.nitro-alert) .ui-select,
+    .draggable-window > .nitro-card:not(.nitro-alert) .ui-pill {
+        min-height: 42px;
+    }
+
+    /* Inventory: the preview is drawn 220px tall for a monitor. On a phone held
+       sideways that is the whole pane, and the name and the place button fall
+       under its clip; the stage takes what is left after them and crops the
+       canvas about its middle, the band RoomPreviewer.visibleCanvasHeight keeps
+       the item in (the catalog does the same). The frame moves to the stage so
+       the crop keeps its corners.
+       Landscape only: upright, InventoryView.css stacks the preview under the
+       tiles in an `auto` row, and a stage with no basis of its own would give
+       that row nothing to size by. */
+    @media (orientation: landscape) {
+        .draggable-window > .nitro-inventory-window .nitro-inventory-preview-stage {
+            flex: 1 1 0px;
+            min-height: 0;
+            overflow: hidden;
+            border: 1.5px solid var(--inventory-ring);
+            border-radius: 12px;
+        }
+
+        .draggable-window > .nitro-inventory-window .nitro-inventory-preview-stage .shadow-room-previewer {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            transform: translateY(-50%);
+            border: 0;
+            border-radius: 0;
+        }
+
+        .draggable-window > .nitro-inventory-window .nitro-inventory-preview-copy {
+            flex: 0 0 auto;
+        }
+    }
+}

@@ -1,0 +1,574 @@
+/**
+ * Flat UI - the Builders Tool window: the furniture build controls that used
+ * to unfold inside the furni infostand, in their own card off the dock's
+ * helmet icon. Same chrome as the room info window (brand header, chip
+ * surfaces, pill controls), sized to sit beside the room without covering it.
+ */
+
+.nitro-builders-tool {
+    --builders-header-h: 72px;
+    --builders-pad: 14px;
+    --builders-panel-h: 302px;
+    --builders-rim: inset 0 0 0 1px color-mix(in srgb, var(--ui-paper) 85%, transparent), inset 0 1.5px 0 var(--ui-paper), inset 0 -1px 0 color-mix(in srgb, var(--ui-ink) 7%, transparent);
+    --builders-lift: 0 6px 14px color-mix(in srgb, var(--ui-shadow) 12%, transparent);
+    width: 340px;
+    min-width: 340px;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+}
+
+/* ---------- header ---------- */
+
+.nitro-builders-tool .nitro-card-header-shell {
+    min-height: var(--builders-header-h) !important;
+    max-height: var(--builders-header-h) !important;
+    padding: 0 60px 0 var(--builders-pad);
+}
+
+.nitro-builders-tool .nitro-card-header-shell > div {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+}
+
+.nitro-builders-tool .nitro-card-header-shell .nitro-card-title:empty {
+    display: none;
+}
+
+.nitro-builders-tool .nitro-card-header-shell .nitro-card-close-button {
+    top: 14px !important;
+    transform: none !important;
+}
+
+.nitro-builders-tool__brand {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.nitro-builders-tool__brand-icon {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 56px;
+}
+
+.nitro-builders-tool__brand-icon img {
+    width: 64px;
+    height: 56px;
+    object-fit: contain;
+    image-rendering: pixelated;
+    filter: drop-shadow(0 6px 10px color-mix(in srgb, var(--ui-shadow) 18%, transparent));
+}
+
+.nitro-builders-tool__brand-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+.nitro-builders-tool__brand-title {
+    color: var(--ui-text);
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 22px;
+    letter-spacing: -.2px;
+    white-space: nowrap;
+}
+
+.nitro-builders-tool__brand-subtitle {
+    overflow: hidden;
+    color: var(--ui-text-muted);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ---------- content ---------- */
+
+.nitro-builders-tool .nitro-builders-tool__content {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 0 var(--builders-pad) var(--builders-pad) !important;
+    background: transparent !important;
+    color: var(--ui-text);
+    font-size: 12px;
+}
+
+.nitro-builders-tool .nitro-builders-tool__content > * {
+    flex: 0 0 auto;
+}
+
+.nitro-builders-tool__hint,
+.nitro-builders-tool__note {
+    margin: 0;
+    color: var(--ui-text-muted);
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 1.35;
+}
+
+.nitro-builders-tool__hero {
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr);
+    gap: 10px;
+    align-items: center;
+}
+
+.nitro-builders-tool__stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 84px;
+    height: 84px;
+    overflow: hidden;
+    border-radius: 14px;
+    background: var(--ui-pane);
+    background-image: var(--ui-stage-fill);
+    box-shadow: var(--builders-rim), inset 0 -14px 24px rgba(120, 140, 190, .16);
+}
+
+.nitro-builders-tool__stage .furni-image {
+    image-rendering: pixelated;
+}
+
+.nitro-builders-tool__hero-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.nitro-builders-tool__name {
+    overflow: hidden;
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.15;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nitro-builders-tool__coords {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    align-self: flex-start;
+    min-height: 26px;
+    padding: 3px 9px;
+    border-radius: 10px;
+    background: var(--ui-field-fill);
+    box-shadow: var(--builders-rim), var(--builders-lift);
+    font-size: 11.5px;
+    font-weight: 700;
+}
+
+.nitro-builders-tool__coords svg {
+    color: var(--ui-text-muted);
+    font-size: 11px;
+}
+
+/* ---------- control groups ---------- */
+
+.nitro-builders-tool__groups {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.nitro-builders-tool__group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+    border-radius: 14px;
+    background: var(--ui-field-fill);
+    box-shadow: var(--builders-rim), var(--builders-lift);
+}
+
+.nitro-builders-tool__group--wide {
+    grid-column: 1 / -1;
+}
+
+.nitro-builders-tool__group-title {
+    align-self: flex-start;
+    color: var(--ui-text-muted);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+}
+
+.nitro-builders-tool__row {
+    display: flex;
+    gap: 10px;
+}
+
+/* Straight arrows move one tile (up/down = X, left/right = Y); corners combine both. */
+.nitro-builders-tool__dpad {
+    display: grid;
+    grid-template-areas: 'nw n ne' 'w c e' 'sw s se';
+    grid-template-columns: repeat(3, 32px);
+    gap: 4px;
+}
+
+.nitro-builders-tool__key--n { grid-area: n; }
+.nitro-builders-tool__key--e { grid-area: e; }
+.nitro-builders-tool__key--s { grid-area: s; }
+.nitro-builders-tool__key--w { grid-area: w; }
+.nitro-builders-tool__key--nw { grid-area: nw; }
+.nitro-builders-tool__key--ne { grid-area: ne; }
+.nitro-builders-tool__key--sw { grid-area: sw; }
+.nitro-builders-tool__key--se { grid-area: se; }
+
+.nitro-builders-tool__key--nw svg { transform: rotate(-45deg); }
+.nitro-builders-tool__key--ne svg { transform: rotate(45deg); }
+.nitro-builders-tool__key--sw svg { transform: rotate(-135deg); }
+.nitro-builders-tool__key--se svg { transform: rotate(135deg); }
+
+.nitro-builders-tool__dpad-center {
+    display: flex;
+    grid-area: c;
+    align-items: center;
+    justify-content: center;
+    color: var(--ui-text-muted);
+    font-size: 12px;
+}
+
+.nitro-builders-tool__key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
+    color: var(--ui-text);
+    font-size: 13px;
+    cursor: pointer;
+    transition: background-color .15s ease, transform .15s ease;
+}
+
+.nitro-builders-tool__key:hover {
+    background: var(--ui-pill-active-fill);
+    color: var(--ui-accent-text);
+    transform: translateY(-1px);
+}
+
+.nitro-builders-tool__key:active {
+    transform: translateY(0);
+}
+
+.nitro-builders-tool__key--round {
+    width: 38px;
+    height: 38px;
+    border-radius: var(--ui-radius-pill);
+}
+
+.nitro-builders-tool__key--small {
+    width: 30px;
+    height: 26px;
+    border-radius: 8px;
+    font-size: 11px;
+}
+
+/* ---------- height ---------- */
+
+.nitro-builders-tool__height {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+}
+
+.nitro-builders-tool__height-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 34px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--ui-paper);
+    box-shadow: var(--builders-rim);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.nitro-builders-tool__stepper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.nitro-builders-tool__step {
+    color: var(--ui-text-muted);
+    font-size: 10px;
+    font-weight: 700;
+}
+
+/* ---------- edit furni ---------- */
+
+.nitro-builders-tool__pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 34px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.nitro-builders-tool__pill:hover {
+    background: var(--ui-pill-fill-hover);
+}
+
+/* Tabs: one page per kind of edit, like the reference builders tools. */
+/* Tabs as in the navigator: round icon pills, only the active one spells out its name.
+   Width and label are not animated: seven pills in 310 px land on half pixels, and
+   tweening them made the idle icons wobble while a neighbour grew. */
+.nitro-builders-tool__tabs {
+    --builders-tab-h: 32px;
+    --builders-tab-motion: .2s;
+    --builders-tab-ease: ease;
+    flex: 0 0 auto;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    padding: 0 !important;
+    gap: 6px;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.nitro-builders-tool__tabs .nitro-card-tab-item {
+    flex: 0 1 var(--builders-tab-h);
+    width: var(--builders-tab-h);
+    height: var(--builders-tab-h) !important;
+    min-height: var(--builders-tab-h) !important;
+    max-height: var(--builders-tab-h) !important;
+    min-width: var(--builders-tab-h);
+    padding: 0 !important;
+    margin: 0;
+    justify-content: center;
+    overflow: visible;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
+    color: var(--ui-text);
+    font-size: 12px;
+    font-weight: 600;
+    transition:
+        background-color var(--builders-tab-motion) var(--builders-tab-ease),
+        box-shadow var(--builders-tab-motion) var(--builders-tab-ease),
+        color var(--builders-tab-motion) var(--builders-tab-ease);
+}
+
+.nitro-builders-tool__tabs .nitro-card-tab-item:hover {
+    background: var(--ui-pill-fill-hover);
+}
+
+.nitro-builders-tool__tabs .nitro-card-tab-item.nitro-card-tab-item-active {
+    flex-grow: 1;
+    padding: 0 12px !important;
+    margin-bottom: 0 !important;
+    border-color: var(--ui-accent-border);
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+    font-weight: 700;
+}
+
+.nitro-builders-tool__tabs .nitro-card-tab-item > div {
+    gap: 0;
+    min-width: 0;
+}
+
+.nitro-builders-tool__tab-icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    line-height: 1;
+}
+
+.nitro-builders-tool__tab-label {
+    max-width: 80px;
+    margin-left: 7px;
+    overflow: hidden;
+    white-space: nowrap;
+    opacity: 1;
+    transition: opacity var(--builders-tab-motion) var(--builders-tab-ease);
+}
+
+.nitro-builders-tool__tabs .nitro-card-tab-item:not(.nitro-card-tab-item-active) .nitro-builders-tool__tab-label {
+    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nitro-builders-tool__tabs .nitro-card-tab-item,
+    .nitro-builders-tool__tab-label {
+        transition: none;
+    }
+}
+
+/* Every tab draws into the same box, so the window keeps one size whatever is selected. */
+.nitro-builders-tool__panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: var(--builders-panel-h);
+}
+
+.nitro-builders-tool__group--start {
+    align-items: stretch;
+}
+
+.nitro-builders-tool__scope {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.nitro-builders-tool__scope-option {
+    display: inline-flex;
+    align-items: center;
+    height: 28px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: transparent;
+    box-shadow: var(--builders-rim);
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.nitro-builders-tool__scope-option--active {
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
+    color: var(--ui-text);
+}
+
+.nitro-builders-tool__scope .nitro-builders-tool__note {
+    flex: 1 1 100%;
+}
+
+.nitro-builders-tool__slider-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.nitro-builders-tool__slider {
+    flex: 1 1 auto;
+    accent-color: var(--ui-accent);
+    cursor: pointer;
+}
+
+.nitro-builders-tool__value {
+    min-width: 42px;
+    text-align: right;
+    color: var(--ui-text);
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.nitro-builders-tool__presets,
+.nitro-builders-tool__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.nitro-builders-tool__chip {
+    padding: 4px 10px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.nitro-builders-tool__chip:hover,
+.nitro-builders-tool__chip--active {
+    background: var(--ui-pill-active-fill);
+}
+
+.nitro-builders-tool__pill--ghost {
+    background: transparent;
+    box-shadow: var(--builders-rim);
+}
+
+.nitro-builders-tool__color {
+    width: 34px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: transparent;
+    cursor: pointer;
+}
+
+.nitro-builders-tool__hex-input {
+    width: 84px;
+    text-transform: lowercase;
+}
+
+.nitro-builders-tool__swatch {
+    width: 22px;
+    height: 22px;
+    border: 0;
+    border-radius: 50%;
+    box-shadow: var(--ui-pill-lift);
+    cursor: pointer;
+}
+
+.nitro-builders-tool__swatch:hover,
+.nitro-builders-tool__swatch--active {
+    outline: 2px solid var(--ui-accent);
+    outline-offset: 2px;
+}
+
+.nitro-builders-tool__offset-readout {
+    font-variant-numeric: tabular-nums;
+}
+
+.nitro-builders-tool__pill:disabled {
+    opacity: 0.5;
+    cursor: default;
+}

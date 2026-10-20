@@ -1,0 +1,713 @@
+/**
+ * Flat UI - inventory window, drawn to the frosted-glass mockup.
+ *
+ * InventoryView.css keeps the classic beige palette and the pixel geometry;
+ * this file only reshapes the chrome, scoped under .nitro-inventory-window so
+ * no other window is touched. It has to load after FlatCatalog.css, and
+ * removing the import from src/index.tsx restores the previous flat inventory.
+ *
+ * !important appears only where the base rule already carries it.
+ */
+
+/* ---------- window shell ---------- */
+
+.nitro-card-shell.nitro-inventory-window {
+    /* Drawn to the catalog's density (header 76, pill 34, field 38, title 22): the
+       mockup's figures were 1.45x these and the window read as a poster beside it. */
+    --inventory-header-h: 76px;
+    --inventory-tabs-h: 48px;
+    --inventory-radius: var(--ui-window-radius);
+    --inventory-radius-card: 16px;
+    --inventory-radius-tile: 12px;
+    --inventory-body-pad: 14px;
+    /* The sheet is the shared window glass (FlatTheme --ui-window-*): this mockup
+       is where it was sampled, and every window now takes it. */
+    --inventory-pane: var(--ui-pane);
+    --inventory-pane-strong: var(--ui-pane-strong);
+    --inventory-tile: var(--ui-tile);
+    /* The mockup's containers are lit from their edge: a white rim that fades
+       inwards. The controls take the pill tokens FlatTheme.css shares with the
+       catalog; the cards get the same rim with a wider glow of their own. */
+    --inventory-control: var(--ui-pill-fill);
+    --inventory-ring: var(--ui-window-ring);
+    --inventory-glow: inset 0 0 0 1.5px var(--inventory-ring), inset 0 0 28px color-mix(in srgb, var(--ui-paper) 80%, transparent);
+    --inventory-glow-control: var(--ui-pill-glow);
+    --inventory-lift: var(--ui-pill-lift);
+    --inventory-control-h: 38px;
+    --inventory-tab-h: 34px;
+
+    /* InventoryView.css fills the window beige with !important, so the shared
+       glass has to be restated here at the same weight. */
+    border: 1.5px solid var(--inventory-ring) !important;
+    background: var(--ui-window-fill) !important;
+}
+
+.nitro-inventory-window .nitro-inventory-body {
+    padding: 0 var(--inventory-body-pad) var(--inventory-body-pad);
+    gap: 12px;
+    background: none;
+}
+
+/* ---------- header ---------- */
+
+.nitro-inventory-window .nitro-card-header-shell {
+    min-height: var(--inventory-header-h) !important;
+    max-height: var(--inventory-header-h) !important;
+    padding: 0 60px 0 var(--inventory-body-pad);
+}
+
+.nitro-inventory-window .nitro-card-header-shell > div {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+}
+
+.nitro-inventory-window .nitro-card-header-shell .nitro-card-title:empty {
+    display: none;
+}
+
+.nitro-inventory-header-brand {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.nitro-inventory-header-icon {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 66px;
+    height: 62px;
+}
+
+/* The toolbar sprite is 44x41 pixel art. 2x was crisp but towered over a 22px title;
+   1.5x sits with it, at the cost of uneven pixels along the outline. */
+.nitro-inventory-header-icon img.nitro-inventory-header-logo {
+    width: 66px;
+    height: 62px;
+    object-fit: contain;
+    image-rendering: pixelated;
+    filter: drop-shadow(0 6px 10px color-mix(in srgb, var(--ui-shadow) 18%, transparent));
+}
+
+.nitro-inventory-header-copy {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 1px;
+}
+
+.nitro-inventory-header-title {
+    color: var(--ui-text);
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 24px;
+    letter-spacing: -.2px;
+    white-space: nowrap;
+}
+
+.nitro-inventory-header-subtitle {
+    color: var(--ui-text-muted);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 13px;
+    white-space: nowrap;
+}
+
+/* The button itself is FlatSkin's; only its seat in the tall header is stated here. */
+.nitro-inventory-window .nitro-card-header-shell .nitro-card-close-button {
+    top: 16px !important;
+    transform: none !important;
+}
+
+/* ---------- tabs ---------- */
+
+/* The five pills share the row: the mockup stretches them edge to edge. */
+.nitro-inventory-window .nitro-inventory-tabs-shell {
+    flex: 0 0 var(--inventory-tabs-h);
+    height: var(--inventory-tabs-h);
+    min-height: var(--inventory-tabs-h);
+    max-height: var(--inventory-tabs-h);
+    padding: 0 var(--inventory-body-pad) 12px !important;
+    gap: 10px;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.nitro-inventory-window .nitro-inventory-tabs-shell .nitro-card-tab-item {
+    flex: 1 1 0;
+    height: var(--inventory-tab-h) !important;
+    min-height: var(--inventory-tab-h) !important;
+    max-height: var(--inventory-tab-h) !important;
+    min-width: 0;
+    padding: 0 16px !important;
+    margin: 0;
+    justify-content: center;
+    /* The tab clips to its own box by default, and its rounded corner took the
+       corner off the unseen count sitting on it. */
+    overflow: visible;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--inventory-control);
+    box-shadow: var(--inventory-glow-control), var(--inventory-lift);
+    color: var(--ui-text);
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.nitro-inventory-window .nitro-inventory-tabs-shell .nitro-card-tab-item:hover {
+    background: var(--ui-pill-fill-hover);
+}
+
+.nitro-inventory-window .nitro-inventory-tabs-shell .nitro-card-tab-item.nitro-card-tab-item-active,
+.nitro-inventory-window .nitro-inventory-tabs-shell .nitro-card-tab-item.active {
+    border-color: var(--ui-accent-border);
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+    font-weight: 700;
+}
+
+.nitro-inventory-window .nitro-inventory-tabs-shell .nitro-card-tab-item > div {
+    gap: 8px;
+    min-width: 0;
+}
+
+.nitro-inventory-window .nitro-inventory-tab-icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1;
+}
+
+.nitro-inventory-window .nitro-inventory-tab-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* The unseen count, on the pill's shoulder rather than tucked inside it. */
+.nitro-inventory-window .nitro-inventory-tabs-shell .nitro-card-tab-item > .layout-item-count {
+    top: -6px !important;
+    right: 6px !important;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px !important;
+    border: 0 !important;
+    border-radius: var(--ui-radius-pill) !important;
+    background: linear-gradient(180deg, #ff6b6b 0%, var(--ui-danger) 100%);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--ui-paper) 95%, transparent), 0 4px 10px rgba(217, 45, 32, .35);
+    color: var(--ui-text-inverse);
+    font-size: 11px !important;
+    line-height: 18px;
+}
+
+/* ---------- search + filter ---------- */
+
+.nitro-inventory-window .nitro-inventory-filter-bar {
+    gap: 10px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+}
+
+.nitro-inventory-window .nitro-inventory-search {
+    height: var(--inventory-control-h);
+}
+
+.nitro-inventory-window .nitro-inventory-search-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    z-index: 1;
+    transform: translateY(-50%);
+    color: var(--ui-text);
+    font-size: 13px;
+    pointer-events: none;
+}
+
+.nitro-inventory-window .nitro-inventory-search input {
+    height: var(--inventory-control-h);
+    min-height: var(--inventory-control-h) !important;
+    padding: 0 34px 0 38px;
+    border: 0 !important;
+    border-radius: var(--ui-radius-pill) !important;
+    background: var(--inventory-pane-strong) !important;
+    box-shadow: var(--inventory-glow-control) !important;
+    color: var(--ui-text) !important;
+    font-size: 12.5px !important;
+}
+
+.nitro-inventory-window .nitro-inventory-search input::placeholder {
+    color: var(--ui-text-muted);
+}
+
+.nitro-inventory-window .nitro-inventory-search input:focus {
+    border-color: var(--ui-accent-border) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-accent-border) 28%, transparent) !important;
+}
+
+.nitro-inventory-window .nitro-inventory-search .icon-clear {
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.nitro-inventory-window .nitro-inventory-filter-select {
+    position: relative;
+    flex: 0 0 auto;
+    height: var(--inventory-control-h);
+}
+
+.nitro-inventory-window .nitro-inventory-filter-select select {
+    height: var(--inventory-control-h);
+    min-height: var(--inventory-control-h) !important;
+    padding: 0 36px 0 16px !important;
+    border: 0 !important;
+    border-radius: var(--ui-radius-pill) !important;
+    background: var(--inventory-control) !important;
+    box-shadow: var(--inventory-glow-control), var(--inventory-lift) !important;
+    color: var(--ui-text) !important;
+    font-size: 12.5px !important;
+    font-weight: 600;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.nitro-inventory-window .nitro-inventory-filter-select-icon {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--ui-text);
+    font-size: 11px;
+    pointer-events: none;
+}
+
+/* ---------- stage: tiles left, preview right ---------- */
+
+/* The row takes the height the body has left, not the height of its content:
+   an implicit grid row grows to fit the preview column, and the last few pixels
+   of both cards - ring and rounded corners - end up under the body's clip. */
+.nitro-inventory-window .nitro-inventory-stage {
+    gap: 14px;
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
+}
+
+/* The mockup sets the tiles on a card of their own, mirroring the preview pane.
+   The padding is also what the selected tile's ring needs: the pane scrolls, so
+   anything drawn outside a tile is cut at its edge. */
+.nitro-inventory-window .nitro-inventory-grid-pane {
+    min-height: 0;
+    padding: 10px;
+    border-radius: var(--inventory-radius-card);
+    background: var(--inventory-pane);
+    box-shadow: var(--inventory-glow), var(--inventory-lift);
+}
+
+.nitro-inventory-window .nitro-inventory-tile {
+    aspect-ratio: 1 / 1;
+    min-height: 76px;
+    border: 0 !important;
+    border-radius: var(--inventory-radius-tile) !important;
+    background-color: var(--inventory-tile) !important;
+    /* Pale blue in the middle, white at the rim. */
+    background-image: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0) 40%, color-mix(in srgb, var(--ui-paper) 85%, transparent) 100%);
+    box-shadow: var(--inventory-glow-control), var(--inventory-lift);
+    image-rendering: pixelated;
+}
+
+.nitro-inventory-window .nitro-inventory-tile:hover {
+    background-color: var(--inventory-pane-strong) !important;
+}
+
+.nitro-inventory-window .nitro-inventory-tile.border-card-grid-item-active {
+    background-color: color-mix(in srgb, var(--ui-paper) 98%, transparent) !important;
+    box-shadow: inset 0 0 0 3px var(--ui-accent-strong), inset 0 0 14px color-mix(in srgb, var(--ui-paper) 85%, transparent), 0 6px 18px color-mix(in srgb, var(--ui-accent-border) 40%, transparent);
+}
+
+/* The bot tile is a full-height figure, not a square sprite. */
+.nitro-inventory-window .nitro-inventory-tile.aspect-\[2\/3\] {
+    aspect-ratio: 2 / 3;
+}
+
+.nitro-inventory-window .nitro-inventory-tile .bg-red-700 {
+    top: 6px !important;
+    right: 6px !important;
+    padding: 2px 6px !important;
+    border: 0 !important;
+    border-radius: var(--ui-radius-pill) !important;
+    background-color: var(--ui-text) !important;
+    color: var(--ui-text-inverse) !important;
+    font-size: 10px !important;
+    font-weight: 700;
+    line-height: 12px !important;
+}
+
+/* ---------- preview ---------- */
+
+.nitro-inventory-window .nitro-inventory-preview-pane {
+    min-height: 0;
+    overflow: hidden;
+    gap: 10px;
+    padding: 10px;
+    border-radius: var(--inventory-radius-card);
+    background: var(--inventory-pane);
+    box-shadow: var(--inventory-glow), var(--inventory-lift);
+}
+
+.nitro-inventory-window .nitro-inventory-preview-stage .shadow-room-previewer {
+    border: 1.5px solid var(--inventory-ring);
+    border-radius: 12px;
+    background: rgb(27, 41, 67) url("@/assets/images/catalog/preview-backdrop.webp") center / cover no-repeat;
+    box-shadow: inset 0 0 40px color-mix(in srgb, var(--ui-paper) 12%, transparent);
+}
+
+.nitro-inventory-window .nitro-inventory-preview-delete {
+    right: 12px !important;
+    bottom: 12px !important;
+    width: 48px;
+    height: 36px;
+    justify-content: center;
+    border: 0 !important;
+    border-radius: 12px !important;
+    background: linear-gradient(180deg, #ff5a4f 0%, var(--ui-danger) 100%) !important;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--ui-paper) 90%, transparent), 0 6px 16px rgba(217, 45, 32, .4);
+    color: var(--ui-text-inverse) !important;
+    font-size: 15px;
+}
+
+.nitro-inventory-window .nitro-inventory-preview-delete:hover {
+    background: var(--ui-danger-hover) !important;
+}
+
+.nitro-inventory-window .nitro-inventory-preview-copy {
+    min-height: 0;
+    gap: 10px;
+}
+
+.nitro-inventory-window .nitro-inventory-item-name {
+    flex: 0 0 auto;
+    padding: 9px 14px;
+    border-radius: 12px;
+    background: var(--inventory-pane-strong);
+    box-shadow: var(--inventory-glow-control);
+    color: var(--ui-text);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 18px;
+}
+
+.nitro-inventory-window .nitro-inventory-btn-place,
+.nitro-inventory-window .nitro-inventory-btn-sell {
+    height: 42px;
+    min-height: 42px;
+    padding: 0 18px;
+    border: 0 !important;
+    border-radius: 14px !important;
+    font-size: 14px;
+    font-weight: 700;
+    text-shadow: none;
+}
+
+.nitro-inventory-window .nitro-inventory-btn-place {
+    background: linear-gradient(180deg, #5fd35f 0%, #2fa62f 100%) !important;
+    box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--ui-paper) 95%, transparent), 0 0 0 5px rgba(95, 211, 95, .45), 0 8px 20px rgba(18, 183, 106, .35);
+    color: var(--ui-text-inverse) !important;
+}
+
+.nitro-inventory-window .nitro-inventory-btn-place-icon {
+    width: 16px;
+    height: 16px;
+    margin-inline-end: 8px;
+}
+
+.nitro-inventory-window .nitro-inventory-btn-place:hover {
+    background: linear-gradient(180deg, #4fc84f 0%, var(--ui-success-hover) 100%) !important;
+}
+
+.nitro-inventory-window .nitro-inventory-btn-sell {
+    background: var(--inventory-pane-strong) !important;
+    box-shadow: inset 0 0 0 1.5px var(--inventory-ring), 0 4px 12px color-mix(in srgb, var(--ui-shadow) 6%, transparent);
+    color: var(--ui-text) !important;
+}
+
+.nitro-inventory-window .nitro-inventory-btn-sell:hover {
+    background: var(--ui-surface) !important;
+}
+
+/* Deleting happens in the preview card, where the name and the Place/Sell
+   buttons were: no second window, the amount is chosen on the spot. */
+.nitro-inventory-window .nitro-inventory-delete {
+    min-height: 0;
+    gap: 10px;
+}
+
+.nitro-inventory-window .nitro-inventory-delete-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+    padding: 9px 14px;
+    border-radius: 12px;
+    background: var(--inventory-pane-strong);
+    box-shadow: var(--inventory-glow-control);
+    color: var(--ui-text);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 18px;
+}
+
+.nitro-inventory-window .nitro-inventory-delete-name-icon {
+    flex: 0 0 auto;
+    width: 14px;
+    height: 14px;
+    color: var(--ui-danger);
+}
+
+.nitro-inventory-window .nitro-inventory-delete-amount {
+    gap: 6px;
+}
+
+.nitro-inventory-window .nitro-inventory-delete-step,
+.nitro-inventory-window .nitro-inventory-delete-all,
+.nitro-inventory-window .nitro-inventory-delete-cancel,
+.nitro-inventory-window .nitro-inventory-delete-confirm {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+    min-height: 36px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--inventory-pane-strong);
+    box-shadow: inset 0 0 0 1.5px var(--inventory-ring), 0 4px 12px color-mix(in srgb, var(--ui-shadow) 6%, transparent);
+    color: var(--ui-text);
+    font: 700 13px / 1 var(--ui-font);
+    cursor: pointer;
+}
+
+.nitro-inventory-window .nitro-inventory-delete-step {
+    width: 36px;
+    padding: 0;
+}
+
+.nitro-inventory-window .nitro-inventory-delete-step svg {
+    display: block;
+    width: 14px;
+    height: 14px;
+}
+
+.nitro-inventory-window .nitro-inventory-delete-step--next svg {
+    transform: scaleX(-1);
+}
+
+.nitro-inventory-window .nitro-inventory-delete-step:disabled {
+    color: var(--ui-text-muted);
+    opacity: .5;
+    cursor: default;
+}
+
+.nitro-inventory-window .nitro-inventory-delete-count {
+    text-align: center;
+    color: var(--ui-text);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 18px;
+}
+
+.nitro-inventory-window .nitro-inventory-delete-step:not(:disabled):hover,
+.nitro-inventory-window .nitro-inventory-delete-all:hover,
+.nitro-inventory-window .nitro-inventory-delete-cancel:hover {
+    background: var(--ui-surface);
+}
+
+.nitro-inventory-window .nitro-inventory-delete-all.is-active {
+    background: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+}
+
+.nitro-inventory-window .nitro-inventory-delete-cancel,
+.nitro-inventory-window .nitro-inventory-delete-confirm {
+    height: 42px;
+    min-height: 42px;
+    border-radius: 14px;
+    font-size: 14px;
+}
+
+.nitro-inventory-window .nitro-inventory-delete-confirm {
+    background: linear-gradient(180deg, #ff5a4f 0%, var(--ui-danger) 100%);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--ui-paper) 90%, transparent), 0 6px 16px rgba(217, 45, 32, .4);
+    color: var(--ui-text-inverse);
+    text-shadow: none;
+}
+
+.nitro-inventory-window .nitro-inventory-delete-confirm:hover {
+    background: var(--ui-danger-hover);
+}
+
+/* ---------- badges ---------- */
+
+/* The badge tab is the furniture tab with the previewer swapped for the wearable
+   slots: tiles on a card to the left, the slots and the selected badge on a card
+   to the right. The classic view drew none of this and showed the bare grid. */
+.nitro-inventory-window .nitro-inventory-grid-pane.is-drop-remove {
+    box-shadow: var(--inventory-glow), inset 0 0 0 2px rgba(217, 45, 32, .35), var(--inventory-lift);
+}
+
+.nitro-inventory-window .nitro-inventory-grid-pane.is-drop-keep {
+    box-shadow: var(--inventory-glow), inset 0 0 0 2px color-mix(in srgb, var(--ui-primary) 35%, transparent), var(--inventory-lift);
+}
+
+.nitro-inventory-window .nitro-inventory-badge-drop-hint {
+    border-radius: var(--inventory-radius-card);
+    background: color-mix(in srgb, var(--ui-pane-strong) 73%, transparent);
+    color: var(--ui-danger);
+}
+
+.nitro-inventory-window .nitro-inventory-badge-filter {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 6px;
+    padding: 0 2px 10px;
+}
+
+/* A smaller sibling of the tab pill, for the All / Custom filter and Create. */
+.nitro-inventory-window .nitro-inventory-chip {
+    display: inline-flex;
+    height: 28px;
+    align-items: center;
+    gap: 6px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--inventory-control);
+    box-shadow: var(--inventory-glow-control), var(--inventory-lift);
+    color: var(--ui-text);
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.nitro-inventory-window .nitro-inventory-chip:hover {
+    background: var(--ui-pill-fill-hover);
+}
+
+.nitro-inventory-window .nitro-inventory-chip.is-active {
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+    font-weight: 700;
+}
+
+.nitro-inventory-window .nitro-inventory-chip-create {
+    margin-left: auto;
+}
+
+.nitro-inventory-window .nitro-inventory-badge-section-title {
+    flex: 0 0 auto;
+    padding: 2px 2px 0;
+    color: var(--ui-text-muted);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .3px;
+    text-transform: uppercase;
+}
+
+/* Four abreast, the same rhythm as the tile grid on the left: eight slots make two rows. */
+.nitro-inventory-window .nitro-inventory-badge-slots {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+}
+
+/* The same tile the grid draws, so a worn badge looks like the one it was dragged from. */
+.nitro-inventory-window .nitro-inventory-badge-slot {
+    display: flex;
+    aspect-ratio: 1 / 1;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--inventory-radius-tile);
+    background-color: var(--inventory-tile);
+    background-image: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0) 40%, color-mix(in srgb, var(--ui-paper) 85%, transparent) 100%);
+    box-shadow: var(--inventory-glow-control), var(--inventory-lift);
+    transition: transform .15s ease, box-shadow .15s ease, opacity .15s ease;
+}
+
+.nitro-inventory-window .nitro-inventory-badge-slot.is-empty {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ui-paper) 90%, transparent);
+    outline: 1.5px dashed color-mix(in srgb, var(--ui-ink) 18%, transparent);
+    outline-offset: -6px;
+}
+
+.nitro-inventory-window .nitro-inventory-badge-slot-index {
+    color: var(--ui-text-muted);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.nitro-inventory-window .nitro-inventory-badge-slot.is-selected {
+    background-color: color-mix(in srgb, var(--ui-paper) 98%, transparent);
+    box-shadow: inset 0 0 0 3px var(--ui-accent-strong), inset 0 0 14px color-mix(in srgb, var(--ui-paper) 85%, transparent), 0 6px 18px color-mix(in srgb, var(--ui-accent-border) 40%, transparent);
+}
+
+.nitro-inventory-window .nitro-inventory-badge-slot.is-drag-over {
+    transform: scale(1.05);
+    box-shadow: inset 0 0 0 3px var(--ui-primary), var(--inventory-lift);
+}
+
+.nitro-inventory-window .nitro-inventory-badge-slot.is-dragging {
+    transform: scale(.95);
+    opacity: .3;
+}
+
+.nitro-inventory-window .nitro-inventory-badge-selected {
+    padding: 6px 12px 6px 8px;
+}
+
+/* Edit and delete: a square of the action button's height beside it. */
+.nitro-inventory-window .nitro-inventory-badge-action {
+    width: 48px;
+    min-width: 48px;
+    height: 42px;
+    min-height: 42px;
+    padding: 0;
+    justify-content: center;
+    border: 0 !important;
+    border-radius: 14px !important;
+    background: var(--inventory-pane-strong) !important;
+    box-shadow: inset 0 0 0 1.5px var(--inventory-ring), 0 4px 12px color-mix(in srgb, var(--ui-shadow) 6%, transparent);
+    color: var(--ui-text) !important;
+    font-size: 15px;
+}
+
+.nitro-inventory-window .nitro-inventory-badge-action:hover {
+    background: var(--ui-surface) !important;
+}
+
+.nitro-inventory-window .nitro-inventory-badge-action.is-danger {
+    background: linear-gradient(180deg, #ff5a4f 0%, var(--ui-danger) 100%) !important;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--ui-paper) 90%, transparent), 0 6px 16px rgba(217, 45, 32, .4);
+    color: var(--ui-text-inverse) !important;
+}
+
+.nitro-inventory-window .nitro-inventory-badge-action.is-danger:hover {
+    background: var(--ui-danger-hover) !important;
+}

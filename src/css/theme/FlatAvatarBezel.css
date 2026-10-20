@@ -1,0 +1,217 @@
+/**
+ * Flat UI - the own-avatar action menu as a bezel: one solid white band of equal ring
+ * segments over the head and the name pill floating above its apex, which names
+ * the hovered item while the pointer is on a segment. The geometry lives in AvatarBezelMenu.tsx
+ * (radii, angles, paths); this file only paints it with the theme tokens and
+ * neutralises the AIR bubble chrome of .nitro-context-menu on the wrapper.
+ * Scoped under .bezel-* so the other context menus keep their sheet.
+ */
+
+/* ---------- wrapper: ContextMenuView positions it, we only undress it ---------- */
+
+.nitro-context-menu.bezel-menu {
+    width: 280px;
+    min-width: 280px;
+    max-width: 280px;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 12px;
+    line-height: 1;
+    text-shadow: none;
+    /* The box is mostly air over the room: only the drawn parts take the pointer. */
+    pointer-events: none;
+}
+
+/* BEZEL_TOP (crown and its gap) + BEZEL_HEIGHT. */
+.bezel {
+    position: relative;
+    width: 280px;
+    height: 154px;
+}
+
+.bezel-svg {
+    position: absolute;
+    left: 0;
+    display: block;
+    overflow: visible;
+}
+
+/* ---------- band ---------- */
+
+/* The one drop shadow of the flat windows, on the whole band at once. */
+.bezel-band {
+    filter: drop-shadow(0 8px 24px rgba(16, 24, 40, .14));
+}
+
+/* Solid, like the dock spheres: the room must not show through the band. */
+.bezel-band__fill {
+    fill: var(--ui-surface);
+    stroke: none;
+}
+
+.bezel-band__rim {
+    fill: none;
+    stroke: var(--ui-border);
+    stroke-width: 1;
+    stroke-linejoin: round;
+    pointer-events: none;
+}
+
+/* ---------- tail: the chat bar bubbles' pointer, hung from the band's apex ---------- */
+
+.bezel-tail__fill {
+    fill: var(--ui-surface);
+    stroke: none;
+    pointer-events: none;
+}
+
+/* Only the two slanted sides are outlined; the base is covered by the fill. */
+.bezel-tail__rim {
+    fill: none;
+    stroke: var(--ui-border);
+    stroke-width: 1;
+    stroke-linejoin: round;
+    pointer-events: none;
+}
+
+/* ---------- segments ---------- */
+
+.bezel-seg {
+    color: var(--ui-text);
+    cursor: pointer;
+    outline: none;
+    pointer-events: auto;
+}
+
+.bezel-seg__fill {
+    fill: transparent;
+    stroke: none;
+    transition: fill .12s ease;
+}
+
+/* The active segment is painted like the active pill: the accent gradient
+   (stops below, fill set inline on the cell) under a white inset ring. The ring
+   is the cell's own outline stroked and clipped to the cell, so it hugs the edge:
+   only the inner half of the stroke shows. */
+.bezel-active-fill__top {
+    stop-color: var(--ui-accent-light);
+}
+
+.bezel-active-fill__bottom {
+    stop-color: var(--ui-accent);
+}
+
+.bezel-seg__edge {
+    fill: none;
+    stroke: var(--ui-text-inverse);
+    stroke-width: 4;
+    stroke-opacity: .85;
+    stroke-linejoin: round;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .12s ease;
+}
+
+.bezel-seg__icon,
+.bezel-seg__mark {
+    color: var(--ui-text-muted);
+    pointer-events: none;
+}
+
+.bezel-seg.is-active .bezel-seg__edge {
+    opacity: 1;
+}
+
+.bezel-seg.is-active {
+    color: var(--ui-accent-text);
+}
+
+.bezel-seg.is-active .bezel-seg__mark {
+    color: var(--ui-accent-text);
+}
+
+.bezel-seg.is-disabled,
+.bezel-seg.is-locked {
+    opacity: .4;
+}
+
+.bezel-seg.is-disabled {
+    cursor: default;
+    pointer-events: none;
+}
+
+/* Back: the one dark segment, always first on the left; it keeps its fill and
+   answers hover with the accent on the glyph. */
+.bezel-seg--back {
+    color: var(--ui-text-inverse);
+}
+
+.bezel-seg--back .bezel-seg__fill {
+    fill: var(--ui-text);
+}
+
+.bezel-seg--back.is-active {
+    color: var(--ui-accent);
+}
+
+/* ---------- crown: the friends dock's pill tab ---------- */
+
+/* Anchored above the apex and lifted by its whole height: it floats over the
+   band with a fixed gap, never on it. */
+.bezel-crown {
+    position: absolute;
+    z-index: 2;
+    left: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transform: translate(-50%, -100%);
+    transition: background-color .12s ease;
+    pointer-events: auto;
+}
+
+.bezel-crown--sub:hover {
+    background: var(--ui-pill-fill-hover);
+}
+
+.bezel-crown--name {
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+    font-weight: 700;
+}
+
+.bezel-crown--name:hover {
+    filter: brightness(1.04);
+}
+
+.bezel-crown__text {
+    overflow: hidden;
+    max-width: 140px;
+    text-overflow: ellipsis;
+}
+
+.bezel-crown__chevron {
+    flex: 0 0 auto;
+}

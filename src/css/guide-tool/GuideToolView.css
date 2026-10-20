@@ -1,0 +1,19 @@
+/* Guide tool ("Nuova richiesta di aiuto" and the requester-side states). The card
+   shares `.ui-flat` with the help window; the pieces come from theme/FlatForms.css. */
+
+.nitro-guide-tool .nitro-guide-tool__form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.nitro-guide-tool .nitro-guide-tool__textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.nitro-guide-tool .nitro-guide-tool__request {
+    color: var(--ui-text);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}

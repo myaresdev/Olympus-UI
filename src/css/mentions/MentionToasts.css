@@ -1,0 +1,32 @@
+/* Mention @-autocomplete dropdown (heads + alias). The mention toast itself is
+   drawn by css/theme/FlatMentions.css. */
+
+.mention-suggest-avatar {
+    position: relative;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    overflow: hidden;
+    border-radius: 4px;
+}
+
+.mention-suggest-avatar .avatar-image {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    background-size: auto !important;
+    background-position: -27px -34px !important;
+}
+
+.mention-suggest-alias {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    font-weight: 700;
+    color: #418db0;
+    background: rgba(30, 114, 149, 0.12);
+    border-radius: 4px;
+}

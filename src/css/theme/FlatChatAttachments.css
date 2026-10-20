@@ -1,0 +1,766 @@
+/**
+ * Flat UI - the "+" menu on the chat bar (voice message / GIF), the recorder
+ * that sits on the bar, the Klipy picker window and the two bubble payloads
+ * (GIF image, mini audio player). Loads after FlatChrome.css, which owns the
+ * chat bar discs and the speech-bubble popover shell (.swf-chat-bubble).
+ */
+
+/* ---------- "+" disc, same as the emoji disc ---------- */
+
+.swf-chat-input .swf-chat-attach-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-surface);
+    box-shadow: var(--ui-shadow-soft);
+    color: var(--ui-text);
+}
+
+.swf-chat-input .swf-chat-attach-trigger:hover {
+    background: var(--ui-surface-hover);
+}
+
+.swf-chat-input .swf-chat-attach-trigger[data-state='open'] {
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    color: var(--ui-accent-text);
+}
+
+.swf-chat-input .swf-chat-attach-trigger svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* ---------- popover: title + two rows ---------- */
+
+.swf-chat-attach-menu {
+    z-index: 1070;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 264px;
+    padding: 10px 8px 8px;
+    border: 0;
+    border-radius: var(--ui-radius-card);
+    background: var(--ui-glass);
+    -webkit-backdrop-filter: var(--ui-glass-blur);
+    backdrop-filter: var(--ui-glass-blur);
+    box-shadow: var(--ui-shadow-card);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+}
+
+.swf-chat-attach-menu-title {
+    padding: 0 8px 6px;
+    color: var(--ui-text-muted);
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: .6px;
+    text-transform: uppercase;
+}
+
+.swf-chat-attach-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 52px;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: var(--ui-radius-md);
+    background: transparent;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    text-align: left;
+    cursor: pointer;
+}
+
+.swf-chat-attach-item:hover:not(:disabled) {
+    background: var(--ui-surface-hover);
+}
+
+.swf-chat-attach-item:disabled {
+    opacity: .55;
+    cursor: default;
+}
+
+.swf-chat-attach-item-icon {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
+    color: var(--ui-text);
+}
+
+.swf-chat-attach-item-icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+.swf-chat-attach-item-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.swf-chat-attach-item-title {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.swf-chat-attach-item-subtitle {
+    color: var(--ui-text-muted);
+    font-size: 12px;
+    line-height: 1.2;
+}
+
+/* ---------- recorder on the bar ---------- */
+
+.swf-chat-voice {
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    z-index: 1070;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    height: 56px;
+    margin-bottom: 8px;
+    padding: 0 8px 0 10px;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-glass);
+    -webkit-backdrop-filter: var(--ui-glass-blur);
+    backdrop-filter: var(--ui-glass-blur);
+    box-shadow: var(--ui-shadow-card);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    image-rendering: auto;
+}
+
+.swf-chat-voice-cancel,
+.swf-chat-voice-record {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-pill);
+    cursor: pointer;
+}
+
+.swf-chat-voice-cancel {
+    width: 32px;
+    height: 32px;
+    background: var(--ui-surface);
+    box-shadow: var(--ui-shadow-soft);
+    color: var(--ui-text-muted);
+}
+
+.swf-chat-voice-cancel:hover {
+    background: var(--ui-surface-hover);
+    color: var(--ui-text);
+}
+
+.swf-chat-voice-cancel svg {
+    width: 16px;
+    height: 16px;
+}
+
+.swf-chat-voice-wave {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 3px;
+    height: 32px;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.swf-chat-voice-bar {
+    flex: 1 1 0;
+    min-width: 2px;
+    max-width: 5px;
+    border-radius: 2px;
+    background: var(--ui-accent-strong);
+    transition: height .08s linear;
+    color: var(--ui-accent-text);
+}
+
+.swf-chat-voice-time {
+    flex: 0 0 auto;
+    min-width: 44px;
+    color: var(--ui-text-muted);
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+
+.swf-chat-voice-time.is-live {
+    color: var(--ui-text);
+}
+
+.swf-chat-voice-notice {
+    flex: 0 1 auto;
+    overflow: hidden;
+    color: var(--ui-danger);
+    font-size: 12px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.swf-chat-voice-record {
+    width: 40px;
+    height: 40px;
+    border-color: transparent;
+    background: var(--ui-danger);
+    box-shadow: var(--ui-shadow-soft);
+    color: var(--ui-text-inverse);
+}
+
+.swf-chat-voice-record:hover:not(:disabled) {
+    background: var(--ui-danger-hover);
+}
+
+.swf-chat-voice-record:disabled {
+    opacity: .55;
+    cursor: default;
+}
+
+.swf-chat-voice-record.is-live {
+    animation: swf-chat-voice-pulse 1.4s ease-in-out infinite;
+}
+
+.swf-chat-voice-record svg {
+    width: 20px;
+    height: 20px;
+}
+
+@keyframes swf-chat-voice-pulse {
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 rgba(224, 62, 62, .45);
+    }
+    60% {
+        box-shadow: 0 0 0 8px rgba(224, 62, 62, 0);
+    }
+}
+
+/* ---------- GIF picker window (same shell as the settings window) ---------- */
+
+.nitro-card-shell.nitro-gif-picker {
+    --gif-picker-header-h: 76px;
+    --gif-picker-pad: 14px;
+    --gif-picker-gap: 8px;
+    width: 380px;
+    min-width: 380px;
+    height: 560px;
+    max-height: none;
+    overflow: hidden !important;
+    resize: none !important;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+}
+
+.nitro-gif-picker .nitro-card-header-shell {
+    min-height: var(--gif-picker-header-h) !important;
+    max-height: var(--gif-picker-header-h) !important;
+    padding: 0 60px 0 var(--gif-picker-pad);
+}
+
+.nitro-gif-picker .nitro-card-header-shell > div {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.nitro-gif-picker .nitro-card-header-shell .nitro-card-title:empty {
+    display: none;
+}
+
+.nitro-gif-picker .nitro-card-header-shell .nitro-card-close-button {
+    top: 16px !important;
+    transform: none !important;
+}
+
+.nitro-gif-picker__brand {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.nitro-gif-picker__brand-icon {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
+    color: var(--ui-text);
+}
+
+.nitro-gif-picker__brand-icon svg {
+    width: 24px;
+    height: 24px;
+}
+
+.nitro-gif-picker__brand-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+.nitro-gif-picker__brand-title {
+    overflow: hidden;
+    color: var(--ui-text);
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 24px;
+    letter-spacing: -.2px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nitro-gif-picker__brand-subtitle {
+    color: var(--ui-text-muted);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 13px;
+    white-space: nowrap;
+}
+
+.nitro-gif-picker__tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    padding: 0 var(--gif-picker-pad) var(--gif-picker-gap);
+}
+
+.nitro-gif-picker__tab {
+    display: inline-flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.nitro-gif-picker__tab:hover {
+    background: var(--ui-pill-fill-hover);
+    color: var(--ui-text);
+}
+
+.nitro-gif-picker__tab.is-active {
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+}
+
+.nitro-gif-picker__tab-count {
+    min-width: 18px;
+    padding: 0 5px;
+    border-radius: var(--ui-radius-pill);
+    background: color-mix(in srgb, var(--ui-ink) 12%, transparent);
+    font-size: 10.5px;
+    line-height: 18px;
+    text-align: center;
+}
+
+.nitro-gif-picker__search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 34px;
+    margin: 0 var(--gif-picker-pad) var(--gif-picker-gap);
+}
+
+.nitro-gif-picker__search-icon {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    width: 14px;
+    height: 14px;
+    transform: translateY(-50%);
+    color: var(--ui-text);
+    pointer-events: none;
+}
+
+.nitro-gif-picker__search-input {
+    width: 100%;
+    min-width: 0;
+    height: 34px;
+    padding: 0 32px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pane-strong);
+    box-shadow: var(--ui-pill-glow);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 12.5px;
+    outline: none;
+}
+
+.nitro-gif-picker__search-input::placeholder {
+    color: var(--ui-text-muted);
+}
+
+.nitro-gif-picker__search-input:focus {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-accent-border) 28%, transparent);
+}
+
+.nitro-gif-picker__search-clear {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: transparent;
+    color: var(--ui-text-muted);
+    transform: translateY(-50%);
+    cursor: pointer;
+}
+
+.nitro-gif-picker__search-clear:hover {
+    background: var(--ui-surface-hover);
+    color: var(--ui-text);
+}
+
+.nitro-gif-picker__search-clear svg {
+    width: 12px;
+    height: 12px;
+}
+
+.nitro-gif-picker .nitro-gif-picker__content {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-height: 0;
+    padding: 0 var(--gif-picker-pad) !important;
+    overflow: hidden !important;
+    background: transparent !important;
+}
+
+.nitro-gif-picker__list {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 2px 2px 8px;
+    overflow-y: auto;
+}
+
+.nitro-gif-picker__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.nitro-gif-picker__tile {
+    position: relative;
+    min-height: 90px;
+    overflow: hidden;
+    border-radius: var(--ui-radius-md);
+    background: var(--ui-pane);
+    box-shadow: var(--ui-pane-glow);
+}
+
+.nitro-gif-picker__tile-button {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.nitro-gif-picker__tile-button img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    image-rendering: auto;
+}
+
+.nitro-gif-picker__tile-button:hover img {
+    filter: brightness(1.06);
+}
+
+.nitro-gif-picker__star {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-surface);
+    box-shadow: var(--ui-shadow-soft);
+    color: var(--ui-text-muted);
+    opacity: 0;
+    cursor: pointer;
+    transition: opacity .1s linear;
+}
+
+.nitro-gif-picker__tile:hover .nitro-gif-picker__star,
+.nitro-gif-picker__star.is-active {
+    opacity: 1;
+}
+
+.nitro-gif-picker__star.is-active {
+    color: var(--ui-accent-strong);
+}
+
+.nitro-gif-picker__star svg {
+    width: 14px;
+    height: 14px;
+}
+
+.nitro-gif-picker__empty,
+.nitro-gif-picker__loading {
+    margin: 0;
+    padding: 18px 8px;
+    color: var(--ui-text-muted);
+    font-size: 12.5px;
+    text-align: center;
+}
+
+.nitro-gif-picker__footer {
+    display: flex;
+    justify-content: flex-end;
+    padding: 6px var(--gif-picker-pad) 10px;
+}
+
+.nitro-gif-picker__attribution {
+    color: var(--ui-text-muted);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .4px;
+    text-decoration: none;
+    text-transform: uppercase;
+}
+
+.nitro-gif-picker__attribution:hover {
+    color: var(--ui-text);
+}
+
+/* ---------- bubble payloads ---------- */
+
+.chat-bubble .swf-chat-attachment {
+    display: inline-block;
+    vertical-align: middle;
+}
+
+.chat-bubble .swf-chat-gif {
+    display: block;
+    width: 140px;
+    height: 105px;
+    margin-top: 3px;
+    overflow: hidden;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--ui-ink) 8%, transparent);
+}
+
+.chat-bubble .swf-chat-gif img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    image-rendering: auto;
+    cursor: default;
+}
+
+.chat-bubble .swf-chat-voice-player {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: 160px;
+    height: 24px;
+    vertical-align: middle;
+}
+
+.chat-bubble .swf-chat-voice-player-toggle {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-accent);
+    color: var(--ui-accent-text);
+    cursor: pointer;
+}
+
+.chat-bubble .swf-chat-voice-player-toggle svg {
+    width: 12px;
+    height: 12px;
+}
+
+.chat-bubble .swf-chat-voice-player-track {
+    position: relative;
+    display: block;
+    flex: 1 1 auto;
+    height: 6px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--ui-ink) 14%, transparent);
+    cursor: pointer;
+}
+
+.chat-bubble .swf-chat-voice-player-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: 3px;
+    background: var(--ui-accent-strong);
+    color: var(--ui-accent-text);
+}
+
+.chat-bubble .swf-chat-voice-player-time {
+    flex: 0 0 auto;
+    min-width: 34px;
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.chat-bubble .swf-chat-attachment-fallback {
+    font-style: italic;
+    opacity: .7;
+}
+
+/* ---------- "sun" menu: light / dark / custom rows ---------- */
+
+.swf-chat-theme-row {
+    padding: 0;
+    cursor: default;
+}
+
+.swf-chat-theme-row:hover {
+    background: var(--ui-surface-hover);
+}
+
+.swf-chat-theme-row.is-active {
+    box-shadow: inset 0 0 0 1.5px var(--ui-accent-border);
+    background: var(--ui-accent-soft);
+}
+
+.swf-chat-theme-row.is-active .swf-chat-attach-item-icon {
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+}
+
+.swf-chat-theme-choice {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    min-height: 52px;
+    padding: 6px 8px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+/* The colour well: a round swatch of the current colour over the native picker. */
+.swf-chat-theme-swatch {
+    position: relative;
+    flex: 0 0 auto;
+    width: 26px;
+    height: 26px;
+    margin-right: 10px;
+    border-radius: var(--ui-radius-pill);
+    box-shadow: inset 0 0 0 2px var(--ui-surface), 0 0 0 1.5px var(--ui-border-strong);
+    cursor: pointer;
+}
+
+.swf-chat-theme-swatch input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+/* ---------- theme trigger: the three glyphs stacked, the chosen one turns in ---------- */
+
+.swf-chat-input .swf-chat-theme-trigger {
+    position: relative;
+    overflow: hidden;
+}
+
+.swf-chat-theme-icon {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: rotate(-120deg) scale(.4);
+    transition: opacity .35s ease, transform .45s cubic-bezier(.34, 1.4, .64, 1);
+    pointer-events: none;
+}
+
+.swf-chat-theme-icon.is-active {
+    opacity: 1;
+    transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .swf-chat-theme-icon {
+        transition: none;
+    }
+}

@@ -1,0 +1,899 @@
+/**
+ * Flat UI - shared building blocks for the smaller windows (help, HC centre,
+ * translate, account, badge tools, group creator, trax, emulator stats).
+ * The same pane, pill, check row, field and note the settings and mentions
+ * windows draw, under one `ui-*` vocabulary so those windows do not each carry
+ * a private copy. Unlayered, so the rules win over Tailwind utilities left in
+ * the markup. Loads after FlatSkin.css.
+ */
+
+.ui-flat {
+    --ui-form-radius: 12px;
+    --ui-form-rim: inset 0 0 0 1px color-mix(in srgb, var(--ui-paper) 85%, transparent), inset 0 1.5px 0 var(--ui-paper), inset 0 -1px 0 color-mix(in srgb, var(--ui-ink) 7%, transparent);
+    --ui-form-lift: 0 6px 14px color-mix(in srgb, var(--ui-shadow) 12%, transparent);
+    --ui-form-focus: 0 0 0 2px color-mix(in srgb, var(--ui-accent) 60%, transparent);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+}
+
+.ui-flat .nitro-card-content-shell {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 4px 14px 14px;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 13px;
+}
+
+/* ---------- pane ---------- */
+
+.ui-pane {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding: 10px;
+    border-radius: var(--ui-radius-card);
+    background: var(--ui-pane);
+    box-shadow: var(--ui-pane-glow);
+}
+
+.ui-flat .ui-pane__title,
+.ui-pane__title {
+    margin: 0;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.ui-flat .ui-note,
+.ui-note {
+    margin: 0;
+    overflow-wrap: anywhere;
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 12px;
+    line-height: 1.35;
+}
+
+.ui-flat .ui-eyebrow,
+.ui-eyebrow {
+    margin: 0;
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .6px;
+    text-transform: uppercase;
+}
+
+/* ---------- white rows: check, field, tile ---------- */
+
+.ui-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 38px;
+    margin: 0;
+    padding: 6px 12px;
+    border-radius: var(--ui-form-radius);
+    background: var(--ui-surface);
+    box-shadow: var(--ui-form-rim), var(--ui-form-lift);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.ui-row--click {
+    cursor: pointer;
+}
+
+.ui-row--click:hover {
+    background: var(--ui-pill-fill-hover);
+}
+
+.ui-row--muted {
+    color: var(--ui-text-muted);
+    font-weight: 500;
+}
+
+.ui-flat .ui-row.is-active,
+.ui-row.is-active {
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+}
+
+.ui-flat .ui-row > span,
+.ui-flat .ui-row > p,
+.ui-flat .ui-row > label {
+    color: inherit;
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+}
+
+.ui-row > .ui-row__grow {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.ui-flat :where(input[type="checkbox"], input[type="radio"]) {
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    min-width: 16px;
+    min-height: 16px;
+    margin: 0;
+    appearance: auto;
+    accent-color: var(--ui-accent);
+    cursor: pointer;
+}
+
+.ui-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+    margin: 0;
+}
+
+.ui-flat .ui-field__label,
+.ui-field__label {
+    margin: 0;
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: .01em;
+}
+
+.ui-flat :where(select.ui-select, input.ui-input, textarea.ui-input) {
+    width: 100%;
+    min-width: 0;
+    min-height: 36px;
+    padding: 0 12px !important;
+    border: 0 !important;
+    border-radius: var(--ui-form-radius) !important;
+    background-color: transparent !important;
+    background-image: var(--ui-field-fill) !important;
+    box-shadow: var(--ui-form-rim), var(--ui-form-lift) !important;
+    color: var(--ui-text) !important;
+    font-family: var(--ui-font) !important;
+    font-size: 13px !important;
+    font-weight: 600;
+    outline: none !important;
+}
+
+.ui-flat textarea.ui-input {
+    padding: 8px 12px !important;
+    resize: none;
+}
+
+.ui-flat select.ui-select {
+    padding-right: 32px !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23667085' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"), var(--ui-field-fill) !important;
+    background-position: right 12px center, 0 0 !important;
+    background-repeat: no-repeat !important;
+    background-size: 12px 8px, 100% 100% !important;
+    appearance: none;
+    cursor: pointer;
+}
+
+.ui-flat :where(select.ui-select, input.ui-input, textarea.ui-input):focus {
+    box-shadow: var(--ui-form-rim), var(--ui-form-lift), var(--ui-form-focus) !important;
+}
+
+.ui-flat :where(select.ui-select, input.ui-input, textarea.ui-input):disabled {
+    opacity: .55;
+    cursor: default;
+}
+
+.ui-flat input.ui-input::placeholder {
+    color: var(--ui-text-muted);
+}
+
+/* Windows whose form markup is shared with older screens (group tabs, badge
+   editor): every text field gets the ui-input skin without a class. */
+.ui-flat--forms :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not(.ui-input), select:not(.ui-select), textarea:not(.ui-input)) {
+    width: 100%;
+    min-width: 0;
+    min-height: 36px;
+    padding: 0 12px !important;
+    border: 0 !important;
+    border-radius: var(--ui-form-radius) !important;
+    background-color: transparent !important;
+    background-image: var(--ui-field-fill) !important;
+    box-shadow: var(--ui-form-rim), var(--ui-form-lift) !important;
+    color: var(--ui-text) !important;
+    font-family: var(--ui-font) !important;
+    font-size: 13px !important;
+    font-weight: 600;
+    outline: none !important;
+}
+
+.ui-flat--forms textarea:not(.ui-input) {
+    min-height: 72px;
+    padding: 8px 12px !important;
+    line-height: 1.35;
+    resize: none;
+}
+
+.ui-flat--forms :where(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea):focus {
+    box-shadow: var(--ui-form-rim), var(--ui-form-lift), var(--ui-form-focus) !important;
+}
+
+/* ---------- pills ---------- */
+
+.ui-flat .ui-pill,
+.ui-pill {
+    display: inline-flex;
+    min-width: 0;
+    height: 34px;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    transition: background-color .12s ease, box-shadow .12s ease, color .12s ease;
+}
+
+.ui-pill:hover {
+    background: var(--ui-pill-fill-hover);
+}
+
+.ui-pill:active {
+    transform: translateY(1px);
+}
+
+.ui-flat .ui-pill--accent,
+.ui-pill--accent,
+.ui-pill.is-active {
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+}
+
+.ui-flat .ui-pill--danger,
+.ui-pill--danger {
+    background: var(--ui-danger);
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .55), 0 6px 18px color-mix(in srgb, var(--ui-danger) 40%, transparent);
+    color: var(--ui-text-inverse);
+}
+
+.ui-pill--danger:hover {
+    background: var(--ui-danger-hover);
+}
+
+.ui-pill--sm {
+    height: 28px;
+    padding: 0 11px;
+    font-size: 11.5px;
+}
+
+.ui-pill--wide {
+    width: 100%;
+}
+
+.ui-pill:disabled,
+.ui-pill.is-disabled {
+    opacity: .5;
+    cursor: default;
+    pointer-events: none;
+}
+
+.ui-pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.ui-pill-row--grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+}
+
+.ui-pill-row--grid-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* ---------- inline alerts ---------- */
+
+.ui-flat .ui-alert,
+.ui-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: var(--ui-form-radius);
+    background: var(--ui-surface);
+    box-shadow: var(--ui-form-rim), var(--ui-form-lift);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 12px;
+    line-height: 1.35;
+}
+
+.ui-flat .ui-alert--error,
+.ui-alert--error {
+    border-left: 4px solid var(--ui-danger);
+    color: var(--ui-danger);
+}
+
+.ui-flat .ui-alert--info,
+.ui-alert--info {
+    border-left: 4px solid var(--ui-primary);
+}
+
+.ui-flat .ui-alert--warning,
+.ui-alert--warning {
+    border-left: 4px solid var(--ui-accent-strong);
+}
+
+.ui-flat .ui-alert--success,
+.ui-alert--success {
+    border-left: 4px solid var(--ui-success);
+    color: var(--ui-success-hover);
+}
+
+.ui-alert > svg {
+    flex: 0 0 auto;
+    margin-top: 2px;
+}
+
+/* ---------- clickable rows: icon + title/desc + chevron ---------- */
+
+.ui-flat button.ui-row {
+    width: 100%;
+    border: 0;
+    text-align: left;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.ui-row__icon {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
+    color: var(--ui-text);
+    font-size: 13px;
+}
+
+.ui-row__icon--accent {
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+}
+
+.ui-row--muted .ui-row__icon {
+    box-shadow: none;
+    background: var(--ui-surface-muted);
+    color: var(--ui-text-muted);
+}
+
+.ui-row__copy {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+.ui-flat .ui-row .ui-row__title {
+    color: inherit;
+    font-family: var(--ui-font);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.ui-flat .ui-row .ui-row__desc {
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 1.25;
+}
+
+.ui-row__chevron {
+    flex: 0 0 auto;
+    color: var(--ui-text-muted);
+    font-size: 11px;
+}
+
+.ui-row--click:hover .ui-row__chevron {
+    color: var(--ui-text);
+}
+
+/* ---------- sub-section head: back pill + icon + title ---------- */
+
+.ui-section-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 28px;
+}
+
+.ui-flat .ui-back,
+.ui-back {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
+    color: var(--ui-text);
+    cursor: pointer;
+}
+
+.ui-back:hover {
+    background: var(--ui-pill-fill-hover);
+}
+
+.ui-back:disabled {
+    opacity: .5;
+    cursor: default;
+}
+
+.ui-section-head__icon {
+    display: inline-flex;
+    color: var(--ui-accent-border);
+    font-size: 14px;
+}
+
+.ui-flat .ui-section-head__title,
+.ui-section-head__title {
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+/* ---------- input with leading icon and trailing action ---------- */
+
+.ui-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
+
+.ui-flat .ui-input-wrap input.ui-input {
+    padding-left: 32px !important;
+    padding-right: 34px !important;
+}
+
+.ui-input-wrap__icon {
+    position: absolute;
+    left: 12px;
+    color: var(--ui-text-muted);
+    pointer-events: none;
+}
+
+.ui-input-wrap__icon--ok {
+    left: auto;
+    right: 12px;
+    color: var(--ui-success);
+}
+
+.ui-flat .ui-input-wrap__action,
+.ui-input-wrap__action {
+    position: absolute;
+    right: 8px;
+    display: inline-flex;
+    width: 22px;
+    height: 22px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ui-text-muted);
+    cursor: pointer;
+}
+
+.ui-input-wrap__action:hover {
+    background: var(--ui-surface-muted);
+    color: var(--ui-text);
+}
+
+.ui-flat input.ui-input.is-invalid {
+    box-shadow: var(--ui-form-rim), var(--ui-form-lift), 0 0 0 2px color-mix(in srgb, var(--ui-danger) 55%, transparent) !important;
+}
+
+.ui-flat .ui-field__hint,
+.ui-field__hint {
+    margin: 0;
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 10.5px;
+    line-height: 1.3;
+}
+
+/* ---------- password strength ---------- */
+
+.ui-strength {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ui-strength__track {
+    flex: 1 1 auto;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--ui-surface-muted);
+    overflow: hidden;
+}
+
+.ui-strength__fill {
+    height: 100%;
+    border-radius: 3px;
+    background: var(--ui-danger);
+    transition: width .15s ease, background-color .15s ease;
+}
+
+.ui-strength__fill[data-tone="fair"] {
+    background: var(--ui-accent-strong);
+}
+
+.ui-strength__fill[data-tone="good"] {
+    background: var(--ui-primary);
+}
+
+.ui-strength__fill[data-tone="strong"] {
+    background: var(--ui-success);
+}
+
+.ui-flat .ui-strength__label,
+.ui-strength__label {
+    flex: 0 0 auto;
+    min-width: 48px;
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 10.5px;
+    font-weight: 700;
+    text-align: right;
+}
+
+/* ---------- text link with a leading arrow ---------- */
+
+.ui-flat .ui-link,
+.ui-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: fit-content;
+    padding: 2px 0;
+    border: 0;
+    background: transparent;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: left;
+    cursor: pointer;
+}
+
+.ui-link > svg {
+    flex: 0 0 auto;
+    color: var(--ui-accent-border);
+    font-size: 11px;
+}
+
+.ui-link:hover {
+    text-decoration: underline;
+}
+
+/* ---------- action bar ---------- */
+
+.ui-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding-top: 2px;
+}
+
+/* ---------- avatar head inside the brand icon ---------- */
+
+.ui-brand__icon--avatar {
+    position: relative;
+    border-radius: 50%;
+}
+
+.ui-brand__icon--avatar .avatar-image {
+    position: relative;
+    inset: auto;
+}
+
+/* ---------- brand header (icon + title + subtitle), as in the settings ---------- */
+
+.ui-brand {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.ui-brand__icon {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: var(--ui-form-radius);
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
+    color: var(--ui-text);
+    overflow: hidden;
+}
+
+.ui-brand__copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+.ui-flat .ui-brand__title,
+.ui-brand__title {
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 22px;
+    letter-spacing: -.2px;
+    white-space: nowrap;
+}
+
+.ui-flat .ui-brand__subtitle,
+.ui-brand__subtitle {
+    overflow: hidden;
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* A tall header hosting the brand block. */
+.ui-flat.ui-flat--brand .nitro-card-header-shell,
+.ui-flat.ui-flat--brand .nitro-card-header {
+    min-height: 76px !important;
+    max-height: 76px !important;
+    padding: 0 60px 0 14px;
+}
+
+.ui-flat.ui-flat--brand .nitro-card-header-shell > div,
+.ui-flat.ui-flat--brand .nitro-card-header > div {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.ui-flat.ui-flat--brand .nitro-card-header-shell .nitro-card-title:empty,
+.ui-flat.ui-flat--brand .nitro-card-header .nitro-card-header-text:empty {
+    display: none;
+}
+
+.ui-flat.ui-flat--brand .nitro-card-header-shell .nitro-card-close-button,
+.ui-flat.ui-flat--brand .nitro-card-header .nitro-card-close-button {
+    top: 16px !important;
+    transform: none !important;
+}
+
+/* ---------- tiles (selectable cards), tags, swatches, preview strip ---------- */
+
+.ui-tile-grid {
+    display: grid;
+    gap: 8px;
+}
+
+.ui-tile-grid--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.ui-tile-grid--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.ui-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    padding: 10px;
+    border-radius: var(--ui-form-radius);
+    background: var(--ui-surface);
+    box-shadow: var(--ui-form-rim), var(--ui-form-lift);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 12px;
+}
+
+.ui-tile--center {
+    align-items: center;
+    text-align: center;
+}
+
+.ui-tile.is-active {
+    box-shadow: var(--ui-form-rim), var(--ui-form-lift), 0 0 0 2px var(--ui-accent);
+}
+
+.ui-flat .ui-tile__name,
+.ui-tile__name {
+    max-width: 100%;
+    overflow: hidden;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ui-flat .ui-tile__meta,
+.ui-tile__meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.ui-tile__art {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+}
+
+.ui-tile__art > img {
+    width: auto;
+    height: auto;
+    max-height: 28px;
+    object-fit: contain;
+}
+
+.ui-tile > .ui-pill {
+    margin-top: auto;
+}
+
+.ui-flat .ui-tag,
+.ui-tag {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    padding: 2px 7px;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-accent);
+    color: var(--ui-accent-text);
+    font-family: var(--ui-font);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .4px;
+    line-height: 1.3;
+    text-transform: uppercase;
+}
+
+.ui-preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 54px;
+    padding: 8px 12px;
+    border-radius: var(--ui-form-radius);
+    background: var(--ui-surface-muted);
+    box-shadow: var(--ui-form-rim);
+}
+
+.ui-swatch-row {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.ui-swatch {
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12);
+    cursor: pointer;
+}
+
+.ui-swatch.is-active {
+    box-shadow: inset 0 0 0 2px var(--ui-surface), 0 0 0 2px var(--ui-accent);
+}
+
+.ui-flat .ui-inline,
+.ui-inline {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.ui-inline--between {
+    justify-content: space-between;
+}
+
+.ui-inline--wrap {
+    flex-wrap: wrap;
+}
+
+.ui-inline > .ui-inline__grow {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+/* ---------- count badge ---------- */
+
+/* Unseen counter on the toolbar bubbles: a danger pill with a paper ring so it reads on
+   both the dark hub and the white icon bubbles. The grids keep the classic square badge. */
+.layout-item-count--flat {
+    position: absolute;
+    z-index: 10;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: var(--ui-radius-pill);
+    background: linear-gradient(180deg, #ff6b6b 0%, var(--ui-danger) 100%);
+    box-shadow: 0 0 0 2px var(--ui-paper), 0 4px 10px rgba(217, 45, 32, .35);
+    color: var(--ui-text-inverse);
+    font-family: var(--ui-font);
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 18px;
+    white-space: nowrap;
+    pointer-events: none;
+}

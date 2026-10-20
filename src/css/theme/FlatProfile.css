@@ -1,0 +1,1173 @@
+/**
+ * Flat UI - the extended profile as the mockup draws it: a wide glass window
+ * whose hero puts the avatar on the lit stage of the infostand and, beside it,
+ * the name with its presence dot, the motto, the status chip, the yellow
+ * featured-badge card, three fact chips and the two edit chips; below, four
+ * pill tabs (badges, friends, groups, rooms) over one glass pane that holds
+ * the 4-wide badge grid, the friends list or the groups browser.
+ * Scoped under .nitro-extended-profile-window; loads after
+ * UserProfileView.css, whose AIR beige it overrides.
+ */
+
+.nitro-extended-profile-window {
+    --profile-stage-w: 236px;
+    --profile-gap: 14px;
+    --profile-pad-x: 16px;
+    --profile-tab-h: 48px;
+    --profile-header-h: 60px;
+    --profile-chip-radius: 14px;
+    --profile-rim: inset 0 0 0 1px color-mix(in srgb, var(--ui-paper) 85%, transparent), inset 0 1.5px 0 var(--ui-paper), inset 0 -1px 0 color-mix(in srgb, var(--ui-ink) 7%, transparent);
+    --profile-lift: 0 6px 14px color-mix(in srgb, var(--ui-shadow) 12%, transparent);
+    --profile-stage-fill: var(--ui-stage-fill);
+    --profile-chip-fill: var(--ui-field-fill);
+    --profile-soft-fill: var(--ui-soft-fill);
+    --profile-accent-glow: inset 0 0 0 1.5px color-mix(in srgb, var(--ui-paper) 90%, transparent), 0 0 18px 4px color-mix(in srgb, var(--ui-accent) 45%, transparent);
+    --profile-tile-fill: linear-gradient(180deg, color-mix(in srgb, var(--ui-paper) 96%, transparent) 0%, var(--ui-pane-strong) 100%);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+}
+
+/* ---------- header ---------- */
+
+/* The 22px title of the inventory, catalog and navigator, on a shorter header:
+   the hero pane sits close under it instead of floating 50px below. */
+.nitro-extended-profile-window .nitro-card-header-shell {
+    min-height: var(--profile-header-h) !important;
+    max-height: var(--profile-header-h) !important;
+    padding: 0 60px 0 var(--profile-pad-x);
+}
+
+.nitro-extended-profile-window .nitro-card-header-shell > div {
+    justify-content: flex-start;
+    gap: 12px;
+}
+
+.nitro-extended-profile-window .nitro-card-header-shell .nitro-card-title {
+    flex: 0 0 auto;
+    width: auto;
+    min-height: 0 !important;
+    font-size: 22px !important;
+    font-weight: 800;
+    line-height: 24px !important;
+    letter-spacing: -.2px;
+    white-space: nowrap;
+}
+
+.nitro-extended-profile-window .nitro-card-header-shell .nitro-card-close-button {
+    top: 8px !important;
+    transform: none !important;
+}
+
+.nitro-extended-profile-window__title-icon {
+    order: -1;
+    flex: 0 0 auto;
+    font-size: 22px;
+    color: var(--ui-text);
+    filter: drop-shadow(0 4px 8px color-mix(in srgb, var(--ui-shadow) 18%, transparent));
+}
+
+/* ---------- content ---------- */
+
+/* The AIR beige goes; a card background picked in the editor keeps its image. */
+.nitro-extended-profile-window .nitro-extended-profile-window__content:not(.profile-card-background) {
+    background: transparent;
+}
+
+/* The card is drawn at its monitor size and useWindowFitZoom scales it to the
+   viewport, like the inventory and the catalog; the content shares the column
+   instead of overflowing it at h-full. */
+.nitro-extended-profile-window .nitro-extended-profile-window__content {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 0;
+    height: auto;
+    min-height: 0;
+    font-size: 13px;
+}
+
+/* ---------- hero ---------- */
+
+/* The hero is a glass pane like the one under the tabs: the stage, the name
+   and the chips sit together on it instead of floating on the window. */
+.nitro-extended-profile__hero {
+    display: grid;
+    grid-template-columns: var(--profile-stage-w) minmax(0, 1fr);
+    gap: var(--profile-gap);
+    flex: 0 0 auto;
+    margin: 4px var(--profile-pad-x) 0;
+    padding: var(--profile-gap);
+    border-radius: var(--ui-radius-card);
+    background: var(--ui-pane);
+    box-shadow: var(--ui-pane-glow);
+}
+
+/* BackgroundsView.css pins .profile-background to the 68x135 AIR box; the
+   stage fills its grid column instead. */
+.nitro-extended-profile__stage.profile-background {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: auto;
+    height: auto;
+    min-height: 212px;
+    padding-bottom: 22px;
+    overflow: hidden;
+    border-radius: var(--ui-radius-card);
+    background: var(--ui-pane);
+    background-image: var(--profile-stage-fill);
+    box-shadow: var(--profile-rim), inset 0 -22px 34px rgba(120, 140, 190, .16);
+}
+
+/* The spotlight: a cone of white falling from the top edge onto the podium. */
+.nitro-extended-profile__stage::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--ui-paper) 95%, transparent) 0%, color-mix(in srgb, var(--ui-paper) 35%, transparent) 55%, color-mix(in srgb, var(--ui-paper) 5%, transparent) 100%);
+    clip-path: polygon(40% 0, 60% 0, 96% 100%, 4% 100%);
+    pointer-events: none;
+}
+
+/* Stars scattered around the cone, as the mockup draws them. */
+.nitro-extended-profile__stage::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background:
+        radial-gradient(circle at 16% 18%, var(--ui-paper) 0 1.5px, transparent 2.5px),
+        radial-gradient(circle at 84% 14%, var(--ui-paper) 0 1.5px, transparent 2.5px),
+        radial-gradient(circle at 10% 52%, color-mix(in srgb, var(--ui-paper) 95%, transparent) 0 1px, transparent 2px),
+        radial-gradient(circle at 90% 46%, color-mix(in srgb, var(--ui-paper) 95%, transparent) 0 1px, transparent 2px),
+        radial-gradient(circle at 24% 78%, color-mix(in srgb, var(--ui-paper) 90%, transparent) 0 1px, transparent 2px),
+        radial-gradient(circle at 78% 74%, color-mix(in srgb, var(--ui-paper) 90%, transparent) 0 1px, transparent 2px);
+    pointer-events: none;
+}
+
+.nitro-extended-profile__stage.profile-background,
+.nitro-extended-profile__stage .profile-stand,
+.nitro-extended-profile__stage .profile-overlay {
+    background-position: center bottom;
+    background-size: cover;
+}
+
+.nitro-extended-profile__stage .profile-stand,
+.nitro-extended-profile__stage .profile-overlay {
+    width: 100%;
+    height: 100%;
+}
+
+/* Id 0 is the database default - the grey AIR box - not a choice: the lit
+   stage is the default here. Anything the user picked fills the stage. */
+.nitro-extended-profile__stage.background-default,
+.nitro-extended-profile__stage.background-0,
+.nitro-extended-profile__stage .profile-stand.stand-default,
+.nitro-extended-profile__stage .profile-stand.stand-0,
+.nitro-extended-profile__stage .profile-overlay.overlay-default,
+.nitro-extended-profile__stage .profile-overlay.overlay-0 {
+    background: none;
+}
+
+.nitro-extended-profile__stage-stand,
+.nitro-extended-profile__stage-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+}
+
+.nitro-extended-profile__stage-overlay {
+    z-index: 3;
+    pointer-events: none;
+}
+
+.nitro-extended-profile__avatar-image {
+    position: relative;
+    z-index: 2;
+    margin-bottom: 4px;
+}
+
+/* The podium: an elliptical top face over a slab of the same shape, its rim
+   catching the spotlight. */
+.nitro-extended-profile__podium {
+    position: absolute;
+    left: 50%;
+    bottom: 22px;
+    z-index: 1;
+    width: 120px;
+    height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, var(--ui-paper) 0%, var(--ui-paper-2) 100%);
+    box-shadow: 0 0 0 2px var(--ui-paper), 0 0 0 3px rgba(255, 224, 130, .9), 0 10px 0 0 var(--ui-paper-3), 0 10px 0 2px color-mix(in srgb, var(--ui-paper) 85%, transparent), 0 10px 0 3px rgba(255, 224, 130, .7), 0 18px 20px color-mix(in srgb, var(--ui-shadow) 22%, transparent);
+    transform: translateX(-50%);
+}
+
+/* ---------- facts ---------- */
+
+.nitro-extended-profile__facts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 236px;
+    grid-template-areas:
+        "head featured"
+        "stats stats"
+        "actions actions";
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    gap: 10px var(--profile-gap);
+    min-width: 0;
+}
+
+.nitro-extended-profile__head {
+    grid-area: head;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    min-width: 0;
+}
+
+.nitro-extended-profile__headline {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.nitro-extended-profile__username {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ui-text);
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -.01em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nitro-extended-profile__presence {
+    flex: 0 0 auto;
+    width: 12px;
+    height: 12px;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-border-strong);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--ui-paper) 90%, transparent);
+}
+
+.nitro-extended-profile__presence.is-online {
+    background: var(--ui-success);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--ui-paper) 90%, transparent), 0 0 10px rgba(18, 183, 106, .55);
+}
+
+/* The owner hiding the online status sees a dimmed dot on the own profile. */
+.nitro-extended-profile__presence.is-hidden {
+    opacity: .55;
+    cursor: help;
+}
+
+.nitro-extended-profile__motto {
+    margin: 0;
+    max-width: 100%;
+    overflow: hidden;
+    color: var(--ui-text-muted);
+    font-size: 14px;
+    font-style: italic;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ---------- chips ---------- */
+
+.nitro-extended-profile__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    height: 36px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: var(--profile-chip-radius);
+    background: var(--profile-chip-fill);
+    box-shadow: var(--profile-rim), var(--profile-lift);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+    text-align: left;
+    cursor: default;
+}
+
+.nitro-extended-profile__chip:is(button) {
+    cursor: pointer;
+}
+
+.nitro-extended-profile__chip:is(button):hover {
+    background: var(--ui-surface);
+}
+
+.nitro-extended-profile__chip-icon {
+    flex: 0 0 auto;
+    font-size: 17px;
+    color: var(--ui-text);
+}
+
+.nitro-extended-profile__chip-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.nitro-extended-profile__chip-label {
+    overflow: hidden;
+    color: var(--ui-text-muted);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nitro-extended-profile__chip-value {
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.1;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nitro-extended-profile__chip--status {
+    margin-top: 4px;
+}
+
+.nitro-extended-profile__chip--action {
+    margin-top: 4px;
+    background: var(--ui-primary);
+    background-image: linear-gradient(180deg, #5b8ff2 0%, var(--ui-primary) 100%);
+    color: var(--ui-text-inverse);
+}
+
+.nitro-extended-profile__chip--action:hover {
+    background: var(--ui-primary-hover);
+}
+
+.nitro-extended-profile__chip--action .nitro-extended-profile__chip-icon {
+    color: var(--ui-text-inverse);
+}
+
+.nitro-extended-profile__chip--block {
+    margin-top: 4px;
+    color: var(--ui-danger, #d64545);
+    border-color: color-mix(in srgb, var(--ui-danger, #d64545) 45%, transparent);
+}
+
+.nitro-extended-profile__chip--block .nitro-extended-profile__chip-icon {
+    color: var(--ui-danger, #d64545);
+}
+
+.nitro-extended-profile__chip--block.is-active {
+    background: var(--ui-danger, #d64545);
+    color: var(--ui-text-inverse);
+}
+
+.nitro-extended-profile__chip--block.is-active .nitro-extended-profile__chip-icon {
+    color: var(--ui-text-inverse);
+}
+
+/* Level has no click: it is a fact, the score stays in its tooltip. */
+.nitro-extended-profile__chip--level {
+    cursor: default;
+}
+
+.nitro-extended-profile__chip-icon--level {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
+.nitro-extended-profile__stats {
+    grid-area: stats;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.nitro-extended-profile__chip--fact {
+    height: 52px;
+    padding: 0 12px;
+}
+
+.nitro-extended-profile__actions {
+    grid-area: actions;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.nitro-extended-profile__chip--link .nitro-extended-profile__chip-value {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+/* ---------- featured badge ---------- */
+
+.nitro-extended-profile__featured {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 12px 14px;
+    border: 0;
+    border-radius: var(--ui-radius-card);
+    background: var(--ui-accent-soft);
+    background-image: var(--profile-soft-fill);
+    box-shadow: var(--profile-accent-glow), var(--profile-lift);
+    color: var(--ui-accent-soft-text);
+    font-family: var(--ui-font);
+    text-align: left;
+}
+
+.nitro-extended-profile__featured:is(button) {
+    cursor: pointer;
+}
+
+.nitro-extended-profile__featured:is(button):hover {
+    background-image: linear-gradient(180deg, var(--ui-accent-soft-light) 0%, color-mix(in srgb, var(--ui-accent) 32%, var(--ui-surface)) 100%);
+}
+
+.nitro-extended-profile__featured--hero {
+    position: relative;
+    grid-area: featured;
+    align-self: start;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 120px;
+    text-align: center;
+}
+
+.nitro-extended-profile__featured-art {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-surface);
+    box-shadow: inset 0 0 0 2px var(--ui-paper), 0 0 0 1.5px color-mix(in srgb, var(--ui-accent-border) 45%, transparent), 0 4px 10px color-mix(in srgb, var(--ui-shadow) 12%, transparent);
+}
+
+.nitro-extended-profile__featured-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.nitro-extended-profile__featured--hero .nitro-extended-profile__featured-copy {
+    align-items: center;
+}
+
+.nitro-extended-profile__featured-label {
+    overflow: hidden;
+    color: var(--ui-accent-soft-text-muted);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nitro-extended-profile__featured-name {
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.15;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nitro-extended-profile__featured-chevron {
+    flex: 0 0 auto;
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--ui-accent-soft-text-muted);
+}
+
+.nitro-extended-profile__featured--hero .nitro-extended-profile__featured-chevron {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    margin: 0;
+}
+
+/* ---------- tabs ---------- */
+
+.nitro-extended-profile__tabs {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 10px;
+    padding: 12px var(--profile-pad-x) 0;
+}
+
+.nitro-extended-profile__tab {
+    display: inline-flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-width: 0;
+    height: var(--profile-tab-h);
+    padding: 0 16px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.nitro-extended-profile__tab:hover {
+    background: var(--ui-pill-fill-hover);
+}
+
+.nitro-extended-profile__tab.is-active {
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+    font-weight: 700;
+}
+
+.nitro-extended-profile__tab > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nitro-extended-profile__tab-icon {
+    flex: 0 0 auto;
+    font-size: 17px;
+    line-height: 1;
+}
+
+.nitro-extended-profile__tab-icon--rooms {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
+/* ---------- body ---------- */
+
+.nitro-extended-profile-window .nitro-extended-profile-window__body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    padding: 12px var(--profile-pad-x) var(--profile-pad-x);
+    background: transparent;
+}
+
+.nitro-extended-profile-window .nitro-extended-profile-window__panel {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 12px !important;
+    overflow: auto;
+    border: 0;
+    border-radius: var(--ui-radius-card);
+    background: var(--ui-pane);
+    box-shadow: var(--ui-pane-glow);
+}
+
+.nitro-extended-profile__loading {
+    margin: 0;
+    color: var(--ui-text-muted);
+    font-size: 13px;
+    text-align: center;
+}
+
+.nitro-extended-profile__hidden {
+    margin: 24px auto;
+    max-width: 420px;
+    padding: 14px 18px;
+    border: 1px dashed var(--ui-border-strong);
+    border-radius: var(--ui-radius-lg, 10px);
+    color: var(--ui-text-muted);
+    font-size: 13px;
+    text-align: center;
+}
+
+.nitro-extended-profile__tab-rank {
+    margin-left: 3px;
+    color: var(--ui-text-muted);
+    font-size: 11px;
+}
+
+/* The window dims while the user is blocked; the box keeps the drama text and Frank's stop sign. */
+.nitro-extended-profile__blocked-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    background: rgba(137, 137, 133, .8);
+}
+
+.nitro-extended-profile__blocked-text {
+    box-sizing: border-box;
+    width: 250px;
+    min-height: 100px;
+    padding: 14px 19px 14px 13px;
+    border-radius: 6px;
+    background: #e9e9e1;
+    color: #000;
+    font-size: 11px;
+    line-height: 14px;
+}
+
+.nitro-extended-profile__blocked-text a {
+    color: #000;
+    cursor: pointer;
+}
+
+.nitro-extended-profile__blocked-frank {
+    width: 148px;
+    height: 192px;
+    image-rendering: pixelated;
+}
+
+/* ---------- badges pane ---------- */
+
+.nitro-extended-profile-badges {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    height: 100%;
+}
+
+/* A user wears five badges at most, so the 4x2 grid always holds them all:
+   its rows share the pane's height and nothing has to scroll. */
+.nitro-extended-profile-badges__grid {
+    display: grid;
+    flex: 1 1 auto;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: minmax(0, 1fr);
+    gap: 12px;
+    min-height: 0;
+}
+
+.nitro-extended-profile-badges__tile {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 72px;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--ui-radius-card);
+    background: var(--ui-pane-strong);
+    background-image: var(--profile-tile-fill);
+    box-shadow: var(--profile-rim), var(--profile-lift);
+}
+
+/* The badge sits at its native 40px and is scaled up by an even factor, so
+   the pixel art stays crisp inside the wide tile. */
+.nitro-extended-profile-badges__tile .badge-image {
+    transform: scale(2);
+    transform-origin: 50% 50%;
+    image-rendering: pixelated;
+}
+
+.nitro-extended-profile-badges__tile--empty {
+    background: var(--ui-surface-muted);
+    background-image: none;
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ui-paper) 70%, transparent);
+}
+
+.nitro-extended-profile-badges__tile--empty:is(button) {
+    cursor: pointer;
+}
+
+.nitro-extended-profile-badges__tile--empty:is(button):hover {
+    background: var(--ui-surface-hover);
+}
+
+.nitro-extended-profile-badges__plus {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-surface);
+    box-shadow: var(--profile-rim), 0 4px 10px color-mix(in srgb, var(--ui-shadow) 10%, transparent);
+    color: var(--ui-text-muted);
+    font-size: 18px;
+}
+
+/* ---------- rooms pane ---------- */
+
+/* The navigator's own tiles, restyled here because FlatNavigator scopes
+   them to its window. */
+.nitro-extended-profile-rooms {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--profile-gap);
+}
+
+.nitro-extended-profile-rooms .nitro-navigator-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    padding: 8px;
+    border-radius: var(--ui-radius-card);
+    background: var(--ui-pane-strong);
+    background-image: var(--profile-tile-fill);
+    box-shadow: var(--profile-rim), var(--profile-lift);
+    color: var(--ui-text);
+    cursor: pointer;
+    outline: 0;
+}
+
+.nitro-extended-profile-rooms .nitro-navigator-tile:hover {
+    background: var(--ui-surface);
+}
+
+.nitro-extended-profile-rooms .nitro-navigator-tile:focus-visible {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-accent-border) 45%, transparent);
+}
+
+.nitro-extended-profile-rooms .nitro-navigator-tile-thumb {
+    position: relative;
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 16 / 10;
+    border: 0 !important;
+    border-radius: 10px;
+    background-color: #1f2a44;
+    background-image: linear-gradient(160deg, #3b4b7a 0%, #1f2a44 100%);
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-paper) 35%, transparent);
+}
+
+.nitro-extended-profile-rooms .nitro-navigator-tile-thumb img {
+    border-radius: 10px;
+}
+
+.nitro-extended-profile-rooms .nitro-navigator-tile-badge {
+    position: absolute !important;
+    top: 6px;
+    left: 6px;
+    z-index: 2;
+    width: 36px;
+    height: 36px;
+}
+
+.nitro-extended-profile-rooms .nitro-navigator-tile-door {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--ui-ink) 70%, transparent);
+    color: var(--ui-text-inverse);
+    font-size: 10px;
+}
+
+.nitro-extended-profile-rooms .nitro-navigator-tile-name {
+    min-height: 15px;
+    padding: 0 2px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 15px;
+}
+
+.nitro-extended-profile-rooms .nitro-navigator-tile-name span {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.nitro-extended-profile-rooms .nitro-navigator-tile-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: auto;
+}
+
+.nitro-extended-profile-rooms .nitro-navigator-usercount {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 5px;
+    height: 22px;
+    padding: 0 9px;
+    border-radius: var(--ui-radius-pill);
+    background: linear-gradient(180deg, #3ccf8a 0%, var(--ui-success) 100%);
+    box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ui-paper) 85%, transparent);
+    color: var(--ui-text-inverse);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 22px;
+}
+
+.nitro-extended-profile-rooms .nitro-navigator-usercount svg {
+    font-size: 10px;
+}
+
+.nitro-extended-profile-rooms .nitro-navigator-room-info {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border: 0;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #5b8cf5 0%, var(--ui-primary) 100%);
+    box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ui-paper) 90%, transparent), 0 4px 10px color-mix(in srgb, var(--ui-primary) 35%, transparent);
+    color: var(--ui-text-inverse);
+    font-size: 10px;
+    cursor: pointer;
+}
+
+.nitro-extended-profile-rooms .nitro-navigator-room-info:hover {
+    background: var(--ui-primary-hover);
+}
+
+/* ---------- groups pane ---------- */
+
+/* UserProfileView.css draws the AIR browser here: beige card, grey rims, blue
+   links, a stock button and a scrollbar on the detail and another on the
+   description. Here the pane holds two cards: the list on the left, the only
+   thing that scrolls, and the detail on the right, sized to fit the pane. The
+   clipping happens inside the cards, so their shadows stay whole. */
+.nitro-extended-profile-window .nitro-extended-profile-window__panel--groups {
+    overflow: visible;
+}
+
+.nitro-extended-profile-window .nitro-extended-profile-groups {
+    grid-template-columns: 112px minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 12px;
+    height: 100%;
+    min-height: 0;
+}
+
+.nitro-extended-profile-window .nitro-extended-profile-groups__sidebar {
+    min-height: 0;
+    padding: 8px;
+    border-radius: var(--ui-radius-card);
+    background: var(--ui-pane-strong);
+    background-image: var(--profile-tile-fill);
+    box-shadow: var(--profile-rim), var(--profile-lift);
+}
+
+.nitro-extended-profile-window .nitro-extended-profile-groups__count {
+    margin: 0 0 8px 2px;
+    color: var(--ui-text-muted);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.nitro-extended-profile-window .nitro-extended-profile-groups__list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+    margin: -4px;
+    padding: 4px;
+    overflow-y: auto;
+}
+
+/* The tile carries the grid item's own utility background (bg-[...]!), hence
+   the !important on the colour. */
+.nitro-extended-profile-window .nitro-extended-profile-groups__item {
+    position: relative;
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 64px;
+    margin-bottom: 0;
+    border: 0;
+    border-radius: var(--ui-radius-md);
+    background-color: var(--ui-surface) !important;
+    background-image: none;
+    box-shadow: var(--profile-rim);
+    cursor: pointer;
+}
+
+.nitro-extended-profile-window .nitro-extended-profile-groups__item:hover {
+    background-color: var(--ui-surface-hover) !important;
+}
+
+.nitro-extended-profile-window .nitro-extended-profile-groups__item.is-grid-active {
+    background-color: var(--ui-accent) !important;
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ui-paper) 85%, transparent), 0 0 0 3px color-mix(in srgb, var(--ui-accent-border) 40%, transparent);
+    color: var(--ui-accent-text);
+}
+
+.nitro-extended-profile-window .nitro-extended-profile-groups__item .nitro-icon {
+    top: 4px;
+    inset-inline-end: 4px;
+}
+
+.nitro-extended-profile-window .nitro-extended-profile-groups__details {
+    min-height: 0;
+    max-height: none;
+    overflow: visible;
+}
+
+.nitro-extended-profile-window .nitro-extended-profile-group-info {
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 14px;
+    height: 100%;
+    min-height: 0;
+    padding: 14px;
+    border: 0;
+    border-radius: var(--ui-radius-card);
+    background: var(--ui-pane-strong);
+    background-image: var(--profile-tile-fill);
+    box-shadow: var(--profile-rim), var(--profile-lift);
+}
+
+.nitro-extended-profile-window .nitro-extended-profile-group-info__badge-column {
+    gap: 8px;
+}
+
+.nitro-extended-profile-window .nitro-extended-profile-group-info__badge-wrap {
+    width: 96px;
+    height: 96px;
+    overflow: visible;
+    border-radius: var(--ui-radius-card);
+    background: var(--ui-surface);
+    box-shadow: var(--profile-rim);
+}
+
+/* The AIR sheet stretched a 40px badge to the 96px wrap with nearest
+   sampling, hence the grain. LayoutBadgeImageView now extracts the badge at
+   the device resolution times its scale (2 here) and draws it in an 80px box
+   with no transform, so the browser resamples the pixel art once and smoothly,
+   exactly as it does with the room canvas. */
+.nitro-extended-profile-window .nitro-extended-profile-group-info__badge-wrap .group-badge {
+    width: 80px !important;
+    height: 80px !important;
+    transform: none !important;
+    background-size: contain !important;
+    image-rendering: auto;
+}
+
+.nitro-extended-profile-window .nitro-extended-profile-groups__item .group-badge {
+    image-rendering: auto;
+}
+
+.nitro-extended-profile-window .nitro-extended-profile-group-info__member-link {
+    color: var(--ui-primary);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+    cursor: pointer;
+}
+
+.nitro-extended-profile-window .nitro-extended-profile-group-info__member-link:hover {
+    text-decoration: underline;
+}
+
+.nitro-extended-profile-window .nitro-extended-profile-group-info__content {
+    min-height: 0;
+    overflow: hidden;
+}
+
+.nitro-extended-profile-window .nitro-extended-profile-group-info__header-copy {
+    gap: 3px;
+}
+
+.nitro-extended-profile-window .nitro-extended-profile-group-info__header-copy .font-bold {
+    font-size: 16px;
+    line-height: 1.2;
+}
+
+.nitro-extended-profile-window .nitro-extended-profile-group-info__header-copy .text-sm {
+    color: var(--ui-text-muted);
+    font-size: 12px;
+}
+
+/* Two lines at most: the card must fit the pane, so a long description is
+   clipped rather than scrolled. */
+.nitro-extended-profile-window .nitro-extended-profile-group-info__description {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    min-height: 0;
+    margin-top: 8px;
+    overflow: hidden;
+    color: var(--ui-text);
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.nitro-extended-profile-window .nitro-extended-profile-group-info__links {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+/* The links are small pills like the tabs, not underlined blue text. */
+.nitro-extended-profile-window .nitro-extended-profile-group-info__links > * {
+    display: inline-flex;
+    align-items: center;
+    height: 26px;
+    padding: 0 10px;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow);
+    color: var(--ui-text);
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+}
+
+.nitro-extended-profile-window .nitro-extended-profile-group-info__links > *:hover {
+    background: var(--ui-pill-fill-hover);
+}
+
+/* FlatSkin styles .habbo-btn-primary with !important, so the pill needs it too. */
+.nitro-extended-profile-window .nitro-extended-profile-group-info__button {
+    align-self: flex-start;
+    min-width: 0;
+    min-height: 32px !important;
+    margin-top: 10px;
+    padding: 0 16px !important;
+    border: 0 !important;
+    border-radius: var(--ui-radius-pill) !important;
+    background: var(--ui-accent) !important;
+    background-image: var(--ui-pill-active-fill) !important;
+    box-shadow: var(--ui-pill-active-glow) !important;
+    color: var(--ui-accent-text) !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+}
+
+.nitro-extended-profile-window .nitro-extended-profile-group-info__button:hover {
+    background-image: linear-gradient(180deg, var(--ui-accent) 0%, var(--ui-accent-strong) 100%) !important;
+    color: var(--ui-accent-text);
+}
+
+.nitro-extended-profile-window .nitro-extended-profile-group-info__button.is-disabled {
+    background: var(--ui-pill-fill) !important;
+    background-image: none !important;
+    box-shadow: var(--ui-pill-glow) !important;
+    color: var(--ui-text-muted) !important;
+    opacity: 1;
+    cursor: default;
+}
+
+/* ---------- narrow ---------- */
+
+@media (max-width: 720px) {
+    .nitro-extended-profile__hero {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .nitro-extended-profile__stage {
+        min-height: 200px;
+    }
+
+    .nitro-extended-profile__facts {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "head"
+            "featured"
+            "stats"
+            "actions";
+        grid-template-rows: auto;
+    }
+
+    .nitro-extended-profile__featured--hero {
+        flex-direction: row;
+        min-height: 0;
+        text-align: left;
+    }
+
+    .nitro-extended-profile-badges__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .nitro-extended-profile-rooms {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* ---------- phone ---------- */
+
+/* FlatMobileSheet.css stretches every card to the screen. The window states that
+   size itself, so useWindowFitZoom reads it as fitting and keeps zoom 1, the way the
+   catalog does in CatalogView.css. NitroCard's min-w-full / min-h-full have to go:
+   100% of the unzoomed window is the screen over the current zoom, so one resize
+   under 1 (the browser bar taking the outer viewport below the frame) sent the
+   window to the 0.4 floor and kept it there. */
+@media (max-width: 640px), (orientation: landscape) and (max-height: 520px) {
+    .nitro-extended-profile-window {
+        width: 100vw !important;
+        min-width: 0 !important;
+        height: 100vh !important;
+        min-height: 0 !important;
+    }
+
+    /* 640px of hero, tabs and pane do not fit a phone: the content scrolls as one
+       and each pane takes the height of what it holds, instead of the 200px left
+       under the hero in which the badge rows overlapped and the lists scrolled on
+       their own. */
+    .nitro-extended-profile-window .nitro-extended-profile-window__content {
+        overflow-y: auto !important;
+    }
+
+    .nitro-extended-profile-window .nitro-extended-profile-window__body,
+    .nitro-extended-profile-window .nitro-extended-profile-window__panel {
+        flex: 0 0 auto;
+        overflow: visible;
+    }
+
+    .nitro-extended-profile-window .nitro-extended-profile-window__panel {
+        min-height: 160px;
+    }
+
+    .nitro-extended-profile-window .nitro-extended-profile-groups__list {
+        overflow-y: visible;
+    }
+}

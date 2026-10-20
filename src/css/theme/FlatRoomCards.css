@@ -1,0 +1,402 @@
+/* Flat skin: the two small cards stacked on the room's right edge, the group
+   home-room widget (GroupView.css) and the notification bubbles
+   (NotificationCenterView.css, .nitro-swf-notification-bubble, the class every
+   bubble layout gets from LayoutNotificationBubbleView). Both become small
+   sheets of the same glass as the windows and the infostand, and drop the SWF
+   pixel coordinates for a flex layout: an eyebrow row, a milky chip with the
+   subject, the one action as the accent pill the bezel crown and the dock tab
+   wear. Loads after FlatChrome.css; the AIR sheets force their values with
+   !important, so the overrides repeat it. */
+
+:root {
+    --room-card-w: 224px;
+    --room-card-radius: 20px;
+    --room-card-pad: 12px;
+    --room-card-pill-h: 34px;
+    --room-card-shadow: 0 16px 40px color-mix(in srgb, var(--ui-shadow) 22%, transparent), inset 0 0 0 1.5px var(--ui-window-ring);
+}
+
+/* ---------- group home-room widget ---------- */
+
+.nitro-group-room-info {
+    width: var(--room-card-w) !important;
+    max-width: var(--room-card-w) !important;
+    height: auto !important;
+    border: 0 !important;
+    border-radius: var(--room-card-radius) !important;
+    background: var(--ui-window-fill) !important;
+    -webkit-backdrop-filter: var(--ui-window-blur);
+    backdrop-filter: var(--ui-window-blur);
+    box-shadow: var(--room-card-shadow) !important;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    image-rendering: auto;
+    transition: none;
+}
+
+.nitro-group-room-info.is-closed {
+    height: auto !important;
+}
+
+/* Eyebrow row: base icon, the muted title, the toggle at the far end. */
+.nitro-group-room-info__contracted {
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+    width: auto !important;
+    height: 36px !important;
+    padding: 0 12px 0 14px !important;
+    border-radius: var(--room-card-radius) !important;
+    background: transparent !important;
+}
+
+.nitro-group-room-info__contracted::after {
+    display: none;
+}
+
+.nitro-group-room-info__base-icon,
+.nitro-group-room-info__title,
+.nitro-group-room-info__toggle,
+.nitro-group-room-info__badge,
+.nitro-group-room-info__group-name,
+.nitro-group-room-info__button-wrap {
+    position: static !important;
+    inset: auto !important;
+    margin: 0 !important;
+}
+
+.nitro-group-room-info__title,
+.nitro-group-room-info .text-white,
+.nitro-group-room-info__group-name {
+    font-family: var(--ui-font) !important;
+    text-shadow: none !important;
+}
+
+.nitro-group-room-info__title {
+    flex: 1 1 auto;
+    width: auto !important;
+    height: auto !important;
+    color: var(--ui-text-muted) !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    line-height: 14px !important;
+    letter-spacing: 0 !important;
+}
+
+.nitro-group-room-info__toggle {
+    position: relative !important;
+    flex: none;
+    width: 17px;
+    height: 17px;
+}
+
+.nitro-group-room-info__toggle::after {
+    left: 4px;
+    top: 6px;
+    border-top-color: var(--ui-text-muted);
+    filter: none;
+}
+
+.nitro-group-room-info__content {
+    position: static !important;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: auto !important;
+    height: auto !important;
+    padding: 2px var(--room-card-pad) var(--room-card-pad);
+    background: transparent !important;
+    transition: none;
+}
+
+.nitro-group-room-info.is-closed .nitro-group-room-info__content {
+    display: none;
+}
+
+/* The group itself, a milky chip like the infostand ones: badge at its native
+   size, the name beside it on up to two lines. */
+.nitro-group-room-info__main {
+    position: static !important;
+    display: flex !important;
+    align-items: center;
+    gap: 10px;
+    width: auto !important;
+    height: auto !important;
+    padding: 8px 12px 8px 10px !important;
+    border-radius: 14px;
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
+    transition: background-color .12s ease;
+}
+
+.nitro-group-room-info__main:hover {
+    background: var(--ui-pill-fill-hover);
+}
+
+.nitro-group-room-info__badge {
+    filter: none;
+}
+
+.nitro-group-room-info__group-name {
+    flex: 1 1 auto;
+    width: auto !important;
+    height: auto !important;
+    max-height: 34px;
+    color: var(--ui-text) !important;
+    font-size: 14px !important;
+    font-weight: 800;
+    line-height: 17px !important;
+    letter-spacing: -.01em;
+    -webkit-line-clamp: 2;
+}
+
+.nitro-group-room-info__button-wrap {
+    width: auto !important;
+    height: auto !important;
+    padding: 0 !important;
+}
+
+/* The Button component carries Tailwind's rounded-none! and padding
+   utilities, and FlatSkin's .habbo-btn-primary paints it primary blue with
+   !important: important declarations inside a layer beat important ones
+   outside every layer, so the pill has to be written in the utilities layer
+   (the same move FlatCatalog.css makes for the grid tiles). */
+@layer utilities {
+    .nitro-group-room-info .nitro-group-room-info__button {
+        width: 100% !important;
+        height: var(--room-card-pill-h) !important;
+        min-height: var(--room-card-pill-h) !important;
+        padding: 0 12px !important;
+        border: 0 !important;
+        border-image: none !important;
+        border-radius: var(--ui-radius-pill) !important;
+        background: var(--ui-pill-active-fill) !important;
+        box-shadow: var(--ui-pill-active-glow) !important;
+        color: var(--ui-accent-text) !important;
+        font-family: var(--ui-font);
+        font-size: 13px !important;
+        font-weight: 700 !important;
+    }
+
+    .nitro-group-room-info .nitro-group-room-info__button:hover {
+        background: var(--ui-pill-active-fill) !important;
+        border-color: transparent !important;
+        filter: brightness(1.04) !important;
+    }
+
+    .nitro-group-room-info .nitro-group-room-info__button:active {
+        background: var(--ui-pill-active-fill) !important;
+        filter: brightness(.97) !important;
+    }
+
+    .nitro-group-room-info .nitro-group-room-info__button:disabled {
+        background: var(--ui-pill-fill) !important;
+        box-shadow: var(--ui-pill-glow) !important;
+        color: var(--ui-text-muted) !important;
+    }
+}
+
+.nitro-group-room-info__button .text-white {
+    color: inherit !important;
+}
+
+/* ---------- notification bubbles ---------- */
+
+.nitro-swf-notification-bubble {
+    width: var(--room-card-w);
+    max-width: var(--room-card-w);
+    padding: var(--room-card-pad) 14px !important;
+    border: 0 !important;
+    border-radius: var(--room-card-radius) !important;
+    background: var(--ui-window-fill) !important;
+    -webkit-backdrop-filter: var(--ui-window-blur);
+    backdrop-filter: var(--ui-window-blur);
+    box-shadow: var(--room-card-shadow) !important;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 12px !important;
+    font-weight: 600;
+    line-height: 1.3;
+    text-shadow: none;
+}
+
+/* The picture of the default bubble sits in a milky disc. */
+.nitro-swf-notification-bubble .w-\[50px\],
+.nitro-swf-notification-bubble .h-\[50px\],
+.nitro-swf-notification-bubble .bubble-image-container {
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow);
+}
+
+.nitro-swf-notification-bubble img {
+    max-width: 32px;
+    max-height: 32px;
+}
+
+/* Actions stack: the pill across the card, the dismiss link centred under it. */
+.nitro-swf-notification-bubble .justify-end {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+}
+
+.nitro-swf-notification-bubble .btn,
+.nitro-swf-notification-bubble button {
+    min-height: var(--room-card-pill-h);
+    padding: 0 12px;
+    border: 0 !important;
+    border-image: none !important;
+    border-radius: var(--ui-radius-pill) !important;
+    background: var(--ui-pill-active-fill) !important;
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text) !important;
+    font-family: var(--ui-font);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.nitro-swf-notification-bubble .btn:hover,
+.nitro-swf-notification-bubble button:hover {
+    filter: brightness(1.04);
+}
+
+.nitro-swf-notification-bubble .underline {
+    color: var(--ui-text-muted);
+    font-size: 11px;
+    text-align: center;
+    text-decoration: none;
+}
+
+.nitro-swf-notification-bubble .underline:hover {
+    color: var(--ui-text);
+    text-decoration: underline;
+    text-decoration-color: var(--ui-accent-strong);
+}
+
+/* The friend-online bubble: the head in the same milky disc as the default
+   bubble's picture, the message beside it. */
+.nitro-swf-notification-bubble.friend-online-bubble {
+    cursor: pointer;
+}
+
+.friend-online-bubble__head {
+    display: flex;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow);
+}
+
+.friend-online-bubble__head .avatar-image.compact-head {
+    position: relative;
+    inset: auto;
+    width: 40px;
+    height: 40px;
+    margin: 0;
+    background-size: 40px 40px;
+    background-position: center;
+    transform: none;
+    image-rendering: auto;
+}
+
+/* ---------- room event (promote) card ---------- */
+
+.nitro-room-promote {
+    width: var(--room-card-w);
+    max-width: var(--room-card-w);
+    margin-top: 6px;
+    margin-left: auto;
+    overflow: hidden;
+    border-radius: var(--room-card-radius);
+    background: var(--ui-window-fill);
+    -webkit-backdrop-filter: var(--ui-window-blur);
+    backdrop-filter: var(--ui-window-blur);
+    box-shadow: var(--room-card-shadow);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+}
+
+.nitro-room-promote__eyebrow {
+    display: flex;
+    width: 100%;
+    height: 36px;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px 0 14px;
+    border: 0;
+    background: transparent;
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 14px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.nitro-room-promote__title {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nitro-room-promote__toggle {
+    flex: none;
+    font-size: 10px;
+}
+
+.nitro-room-promote__content {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 2px var(--room-card-pad) var(--room-card-pad);
+}
+
+/* The event itself, the milky chip the group card uses: name on one line, the
+   description under it in the muted tone. */
+.nitro-room-promote__event {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 12px;
+    border-radius: 14px;
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
+    overflow-wrap: anywhere;
+}
+
+.nitro-room-promote__name {
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 17px;
+    letter-spacing: -.01em;
+}
+
+.nitro-room-promote__description {
+    color: var(--ui-text-muted);
+    font-size: 12px;
+    line-height: 15px;
+}
+
+.nitro-room-promote__actions {
+    display: flex;
+    gap: 6px;
+}
+
+.nitro-room-promote__action {
+    flex: 1 1 0;
+    min-width: 0;
+    height: var(--room-card-pill-h);
+    padding: 0 10px;
+    font-size: 12px;
+}

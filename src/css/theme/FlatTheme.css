@@ -1,0 +1,161 @@
+/**
+ * Flat UI - token layer.
+ *
+ * Loaded after every base stylesheet. Defines the --ui-* design tokens and
+ * remaps the --habbo-* colour tokens that 18 stylesheets already consume, so
+ * those files follow the new look without being edited.
+ *
+ * The Habbo Air skin stays untouched: removing the two FlatTheme/FlatSkin
+ * imports from src/index.tsx restores it completely.
+ */
+:root {
+    --ui-surface: #ffffff;
+    /* Tints are ink over the surface, not opaque greys: they have to keep the
+       frosted panel translucent when they are painted on top of it. */
+    --ui-surface-muted: rgba(16, 24, 40, .05);
+    --ui-surface-hover: rgba(16, 24, 40, .08);
+
+    /* Frosted glass. Every surface that floats on the room canvas carries this
+       fill plus one blur layer; nested layers stay transparent, because two
+       translucent sheets stacked read as opaque and blur nothing twice. */
+    --ui-glass: rgba(255, 255, 255, .82);
+    --ui-glass-blur: blur(26px);
+
+    --ui-border: #e4e7ec;
+    --ui-border-strong: #d0d5dd;
+
+    --ui-text: #101828;
+    --ui-text-muted: #667085;
+    --ui-text-inverse: #ffffff;
+
+    /* Paper is the white the chips, tiles and fields are cut from; ink the
+       colour of tints and rims drawn over a surface; shadow the colour of drop
+       shadows. They are separate tokens because the dark mode sends them in
+       different directions: paper darkens, ink turns white, shadows stay black. */
+    --ui-paper: #ffffff;
+    --ui-paper-2: #f3f6fd;
+    --ui-paper-3: #dfe6f6;
+    --ui-ink: #101828;
+    --ui-shadow: #101828;
+    --ui-field-fill: linear-gradient(180deg, var(--ui-paper) 0%, var(--ui-paper-2) 55%, var(--ui-paper-3) 100%);
+
+    /* Warm accent. Marks the one selected thing and the one action that spends
+       credits; everything else stays neutral, so it never competes. */
+    --ui-accent: #ffc638;
+    --ui-accent-strong: #f7b904;
+    --ui-accent-soft: #feedbc;
+    --ui-accent-soft-light: #fffbe6;
+    --ui-soft-fill: linear-gradient(180deg, var(--ui-accent-soft-light) 0%, var(--ui-accent-soft) 100%);
+    --ui-accent-light: #fee156;
+    --ui-accent-border: #e8ab13;
+    --ui-accent-text: #3d2c00;
+    /* Text on the pale accent-soft fills: brown on cream, but the dark mode
+       turns those fills into a faint wash over the surface, so it follows --ui-text. */
+    --ui-accent-soft-text: #3d2c00;
+    --ui-accent-soft-text-muted: rgba(61, 44, 0, .7);
+
+    --ui-primary: #2f6feb;
+    --ui-primary-hover: #1d54cf;
+    --ui-primary-soft: #eaf0fe;
+    --ui-success: #12b76a;
+    --ui-success-hover: #039855;
+    --ui-danger: #d92d20;
+    --ui-danger-hover: #b42318;
+
+    --ui-radius-card: 16px;
+    --ui-radius-md: 10px;
+    --ui-radius-sm: 8px;
+    --ui-radius-pill: 999px;
+
+    --ui-shadow-card: 0 12px 32px rgba(16, 24, 40, .12), 0 2px 6px rgba(16, 24, 40, .06);
+    --ui-shadow-soft: 0 1px 2px rgba(16, 24, 40, .06);
+
+    /* The pill control, as the inventory mockup draws it: a milky fill lit from
+       its rim - a white ring that fades inwards - floating on a soft drop shadow.
+       The selected one is the accent as a gradient inside a white ring. Every
+       window with pill tabs takes these, so they all read as the same control. */
+    --ui-pill-fill: rgba(226, 231, 244, .98);
+    --ui-pill-fill-hover: rgba(255, 255, 255, .8);
+    --ui-pill-ring: rgba(255, 255, 255, .95);
+    --ui-pill-glow: inset 0 0 0 1.5px var(--ui-pill-ring), inset 0 0 14px rgba(255, 255, 255, .85);
+    --ui-pill-lift: 0 6px 16px rgba(16, 24, 40, .08);
+    --ui-pill-active-fill: linear-gradient(180deg, var(--ui-accent-light) 0%, var(--ui-accent) 100%);
+    --ui-pill-active-glow: inset 0 0 0 2px rgba(255, 255, 255, .85), 0 6px 18px rgba(232, 171, 19, .45);
+
+    /* The window sheet, as the inventory mockup draws it and every other window
+       now takes: a milky lavender-white glass with a white rim, wide corners and a
+       deep soft drop. The alpha keeps the room visible as blurred light; lower
+       and a dark room turns the sheet grey, higher and it reads as a solid panel. */
+    --ui-window-glass: rgba(236, 238, 248, .82);
+    --ui-window-glass-end: rgba(222, 229, 245, .82);
+    --ui-window-fill: linear-gradient(180deg, var(--ui-window-glass) 0%, var(--ui-window-glass-end) 100%);
+    --ui-window-ring: var(--ui-pill-ring);
+    --ui-window-radius: 22px;
+    --ui-window-blur: blur(34px) saturate(1.15);
+    --ui-glass-blur-soft: blur(12px);
+    --ui-window-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 30px 70px rgba(16, 24, 40, .3), 0 4px 12px rgba(16, 24, 40, .1);
+    --ui-close-size: 32px;
+    /* The one red in a window: the one destructive control. */
+    --ui-close-fill: linear-gradient(180deg, #ff6b6b 0%, var(--ui-danger) 100%);
+    --ui-close-shadow: 0 6px 14px rgba(217, 45, 32, .35);
+
+    /* The card inside the window - the navigator's and the catalog's sidebar - is
+       a paler lavender pane lit from its rim; the strong one is the search field,
+       nearly white so it reads lighter than the glass it sits on. */
+    --ui-pane: rgba(219, 229, 245, .88);
+    --ui-pane-strong: rgba(238, 242, 250, .96);
+    --ui-pane-glow: inset 0 0 0 1.5px var(--ui-window-ring), inset 0 0 28px rgba(255, 255, 255, .8);
+    /* The grid tile and the avatar stage (profile, infostand): paper cut a shade cooler. */
+    --ui-tile: rgba(238, 244, 252, .98);
+    --ui-stage-fill: linear-gradient(180deg, rgba(247, 249, 255, .98) 0%, rgba(226, 232, 248, .96) 50%, rgba(196, 208, 238, .96) 100%);
+
+    --ui-header-h: 44px;
+    --ui-tabs-h: 44px;
+    --ui-font: system-ui, "Segoe UI", Ubuntu, sans-serif;
+
+    /* Remap of the live --habbo-* colour tokens (see HabboTheme.css). Geometry
+       and --habbo-skin-* image slices are deliberately left alone: the slices
+       are neutralised per selector in FlatSkin.css instead. */
+    --habbo-surface: var(--ui-surface);
+    --habbo-surface-warm: var(--ui-surface);
+    --habbo-panel: var(--ui-surface-muted);
+    --habbo-grid: var(--ui-surface-muted);
+    --habbo-grid-active: var(--ui-surface);
+    --habbo-tab: var(--ui-border);
+    --habbo-tab-active: var(--ui-surface);
+    --habbo-frame-border: var(--ui-border);
+    --habbo-blue: var(--ui-primary);
+    --habbo-blue-light: var(--ui-primary);
+    --habbo-blue-highlight: var(--ui-primary);
+    --habbo-blue-dark: var(--ui-primary-hover);
+    --habbo-blue-header: var(--ui-surface);
+    --habbo-blue-header-border: var(--ui-border);
+    --habbo-select: var(--ui-primary);
+    --habbo-select-outer: var(--ui-primary-soft);
+    --habbo-text: var(--ui-text);
+    --habbo-text-muted: var(--ui-text-muted);
+    --habbo-success: var(--ui-success);
+    --habbo-danger: var(--ui-danger);
+
+    --nitro-card-border: var(--ui-border);
+    --nitro-card-frame: var(--ui-border);
+    --nitro-card-surface: var(--ui-surface);
+    --nitro-card-surface-raised: var(--ui-surface-muted);
+    --nitro-card-header: var(--ui-surface);
+    --nitro-card-header-highlight: var(--ui-surface);
+    --nitro-card-header-shadow: var(--ui-border);
+    --nitro-card-text: var(--ui-text);
+    --nitro-card-muted: var(--ui-text-muted);
+    --nitro-card-focus: var(--ui-primary);
+    --nitro-card-radius: var(--ui-window-radius);
+    --nitro-card-shadow: var(--ui-shadow-card);
+}
+
+/* renderer-config.json "ui.effects.blur": false - every backdrop-filter goes
+   through these tokens, so one class turns the frosted glass into plain fills
+   for GPUs that cannot resample the room canvas under each sheet every frame. */
+html.ui-no-blur {
+    --ui-glass-blur: none;
+    --ui-window-blur: none;
+    --ui-glass-blur-soft: none;
+}

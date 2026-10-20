@@ -1,0 +1,103 @@
+/* Aiuto (Help) + Sanctions windows. Both cards share `.nitro-help.ui-flat`;
+   the building blocks (`ui-pane`, `ui-row`, `ui-link`, `ui-pill`) live in
+   theme/FlatForms.css, only the layout specific to these windows is here. */
+
+.nitro-help .nitro-help__intro {
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+}
+
+.nitro-help .nitro-help__intro > .ui-brand__copy {
+    gap: 4px;
+}
+
+/* asset 126x105 drawn at its CSS size; on a fractional device pixel ratio (Windows 125 %)
+   nearest-neighbour duplicates one row out of four and looks grainy, so let the browser filter it */
+.nitro-help__duck {
+    flex: 0 0 126px;
+    align-self: center;
+    width: 126px;
+    height: 105px;
+    image-rendering: auto;
+}
+
+.nitro-help .nitro-help__links {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 2px;
+}
+
+.nitro-help .nitro-help__report {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    gap: 12px;
+    min-height: 260px;
+}
+
+.nitro-help .nitro-help__report-art {
+    align-items: center;
+    justify-content: center;
+}
+
+.nitro-help .nitro-help__report-step {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.nitro-help .nitro-help__textarea {
+    flex: 1 1 auto;
+    min-height: 120px;
+}
+
+.nitro-help .nitro-help__list {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 4px;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.nitro-help .nitro-help__list .ui-row {
+    min-height: 32px;
+    padding: 5px 10px;
+    text-align: left;
+}
+
+.nitro-help .nitro-help__list .ui-row__copy {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.nitro-help .nitro-help__actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 2px;
+}
+
+.nitro-help .nitro-help__actions .ui-pill {
+    flex: 1 1 0;
+}
+
+.nitro-help .nitro-help__sanction {
+    gap: 4px;
+}
+
+.nitro-help .nitro-help__sanction > div {
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 12.5px;
+    line-height: 1.35;
+}
+
+.nitro-help .nitro-help__sanction > .text-danger {
+    color: var(--ui-danger);
+}

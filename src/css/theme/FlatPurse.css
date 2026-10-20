@@ -1,0 +1,201 @@
+/**
+ * Flat UI - the purse as a quarter ring in the top-right corner: a solid white
+ * band of currency cells with an accent stripe along its outer edge, round action
+ * pills floating in the hollow and the HC badge under the band's right end. The
+ * geometry (radii, angles, paths, pill centres) lives in PurseView.tsx; this file
+ * only paints it with the theme tokens. Scoped under .purse-arc.
+ */
+
+/* ---------- box: the right-side column is pointer-events none, only the drawn parts take the pointer ---------- */
+
+/* PURSE_WIDTH x PURSE_HEIGHT, zoomed with the dock so the corner pieces keep one scale. */
+.purse-arc {
+    position: relative;
+    z-index: 2;
+    width: 270px;
+    height: 256px;
+    flex: 0 0 auto;
+    zoom: var(--tb-dock-scale);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    line-height: 1;
+    pointer-events: none;
+}
+
+.purse-arc__svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    overflow: visible;
+}
+
+/* ---------- club bar: grey track, accent fill for the HC left; the bar alone glows ---------- */
+
+.purse-arc__club-track {
+    fill: none;
+    stroke: var(--ui-pill-fill);
+    stroke-width: 9;
+    stroke-linecap: round;
+}
+
+/* pathLength is 1, so the dash set inline is the filled share of the whole bar. */
+.purse-arc__club-fill {
+    fill: none;
+    stroke: var(--ui-accent);
+    stroke-width: 9;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 10px rgba(255, 198, 56, .8));
+    transition: stroke-dasharray .4s ease;
+}
+
+/* ---------- band: no shadow of its own, the light in the corner is the bar's ---------- */
+
+/* Solid, like the dock spheres: the room must not show through the band. */
+.purse-arc__band-fill {
+    fill: var(--ui-surface);
+    stroke: none;
+}
+
+/* Each cell outlined once: the shared edges become the separators. */
+.purse-arc__cell-rim {
+    fill: none;
+    stroke: var(--ui-border);
+    stroke-width: 1;
+    stroke-linejoin: round;
+}
+
+/* ---------- cells: icon over amount, centred on the band's centre line ---------- */
+
+.purse-arc__cell {
+    position: absolute;
+    display: flex;
+    width: 64px;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    transform: translate(-50%, -50%);
+    cursor: default;
+    pointer-events: auto;
+}
+
+/* The 15px AIR sprites at exactly 2x: pixel art stays pixel art. */
+.purse-arc__cell-icon {
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+
+.purse-arc__cell-amount {
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.purse-arc__cell-amount--long {
+    font-size: 11px;
+}
+
+/* ---------- action pills in the hollow ---------- */
+
+.purse-arc__bubble {
+    position: absolute;
+    display: inline-flex;
+    width: 32px;
+    height: 32px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
+    color: var(--ui-text);
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+    transition: background-color .12s ease;
+    pointer-events: auto;
+}
+
+.purse-arc__bubble:hover {
+    background: var(--ui-pill-fill-hover);
+}
+
+.purse-arc__bubble:active {
+    background: var(--ui-surface-muted);
+}
+
+/* The one red in the corner: the one destructive control, like a window's close button. */
+.purse-arc__bubble--logout {
+    background: linear-gradient(180deg, #ff6b6b 0%, var(--ui-danger) 100%);
+    box-shadow: 0 6px 14px rgba(217, 45, 32, .35);
+    color: var(--ui-text-inverse);
+}
+
+.purse-arc__bubble--logout:hover,
+.purse-arc__bubble--logout:active {
+    background: linear-gradient(180deg, #ff6b6b 0%, var(--ui-danger) 100%);
+    filter: brightness(1.06);
+}
+
+.purse-arc__glyph {
+    display: block;
+    flex: 0 0 auto;
+}
+
+/* Pending counter overhanging the bell's top-right, ringed in white like the friends dock. */
+.purse-arc__badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    display: inline-flex;
+    min-width: 18px;
+    height: 18px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 5px;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-danger);
+    box-shadow: 0 0 0 2px var(--ui-surface);
+    color: var(--ui-text-inverse);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* ---------- HC badge under the band's right end ---------- */
+
+/* Right-aligned with the tail's far end; top set inline. */
+.purse-arc__club {
+    position: absolute;
+    right: 2px;
+    display: inline-flex;
+    height: 26px;
+    align-items: center;
+    gap: 6px;
+    padding: 0 10px 0 4px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .12s ease;
+    pointer-events: auto;
+}
+
+.purse-arc__club:hover {
+    background: var(--ui-pill-fill-hover);
+}
+
+.purse-arc__club-icon {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+    image-rendering: pixelated;
+}
+

@@ -1,0 +1,370 @@
+/**
+ * Flat UI - the furniture infostand as one short glass card: the sprite on a
+ * small lit stage to the left, name, description and fact chips to the right,
+ * and the action pills underneath. It shares the user stand's surfaces (rim,
+ * lift, stage, chip fills) but never grows past the viewport: the body scrolls
+ * once the card would overlap the dock, so laptops keep the ring and the chat
+ * bar clear. The build tools moved to the Builders Tool window.
+ */
+
+.nitro-furni-stand-wrap {
+    --furni-stand-w: 300px;
+    --furni-stand-stage: 96px;
+    --furni-stand-radius: 18px;
+    --furni-stand-close: 26px;
+    --furni-stand-rim: inset 0 0 0 1px color-mix(in srgb, var(--ui-paper) 85%, transparent), inset 0 1.5px 0 var(--ui-paper), inset 0 -1px 0 color-mix(in srgb, var(--ui-ink) 7%, transparent);
+    --furni-stand-lift: 0 6px 14px color-mix(in srgb, var(--ui-shadow) 12%, transparent);
+    --furni-stand-danger-fill: linear-gradient(180deg, #ff8e86 0%, #f5423a 60%, var(--ui-danger) 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    max-height: calc(100vh - 150px);
+    pointer-events: auto;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 12px;
+}
+
+.nitro-furni-stand {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--furni-stand-stage) minmax(0, 1fr);
+    gap: 10px;
+    width: var(--furni-stand-w);
+    min-height: 0;
+    padding: 10px;
+    border-radius: var(--furni-stand-radius);
+    background-image: var(--ui-window-fill);
+    -webkit-backdrop-filter: var(--ui-window-blur);
+    backdrop-filter: var(--ui-window-blur);
+    box-shadow: 0 16px 40px color-mix(in srgb, var(--ui-shadow) 22%, transparent), inset 0 0 0 1.5px var(--ui-window-ring);
+}
+
+/* Branded furniture has no sprite to show: the body takes the whole width. */
+.nitro-furni-stand:not(:has(.nitro-furni-stand__stage)) {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+/* ---------- close ---------- */
+
+.nitro-furni-stand__close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 4;
+    width: var(--furni-stand-close);
+    height: var(--furni-stand-close);
+    padding: 0;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--furni-stand-danger-fill);
+    box-shadow: 0 6px 14px rgba(217, 45, 32, .35);
+    cursor: pointer;
+}
+
+.nitro-furni-stand__close:hover {
+    background: linear-gradient(180deg, var(--ui-danger) 0%, var(--ui-danger-hover) 100%);
+}
+
+.nitro-furni-stand__close::before,
+.nitro-furni-stand__close::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 11px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--ui-text-inverse);
+    transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.nitro-furni-stand__close::after {
+    transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+/* ---------- stage ---------- */
+
+.nitro-furni-stand__stage {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-self: start;
+    width: var(--furni-stand-stage);
+    height: var(--furni-stand-stage);
+    overflow: hidden;
+    border-radius: 14px;
+    background: var(--ui-pane);
+    background-image: var(--ui-stage-fill);
+    box-shadow: var(--furni-stand-rim), inset 0 -14px 24px rgba(120, 140, 190, .16);
+}
+
+.nitro-furni-stand__stage .room-object-image {
+    image-rendering: pixelated;
+}
+
+.nitro-furni-stand__photo {
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+    border-radius: 6px;
+    background: var(--ui-paper);
+    box-shadow: var(--furni-stand-lift);
+    image-rendering: pixelated;
+}
+
+.nitro-furni-stand__plate {
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+}
+
+/* ---------- body ---------- */
+
+.nitro-furni-stand__body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+
+/* Only the title line runs under the close button; chips keep the full width. */
+.nitro-furni-stand__name {
+    padding-right: calc(var(--furni-stand-close) + 4px);
+    overflow: hidden;
+    color: var(--ui-text);
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -.01em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nitro-furni-stand__desc {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    color: var(--ui-text-muted);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.3;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+}
+
+.nitro-furni-stand__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.nitro-furni-stand__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    min-height: 26px;
+    padding: 3px 9px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--ui-field-fill);
+    box-shadow: var(--furni-stand-rim), var(--furni-stand-lift);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1.1;
+    text-align: left;
+}
+
+.nitro-furni-stand__chip:is(button) {
+    cursor: pointer;
+}
+
+.nitro-furni-stand__chip:is(button):hover {
+    background: var(--ui-surface);
+}
+
+.nitro-furni-stand__chip--accent {
+    background: var(--ui-soft-fill);
+    color: var(--ui-accent-soft-text);
+}
+
+.nitro-furni-stand__chip-icon {
+    flex: 0 0 auto;
+    color: var(--ui-text-muted);
+    font-size: 11px;
+}
+
+.nitro-furni-stand__chip .user-profile-icon {
+    width: 14px;
+    height: 14px;
+    cursor: pointer;
+}
+
+.nitro-furni-stand__chip .badge-image {
+    width: 20px;
+    height: 20px;
+    background-size: contain;
+}
+
+.nitro-furni-stand__chip-label {
+    color: var(--ui-text-muted);
+    font-size: 10.5px;
+    font-weight: 600;
+}
+
+.nitro-furni-stand__chip-value {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Branding and custom-variable rows, for the few furni that carry them. */
+.nitro-furni-stand__fields {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.nitro-furni-stand__field {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: center;
+    gap: 6px;
+}
+
+.nitro-furni-stand__field-label {
+    overflow: hidden;
+    color: var(--ui-text-muted);
+    font-size: 10.5px;
+    font-weight: 600;
+    text-align: right;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nitro-furni-stand__field-input {
+    min-width: 0;
+    height: 24px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--ui-paper);
+    box-shadow: var(--furni-stand-rim);
+    color: var(--ui-text);
+    font-size: 11px;
+}
+
+/* ---------- actions ---------- */
+
+.nitro-furni-stand__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+.nitro-furni-stand__pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 30px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color .15s ease, transform .15s ease;
+}
+
+.nitro-furni-stand__pill:hover {
+    background: var(--ui-pill-fill-hover);
+    transform: translateY(-1px);
+}
+
+.nitro-furni-stand__pill--accent {
+    background: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+}
+
+/* ---------- pet meters ---------- */
+
+/* The pet stand reuses the card: the sprite on the stage, name and breed in
+   the body, then one slim meter per stat where the furniture shows its chips. */
+.nitro-furni-stand__meters {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.nitro-furni-stand__meter {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 8px;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.nitro-furni-stand__meter-label {
+    overflow: hidden;
+    color: var(--ui-text-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nitro-furni-stand__meter-value {
+    color: var(--ui-text);
+    font-variant-numeric: tabular-nums;
+}
+
+.nitro-furni-stand__meter-track {
+    grid-column: 1 / -1;
+    height: 6px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--ui-field-fill);
+    box-shadow: var(--furni-stand-rim);
+}
+
+.nitro-furni-stand__meter-fill {
+    height: 100%;
+    border-radius: inherit;
+    background: var(--ui-accent);
+    transition: width .3s ease;
+}
+
+.nitro-furni-stand__meter--experience .nitro-furni-stand__meter-fill {
+    background: #8b5cf6;
+}
+
+.nitro-furni-stand__meter--energy .nitro-furni-stand__meter-fill {
+    background: var(--ui-success);
+}
+
+.nitro-furni-stand__meter--wellbeing .nitro-furni-stand__meter-fill {
+    background: var(--ui-success);
+}
+
+.nitro-furni-stand__stage .pet-image {
+    image-rendering: pixelated;
+}

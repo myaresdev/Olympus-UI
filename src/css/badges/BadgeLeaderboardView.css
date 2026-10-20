@@ -1,0 +1,122 @@
+/* Classifica Distintivi: flat card, emblems kept as the only artwork. */
+
+.nitro-badge-leaderboard .nitro-badge-leaderboard__info {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+}
+
+.nitro-badge-leaderboard .nitro-badge-leaderboard__emblem {
+    flex: 0 0 auto;
+    width: auto;
+    max-width: 44px;
+    max-height: 44px;
+    image-rendering: pixelated;
+    object-fit: contain;
+}
+
+.nitro-badge-leaderboard .nitro-badge-leaderboard__info-text {
+    white-space: pre-line;
+}
+
+.nitro-badge-leaderboard .nitro-badge-leaderboard__list {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 3px;
+    min-height: 0;
+    overflow: auto;
+}
+
+.nitro-badge-leaderboard .nitro-badge-leaderboard__row {
+    display: grid;
+    grid-template-columns: 26px 34px minmax(0, 1fr) 48px 24px;
+    gap: 8px;
+    min-height: 36px;
+    padding: 3px 10px;
+}
+
+.nitro-badge-leaderboard .nitro-badge-leaderboard__row.is-current-user {
+    background: var(--ui-accent-soft);
+    box-shadow: inset 0 0 0 1px var(--ui-accent-border);
+}
+
+.nitro-badge-leaderboard .nitro-badge-leaderboard__rank {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    background: var(--ui-surface-muted);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-shadow) 14%, transparent);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 12.5px;
+    font-weight: 800;
+}
+
+.nitro-badge-leaderboard .nitro-badge-leaderboard__rank.is-rank-1 {
+    background: linear-gradient(180deg, #f3d76a 0%, #d3a12b 100%);
+    box-shadow: none;
+    color: #5a4110;
+}
+
+.nitro-badge-leaderboard .nitro-badge-leaderboard__rank.is-rank-2 {
+    background: linear-gradient(180deg, #e3e3e3 0%, #b3b3b3 100%);
+    box-shadow: none;
+    color: #4a4a4a;
+}
+
+.nitro-badge-leaderboard .nitro-badge-leaderboard__rank.is-rank-3 {
+    background: linear-gradient(180deg, #e2aa62 0%, #b8752e 100%);
+    box-shadow: none;
+    color: #5c3510;
+}
+
+.nitro-badge-leaderboard .nitro-badge-leaderboard__avatar {
+    position: relative;
+    width: 34px;
+    height: 34px;
+    overflow: hidden;
+    border-radius: 9px;
+    background: var(--ui-surface-muted);
+}
+
+/* The components-layer .avatar-image pins a 90x130 box; make it fill the tile so the centered
+   28px head keeps a margin on every side (a circle would shave the hair off the corners). */
+.nitro-badge-leaderboard .nitro-badge-leaderboard__avatar .avatar-image.compact-head {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.nitro-badge-leaderboard .nitro-badge-leaderboard__score {
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 13px;
+    font-weight: 800;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.nitro-badge-leaderboard .nitro-badge-leaderboard__row-emblem {
+    display: block;
+    width: auto;
+    max-width: 24px;
+    max-height: 24px;
+    margin: 0 auto;
+    image-rendering: pixelated;
+    object-fit: contain;
+}
+
+.nitro-badge-leaderboard .nitro-badge-leaderboard__footer {
+    padding-top: 2px;
+}
+
+.nitro-badge-leaderboard .ui-alert--error {
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+}

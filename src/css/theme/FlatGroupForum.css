@@ -1,0 +1,554 @@
+/* Flat skin: the group forum (forum list, thread list, thread, new thread,
+   settings), drawn like the group manager: the 76px brand header with the
+   forum name under the title, a toolbar of pills (back, settings, the accent
+   "new thread"), a pane for the forum head, rounded cards for forums, threads
+   and messages, glass fields and the red moderation pill. Every rule is scoped
+   under .nitro-group-forum; the file loads after FlatGroupManager.css. */
+
+.nitro-card-shell.nitro-group-forum {
+    --group-forum-header-h: 76px;
+    --group-forum-pad: 14px;
+    --group-forum-gap: 8px;
+    --group-forum-pill-h: 32px;
+    --group-forum-field-h: 36px;
+    --group-forum-radius: 12px;
+    --group-forum-rim: inset 0 0 0 1px color-mix(in srgb, var(--ui-paper) 85%, transparent), inset 0 1.5px 0 var(--ui-paper), inset 0 -1px 0 color-mix(in srgb, var(--ui-ink) 7%, transparent);
+    --group-forum-lift: 0 6px 14px color-mix(in srgb, var(--ui-shadow) 12%, transparent);
+    --group-forum-field-fill: var(--ui-field-fill);
+    --group-forum-danger-fill: linear-gradient(180deg, #ff8e86 0%, #f5423a 60%, var(--ui-danger) 100%);
+    --group-forum-focus: 0 0 0 2px color-mix(in srgb, var(--ui-accent) 60%, transparent);
+    width: 600px;
+    min-width: 600px;
+    height: 520px;
+    max-height: none;
+    overflow: hidden !important;
+    resize: none !important;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+}
+
+/* ---------- header ---------- */
+
+.nitro-group-forum .nitro-card-header-shell {
+    min-height: var(--group-forum-header-h) !important;
+    max-height: var(--group-forum-header-h) !important;
+    padding: 0 60px 0 var(--group-forum-pad);
+}
+
+.nitro-group-forum .nitro-card-header-shell > div {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.nitro-group-forum .nitro-card-header-shell .nitro-card-title:empty {
+    display: none;
+}
+
+.nitro-group-forum .nitro-card-header-shell .nitro-card-close-button {
+    top: 16px !important;
+    transform: none !important;
+}
+
+.nitro-group-forum__brand {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+.nitro-group-forum__brand-title {
+    color: var(--ui-text);
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 24px;
+    letter-spacing: -.2px;
+    white-space: nowrap;
+}
+
+.nitro-group-forum__brand-subtitle {
+    overflow: hidden;
+    color: var(--ui-text-muted);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ---------- content ---------- */
+
+.nitro-group-forum .nitro-group-forum__content {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    padding: 0 !important;
+    overflow: hidden !important;
+    background: transparent !important;
+    color: var(--ui-text);
+    font-size: 13px;
+}
+
+/* One sub view at a time: a column that owns the window height, so the list
+   inside is the only scroll box. */
+.nitro-group-forum .nitro-group-forum__view {
+    flex: 1 1 auto;
+    gap: var(--group-forum-gap);
+    min-height: 0;
+    padding: 2px var(--group-forum-pad) var(--group-forum-pad);
+    overflow: visible !important;
+}
+
+/* ---------- toolbar and pills ---------- */
+
+.nitro-group-forum .nitro-group-forum__toolbar {
+    gap: 6px;
+    min-height: var(--group-forum-pill-h);
+}
+
+.nitro-group-forum .nitro-group-forum__actions {
+    gap: 6px;
+    min-width: 0;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+/* Plain <button>s: the shared Button adds `rounded-none!`, a Tailwind utility
+   whose layered !important outranks every unlayered rule, pill included. */
+.nitro-group-forum .nitro-group-forum__pill {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: var(--group-forum-pill-h) !important;
+    padding: 0 14px !important;
+    border: 0 !important;
+    border-radius: var(--ui-radius-pill) !important;
+    background: var(--ui-pill-fill) !important;
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift) !important;
+    color: var(--ui-text) !important;
+    font-family: var(--ui-font) !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.nitro-group-forum .nitro-group-forum__pill:hover {
+    background: var(--ui-pill-fill-hover) !important;
+}
+
+.nitro-group-forum .nitro-group-forum__pill:disabled {
+    opacity: .55;
+    cursor: default;
+}
+
+.nitro-group-forum .nitro-group-forum__pill.nitro-group-forum__pill--accent {
+    background: var(--ui-accent) !important;
+    background-image: var(--ui-pill-active-fill) !important;
+    box-shadow: var(--ui-pill-active-glow) !important;
+    color: var(--ui-accent-text) !important;
+    font-weight: 800 !important;
+}
+
+.nitro-group-forum .nitro-group-forum__pill.nitro-group-forum__pill--accent:hover {
+    background-image: linear-gradient(180deg, #fff0a8 0%, var(--ui-accent) 100%) !important;
+    color: var(--ui-accent-text);
+}
+
+.nitro-group-forum .nitro-group-forum__pill.nitro-group-forum__pill--danger {
+    background: var(--ui-danger) !important;
+    background-image: var(--group-forum-danger-fill) !important;
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ui-paper) 80%, transparent), 0 6px 16px rgba(217, 45, 32, .35) !important;
+    color: var(--ui-text-inverse) !important;
+    font-weight: 800 !important;
+}
+
+.nitro-group-forum .nitro-group-forum__pill.nitro-group-forum__pill--danger:hover {
+    background-image: linear-gradient(180deg, #ff7a70 0%, var(--ui-danger) 100%) !important;
+}
+
+/* The back chevron, drawn with two borders like the shared back links. */
+.nitro-group-forum__chevron {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 2px;
+    border-bottom: 2px solid currentColor;
+    border-left: 2px solid currentColor;
+    transform: rotate(45deg);
+}
+
+/* ---------- forum head ---------- */
+
+.nitro-group-forum .nitro-group-forum__forum-head {
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: var(--ui-radius-card);
+    background: var(--ui-pane);
+    box-shadow: var(--ui-pane-glow);
+}
+
+.nitro-group-forum .nitro-group-forum__badge {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: var(--group-forum-radius);
+    background: var(--ui-surface);
+    box-shadow: var(--group-forum-rim), var(--group-forum-lift);
+}
+
+.nitro-group-forum .nitro-group-forum__title {
+    overflow: hidden;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.25;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nitro-group-forum .nitro-group-forum__note {
+    overflow: hidden;
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 12px;
+    line-height: 1.35;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Number over label, right aligned, like the counters on the info window. */
+.nitro-group-forum .nitro-group-forum__stats {
+    gap: 12px;
+    flex: 0 0 auto;
+}
+
+.nitro-group-forum .nitro-group-forum__stat {
+    gap: 0;
+    min-width: 54px;
+    align-items: flex-end;
+}
+
+.nitro-group-forum .nitro-group-forum__stat-number {
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.nitro-group-forum .nitro-group-forum__stat-label {
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.nitro-group-forum .nitro-group-forum__stat.nitro-group-forum__stat--unread .nitro-group-forum__stat-number,
+.nitro-group-forum .nitro-group-forum__stat.nitro-group-forum__stat--unread .nitro-group-forum__stat-label {
+    color: var(--ui-danger);
+}
+
+/* ---------- lists and cards ---------- */
+
+/* The only scroll box. The side padding keeps the card ring off the scrollbar
+   and leaves room for the hover lift. */
+.nitro-group-forum .nitro-group-forum__list {
+    flex: 1 1 auto;
+    gap: 6px;
+    min-height: 0;
+    padding: 2px 2px 4px;
+    overflow: auto !important;
+}
+
+.nitro-group-forum .nitro-group-forum__card {
+    gap: 12px;
+    padding: 8px 12px;
+    border-radius: var(--group-forum-radius);
+    background: var(--ui-pane);
+    box-shadow: var(--ui-pane-glow);
+    color: var(--ui-text);
+}
+
+.nitro-group-forum .nitro-group-forum__card.is-clickable {
+    cursor: pointer;
+}
+
+.nitro-group-forum .nitro-group-forum__card.is-clickable:hover {
+    background: var(--ui-pane-strong);
+}
+
+.nitro-group-forum .nitro-group-forum__card.nitro-group-forum__card--pinned {
+    box-shadow: var(--ui-pane-glow), inset 3px 0 0 var(--ui-accent-strong);
+}
+
+.nitro-group-forum .nitro-group-forum__card.nitro-group-forum__card--hidden {
+    background: rgba(217, 45, 32, .08);
+    box-shadow: inset 0 0 0 1.5px rgba(217, 45, 32, .25);
+}
+
+.nitro-group-forum .nitro-group-forum__card-body {
+    flex: 1 1 auto;
+    gap: 2px;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.nitro-group-forum .nitro-group-forum__card-title {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    min-width: 0;
+}
+
+.nitro-group-forum .nitro-group-forum__card-title > .truncate {
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.nitro-group-forum .nitro-group-forum__meta {
+    display: flex;
+    gap: 4px;
+    align-items: baseline;
+    min-width: 0;
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 11.5px;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+.nitro-group-forum .nitro-group-forum__meta > * {
+    color: inherit;
+    font-size: inherit;
+}
+
+/* Author links: primary colour, no underline until hover. */
+.nitro-group-forum .nitro-group-forum__link {
+    color: var(--ui-primary) !important;
+    font-weight: 700;
+    text-decoration: none !important;
+    cursor: pointer;
+}
+
+.nitro-group-forum .nitro-group-forum__link:hover {
+    text-decoration: underline !important;
+}
+
+.nitro-group-forum .nitro-group-forum__more {
+    justify-content: center;
+    padding: 4px 0 2px;
+}
+
+.nitro-group-forum .nitro-group-forum__empty {
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 24px 12px;
+    border-radius: var(--ui-radius-card);
+    background: var(--ui-pane);
+    box-shadow: var(--ui-pane-glow);
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 13px;
+    text-align: center;
+}
+
+.nitro-group-forum .nitro-group-forum__empty > * {
+    color: inherit;
+}
+
+/* ---------- thread messages ---------- */
+
+.nitro-group-forum .nitro-group-forum__message {
+    align-items: flex-start;
+}
+
+.nitro-group-forum .nitro-group-forum__author {
+    flex: 0 0 auto;
+    width: 64px;
+    gap: 3px;
+    align-items: center;
+    text-align: center;
+}
+
+.nitro-group-forum .nitro-group-forum__avatar {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--ui-surface);
+    box-shadow: var(--group-forum-rim), var(--group-forum-lift);
+}
+
+.nitro-group-forum .nitro-group-forum__author .nitro-group-forum__link {
+    max-width: 64px;
+    overflow: hidden;
+    font-size: 11.5px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nitro-group-forum .nitro-group-forum__author-count {
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 10.5px;
+    line-height: 1.2;
+}
+
+.nitro-group-forum .nitro-group-forum__message-head {
+    min-height: 16px;
+}
+
+.nitro-group-forum .nitro-group-forum__message-text {
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 13px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.nitro-group-forum .nitro-group-forum__danger-link {
+    color: var(--ui-danger) !important;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* ---------- reply box, banners ---------- */
+
+.nitro-group-forum .nitro-group-forum__reply {
+    flex: 0 0 auto;
+    gap: 8px;
+    align-items: flex-end;
+}
+
+.nitro-group-forum .nitro-group-forum__reply textarea {
+    height: 56px;
+}
+
+.nitro-group-forum .nitro-group-forum__banner {
+    flex: 0 0 auto;
+    justify-content: center;
+    padding: 9px 12px;
+    border-radius: var(--group-forum-radius);
+    background: var(--ui-pane);
+    box-shadow: var(--ui-pane-glow);
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 12px;
+    text-align: center;
+}
+
+.nitro-group-forum .nitro-group-forum__banner > * {
+    color: inherit;
+}
+
+.nitro-group-forum .nitro-group-forum__banner.nitro-group-forum__banner--warn {
+    background: var(--ui-accent-soft);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ui-accent-border) 35%, transparent);
+    color: var(--ui-accent-text);
+}
+
+/* ---------- fields (new thread, settings) ---------- */
+
+.nitro-group-forum .nitro-group-forum__fields {
+    gap: var(--group-forum-gap);
+}
+
+.nitro-group-forum .nitro-group-forum__field {
+    gap: 5px;
+    min-width: 0;
+}
+
+.nitro-group-forum .nitro-group-forum__field.nitro-group-forum__field--grow {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.nitro-group-forum .nitro-group-forum__field.nitro-group-forum__field--grow textarea {
+    flex: 1 1 auto;
+    height: auto;
+}
+
+.nitro-group-forum .nitro-group-forum__label {
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: .01em;
+    text-align: left;
+}
+
+.nitro-group-forum :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+    width: 100%;
+    min-width: 0;
+    height: var(--group-forum-field-h);
+    min-height: var(--group-forum-field-h);
+    padding: 0 12px !important;
+    border: 0 !important;
+    border-radius: var(--group-forum-radius) !important;
+    background: var(--group-forum-field-fill) !important;
+    box-shadow: var(--group-forum-rim), var(--group-forum-lift) !important;
+    color: var(--ui-text) !important;
+    font-family: var(--ui-font) !important;
+    font-size: 13px !important;
+    font-weight: 600;
+    line-height: var(--group-forum-field-h);
+    outline: none !important;
+}
+
+.nitro-group-forum textarea {
+    height: 72px;
+    min-height: 56px !important;
+    padding: 9px 12px !important;
+    line-height: 1.35;
+    resize: none;
+}
+
+.nitro-group-forum select {
+    padding-right: 32px !important;
+    background-image: var(--group-forum-field-fill), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23667085' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+    background-position: 0 0, right 12px center !important;
+    background-repeat: no-repeat !important;
+    background-size: 100% 100%, 12px 8px !important;
+    appearance: none;
+    cursor: pointer;
+}
+
+.nitro-group-forum .nitro-group-forum__toolbar select {
+    width: auto;
+    height: var(--group-forum-pill-h);
+    min-height: var(--group-forum-pill-h);
+    border-radius: var(--ui-radius-pill) !important;
+    font-size: 12.5px !important;
+    line-height: var(--group-forum-pill-h);
+}
+
+.nitro-group-forum :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea):focus {
+    box-shadow: var(--group-forum-rim), var(--group-forum-lift), var(--group-forum-focus) !important;
+}
+
+.nitro-group-forum .nitro-group-forum__footer {
+    flex: 0 0 auto;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: auto;
+}

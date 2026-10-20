@@ -1,0 +1,674 @@
+/**
+ * Flat UI - the room info popup, drawn to the navigator's glass window: the
+ * 76px brand header with the rooms sprite; two columns under it, the thumbnail
+ * at an even 2x on its own pane with the yellow "take a photo" pill right
+ * under it, beside the room name, the owner and score chips and the
+ * description; then the link chips and the room actions as pills two abreast,
+ * the report one in red across the row. Every rule is scoped under
+ * .nitro-room-info; the file loads after FlatNavigator.css.
+ */
+
+/* ---------- window shell ---------- */
+
+.nitro-card-shell.nitro-room-info {
+    --room-info-header-h: 76px;
+    --room-info-pad: 14px;
+    --room-info-gap: 10px;
+    --room-info-thumb: 220px;
+    --room-info-pill-h: 38px;
+    --room-info-chip-radius: 14px;
+    --room-info-rim: inset 0 0 0 1px color-mix(in srgb, var(--ui-paper) 85%, transparent), inset 0 1.5px 0 var(--ui-paper), inset 0 -1px 0 color-mix(in srgb, var(--ui-ink) 7%, transparent);
+    --room-info-lift: 0 6px 14px color-mix(in srgb, var(--ui-shadow) 12%, transparent);
+    --room-info-chip-fill: var(--ui-field-fill);
+    --room-info-danger-fill: linear-gradient(180deg, #ff8e86 0%, #f5423a 60%, var(--ui-danger) 100%);
+    width: 500px;
+    min-width: 500px;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+}
+
+/* ---------- header ---------- */
+
+.nitro-room-info .nitro-card-header-shell {
+    min-height: var(--room-info-header-h) !important;
+    max-height: var(--room-info-header-h) !important;
+    padding: 0 60px 0 var(--room-info-pad);
+}
+
+.nitro-room-info .nitro-card-header-shell > div {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+}
+
+.nitro-room-info .nitro-card-header-shell .nitro-card-title:empty {
+    display: none;
+}
+
+.nitro-room-info .nitro-card-header-shell .nitro-card-close-button {
+    top: 16px !important;
+    transform: none !important;
+}
+
+.nitro-room-info__brand {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.nitro-room-info__brand-icon {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 88px;
+    height: 62px;
+}
+
+/* The toolbar sprite is 44x30 pixel art at 2x, an integer scale like the navigator's. */
+.nitro-room-info__brand-icon img {
+    width: 88px;
+    height: 60px;
+    object-fit: contain;
+    image-rendering: pixelated;
+    filter: drop-shadow(0 6px 10px color-mix(in srgb, var(--ui-shadow) 18%, transparent));
+}
+
+.nitro-room-info__brand-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+.nitro-room-info__brand-title {
+    color: var(--ui-text);
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 24px;
+    letter-spacing: -.2px;
+    white-space: nowrap;
+}
+
+.nitro-room-info__brand-subtitle {
+    overflow: hidden;
+    color: var(--ui-text-muted);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ---------- content ---------- */
+
+.nitro-room-info .nitro-room-info__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--room-info-gap);
+    padding: 0 var(--room-info-pad) var(--room-info-pad) !important;
+    background: transparent !important;
+    color: var(--ui-text);
+    font-size: 13px;
+}
+
+/* The content scrolls when it must; its rows never shrink to make room, which
+   is what squashed the link chip to half its height. */
+.nitro-room-info .nitro-room-info__content > * {
+    flex: 0 0 auto;
+}
+
+/* ---------- body: picture beside the summary ---------- */
+
+.nitro-room-info__body {
+    display: grid;
+    grid-template-columns: calc(var(--room-info-thumb) + 2 * var(--room-info-gap)) minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+}
+
+.nitro-room-info__summary {
+    display: flex;
+    flex-direction: column;
+    gap: var(--room-info-gap);
+    min-width: 0;
+}
+
+/* ---------- name row ---------- */
+
+.nitro-room-info__heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+}
+
+.nitro-room-info__name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ui-text);
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -.01em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* The home and favourite toggles: round pills, lit yellow when on. */
+.nitro-room-info__toggle {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
+    color: var(--ui-text-muted);
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.nitro-room-info__toggle:hover {
+    background: var(--ui-pill-fill-hover);
+}
+
+.nitro-room-info__toggle.is-on {
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+}
+
+/* ---------- facts ---------- */
+
+.nitro-room-info__facts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+}
+
+.nitro-room-info__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    height: 40px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--room-info-chip-radius);
+    background: var(--room-info-chip-fill);
+    box-shadow: var(--room-info-rim), var(--room-info-lift);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+    text-align: left;
+}
+
+.nitro-room-info__chip:is(button) {
+    cursor: pointer;
+}
+
+.nitro-room-info__chip:is(button):hover {
+    background: var(--ui-surface);
+}
+
+.nitro-room-info__chip-icon {
+    flex: 0 0 auto;
+    color: var(--ui-text-muted);
+    font-size: 14px;
+}
+
+.nitro-room-info__chip .user-profile-icon {
+    width: 14px;
+    height: 14px;
+    cursor: pointer;
+}
+
+.nitro-room-info__chip-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.nitro-room-info__chip-label {
+    overflow: hidden;
+    color: var(--ui-text-muted);
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nitro-room-info__chip-value {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.1;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* The badge, the link and the rights chips run two abreast below the body;
+   they grow with their text instead of clipping it. */
+.nitro-room-info__links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.nitro-room-info__links:empty {
+    display: none;
+}
+
+.nitro-room-info__chip--wide {
+    width: 100%;
+    height: auto;
+    min-height: 40px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+}
+
+.nitro-room-info__chip--wide .nitro-room-info__chip-value {
+    white-space: normal;
+    line-height: 1.25;
+}
+
+.nitro-room-info__chip .badge-image,
+.nitro-room-info__chip .group-badge {
+    flex: 0 0 auto;
+}
+
+.nitro-room-info__description {
+    margin: 0;
+    overflow-wrap: anywhere;
+    color: var(--ui-text-muted);
+    font-size: 12.5px;
+    line-height: 1.35;
+}
+
+/* ---------- thumbnail ---------- */
+
+.nitro-room-info__gallery {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--room-info-gap);
+    padding: var(--room-info-gap);
+    border-radius: var(--ui-radius-card);
+    background: var(--ui-pane);
+    box-shadow: var(--ui-pane-glow);
+}
+
+/* The shot is taken at 220px (ROOM_THUMBNAIL_SIZE) and shown 1:1; the AIR
+   default picture underneath is 110px, hence the even 2x background. */
+.nitro-room-info .nitro-room-info__thumbnail {
+    width: var(--room-info-thumb) !important;
+    height: var(--room-info-thumb) !important;
+    overflow: hidden;
+    border: 0 !important;
+    border-radius: 12px !important;
+    background: #c4c4bc url("@/assets/images/navigator/air/default-room.png") center no-repeat;
+    background-size: 100%;
+    box-shadow: var(--room-info-rim), var(--room-info-lift);
+    image-rendering: pixelated;
+}
+
+.nitro-room-info .nitro-room-info__thumbnail img {
+    image-rendering: pixelated;
+}
+
+/* The one action that changes what everybody sees of the room: the accent
+   pill, full width, right under the picture it replaces. */
+.nitro-room-info__camera {
+    display: inline-flex;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    height: var(--room-info-pill-h);
+    padding: 0 16px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+    font-family: var(--ui-font);
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.nitro-room-info__camera:hover {
+    background-image: linear-gradient(180deg, var(--ui-accent) 0%, var(--ui-accent-strong) 100%);
+    color: var(--ui-accent-text);
+}
+
+.nitro-room-info__camera svg {
+    font-size: 16px;
+}
+
+/* ---------- actions ---------- */
+
+.nitro-room-info__actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.nitro-room-info__action--wide {
+    grid-column: 1 / -1;
+}
+
+.nitro-room-info__action {
+    display: inline-flex;
+    width: 100%;
+    min-width: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    height: var(--room-info-pill-h);
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.nitro-room-info__action:hover {
+    background: var(--ui-pill-fill-hover);
+}
+
+.nitro-room-info__action > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nitro-room-info__action svg {
+    flex: 0 0 auto;
+    color: var(--ui-text-muted);
+    font-size: 14px;
+}
+
+.nitro-room-info__action--danger {
+    background: var(--ui-danger);
+    background-image: var(--room-info-danger-fill);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ui-paper) 80%, transparent), 0 6px 16px rgba(217, 45, 32, .35);
+    color: var(--ui-text-inverse);
+}
+
+/* NitroCardView paints every button/span in a card body with --nitro-card-text
+   at (0,1,1); the doubled class outranks it so the red pill reads white. */
+.nitro-room-info__action.nitro-room-info__action--danger,
+.nitro-room-info__action.nitro-room-info__action--danger > span {
+    color: var(--ui-text-inverse);
+    font-weight: 800;
+}
+
+.nitro-room-info__action--danger:hover {
+    background-image: linear-gradient(180deg, #ff7a70 0%, var(--ui-danger) 100%);
+}
+
+.nitro-room-info__action--danger svg {
+    color: var(--ui-text-inverse);
+}
+
+/* ---------- thumbnail camera ---------- */
+
+/* The viewfinder the "take a photo" pill opens: the AIR 132px camera sprite
+   goes; a glass card holds a 220px frame of the room - the size the room info
+   shows the picture at, so the shot is saved 1:1 - and the two pills. */
+.nitro-room-thumbnail-camera {
+    --room-camera-pad: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--room-camera-pad);
+    padding: var(--room-camera-pad);
+    border-radius: var(--ui-window-radius);
+    background: var(--ui-window-fill);
+    -webkit-backdrop-filter: var(--ui-window-blur);
+    backdrop-filter: var(--ui-window-blur);
+    box-shadow: 0 16px 40px color-mix(in srgb, var(--ui-shadow) 22%, transparent), inset 0 0 0 1.5px var(--ui-window-ring);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+}
+
+.nitro-room-thumbnail-camera__handle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 2px;
+    color: var(--ui-text);
+    font-size: 14px;
+    font-weight: 800;
+    cursor: move;
+}
+
+.nitro-room-thumbnail-camera__handle svg {
+    color: var(--ui-text-muted);
+    font-size: 13px;
+}
+
+/* A transparent hole in the glass: the room shows through where the shot is
+   taken, the canvas draws the very frame that gets saved. */
+.nitro-room-thumbnail-camera__frame {
+    position: relative;
+    padding: 4px;
+    border-radius: 14px;
+    background: var(--ui-surface);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-paper) 85%, transparent), 0 6px 14px color-mix(in srgb, var(--ui-shadow) 12%, transparent);
+}
+
+.nitro-room-thumbnail-camera .nitro-room-thumbnail-camera__viewfinder {
+    display: block;
+    width: 220px;
+    height: 220px;
+    border-radius: 10px;
+}
+
+/* The navigator tile is 16/10 and covers itself with the shot, so the top and
+   bottom of the square get cropped there: this dashed guide is what stays. */
+.nitro-room-thumbnail-camera__guide {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 220px;
+    height: 138px;
+    border: 1px dashed color-mix(in srgb, var(--ui-paper) 80%, transparent);
+    border-radius: 6px;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--ui-shadow) 35%, transparent);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+.nitro-room-thumbnail-camera__actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.nitro-room-thumbnail-camera__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.nitro-room-thumbnail-camera__button:hover {
+    background: var(--ui-pill-fill-hover);
+}
+
+.nitro-room-thumbnail-camera__button:disabled {
+    opacity: .6;
+    cursor: default;
+}
+
+.nitro-room-thumbnail-camera__button svg {
+    font-size: 13px;
+    color: var(--ui-text-muted);
+}
+
+.nitro-room-thumbnail-camera__button--save {
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+    font-weight: 700;
+}
+
+.nitro-room-thumbnail-camera__button--save:hover {
+    background-image: linear-gradient(180deg, var(--ui-accent) 0%, var(--ui-accent-strong) 100%);
+    color: var(--ui-accent-text);
+}
+
+.nitro-room-thumbnail-camera__button--save svg {
+    color: var(--ui-accent-text);
+}
+
+/* ---------- touch ---------- */
+
+/* A phone. useWindowFitZoom takes min-width/min-height as the smallest size the
+   window works at, so the 500px floor and the card's own height shrank the whole
+   popup to fit the screen - 0.84 on a phone held sideways - and every word in it
+   along. The floor drops to a phone's width, the zoom stays 1 and the card is laid
+   out for a finger: the name, the chips and the pills grow; upright, the picture
+   goes over the summary instead of beside it. */
+@media (pointer: coarse), (hover: none) {
+    .nitro-card-shell.nitro-room-info {
+        --room-info-pad: 16px;
+        --room-info-gap: 12px;
+        --room-info-pill-h: 48px;
+        min-width: 320px;
+        min-height: 320px;
+    }
+
+    .nitro-room-info .nitro-room-info__content {
+        font-size: 15px;
+    }
+
+    .nitro-room-info__body {
+        gap: 14px;
+    }
+
+    .nitro-room-info__name {
+        font-size: 22px;
+    }
+
+    .nitro-room-info__toggle {
+        width: 44px;
+        height: 44px;
+        font-size: 19px;
+    }
+
+    .nitro-room-info__facts,
+    .nitro-room-info__links,
+    .nitro-room-info__actions {
+        gap: 10px;
+    }
+
+    .nitro-room-info__chip {
+        gap: 10px;
+        height: 52px;
+        padding: 0 14px;
+        font-size: 16px;
+    }
+
+    .nitro-room-info__chip-icon {
+        font-size: 17px;
+    }
+
+    .nitro-room-info__chip .user-profile-icon {
+        width: 18px;
+        height: 18px;
+    }
+
+    .nitro-room-info__chip-copy {
+        gap: 4px;
+    }
+
+    .nitro-room-info__chip-label {
+        font-size: 12.5px;
+    }
+
+    .nitro-room-info__chip-value {
+        font-size: 16px;
+    }
+
+    .nitro-room-info__chip--wide {
+        min-height: 52px;
+        padding-top: 10px;
+        padding-bottom: 10px;
+    }
+
+    .nitro-room-info__description {
+        font-size: 15px;
+        line-height: 1.4;
+    }
+
+    .nitro-room-info__camera {
+        font-size: 16px;
+    }
+
+    .nitro-room-info__camera svg {
+        font-size: 19px;
+    }
+
+    .nitro-room-info__action {
+        padding: 0 14px;
+        font-size: 15.5px;
+    }
+
+    .nitro-room-info__action svg {
+        font-size: 17px;
+    }
+
+    .nitro-room-thumbnail-camera__button {
+        height: 48px;
+        font-size: 15.5px;
+    }
+
+    /* Upright the two columns would leave the summary a strip beside the picture. */
+    @media (orientation: portrait) {
+        .nitro-room-info__body {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+}

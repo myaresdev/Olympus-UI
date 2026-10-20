@@ -1,0 +1,612 @@
+/**
+ * Flat UI - the user infostand as the mockup draws it: one compact glass card,
+ * the avatar on a lit stage to the left, and to the right the name, the score
+ * chip, the motto chip, the yellow "all groups" pill and the 4x2 grid of badge
+ * circles. Every surface is a soft vertical gradient - lighter at the top,
+ * more saturated at the bottom - with a hairline white rim and one drop
+ * shadow; the pill controls' blurred glow tokens stay out. The one blurred
+ * inset is the badge discs' own: white light falling from the rim inwards.
+ * Scoped under .nitro-infostand--user so the bot, pet and furniture stands
+ * keep their AIR sheet; loads after InfoStand.css, whose rules it overrides
+ * at equal specificity.
+ */
+
+.nitro-infostand.nitro-infostand--user {
+    --infostand-w: 420px;
+    --infostand-stage-w: 118px;
+    /* The 90x130 imager canvas and the 68x135 stand/overlay sprites grow together so a
+       picked stand keeps sitting under the feet. The view sets the value inline: a whole
+       number of device pixels per sprite pixel (1.6 on a 125% screen), as the imager
+       bitmap is pre-scaled to it and anything else resamples it. The stage grows with it. */
+    --infostand-figure-scale: 1;
+    --infostand-gap: 10px;
+    /* The badge sits at its native 40px inside a much wider disc, as the
+       mockup draws it: no scaling, no clipping, air around the artwork. */
+    --infostand-circle: 62px;
+    --infostand-slot: 40px;
+    --infostand-radius: 12px;
+    /* Every surface: a bright top edge, a hairline rim, a faint shade along the
+       bottom edge and a soft drop - the volume the mockup gives its chips. */
+    --infostand-rim: inset 0 0 0 1px color-mix(in srgb, var(--ui-paper) 85%, transparent), inset 0 1.5px 0 var(--ui-paper), inset 0 -1px 0 color-mix(in srgb, var(--ui-ink) 7%, transparent);
+    --infostand-lift: 0 6px 14px color-mix(in srgb, var(--ui-shadow) 14%, transparent);
+    --infostand-close: 28px;
+    --infostand-stage-fill: var(--ui-stage-fill);
+    --infostand-chip-fill: var(--ui-field-fill);
+    /* The badge discs glow from the rim inwards: a bright white edge fading
+       into a lavender centre a shade darker than the glass around it. */
+    --infostand-circle-fill: radial-gradient(circle at 50% 50%, rgba(178, 197, 228, .62) 0%, rgba(190, 208, 236, .55) 52%, rgba(232, 240, 252, .9) 82%, var(--ui-paper) 100%);
+    --infostand-circle-glow: inset 0 0 0 2px var(--ui-paper), inset 0 0 10px 4px color-mix(in srgb, var(--ui-paper) 85%, transparent), 0 6px 14px color-mix(in srgb, var(--ui-ink) 14%, transparent);
+    /* The yellow chips: a pale top-lit fill, a white rim, and a halo of
+       yellow light spilling onto the glass around them. */
+    --infostand-soft-fill: var(--ui-soft-fill);
+    --infostand-accent-fill: var(--ui-pill-active-fill);
+    --infostand-accent-glow: inset 0 0 0 1.5px color-mix(in srgb, var(--ui-paper) 90%, transparent), 0 0 18px 4px color-mix(in srgb, var(--ui-accent) 55%, transparent);
+    --infostand-danger-fill: linear-gradient(180deg, #ff8e86 0%, #f5423a 60%, var(--ui-danger) 100%);
+    display: grid;
+    grid-template-columns: var(--infostand-stage-w) minmax(0, 1fr);
+    gap: var(--infostand-gap);
+    width: var(--infostand-w);
+    min-width: var(--infostand-w);
+    max-width: var(--infostand-w);
+    padding: 10px;
+    border: 0;
+    border-image: none;
+    border-radius: 20px;
+    background-color: transparent;
+    -webkit-backdrop-filter: var(--ui-window-blur);
+    backdrop-filter: var(--ui-window-blur);
+    box-shadow: 0 16px 40px color-mix(in srgb, var(--ui-shadow) 22%, transparent), inset 0 0 0 1.5px var(--ui-window-ring);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 12px;
+    image-rendering: auto;
+}
+
+/* The glass is the default sheet; a card background picked in the editor
+   keeps painting its own image instead. */
+.nitro-infostand.nitro-infostand--user:not([class*="card-background-"]) {
+    background-image: var(--ui-window-fill);
+}
+
+.nitro-infostand--user .infostand-border {
+    border-radius: 25px;
+}
+
+/* ---------- close ---------- */
+
+.nitro-infostand--user .nitro-infostand__close {
+    top: 8px;
+    right: 8px;
+    z-index: 4;
+    width: var(--infostand-close);
+    height: var(--infostand-close);
+    border-radius: var(--ui-radius-pill);
+    background: var(--infostand-danger-fill);
+    box-shadow: 0 6px 14px rgba(217, 45, 32, .35);
+    image-rendering: auto;
+}
+
+.nitro-infostand--user .nitro-infostand__close:hover {
+    background: linear-gradient(180deg, var(--ui-danger) 0%, var(--ui-danger-hover) 100%);
+}
+
+.nitro-infostand--user .nitro-infostand__close::before,
+.nitro-infostand--user .nitro-infostand__close::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 12px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--ui-text-inverse);
+    transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.nitro-infostand--user .nitro-infostand__close::after {
+    transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+/* ---------- stage ---------- */
+
+.nitro-infostand--user .nitro-infostand__stage {
+    position: relative;
+    min-height: calc(130px * var(--infostand-figure-scale) + 54px);
+    overflow: hidden;
+    border-radius: 14px;
+    background: var(--ui-pane);
+    background-image: var(--infostand-stage-fill);
+    box-shadow: var(--infostand-rim), inset 0 -18px 30px rgba(120, 140, 190, .16);
+}
+
+.nitro-infostand--user .nitro-infostand__home {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: var(--ui-radius-pill);
+    background: var(--infostand-chip-fill);
+    box-shadow: var(--infostand-rim), var(--infostand-lift);
+    color: var(--ui-text);
+    font-size: 13px;
+}
+
+.nitro-infostand--user .nitro-infostand__home:hover {
+    background: var(--ui-surface);
+}
+
+.nitro-infostand--user .nitro-infostand__avatar-well {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex: none;
+    align-items: flex-end;
+    justify-content: center;
+    width: auto;
+    height: auto;
+    padding-bottom: 0;
+    overflow: hidden;
+    background-color: transparent;
+    z-index: 1;
+}
+
+/* The spotlight: a cone of white falling from the top edge over the whole figure (the
+   canvas is about half the stage wide at its head) down to the floor. */
+.nitro-infostand--user .nitro-infostand__avatar-well::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--ui-paper) 95%, transparent) 0%, color-mix(in srgb, var(--ui-paper) 35%, transparent) 55%, color-mix(in srgb, var(--ui-paper) 5%, transparent) 100%);
+    clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%);
+    pointer-events: none;
+}
+
+/* The pool of light under the feet, sized with the figure. */
+.nitro-infostand--user .nitro-infostand__avatar-well::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: calc(64px * var(--infostand-figure-scale));
+    height: calc(14px * var(--infostand-figure-scale));
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--ui-paper) 85%, transparent) 0%, color-mix(in srgb, var(--ui-paper) 40%, transparent) 55%, transparent 100%);
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+/* A personalised card (background, stand or overlay) replaces the lit stage. */
+.nitro-infostand--user .nitro-infostand__avatar-well.is-custom::before,
+.nitro-infostand--user .nitro-infostand__avatar-well.is-custom::after {
+    display: none;
+}
+
+.nitro-infostand--user .nitro-infostand__avatar-well.profile-background {
+    background-position: center bottom;
+    background-size: cover;
+}
+
+/* Stand and overlay are drawn at the avatar's scale (not stretched to the well) on the
+   stage floor. Every sprite has the box's 1px rounded frame baked into its outer pixels;
+   the clip cuts it away, two sprite pixels deep because the box rarely starts on a whole
+   device pixel. */
+.nitro-infostand--user .nitro-infostand__avatar-well .profile-stand,
+.nitro-infostand--user .nitro-infostand__avatar-well .profile-overlay {
+    left: calc(50% - 34px * var(--infostand-figure-scale));
+    top: auto;
+    bottom: 0;
+    width: calc(68px * var(--infostand-figure-scale));
+    height: calc(135px * var(--infostand-figure-scale));
+    background-position: center;
+    background-size: 100% 100%;
+    image-rendering: pixelated;
+    clip-path: inset(calc(2px * var(--infostand-figure-scale)) round calc(6px * var(--infostand-figure-scale)));
+}
+
+/* Id 0 is the database default - the grey AIR box - not a choice: the lit
+   stage is the default here. Anything the user picked fills the stage. */
+.nitro-infostand--user .nitro-infostand__avatar-well.background-default,
+.nitro-infostand--user .nitro-infostand__avatar-well.background-0,
+.nitro-infostand--user .nitro-infostand__avatar-well .profile-stand.stand-0,
+.nitro-infostand--user .nitro-infostand__avatar-well .profile-overlay.overlay-0 {
+    background: none;
+}
+
+/* flex: none - the 118px well must not shrink the canvas, which would squash the
+   pre-scaled bitmap (background-size 100% 100%) and blur it again. */
+.nitro-infostand--user .nitro-infostand__avatar-well .avatar-image {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    left: 0;
+    width: calc(90px * var(--infostand-figure-scale));
+    height: calc(130px * var(--infostand-figure-scale));
+    background-position: center calc(-8px * var(--infostand-figure-scale));
+    background-size: calc(90px * var(--infostand-figure-scale)) calc(130px * var(--infostand-figure-scale));
+    image-rendering: pixelated;
+    transform-origin: 50% 100%;
+    /* On the lit stage the figure stands on the floor: the canvas shows the bitmap 8px up,
+       which leaves ~2 rows under the feet, so the canvas sits flush on the well's bottom. */
+    margin-bottom: 0;
+}
+
+/* The overlays are drawn over the figure's own body (a jersey, shoes beside a ball), so
+   the figure has to stand where the sprites expect it. Measured on the imager canvas and
+   overlay_8: shoulders and shoes sit 6 rows higher in the sprite than in the bitmap, and
+   the canvas shows the bitmap 8px up, so the sprite reaches 3px below the canvas; the
+   body axis is 2px right of the figure's. */
+.nitro-infostand--user .nitro-infostand__avatar-well.is-custom .avatar-image {
+    left: calc(-2px * var(--infostand-figure-scale));
+    margin-bottom: calc(3px * var(--infostand-figure-scale));
+}
+
+.nitro-infostand--user .nitro-infostand__avatar-well .profile-overlay {
+    z-index: 2;
+    pointer-events: none;
+}
+
+.nitro-infostand--user .background-edit-position {
+    left: 6px;
+    bottom: 6px;
+    z-index: 3;
+}
+
+/* ---------- body ---------- */
+
+.nitro-infostand--user .nitro-infostand__body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.nitro-infostand--user .nitro-infostand__title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 36px;
+    padding-right: calc(var(--infostand-close) + 6px);
+}
+
+.nitro-infostand--user .nitro-infostand__profile-link {
+    position: static;
+    display: flex;
+    align-items: center;
+    width: auto;
+    height: auto;
+    min-width: 0;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    background: transparent;
+    color: var(--ui-text);
+    text-align: left;
+    cursor: pointer;
+}
+
+/* The AIR sheet turns the whole identity sky blue on hover; the flat card keeps
+   the ink and signals the link with an accent underline under the name. */
+.nitro-infostand--user .nitro-infostand__profile-link:hover .nitro-infostand__identity,
+.nitro-infostand--user .nitro-infostand__profile-link:hover .nitro-infostand__identity .text-white {
+    color: var(--ui-text);
+}
+
+.nitro-infostand--user .nitro-infostand__profile-link:hover .nitro-infostand__name {
+    text-decoration: underline;
+    text-decoration-color: var(--ui-accent-strong);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 2px;
+}
+
+.nitro-infostand--user .nitro-infostand__identity {
+    display: block;
+    max-width: none;
+    overflow: hidden;
+    background: transparent;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -.01em;
+    -webkit-font-smoothing: antialiased;
+}
+
+.nitro-infostand--user .nitro-infostand__name {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ---------- score chip ---------- */
+
+.nitro-infostand--user .nitro-infostand__score {
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-template-rows: auto auto;
+    column-gap: 6px;
+    row-gap: 0;
+    flex: none;
+    width: auto;
+    align-items: center;
+    padding: 4px 10px;
+    white-space: nowrap;
+    border-radius: var(--infostand-radius);
+    background: var(--ui-accent-soft);
+    background-image: var(--infostand-soft-fill);
+    box-shadow: var(--infostand-accent-glow), 0 6px 14px color-mix(in srgb, var(--ui-accent-border) 22%, transparent);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 1.1;
+    -webkit-font-smoothing: antialiased;
+}
+
+.nitro-infostand--user .nitro-infostand__score-star {
+    grid-row: 1 / span 2;
+    font-size: 15px;
+    color: var(--ui-accent-strong);
+}
+
+.nitro-infostand--user .nitro-infostand__score-label {
+    color: var(--ui-text-muted);
+}
+
+.nitro-infostand--user .nitro-infostand__score-value {
+    font-size: 15px;
+    font-weight: 800;
+}
+
+/* The own score opens the achievements window. */
+.nitro-infostand--user .nitro-infostand__score-link {
+    border: 0;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.nitro-infostand--user .nitro-infostand__score-link:hover .nitro-infostand__score-value {
+    text-decoration: underline;
+    text-decoration-color: var(--ui-accent-strong);
+}
+
+/* ---------- motto chip ---------- */
+
+.nitro-infostand--user .nitro-infostand__motto {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    width: 100%;
+    min-height: 30px;
+    max-height: none;
+    padding: 4px 10px;
+    overflow: hidden;
+    border-radius: var(--infostand-radius);
+    background: var(--ui-pane-strong);
+    background-image: var(--infostand-chip-fill);
+    box-shadow: var(--infostand-rim), var(--infostand-lift);
+}
+
+.nitro-infostand--user .nitro-infostand__pen {
+    position: static;
+    flex: none;
+    width: 12px;
+    height: 12px;
+    color: var(--ui-text-muted);
+    image-rendering: auto;
+}
+
+.nitro-infostand--user .nitro-infostand__motto-text {
+    max-height: 32px;
+    padding-top: 0;
+    color: var(--ui-text);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+}
+
+.nitro-infostand--user .nitro-infostand__motto-text.is-placeholder {
+    color: var(--ui-text-muted);
+    font-weight: 500;
+}
+
+.nitro-infostand--user .motto-input {
+    height: 16px;
+    min-height: 16px;
+    padding: 0;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+}
+
+/* Characters used while the motto is edited. */
+.nitro-infostand--user .nitro-infostand__motto-count {
+    flex: 0 0 auto;
+    color: var(--ui-text-muted);
+    font-size: 10px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- groups pill ---------- */
+
+.nitro-infostand--user .nitro-infostand__groups-cta {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 54px;
+    padding: 3px 14px 3px 22px;
+    border-radius: 14px;
+    background: var(--ui-accent-light);
+    background-image: var(--infostand-accent-fill);
+    box-shadow: var(--infostand-accent-glow), 0 8px 18px color-mix(in srgb, var(--ui-accent-border) 38%, transparent);
+    color: var(--ui-accent-text);
+}
+
+/* The favourite group's badge floats free on the yellow, no disc around it;
+   without a group a muted people glyph takes its place. */
+.nitro-infostand--user .nitro-infostand__groups-badge {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--ui-accent-text);
+    font-size: 18px;
+    opacity: .8;
+}
+
+.nitro-infostand--user .nitro-infostand__groups-badge.is-link {
+    cursor: pointer;
+    opacity: 1;
+}
+
+/* The badge sits in a halo of deeper yellow light, centred on it, with only
+   a hint of drop below. The group badge view carries .group-badge,
+   not .badge-image, so both are matched. */
+.nitro-infostand--user .nitro-infostand__groups-badge .badge-image,
+.nitro-infostand--user .nitro-infostand__groups-badge .group-badge {
+    filter: drop-shadow(0 2px 6px rgba(240, 160, 0, .9)) drop-shadow(0 0 8px rgba(255, 190, 20, .8));
+}
+
+.nitro-infostand--user .nitro-infostand__groups-badge.is-link:hover .badge-image,
+.nitro-infostand--user .nitro-infostand__groups-badge.is-link:hover .group-badge {
+    filter: drop-shadow(0 2px 6px rgba(240, 160, 0, .9)) drop-shadow(0 0 6px color-mix(in srgb, var(--ui-paper) 95%, transparent));
+}
+
+.nitro-infostand--user .nitro-infostand__groups-badge .badge-image {
+    max-width: 100%;
+    max-height: 100%;
+    background-size: contain;
+}
+
+.nitro-infostand--user .nitro-infostand__groups-link {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.nitro-infostand--user .nitro-infostand__groups-title {
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.05;
+}
+
+.nitro-infostand--user .nitro-infostand__groups-chevron {
+    flex: none;
+    font-size: 12px;
+}
+
+/* ---------- badge grid ---------- */
+
+.nitro-infostand--user .nitro-infostand__badges {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    margin-top: 0;
+}
+
+.nitro-infostand--user .nitro-infostand__badge-grid {
+    display: grid;
+    grid-template-columns: repeat(4, var(--infostand-circle));
+    justify-content: space-between;
+    row-gap: 10px;
+}
+
+.nitro-infostand--user .nitro-infostand__badge-circle {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--infostand-circle);
+    height: var(--infostand-circle);
+    padding: 0;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--infostand-circle-fill);
+    box-shadow: var(--infostand-circle-glow);
+    color: var(--ui-text);
+}
+
+/* A faint white halo lifts the badge off the lavender centre. */
+.nitro-infostand--user .nitro-infostand__badge-circle .badge-image {
+    filter: drop-shadow(0 0 2px color-mix(in srgb, var(--ui-paper) 95%, transparent)) drop-shadow(0 1px 3px color-mix(in srgb, var(--ui-paper) 70%, transparent));
+}
+
+/* The AIR slot is a fixed 42px square and the badge view sets its native
+   size inline (40px); the slot matches it and the badge is never scaled. */
+.nitro-infostand--user .nitro-infostand__badge-slot {
+    width: var(--infostand-slot) !important;
+    height: var(--infostand-slot) !important;
+    border-radius: var(--ui-radius-pill);
+}
+
+.nitro-infostand--user .nitro-infostand__badge-slot .badge-image {
+    max-width: 100%;
+    max-height: 100%;
+    background-size: contain;
+}
+
+.nitro-infostand--user .nitro-infostand__badge-slot.is-empty {
+    border: 1.5px dashed var(--ui-border-strong);
+    opacity: .7;
+}
+
+.nitro-infostand--user .nitro-infostand__badge-slot.is-drag-over {
+    background: var(--ui-accent-soft);
+}
+
+.nitro-infostand--user .nitro-infostand__badge-slot-plus {
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 14px;
+}
+
+/* ---------- footer text ---------- */
+
+.nitro-infostand--user .nitro-infostand__handitem,
+.nitro-infostand--user .nitro-infostand__body .text-\[\#ffffff\] {
+    color: var(--ui-text);
+}
+
+/* ---------- laptop ---------- */
+
+/* The stand is not a card, so useWindowFitZoom never reaches it: on a laptop
+   viewport (about 560 CSS pixels tall at 100%) it takes the same zoom the
+   card windows end up with. Chrome takes a number here, not min() or calc(). */
+@media (max-height: 700px) {
+    .nitro-infostand.nitro-infostand--user {
+        zoom: .85;
+    }
+}
+
+@media (max-height: 600px) {
+    .nitro-infostand.nitro-infostand--user {
+        zoom: .75;
+    }
+}

@@ -1,0 +1,183 @@
+/* Flat skin, phase 5: scrollbars. Replaces the classic pixel-art bar in every
+   scroll container of the interface, both the native one themed by
+   ClassicScrollbar.css and the one ClassicScrollAreaView draws in the catalog
+   grids. Imported last in index.tsx, so dropping that line restores the classic
+   bar.
+
+   Design: a soft rail always visible under an ink pill; on hover the pill widens
+   to the full lane and takes the accent, like every other hovered control of
+   the skin. Chromium reads the cursor of a styled scrollbar from the hovered
+   part's own style, so the hand is declared on the thumb and the track. */
+
+:root {
+    --flat-scrollbar-size: 14px;
+    /* Transparent borders carve the rail and the pill out of the lane:
+       14 - 2 * 4 = 6px rail, 14 - 2 * 3 = 8px pill, 14 - 2 * 2 = 10px on hover. */
+    --flat-scrollbar-rail-inset: 4px;
+    --flat-scrollbar-thumb-inset: 3px;
+    --flat-scrollbar-rail: var(--ui-surface-muted);
+    --flat-scrollbar-thumb: color-mix(in srgb, var(--ui-ink) 32%, transparent);
+    --flat-scrollbar-thumb-hover: var(--ui-accent);
+    --flat-scrollbar-thumb-active: var(--ui-accent-strong);
+}
+
+/* ---------- native scrollbars ---------- */
+
+/* Chromium drops every ::-webkit-scrollbar rule as soon as an element sets
+   scrollbar-width or scrollbar-color, which is why ClassicScrollbar.css pins
+   both to auto - that has to stay, and this file only sets them inside the
+   @supports block below, where the pseudo-elements do not exist.
+   The classic theme forces its values with !important, so every rule here
+   repeats its selectors: on equal importance and specificity the later file
+   wins, and :vertical, :horizontal and :single-button each count as a class. */
+
+.has-classic-scrollbar::-webkit-scrollbar,
+.has-classic-scrollbar *::-webkit-scrollbar {
+    width: var(--flat-scrollbar-size) !important;
+    height: var(--flat-scrollbar-size) !important;
+    background-color: transparent !important;
+}
+
+.has-classic-scrollbar::-webkit-scrollbar-track,
+.has-classic-scrollbar::-webkit-scrollbar-track:vertical,
+.has-classic-scrollbar::-webkit-scrollbar-track:horizontal,
+.has-classic-scrollbar *::-webkit-scrollbar-track,
+.has-classic-scrollbar *::-webkit-scrollbar-track:vertical,
+.has-classic-scrollbar *::-webkit-scrollbar-track:horizontal {
+    border: var(--flat-scrollbar-rail-inset) solid transparent !important;
+    border-radius: var(--ui-radius-pill) !important;
+    background-color: var(--flat-scrollbar-rail) !important;
+    background-image: none !important;
+    background-clip: padding-box !important;
+    box-shadow: none !important;
+    cursor: pointer !important;
+}
+
+.has-classic-scrollbar::-webkit-scrollbar-thumb,
+.has-classic-scrollbar::-webkit-scrollbar-thumb:vertical,
+.has-classic-scrollbar::-webkit-scrollbar-thumb:horizontal,
+.has-classic-scrollbar *::-webkit-scrollbar-thumb,
+.has-classic-scrollbar *::-webkit-scrollbar-thumb:vertical,
+.has-classic-scrollbar *::-webkit-scrollbar-thumb:horizontal {
+    min-width: 32px !important;
+    min-height: 32px !important;
+    border: var(--flat-scrollbar-thumb-inset) solid transparent !important;
+    border-radius: var(--ui-radius-pill) !important;
+    background-color: var(--flat-scrollbar-thumb) !important;
+    background-image: none !important;
+    background-clip: padding-box !important;
+    box-shadow: none !important;
+    cursor: pointer !important;
+}
+
+.has-classic-scrollbar::-webkit-scrollbar-thumb:hover,
+.has-classic-scrollbar::-webkit-scrollbar-thumb:vertical:hover,
+.has-classic-scrollbar::-webkit-scrollbar-thumb:horizontal:hover,
+.has-classic-scrollbar *::-webkit-scrollbar-thumb:hover,
+.has-classic-scrollbar *::-webkit-scrollbar-thumb:vertical:hover,
+.has-classic-scrollbar *::-webkit-scrollbar-thumb:horizontal:hover {
+    border-width: 2px !important;
+    background-color: var(--flat-scrollbar-thumb-hover) !important;
+    background-image: none !important;
+}
+
+.has-classic-scrollbar::-webkit-scrollbar-thumb:active,
+.has-classic-scrollbar::-webkit-scrollbar-thumb:vertical:active,
+.has-classic-scrollbar::-webkit-scrollbar-thumb:horizontal:active,
+.has-classic-scrollbar *::-webkit-scrollbar-thumb:active,
+.has-classic-scrollbar *::-webkit-scrollbar-thumb:vertical:active,
+.has-classic-scrollbar *::-webkit-scrollbar-thumb:horizontal:active {
+    border-width: 2px !important;
+    background-color: var(--flat-scrollbar-thumb-active) !important;
+    background-image: none !important;
+}
+
+/* No stepper arrows: the classic theme draws one single button at each end of
+   both axes. */
+.has-classic-scrollbar::-webkit-scrollbar-button,
+.has-classic-scrollbar::-webkit-scrollbar-button:single-button:vertical:decrement,
+.has-classic-scrollbar::-webkit-scrollbar-button:single-button:vertical:increment,
+.has-classic-scrollbar::-webkit-scrollbar-button:single-button:horizontal:decrement,
+.has-classic-scrollbar::-webkit-scrollbar-button:single-button:horizontal:increment,
+.has-classic-scrollbar *::-webkit-scrollbar-button,
+.has-classic-scrollbar *::-webkit-scrollbar-button:single-button:vertical:decrement,
+.has-classic-scrollbar *::-webkit-scrollbar-button:single-button:vertical:increment,
+.has-classic-scrollbar *::-webkit-scrollbar-button:single-button:horizontal:decrement,
+.has-classic-scrollbar *::-webkit-scrollbar-button:single-button:horizontal:increment {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    background: transparent !important;
+}
+
+.has-classic-scrollbar::-webkit-scrollbar-corner,
+.has-classic-scrollbar *::-webkit-scrollbar-corner {
+    background: transparent !important;
+}
+
+/* Firefox has no pseudo-elements to style, so it gets the flat colours through
+   the standard properties instead of the classic grey pair. */
+@supports not selector(::-webkit-scrollbar) {
+    .has-classic-scrollbar,
+    .has-classic-scrollbar * {
+        scrollbar-width: thin !important;
+        scrollbar-color: var(--flat-scrollbar-thumb) var(--flat-scrollbar-rail) !important;
+    }
+}
+
+/* ---------- scrollbar drawn by ClassicScrollAreaView ---------- */
+
+/* The component keeps rendering its two stepper buttons; the track takes the
+   whole column once they are out of the layout. */
+.nitro-classic-scrollbar {
+    grid-template-rows: minmax(0, 1fr);
+    width: var(--flat-scrollbar-size);
+}
+
+.nitro-classic-scrollbar-button {
+    display: none;
+}
+
+/* The rail is a pseudo-element instead of a border on the track: the thumb is
+   positioned against the track padding box, and insetting that box would shift
+   the offsets the component computes from track.clientHeight. */
+.nitro-classic-scrollbar-track {
+    background: transparent;
+    cursor: pointer;
+}
+
+.nitro-classic-scrollbar-track::before {
+    position: absolute;
+    inset: 0 var(--flat-scrollbar-rail-inset);
+    content: '';
+    border-radius: var(--ui-radius-pill);
+    background: var(--flat-scrollbar-rail);
+}
+
+.nitro-classic-scrollbar-thumb {
+    width: var(--flat-scrollbar-size);
+    min-height: 32px;
+    border: var(--flat-scrollbar-thumb-inset) solid transparent;
+    border-radius: var(--ui-radius-pill);
+    background: var(--flat-scrollbar-thumb);
+    background-clip: padding-box;
+    cursor: pointer;
+}
+
+/* Pixel-art caps of the classic thumb. */
+.nitro-classic-scrollbar-thumb::before,
+.nitro-classic-scrollbar-thumb::after {
+    display: none;
+}
+
+.nitro-classic-scrollbar-thumb:hover {
+    border-width: 2px;
+    background-color: var(--flat-scrollbar-thumb-hover);
+    background-image: none;
+}
+
+.nitro-classic-scrollbar-thumb:active {
+    border-width: 2px;
+    background-color: var(--flat-scrollbar-thumb-active);
+    background-image: none;
+}

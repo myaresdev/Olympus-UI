@@ -1,0 +1,1542 @@
+/* Flat skin, phase 2-4: room tools rail, bottom toolbar, chat bar.
+   Loaded after the feature stylesheets so it wins on equal specificity; the
+   original AIR chrome stays untouched in its own files and is restored by
+   dropping the import in index.tsx. */
+
+/* The bottom dock floats this far above the viewport edge. Everything anchored
+   to the dock adds the same value, so the pieces keep one centre line. Mirrored
+   by AIR_DOCK_LIFT in bottomDockLayout.ts, which the chat frame needs inline,
+   and pinned to it by bottomDockLayout.test.ts. */
+:root {
+    --tb-dock-lift: 45px;
+
+    /* The radial cluster (F2c) is drawn for a 768px-tall viewport and zoomed up
+       with the screen, capped at 1.4 (reached at 1075px, so 1080p gets the full
+       size). tan(atan2()) is the unitless ratio of two lengths. */
+    --tb-dock-scale: clamp(1, tan(atan2(100vh, 768px)), 1.5);
+
+    /* Top edge of the dock cluster: the hub sphere (92px, zoomed) is centred on
+       the 46px dock band, so lift + half band + half sphere, plus a 6px gap.
+       Everything that fills the left side stops here instead of overlapping
+       the avatar button. */
+    --dock-clear-bottom: calc(var(--tb-dock-lift) + 23px + 46px * var(--tb-dock-scale) + 6px);
+
+    /* Vertical centre line of the left room tools rail (open and collapsed). */
+    --room-tools-anchor: 46%;
+
+    /* The friends sphere (FlatFriendsDock.css) has the same diameter as the
+       avatar hub (RADIAL_HUB_SIZE, zoomed with the cluster): the dock band is
+       only 46px tall, so both spheres hang past it like the mockup. */
+    --friends-dock-sphere-size: calc(92px * var(--tb-dock-scale));
+}
+
+/* ---------- F2: left room tools rail ---------- */
+
+/* Solid white like the dock spheres and the avatar bezel: the rail sits over the
+   room, and glass over a moving room reads as dirt. It sits just above the
+   window's mid-height regardless of size: the dock anchor left it near the
+   bottom on tall screens. */
+.nitro-room-tools-container {
+    top: var(--room-tools-anchor);
+    bottom: auto;
+    left: 12px;
+    gap: 6px;
+    transform: translateY(-50%);
+}
+
+.nitro-room-tools-container .nitro-room-tools {
+    width: 96px;
+    min-height: 0;
+    gap: 2px;
+    padding: 8px 6px;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-card);
+    background: var(--ui-surface);
+    box-shadow: var(--ui-shadow-card);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    image-rendering: auto;
+}
+
+/* The rail is unmounted while collapsed, so the handle would lose its vertical
+   reference and fall to the container edge; the captured rail height keeps it
+   on the pixel it occupies once the panel is open again. */
+.nitro-room-tools-container.is-collapsed {
+    top: var(--room-tools-anchor);
+    bottom: auto;
+    width: auto;
+    height: var(--room-tools-rail-height, 0px);
+}
+
+.nitro-room-tools-container .room-tools-collapse-toggle {
+    left: -11px;
+    width: 22px;
+    height: 22px;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-surface);
+    box-shadow: var(--ui-shadow-card);
+    color: var(--ui-text-muted);
+    font-size: 13px;
+    text-shadow: none;
+    transition: background-color .12s ease;
+}
+
+/* The handles float over the room: --ui-surface-hover is a translucent veil
+   meant for rows inside a surface, so on hover they darken the opaque surface
+   instead of swapping it for the veil. */
+.nitro-room-tools-container .room-tools-collapse-toggle:hover {
+    background: color-mix(in srgb, var(--ui-surface), var(--ui-text) 8%);
+    color: var(--ui-text);
+}
+
+.nitro-room-tools-container .room-tools-zoom-row {
+    height: auto;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    padding-bottom: 6px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--ui-border);
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 11px;
+    line-height: 1.2;
+}
+
+/* The label takes a line of its own: sharing one with the buttons left them
+   26px for two 20px circles, which flex then squashed into ovals. */
+.nitro-room-tools-container .room-tools-zoom-row span {
+    flex: 0 0 100%;
+    text-align: center;
+}
+
+.nitro-room-tools-container .room-tools-zoom-button {
+    flex: 0 0 20px;
+    width: 20px;
+    height: 20px;
+    border: 1px solid var(--ui-border);
+    background: var(--ui-surface-muted);
+    box-shadow: none;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 13px;
+    line-height: 1;
+    text-shadow: none;
+}
+
+.nitro-room-tools-container .room-tools-zoom-button:hover {
+    filter: none;
+    background: var(--ui-surface-hover);
+}
+
+.nitro-room-tools-container .room-tools-zoom-button:disabled {
+    filter: none;
+    opacity: 0.4;
+}
+
+.nitro-room-tools-container .room-tools-zoom-button:disabled:hover {
+    filter: none;
+}
+
+.nitro-room-tools-container .room-tool-row {
+    height: auto;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    padding: 7px 2px;
+    border-radius: var(--ui-radius-md);
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 11px;
+    line-height: 1.15;
+    text-align: center;
+}
+
+.nitro-room-tools-container .room-tool-row:hover {
+    background: var(--ui-surface-hover);
+}
+
+.nitro-room-tools-container .room-tool-row .nitro-icon {
+    flex: 0 0 auto;
+    image-rendering: auto;
+}
+
+.nitro-room-tools-container .room-tool-label {
+    color: var(--ui-text-muted);
+    text-decoration: none;
+    text-shadow: none;
+    white-space: normal;
+}
+
+.nitro-room-tools-container .room-tool-row:hover .room-tool-label {
+    color: var(--ui-text);
+}
+
+.nitro-room-tools-container .room-tool-row.is-disabled .room-tool-label,
+.nitro-room-tools-container .room-tool-row.is-disabled:hover .room-tool-label {
+    color: var(--ui-text-muted);
+}
+
+/* The room history - back, list, forward - as one segmented pill: a white
+   capsule with a border like the rail, the three glyphs drawn inline so a state
+   is a colour, not a sprite. Hover darkens the segment, the open list turns its
+   segment yellow and the cube floor white, a dead end greys its chevron. The
+   outer radius is the pill's, the segments stay square so the yellow block fills
+   its slot like the mockup. */
+.nitro-room-tools-container .room-history-controls {
+    height: 34px;
+    gap: 0;
+    margin-top: 6px;
+    overflow: hidden;
+    border: 1.5px solid var(--ui-border);
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-surface);
+    box-shadow: var(--ui-shadow-card);
+}
+
+.nitro-room-tools-container .room-history-button {
+    --room-history-floor: var(--ui-accent);
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--ui-text);
+    cursor: pointer;
+    transition: background-color .12s ease, color .12s ease;
+}
+
+/* Short hairlines between the segments, the mockup's, not full-height borders. */
+.nitro-room-tools-container .room-history-button + .room-history-button::before {
+    content: "";
+    position: absolute;
+    top: 20%;
+    bottom: 20%;
+    left: 0;
+    width: 1px;
+    background: var(--ui-border);
+}
+
+.nitro-room-tools-container .room-history-button:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--ui-surface), var(--ui-text) 8%);
+}
+
+.nitro-room-tools-container .room-history-button:disabled {
+    color: color-mix(in srgb, var(--ui-text-muted) 55%, transparent);
+    cursor: default;
+}
+
+.nitro-room-tools-container .room-history-button.is-open,
+.nitro-room-tools-container .room-history-button.is-open:hover:not(:disabled) {
+    --room-history-floor: var(--ui-surface);
+    background: var(--ui-accent);
+    color: var(--ui-text);
+}
+
+.nitro-room-tools-container .room-history-glyph {
+    flex: 0 0 auto;
+    width: 15px;
+    height: 15px;
+    pointer-events: none;
+}
+
+.nitro-room-tools-container .room-history-glyph--room {
+    width: 20px;
+    height: 20px;
+}
+
+.nitro-room-tools-container .room-history-glyph-floor {
+    fill: var(--room-history-floor);
+    transition: fill .12s ease;
+}
+
+.nitro-room-tools-container .room-history-button:disabled .room-history-glyph-floor {
+    fill: color-mix(in srgb, var(--ui-accent) 45%, transparent);
+}
+
+.nitro-room-tools-container .nitro-room-history,
+.nitro-room-tools-container .nitro-room-tools-info {
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-card);
+    background: var(--ui-surface);
+    box-shadow: var(--ui-shadow-card);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+}
+
+/* ---------- room history panel: a timeline, oldest at the top ---------- */
+
+/* The list the room glyph opens beside the rail. A titled card; the rooms are
+   steps on a vertical line, a dot each, the one you are in a yellow dot with its
+   row tinted and tagged, so it reads as a path, not a pile of names. Names stay
+   on one line and ellipsize; the AIR rule wrapped them. */
+.nitro-room-tools-container .nitro-room-history {
+    width: 220px;
+    max-height: min(420px, calc(100vh - 140px));
+    padding: 10px 8px 8px;
+    overflow: hidden auto;
+}
+
+.nitro-room-tools-container .room-history-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 6px 8px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid var(--ui-border);
+    color: var(--ui-text);
+}
+
+.nitro-room-tools-container .room-history-head .room-history-glyph--room {
+    --room-history-floor: var(--ui-accent);
+    width: 18px;
+    height: 18px;
+}
+
+.nitro-room-tools-container .room-history-title {
+    overflow: hidden;
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: .01em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nitro-room-tools-container .room-history-list {
+    --room-history-rail: 18px;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.nitro-room-tools-container .room-history-step {
+    position: relative;
+    padding-left: var(--room-history-rail);
+}
+
+/* The line runs through every step but stops at the first dot and the last. */
+.nitro-room-tools-container .room-history-step::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--room-history-rail) / 2 - 1px);
+    width: 2px;
+    background: var(--ui-border);
+}
+
+.nitro-room-tools-container .room-history-step:first-child::before {
+    top: 50%;
+}
+
+.nitro-room-tools-container .room-history-step:last-child::before {
+    bottom: 50%;
+}
+
+.nitro-room-tools-container .room-history-step:only-child::before {
+    display: none;
+}
+
+.nitro-room-tools-container .room-history-step::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: calc(var(--room-history-rail) / 2 - 4px);
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ui-surface);
+    box-shadow: inset 0 0 0 2px var(--ui-text-muted);
+    transform: translateY(-50%);
+}
+
+.nitro-room-tools-container .room-history-step--current::after {
+    left: calc(var(--room-history-rail) / 2 - 5px);
+    width: 10px;
+    height: 10px;
+    background: var(--ui-accent);
+    box-shadow: 0 0 0 2px var(--ui-surface), 0 0 0 3.5px var(--ui-accent);
+}
+
+.nitro-room-tools-container .nitro-room-history .room-history-item {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 8px;
+    min-height: 30px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: var(--ui-radius-md);
+    background: transparent;
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color .12s ease, color .12s ease;
+}
+
+.nitro-room-tools-container .nitro-room-history .room-history-item:hover {
+    background: var(--ui-surface-hover);
+    color: var(--ui-text);
+    text-decoration: none;
+}
+
+.nitro-room-tools-container .nitro-room-history .room-history-item--current,
+.nitro-room-tools-container .nitro-room-history .room-history-item--current:hover {
+    background: color-mix(in srgb, var(--ui-accent) 18%, transparent);
+    color: var(--ui-text);
+    font-weight: 800;
+    cursor: default;
+}
+
+.nitro-room-tools-container .room-history-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nitro-room-tools-container .room-history-here {
+    flex: 0 0 auto;
+    padding: 2px 6px;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-accent);
+    color: var(--ui-accent-text);
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+}
+
+/* ---------- F2b: bottom toolbar ---------- */
+
+/* Invisible in the flat skin but still the dock's click band, so it rides along. */
+.nitro-toolbar-hobba {
+    bottom: var(--tb-dock-lift);
+    background: transparent;
+}
+
+.tb-nav-clip {
+    bottom: var(--tb-dock-lift);
+}
+
+.tb-open-shell {
+    height: 40px;
+    align-self: center;
+    align-items: center;
+    gap: 2px;
+    padding: 0 6px;
+    margin-left: 12px;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-surface);
+    box-shadow: var(--ui-shadow-card);
+    font-family: var(--ui-font);
+}
+
+.tb-open-shell.tb-open-shell-right {
+    gap: 2px;
+    margin-left: 0;
+    margin-right: 12px;
+}
+
+.tb-nav-clip .tb-slot,
+.tb-nav-clip .tb-slot-tall,
+.tb-nav-clip .tb-slot-inventory {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--ui-radius-md);
+}
+
+.tb-nav-clip .tb-slot-messenger {
+    width: 34px;
+    margin-left: 0;
+}
+
+.tb-nav-clip .tb-slot:hover {
+    transform: none;
+    background: var(--ui-surface-hover);
+}
+
+.tb-nav-clip .tb-slot:active {
+    transform: none;
+    background: var(--ui-surface-muted);
+}
+
+.tb-nav-clip .tb-slot .nitro-icon,
+.tb-nav-clip .tb-slot [class*='icon-'] {
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) scale(0.78);
+    transform-origin: center;
+}
+
+.tb-icon,
+.tb-nav-clip .nitro-icon:hover,
+.tb-nav-clip .nitro-icon:active,
+.tb-nav-clip .tb-slot:active .tb-icon {
+    filter: none;
+}
+
+.tb-divider,
+.tb-memenu-bg,
+.tb-memenu-circle,
+.tb-collapse img {
+    display: none;
+}
+
+.tb-slot-memenu {
+    overflow: hidden;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-surface-muted);
+}
+
+.tb-memenu-avatar {
+    left: 0;
+    top: 0;
+    width: 34px;
+    height: 34px;
+}
+
+.tb-memenu-face,
+.tb-memenu-face-img {
+    width: 64px !important;
+    height: 64px !important;
+    /* 2x canvas shown at 1x: nearest like the purse sprites, not a soft downsample. */
+    image-rendering: pixelated;
+}
+
+.tb-memenu-avatar .tb-avatar-head,
+.tb-memenu-avatar .tb-memenu-face {
+    top: -15px !important;
+    left: -15px !important;
+}
+
+.tb-collapse {
+    width: 22px;
+    height: 22px;
+    align-self: center;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-surface);
+    box-shadow: var(--ui-shadow-card);
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 12px;
+    line-height: 1;
+}
+
+.tb-collapse::after {
+    content: '\2039';
+    display: block;
+}
+
+.tb-toggle,
+.nitro-toolbar-mobile-hobba,
+.tbme-panel {
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-md);
+    background: var(--ui-surface);
+    box-shadow: var(--ui-shadow-card);
+    color: var(--ui-text);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+.tb-toggle:hover {
+    background: var(--ui-surface-hover);
+    border-color: var(--ui-border-strong);
+}
+
+.tbme-icon {
+    opacity: 0.62;
+}
+
+.tbme-icon:hover {
+    opacity: 1;
+    transform: none;
+}
+
+/* ---------- F3: chat bar ---------- */
+
+/* The log owns its column: above the whole room chrome (70-72), below the
+   draggable windows (400+) and the chat popups (1070) that open over the bar.
+   It stops on the dock line so the avatar button and the chat bar stay
+   clickable instead of ending up under the glass. */
+.nitro-chat-history {
+    /* The host page keeps its own button row at top-4 left-4 (32px tall, in the
+       document that embeds the client), so the panel starts below it. */
+    top: 54px;
+    bottom: var(--dock-clear-bottom);
+    z-index: 200;
+    border-right: 1px solid var(--ui-border);
+    border-radius: 0 var(--ui-radius-card) var(--ui-radius-card) 0;
+    background: var(--ui-glass);
+    -webkit-backdrop-filter: var(--ui-glass-blur);
+    backdrop-filter: var(--ui-glass-blur);
+    box-shadow: var(--ui-shadow-card);
+}
+
+/* The panel paints the glass once: the two dark bands would stack their own
+   translucency on top of it. */
+.nitro-chat-history-tray-bar {
+    background: transparent;
+    box-shadow: inset -1px 0 var(--ui-border);
+}
+
+.nitro-chat-history-content {
+    background: transparent;
+}
+
+.nitro-chat-history-time {
+    color: var(--ui-text-muted);
+    text-shadow: none;
+}
+
+.nitro-chat-history-room-info {
+    border: 1px solid var(--ui-border);
+    background: var(--ui-surface-muted);
+    color: var(--ui-text);
+}
+
+/* The legacy skin parked the handle inside its dark right tray; the flat panel
+   has no tray, so the tab hangs off the rounded edge like the room tools
+   chevron, centred on the panel instead of pinned near the bottom. */
+.nitro-chat-history-handle {
+    right: -22px;
+    top: 50%;
+    bottom: auto;
+    width: 22px;
+    height: 44px;
+    transform: translateY(-50%);
+    border: 1px solid var(--ui-border);
+    border-left: 0;
+    border-radius: 0 var(--ui-radius-pill) var(--ui-radius-pill) 0;
+    background: var(--ui-glass);
+    -webkit-backdrop-filter: var(--ui-glass-blur);
+    backdrop-filter: var(--ui-glass-blur);
+    box-shadow: var(--ui-shadow-card);
+}
+
+.nitro-chat-history-handle::before {
+    left: 8px;
+    top: 17px;
+    border-left-color: var(--ui-text-muted);
+    border-bottom-color: var(--ui-text-muted);
+}
+
+.nitro-chat-history-handle:hover {
+    background: color-mix(in srgb, var(--ui-glass), var(--ui-text) 8%);
+    filter: none;
+}
+
+.nitro-chat-input-container.swf-chat-input {
+    max-width: 640px;
+    height: 48px !important;
+    min-height: 48px;
+    gap: 6px !important;
+    padding: 0 8px !important;
+    border: 1px solid var(--ui-border) !important;
+    border-radius: var(--ui-radius-pill) !important;
+    background: var(--ui-glass) !important;
+    -webkit-backdrop-filter: var(--ui-glass-blur);
+    backdrop-filter: var(--ui-glass-blur);
+    box-shadow: var(--ui-shadow-card) !important;
+    font-family: var(--ui-font);
+    image-rendering: auto;
+}
+
+/* Every round control on the bar is the same white disc: style, emoji, habbicon. */
+.swf-chat-input .swf-chat-style-trigger,
+.swf-chat-input .swf-chat-emoji-trigger,
+.swf-chat-input .habbicon-chat-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    height: 32px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-surface);
+    box-shadow: var(--ui-shadow-soft);
+    color: var(--ui-text);
+    filter: none;
+    image-rendering: auto;
+}
+
+.swf-chat-input .swf-chat-style-trigger:hover,
+.swf-chat-input .swf-chat-emoji-trigger:hover,
+.swf-chat-input .habbicon-chat-trigger:hover {
+    background: var(--ui-surface-hover);
+    transform: none;
+}
+
+.swf-chat-input .swf-chat-style-trigger {
+    flex-direction: row-reverse;
+    gap: 2px;
+    width: 52px;
+    min-width: 52px;
+    padding: 0 6px 0 8px;
+}
+
+.swf-chat-input .swf-chat-style-arrow {
+    position: static;
+    left: auto;
+    top: auto;
+    display: block;
+    width: 12px;
+    height: 12px;
+    color: var(--ui-text-muted);
+    filter: none;
+}
+
+/* The original three-bubble sprite in its own colours: the earlier brightness(0)
+   turned it into a black blot. */
+.swf-chat-input .swf-chat-style-icon {
+    position: static;
+    left: auto;
+    top: auto;
+    flex: 0 0 auto;
+    transform: none;
+    filter: none;
+    image-rendering: pixelated;
+}
+
+/* ---------- Parla / Sussurra / Urla ---------- */
+
+.swf-chat-input .swf-chat-mode {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 2px;
+    height: 32px;
+    padding: 2px;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-surface);
+    box-shadow: var(--ui-shadow-soft);
+}
+
+.swf-chat-input .swf-chat-mode-option {
+    display: flex;
+    align-items: center;
+    height: 26px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: transparent;
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 26px;
+    cursor: pointer;
+    transition: background .08s linear, color .08s linear;
+}
+
+.swf-chat-input .swf-chat-mode-option:hover {
+    background: var(--ui-surface-hover);
+    color: var(--ui-text);
+}
+
+.swf-chat-input .swf-chat-mode-option.is-active {
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ui-paper) 70%, transparent);
+    color: var(--ui-accent-text);
+    font-weight: 700;
+}
+
+.swf-chat-input .swf-chat-mode-icon {
+    display: none;
+    width: 15px;
+    height: 15px;
+}
+
+/* A portrait phone: three words left the field a few characters wide, so the
+   modes become their icons and the label lives on as the tooltip. */
+@media (max-width: 640px) {
+    .swf-chat-input .swf-chat-mode-option {
+        padding: 0 7px;
+    }
+
+    /* The style disc loses its chevron too: every pixel goes to the field. */
+    .swf-chat-input .swf-chat-style-trigger {
+        width: 36px;
+        min-width: 36px;
+        padding: 0;
+    }
+
+    .swf-chat-input .swf-chat-style-arrow {
+        display: none;
+    }
+
+    .swf-chat-input .swf-chat-mode-icon {
+        display: block;
+    }
+
+    .swf-chat-input .swf-chat-mode-label {
+        display: none;
+    }
+}
+
+.swf-chat-input .swf-chat-divider {
+    flex: 0 0 1px;
+    width: 1px;
+    height: 22px;
+    margin: 0 2px;
+    background: color-mix(in srgb, var(--ui-ink) 18%, transparent);
+}
+
+/* ---------- whisper recipient chip ---------- */
+
+.swf-chat-input .swf-chat-whisper-chip {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    max-width: 170px;
+    padding: 0 8px 0 4px;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-surface);
+    box-shadow: var(--ui-shadow-soft);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.swf-chat-input .swf-chat-whisper-chip.is-empty {
+    padding-left: 10px;
+    border-style: dashed;
+    color: var(--ui-text-muted);
+}
+
+.swf-chat-input .swf-chat-whisper-chip-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.swf-chat-input .swf-chat-whisper-chip-clear {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: var(--ui-radius-pill);
+    color: var(--ui-text-muted);
+    font-size: 15px;
+    line-height: 1;
+}
+
+.swf-chat-input .swf-chat-whisper-chip-clear:hover {
+    background: var(--ui-surface-hover);
+    color: var(--ui-text);
+}
+
+.swf-chat-whisper-head {
+    position: relative;
+    display: inline-flex;
+    flex: 0 0 auto;
+    overflow: hidden;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-surface-muted);
+}
+
+/* Same recipe as the messenger heads: the head-only avatar is an absolute
+   inset-0 box, which does not fill an inline parent; pin it to the disc. */
+.swf-chat-whisper-head .avatar-image {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    border-radius: 50%;
+    image-rendering: pixelated;
+}
+
+/* ---------- chat bar speech-bubble popovers (whisper / bubble style / emoji) ---------- */
+
+.swf-chat-bubble {
+    position: relative;
+    /* tail is 18px wide, centred on the anchor (align="start" => panel left = anchor left) and kept
+       >= 16px (the card radius) away from the corners, mirroring Radix arrowPadding={16} */
+    --tail-x: max(16px, calc(var(--radix-popper-anchor-width, 80px) / 2 - 9px));
+    --bubble-fill: var(--ui-glass);
+}
+
+.swf-chat-bubble.is-align-end {
+    --tail-x: min(calc(100% - 34px), calc(100% - var(--radix-popper-anchor-width, 52px) / 2 - 9px));
+}
+
+/* border drawn as an overlay with a hole where the tail attaches: a normal border (or a shadow ring)
+   under the semi-transparent tail would show through as a lighter row */
+.swf-chat-bubble::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border: 1px solid var(--ui-border);
+    border-radius: inherit;
+    pointer-events: none;
+    clip-path: polygon(
+        evenodd,
+        0 0,
+        100% 0,
+        100% 100%,
+        0 100%,
+        0 0,
+        var(--tail-x) calc(100% - 1px),
+        calc(var(--tail-x) + 18px) calc(100% - 1px),
+        calc(var(--tail-x) + 18px) 100%,
+        var(--tail-x) 100%,
+        var(--tail-x) calc(100% - 1px)
+    );
+}
+
+.swf-chat-bubble-tail {
+    position: relative;
+    display: block;
+    width: 18px;
+    height: 10px;
+}
+
+.swf-chat-bubble-tail::before,
+.swf-chat-bubble-tail::after {
+    content: '';
+    position: absolute;
+}
+
+/* 1px outline on the two slanted sides, painted over the fill like a border */
+.swf-chat-bubble-tail::before {
+    z-index: 1;
+    top: 0;
+    left: -1px;
+    width: 20px;
+    height: 11px;
+    background: var(--ui-border);
+    clip-path: polygon(evenodd, 0 0, 20px 0, 10px 11px, 0 0, 2.2px 0, 10px 9.5px, 17.8px 0, 2.2px 0);
+}
+
+/* plain fill, no backdrop-filter: inside the popover the backdrop root is the panel itself,
+   so a blurred tail samples the panel edge and comes out lighter than the panel */
+.swf-chat-bubble-tail::after {
+    inset: 0;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    background: var(--bubble-fill);
+}
+
+.swf-chat-whisper-menu {
+    z-index: 1070;
+    display: flex;
+    flex-direction: column;
+    width: max-content;
+    min-width: 150px;
+    max-width: min(220px, calc(100vw - 24px));
+    padding: 8px;
+    border: 0;
+    border-radius: var(--ui-radius-card);
+    background: var(--ui-glass);
+    -webkit-backdrop-filter: var(--ui-glass-blur);
+    backdrop-filter: var(--ui-glass-blur);
+    box-shadow: var(--ui-shadow-card);
+}
+
+.swf-chat-whisper-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 34px;
+    margin-bottom: 6px;
+}
+
+.swf-chat-whisper-search-icon {
+    position: absolute;
+    top: 50%;
+    left: 12px;
+    transform: translateY(-50%);
+    color: var(--ui-text);
+    font-size: 12px;
+    pointer-events: none;
+}
+
+.swf-chat-whisper-search-input {
+    width: 100%;
+    min-width: 0;
+    height: 34px;
+    padding: 0 12px 0 32px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pane-strong);
+    box-shadow: var(--ui-pill-glow);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 12.5px;
+    outline: none;
+}
+
+.swf-chat-whisper-search-input::placeholder {
+    color: var(--ui-text-muted);
+}
+
+.swf-chat-whisper-search-input:focus {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-accent-border) 28%, transparent);
+}
+
+.swf-chat-whisper-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-height: min(252px, 36vh);
+    overflow-y: auto;
+}
+
+.swf-chat-whisper-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 40px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: var(--ui-radius-md);
+    background: transparent;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 14px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.swf-chat-whisper-row:hover {
+    background: var(--ui-surface-hover);
+}
+
+.swf-chat-whisper-row.is-active {
+    background: var(--ui-accent-soft);
+}
+
+.swf-chat-whisper-row-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.swf-chat-whisper-empty {
+    padding: 10px 8px;
+    color: var(--ui-text-muted);
+    font-size: 13px;
+    text-align: center;
+}
+
+.swf-chat-input .swf-chat-input-sizer,
+.swf-chat-input .swf-chat-flood {
+    height: 32px !important;
+    min-height: 32px !important;
+    max-height: 32px !important;
+    margin: 0;
+    padding: 0 6px !important;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    image-rendering: auto;
+}
+
+.swf-chat-input .swf-chat-input-sizer::before,
+.swf-chat-input .swf-chat-flood::before {
+    display: none !important;
+    border-image-source: none;
+}
+
+.swf-chat-input .swf-chat-input-field {
+    height: 32px !important;
+    min-height: 32px !important;
+    max-height: 32px !important;
+    color: var(--ui-text) !important;
+    font-family: var(--ui-font);
+    font-size: 14px !important;
+    line-height: 32px !important;
+}
+
+.swf-chat-input .swf-chat-input-field::placeholder {
+    color: var(--ui-text-muted) !important;
+}
+
+.swf-chat-input .swf-chat-emoji-trigger,
+.swf-chat-input .habbicon-chat-trigger {
+    width: 32px;
+    min-width: 32px;
+}
+
+.swf-chat-input .swf-chat-emoji-trigger svg {
+    width: 20px;
+    height: 20px;
+}
+
+.swf-chat-input .habbicon-chat-trigger::before {
+    display: none;
+}
+
+.swf-chat-input .habbicon-chat-trigger img {
+    display: none;
+}
+
+/* Pixel heart, the habbicon mark of the mockup: an 11x10 grid drawn crisp. */
+.swf-chat-input .habbicon-chat-trigger::after {
+    content: '';
+    position: static;
+    display: block;
+    width: 18px;
+    height: 16px;
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 10' shape-rendering='crispEdges'%3E%3Cpath d='M1 1h3v1H1zM7 1h3v1H7zM0 2h5v1H0zM6 2h5v1H6zM0 3h11v3H0zM1 6h9v1H1zM2 7h7v1H2zM3 8h5v1H3zM4 9h3v1H4z'/%3E%3C/svg%3E") center / 18px 16px no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 10' shape-rendering='crispEdges'%3E%3Cpath d='M1 1h3v1H1zM7 1h3v1H7zM0 2h5v1H0zM6 2h5v1H6zM0 3h11v3H0zM1 6h9v1H1zM2 7h7v1H2zM3 8h5v1H3zM4 9h3v1H4z'/%3E%3C/svg%3E") center / 18px 16px no-repeat;
+}
+
+/* ---------- chat bubble style menu ---------- */
+
+.swf-chat-style-menu {
+    z-index: 1070;
+    width: min(328px, calc(100vw - 24px));
+    padding: 10px;
+    border: 0;
+    border-radius: var(--ui-radius-card);
+    background: var(--ui-glass);
+    -webkit-backdrop-filter: var(--ui-glass-blur);
+    backdrop-filter: var(--ui-glass-blur);
+    box-shadow: var(--ui-shadow-card);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    image-rendering: auto;
+}
+
+.swf-chat-style-menu-grid {
+    grid-template-columns: repeat(auto-fill, 41px);
+    justify-content: center;
+    gap: 8px;
+    width: auto;
+    max-height: min(240px, 40vh);
+    padding: 2px;
+    overflow-y: auto;
+}
+
+.swf-chat-style-option::before {
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-surface);
+    box-shadow: var(--ui-shadow-soft);
+}
+
+.swf-chat-style-option:hover::before {
+    border-color: var(--ui-border-strong);
+    background: var(--ui-surface-hover);
+    box-shadow: var(--ui-shadow-soft);
+}
+
+.swf-chat-style-option.is-active::before {
+    border-color: var(--ui-accent-border);
+    background: var(--ui-accent-soft);
+    box-shadow: 0 0 0 2px var(--ui-accent);
+}
+
+.swf-chat-font-row {
+    height: 32px;
+    margin-top: 10px;
+    padding: 0 4px 0 10px;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-surface);
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 30px;
+}
+
+.swf-chat-font-option {
+    width: 26px;
+    height: 24px;
+    border-radius: var(--ui-radius-pill);
+    color: var(--ui-text-muted);
+    font-size: 11px;
+    line-height: 24px;
+    cursor: pointer;
+}
+
+.swf-chat-font-option:hover {
+    background: var(--ui-surface-hover);
+    color: var(--ui-text);
+}
+
+.swf-chat-font-option.is-active {
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ui-paper) 70%, transparent);
+    color: var(--ui-accent-text);
+}
+
+/* ---------- emoji picker (emoji-mart host element) ---------- */
+
+em-emoji-picker {
+    --rgb-background: 255, 255, 255;
+    --rgb-accent: 232, 171, 19;
+    --rgb-color: 16, 24, 40;
+    --rgb-input: 255, 255, 255;
+    --color-border: var(--ui-border);
+    --color-border-over: color-mix(in srgb, var(--ui-ink) 8%, transparent);
+    --font-family: var(--ui-font);
+    --font-size: 13px;
+    --border-radius: 16px;
+    --shadow: none;
+    --category-icon-size: 18px;
+    width: min(340px, calc(100vw - 24px));
+    height: min(380px, calc(100vh - 150px));
+    border: 0;
+    border-radius: var(--ui-radius-card);
+}
+
+/* glass panel like the other chat bar popovers; emoji-mart's own #root background is made
+   transparent by the style sheet LazyEmojiPicker injects into the shadow root */
+.swf-chat-emoji-menu {
+    z-index: 1070;
+    border-radius: var(--ui-radius-card);
+    background: var(--ui-glass);
+    -webkit-backdrop-filter: var(--ui-glass-blur);
+    backdrop-filter: var(--ui-glass-blur);
+    box-shadow: var(--ui-shadow-card);
+}
+
+/* ---------- F3b: friend bar tabs ---------- */
+
+.friend-bar {
+    gap: 6px;
+}
+
+.friend-bar .friend-bar-item.find-friends,
+.friend-bar .friend-bar-item.find-friends:hover,
+.friend-bar .friend-bar-item.find-friends-active,
+.friend-bar .friend-bar-item.find-friends-active:hover,
+.friend-bar .friend-bar-item.find-friends-active.group,
+.friend-bar .friend-bar-item.find-friends-active.group:hover,
+.friend-bar .friend-bar-item.friend-bar-request {
+    border: 1px solid var(--ui-border);
+    border-image-source: none;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-glass);
+    -webkit-backdrop-filter: var(--ui-glass-blur);
+    backdrop-filter: var(--ui-glass-blur);
+    box-shadow: var(--ui-shadow-card);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    text-shadow: none;
+}
+
+.friend-bar .friend-bar-item.find-friends:hover,
+.friend-bar .friend-bar-item.find-friends-active:hover,
+.friend-bar .friend-bar-item.find-friends-active.group:hover {
+    background: var(--ui-surface-hover);
+}
+
+.friend-bar .friend-bar-friend.is-selected .friend-bar-tab {
+    border: 1px solid var(--ui-primary) !important;
+    border-image: none !important;
+    border-radius: var(--ui-radius-pill) !important;
+    background: var(--ui-primary-soft) !important;
+    box-shadow: var(--ui-shadow-card) !important;
+}
+
+.friend-bar .friend-bar-item .friend-bar-text,
+.friend-bar .friend-bar-find-friends .friend-bar-text,
+.friend-bar .friend-bar-friend.is-selected .friend-bar-tab .friend-bar-text {
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 13px;
+    font-weight: 600;
+    text-shadow: none;
+}
+
+.friend-bar .friend-bar-friend.is-selected .friend-bar-tab .friend-bar-text {
+    color: var(--ui-primary);
+}
+
+.friend-bar .friend-bar-search-icon,
+.friend-bar .friend-bar-find-friends .friend-bar-search-icon {
+    filter: brightness(0) opacity(0.45);
+    image-rendering: auto;
+}
+
+.friend-bar .friend-bar-button {
+    width: 24px;
+    height: 24px;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-glass);
+    -webkit-backdrop-filter: var(--ui-glass-blur);
+    backdrop-filter: var(--ui-glass-blur);
+    box-shadow: var(--ui-shadow-card);
+}
+
+.friend-bar .friend-bar-button:hover:not(:disabled) {
+    background: var(--ui-surface-hover);
+}
+
+.friend-bar .friend-bar-button .friend-bar-browse-bg {
+    display: none;
+}
+
+.friend-bar .friend-bar-button .friend-bar-browse-arrow {
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    filter: brightness(0) opacity(0.55);
+    image-rendering: auto;
+}
+
+.friend-bar .friend-bar-button.left .friend-bar-browse-arrow {
+    top: 50%;
+    left: 50%;
+}
+
+.friend-bar .friend-bar-find-friends-panel {
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-md);
+    background: var(--ui-glass);
+    -webkit-backdrop-filter: var(--ui-glass-blur);
+    backdrop-filter: var(--ui-glass-blur);
+    box-shadow: var(--ui-shadow-card);
+    color: var(--ui-text);
+}
+
+.friend-bar .friend-bar-find-friends-header {
+    border-bottom: 1px solid var(--ui-border);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    text-shadow: none;
+}
+
+.friend-bar .friend-bar-find-friends-copy {
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+}
+
+.friend-bar .friend-bar-find-friends-button {
+    border: 1px solid var(--ui-primary);
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-primary);
+    box-shadow: none;
+    color: var(--ui-text-inverse);
+    font-family: var(--ui-font);
+    font-weight: 600;
+}
+
+.friend-bar .friend-bar-find-friends-button:hover {
+    background: var(--ui-primary-hover);
+}
+
+.friend-bar .friend-bar-actions.friend-bar-item {
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-md);
+    background: var(--ui-glass);
+    -webkit-backdrop-filter: var(--ui-glass-blur);
+    backdrop-filter: var(--ui-glass-blur);
+    box-shadow: var(--ui-shadow-card);
+}
+
+/* ---------- F3c: infostand dock ---------- */
+
+/* The friends sphere (FlatFriendsDock.css) is centred on the 46px dock band
+   and taller than it, so the card has to clear the sphere's top edge, not the
+   band: lift + half band + half sphere, plus a 6px gap. */
+.nitro-infostand-dock {
+    bottom: calc(var(--tb-dock-lift) + 23px + var(--friends-dock-sphere-size) / 2 + 6px);
+}
+
+/* ---------- F2c: radial dock cluster ---------- */
+
+/* Registered so the wheel can interpolate the polar coordinates instead of a straight line. */
+@property --tb-a {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 125deg;
+}
+
+@property --tb-r {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+}
+
+.tb-open-shell.tb-radial {
+    position: relative;
+    /* zoom (not transform) so spheres, sprites, borders, shadows and the polar
+       geometry grow together and the box really takes the room it paints. */
+    zoom: var(--tb-dock-scale);
+    display: block;
+    width: var(--tb-radial-width, 126px);
+    height: var(--tb-radial-height, 75px);
+    max-width: none;
+    align-self: flex-end;
+    /* The hub is centred 23px above the shell bottom in cluster px; zoomed, that
+       drifts above the band's centre line, so the shell slides down by the
+       difference and the hub stays level with the chat bar and friends sphere. */
+    bottom: calc(23px / var(--tb-dock-scale) - 23px);
+    padding: 0;
+    /* The cluster used to start after the left collapse chevron; keeping the
+       offset leaves the hub where it already sits now that the chevron is gone. */
+    margin-left: 50px;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+}
+
+.tb-open-shell.tb-radial-closed {
+    width: var(--tb-closed-width, 126px);
+    height: var(--tb-closed-height, 75px);
+}
+
+.tb-open-shell.tb-radial > .tb-slot {
+    --tb-a: var(--tb-angle, 125deg);
+    --tb-r: var(--tb-radius, 0px);
+    --tb-turn: calc(var(--tb-index, 0) * 34ms);
+    --tb-size: 44px;
+    position: absolute;
+    z-index: 1;
+    left: calc(var(--tb-hub-cx, 74px) + (cos(var(--tb-a)) * var(--tb-r)) - (var(--tb-size) / 2));
+    bottom: calc(var(--tb-hub-cy, 23px) + (sin(var(--tb-a)) * var(--tb-r)) - (var(--tb-size) / 2));
+    width: var(--tb-size);
+    height: var(--tb-size);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-surface);
+    box-shadow: var(--ui-shadow-card);
+    transition:
+        --tb-a 0.34s cubic-bezier(0.22, 0.85, 0.25, 1) var(--tb-turn),
+        --tb-r 0.34s cubic-bezier(0.22, 0.85, 0.25, 1) var(--tb-turn),
+        visibility 0s linear 0s;
+}
+
+/* These six sprites are larger than a 44px circle, so the circle grows instead of the sprite shrinking. */
+.tb-open-shell.tb-radial > .tb-slot:has(.icon-rooms),
+.tb-open-shell.tb-radial > .tb-slot:has(.icon-progression),
+.tb-open-shell.tb-radial > .tb-slot:has(.icon-game),
+.tb-open-shell.tb-radial > .tb-slot:has(.icon-inventory),
+.tb-open-shell.tb-radial > .tb-slot:has(.icon-camera),
+.tb-open-shell.tb-radial > .tb-slot:has(.icon-wired-tools) {
+    --tb-size: 52px;
+}
+
+/* Percentage centring resolved against --tb-size, so any frame where the slot
+   height collapsed threw the sprite out of the circle; flex centring cannot. */
+.tb-open-shell.tb-radial > .tb-slot [class*='icon-'] {
+    position: static;
+    margin: 0;
+    transform: none;
+}
+
+/* The AIR sprites are 1x pixel art. On a scaled display (Windows 125%/150%)
+   "pixelated" maps each texel to an uneven number of device pixels and the
+   icons come out grainy; bilinear is the least bad option until there are 2x
+   assets. The hub face is not in this list: its bitmap is baked at the device
+   factor (dockScale.ts) and shown 1:1, so nearest keeps it exact. */
+.tb-open-shell.tb-radial > .tb-slot .tb-icon {
+    image-rendering: auto !important;
+}
+
+/* Counters must overhang the sphere, otherwise the round clip cuts them. */
+.tb-open-shell.tb-radial > .tb-slot > .layout-item-count {
+    top: -3px;
+    right: -3px;
+}
+
+/* On the 92px hub the top-right corner of the box is off the circle: sit the total on
+   the rim at 45 degrees instead. */
+.tb-open-shell.tb-radial > .tb-slot-memenu > .tb-hub-badge {
+    top: 8px;
+    right: 8px;
+}
+
+.tb-open-shell.tb-radial > .tb-slot-memenu {
+    z-index: 2;
+    left: var(--tb-hub-left, 28px);
+    bottom: var(--tb-hub-bottom, -23px);
+    width: 92px;
+    height: 92px;
+    overflow: visible;
+    border: 0;
+    background: var(--ui-surface);
+}
+
+/* A real border would shrink the inner box to 90px, pushing the 92px face one
+   pixel off centre and leaving the pale ring uncovered under the avatar, so the
+   ring is drawn over the face instead. */
+.tb-open-shell.tb-radial > .tb-slot-memenu::after {
+    content: '';
+    position: absolute;
+    z-index: 3;
+    inset: 0;
+    border: 1px solid var(--ui-border);
+    border-radius: inherit;
+    pointer-events: none;
+}
+
+/* The avatar box fills the sphere and owns the round clip, because the slot
+   itself must stay unclipped for the notification counter to overhang it. */
+.tb-open-shell.tb-radial > .tb-slot-memenu .tb-memenu-avatar {
+    left: 0;
+    top: 0;
+    width: 92px;
+    height: 92px;
+    overflow: hidden;
+    border-radius: var(--ui-radius-pill);
+}
+
+/* The face bitmap is a 46px window baked at the device factor; the sphere shows it 1:1. */
+.tb-open-shell.tb-radial > .tb-slot-memenu .tb-memenu-avatar .tb-avatar-head,
+.tb-open-shell.tb-radial > .tb-slot-memenu .tb-memenu-avatar .tb-memenu-face,
+.tb-open-shell.tb-radial > .tb-slot-memenu .tb-memenu-avatar .tb-memenu-face-img {
+    top: 0 !important;
+    left: 0 !important;
+    width: 92px !important;
+    height: 92px !important;
+    image-rendering: pixelated !important;
+}
+
+/* Closing runs the same sweep backwards, outermost satellite first. */
+.tb-open-shell.tb-radial-closed > .tb-slot:not(.tb-slot-memenu) {
+    --tb-a: 125deg;
+    --tb-r: 0px;
+    --tb-turn: calc((var(--tb-count, 1) - 1 - var(--tb-index, 0)) * 34ms);
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+        --tb-a 0.34s cubic-bezier(0.22, 0.85, 0.25, 1) var(--tb-turn),
+        --tb-r 0.34s cubic-bezier(0.22, 0.85, 0.25, 1) var(--tb-turn),
+        visibility 0s linear calc(0.34s + var(--tb-turn));
+}
+
+.tb-open-shell.tb-radial .tb-me-popover {
+    bottom: calc(var(--tb-radial-height, 90px) + 8px - var(--tb-hub-cy, 52px) - (sin(var(--tb-a)) * var(--tb-r)) + 22px);
+}

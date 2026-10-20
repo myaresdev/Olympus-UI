@@ -1,0 +1,62 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const mocks = vi.hoisted(() => ({
+    config: new Map<string, unknown>(),
+    texts: new Map<string, string>()
+}));
+
+vi.mock('@olympus/renderer', () => ({
+    GetConfiguration: () => ({
+        getValue: (key: string, fallback: unknown) => (mocks.config.has(key) ? mocks.config.get(key) : fallback),
+        definitions: mocks.config
+    }),
+    GetLocalizationManager: () => ({
+        getKeysWithPrefix: (prefix: string) => Array.from(mocks.texts.keys()).filter((key) => key.startsWith(prefix)),
+        getValue: (key: string) => mocks.texts.get(key) ?? key,
+        setValue: (key: string, value: string) => mocks.texts.set(key, value)
+    })
+}));
+
+import { ApplyHotelNameToTexts, BrandText, BrandTextMap, GetHotelName } from './HotelName';
+
+describe('hotel name', () => {
+    beforeEach(() => {
+        mocks.config.clear();
+        mocks.texts.clear();
+    });
+
+    it('falls back to Habbo when hotel.name is missing or blank', () => {
+        expect(GetHotelName()).toBe('Habbo');
+        mocks.config.set('hotel.name', '   ');
+        expect(GetHotelName()).toBe('Habbo');
+    });
+
+    it('replaces the standalone word only, keeping event and brand compounds', () => {
+        mocks.config.set('hotel.name', 'Habbz');
+        expect(BrandText('Welcome to Habbo Hotel, Habbos!')).toBe('Welcome to Habbz Hotel, Habbz!');
+        expect(BrandText('Habboween in HabboClub, Habbo.')).toBe('Habboween in HabboClub, Habbz.');
+        expect(BrandText('')).toBe('');
+    });
+
+    it('is a no-op while the hotel is still called Habbo', () => {
+        const text = 'Your Habbo';
+        expect(BrandText(text)).toBe(text);
+        const values = new Map([['k', text]]);
+        expect(BrandTextMap(values).get('k')).toBe(text);
+        mocks.texts.set('k', text);
+        ApplyHotelNameToTexts();
+        expect(mocks.texts.get('k')).toBe(text);
+    });
+
+    it('rewrites loaded texts and translation packs in place', () => {
+        mocks.config.set('hotel.name', 'Habbz');
+        mocks.texts.set('a', 'Habbo Club');
+        mocks.texts.set('b', 'no brand here');
+        ApplyHotelNameToTexts();
+        expect(mocks.texts.get('a')).toBe('Habbz Club');
+        expect(mocks.texts.get('b')).toBe('no brand here');
+
+        const pack = BrandTextMap(new Map([['c', 'Other Habbos']]));
+        expect(pack.get('c')).toBe('Other Habbz');
+    });
+});

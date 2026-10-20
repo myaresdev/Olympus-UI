@@ -1,0 +1,1430 @@
+/**
+ * Flat UI - catalog window, phase 6a: chrome (shell, header, tabs, sidebar).
+ *
+ * The catalog keeps its own beige palette on the window element and its own
+ * pixel geometry in CatalogView.css; FlatInterior.css already remaps the
+ * palette tokens. This file only reshapes the chrome, scoped under
+ * .nitro-catalog-window so no other window is touched. Removing the import
+ * from src/index.tsx restores the previous flat catalog.
+ *
+ * !important appears only where the base rule already carries it.
+ */
+
+/* ---------- window shell ---------- */
+
+/* The sheet is the shared window glass (FlatSkin, tokens in FlatTheme): the room
+   has to stay readable through it. Two fills carry that - the shell and the
+   sidebar card - and nothing else, because stacking translucent sheets reads as
+   opaque. No blur is stated here: FlatSkin already applies it to the shell. */
+.nitro-card-shell.nitro-catalog-window {
+    --catalog-header-h: 76px;
+    --catalog-sidebar-w: 212px;
+    --catalog-radius: var(--ui-window-radius);
+    --catalog-tabs-h: 54px;
+    --catalog-body-pad: 14px;
+    /* The sheet itself - glass, rim, corners, drop, blur - is FlatSkin's shared
+       window and is not restated here. */
+}
+
+/* The stage was a bordered box filling the body with a tint (FlatInterior).
+   In this layout the sidebar and the tiles are the cards; the body is not. */
+.nitro-catalog-window .nitro-catalog-stage {
+    border: 0;
+    background: none;
+    box-shadow: none;
+    grid-template-columns: var(--catalog-sidebar-w) 1fr;
+    gap: 12px;
+}
+
+/* Same specificity as the rule above, so it has to be restated here or the
+   sidebar column would stay reserved and empty once a layout hides the tree. */
+.nitro-catalog-window .nitro-catalog-stage.is-navigation-hidden {
+    grid-template-columns: 1fr;
+}
+
+.nitro-catalog-window .nitro-catalog-content-shell {
+    padding: 0 var(--catalog-body-pad) var(--catalog-body-pad) !important;
+}
+
+/* ---------- header ---------- */
+
+/* Three classes, not two: under 992px NitroCardView.css re-pads every
+   `.nitro-card-shell:not(.nitro-wired)` header at 34px a side, and that :not()
+   outranked this rule, so on a phone the row ran under the close button. */
+.nitro-card-shell.nitro-catalog-window .nitro-card-header-shell {
+    min-height: var(--catalog-header-h) !important;
+    max-height: var(--catalog-header-h) !important;
+    padding: 0 60px 0 16px;
+}
+
+/* NitroCardHeaderView wraps title, children and close button in one centered
+   row; the brand block, the search field and the promo pill lay themselves out
+   along it, and the empty title span is dropped. */
+.nitro-catalog-window .nitro-card-header-shell > div {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 14px;
+}
+
+.nitro-catalog-window .nitro-card-header-shell .nitro-card-title:empty {
+    display: none;
+}
+
+.nitro-catalog-header-brand {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+/* The mark is the plate: a 32px sprite needed a tile behind it to read as an
+   app icon, artwork with its own outline and shadow does not, and the tile only
+   made the mark smaller than the title beside it. 56px in a 76px header. */
+.nitro-catalog-header-icon {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+}
+
+/* Stands in for the root node's catalog icon, which the install does not ship at
+   that id - the header drew a broken image. Artwork, not a sprite, so it is not
+   scaled nearest neighbour. */
+.nitro-catalog-header-icon img.nitro-catalog-header-logo {
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+    image-rendering: auto;
+}
+
+.nitro-catalog-header-copy {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 1px;
+}
+
+.nitro-catalog-header-title {
+    color: var(--ui-text);
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 24px;
+    letter-spacing: -.2px;
+    white-space: nowrap;
+}
+
+.nitro-catalog-header-subtitle {
+    color: var(--ui-text-muted);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 13px;
+    white-space: nowrap;
+}
+
+.nitro-catalog-header-search {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 340px;
+    margin-left: auto;
+}
+
+/* The navigator's search field (tokens in FlatTheme): a pill nearly white, lit
+   from its rim, so it reads lighter than the glass it sits on. Overrides the 24px
+   inset field CatalogView.css draws for the sidebar. */
+.nitro-catalog-window .nitro-catalog-header-search .nitro-catalog-search-shell {
+    height: 38px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pane-strong);
+    box-shadow: var(--ui-pill-glow);
+}
+
+.nitro-catalog-window .nitro-catalog-header-search .nitro-catalog-search-shell:focus-within {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-accent-border) 28%, transparent);
+}
+
+.nitro-catalog-window .nitro-catalog-header-search .nitro-catalog-search-shell input {
+    height: 38px !important;
+    min-height: 38px !important;
+    line-height: 38px !important;
+    padding: 0 40px 0 38px !important;
+    background: transparent !important;
+    border: 0 !important;
+    color: var(--ui-text) !important;
+    font-size: 12.5px !important;
+}
+
+.nitro-catalog-window .nitro-catalog-header-search .nitro-catalog-search-shell input::placeholder {
+    color: var(--ui-text-muted);
+}
+
+.nitro-catalog-window .nitro-catalog-header-search .nitro-catalog-search-shell svg {
+    color: var(--ui-text) !important;
+    font-size: 13px !important;
+}
+
+.nitro-catalog-window .nitro-catalog-header-search .nitro-catalog-search-shell svg:first-child {
+    left: 14px !important;
+}
+
+.nitro-catalog-window .nitro-catalog-header-search .nitro-catalog-search-shell button {
+    right: 6px !important;
+    display: inline-flex;
+    width: 26px;
+    height: 26px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: var(--ui-text-muted);
+}
+
+.nitro-catalog-window .nitro-catalog-header-search .nitro-catalog-search-shell button svg {
+    color: inherit !important;
+    font-size: 12px !important;
+}
+
+.nitro-catalog-window .nitro-catalog-header-search .nitro-catalog-search-shell button:hover {
+    background: var(--ui-surface-muted);
+    color: var(--ui-text);
+}
+
+.nitro-catalog-header-promo {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 12px;
+    border: 1px solid var(--ui-accent-border);
+    border-radius: var(--ui-radius-pill);
+    background: linear-gradient(180deg, var(--ui-accent-soft) 0%, #fedf8b 100%);
+    color: var(--ui-accent-text);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 13px;
+}
+
+/* The button itself is FlatSkin's; it sits where the inventory seats it in the
+   same 76px header. FlatSkin centres it with translateY(-50%), which here pulled
+   it half its height above the top edge. */
+.nitro-catalog-window .nitro-card-header-shell .nitro-card-close-button {
+    top: 16px !important;
+    transform: none !important;
+}
+
+/* ---------- tabs ---------- */
+
+/* CatalogView.css pins this strip to 35px with 5px of top padding, which is
+   what cut the top off the pills. The box has to be as tall as the rail plus
+   the gap under it, and the rail centred in it rather than sat on its floor. */
+.nitro-catalog-window .nitro-catalog-tabs-shell {
+    flex: 0 0 var(--catalog-tabs-h);
+    height: var(--catalog-tabs-h);
+    min-height: var(--catalog-tabs-h);
+    max-height: var(--catalog-tabs-h);
+    padding: 0 16px 14px !important;
+    gap: 0;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+/* One segmented control instead of a row of loose pills: a muted rail holds
+   the categories, the current one is the accent pill the rest of the theme
+   selects with, the others are plain text until hovered. */
+.nitro-catalog-window .nitro-catalog-tabs-rail {
+    position: relative;
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    max-width: 100%;
+    padding: 4px;
+    border-radius: var(--ui-radius-pill);
+    /* The same lit sheet as the search field above it: ink at 5% vanished on
+       the glass and left the labels grey on grey. */
+    background: var(--ui-pane-strong);
+    box-shadow: var(--ui-pill-glow);
+}
+
+.nitro-catalog-window .nitro-catalog-tabs-shell.is-condensed .nitro-catalog-tabs-rail {
+    flex: 0 1 auto;
+}
+
+/* The selection: one accent pill that glides to the clicked tab. CatalogView sets
+   its box from the tab's offsets, so it is as tall as a 32px desktop tab or a
+   40px touch one without a second rule here. */
+.nitro-catalog-window .nitro-catalog-tabs-thumb {
+    position: absolute;
+    left: 0;
+    z-index: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    pointer-events: none;
+    transition: transform .45s cubic-bezier(.4, 0, .2, 1), width .45s cubic-bezier(.4, 0, .2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nitro-catalog-window .nitro-catalog-tabs-thumb {
+        transition: none;
+    }
+}
+
+.nitro-catalog-window .nitro-catalog-tabs-shell .nitro-card-tab-item {
+    height: 32px !important;
+    min-height: 32px !important;
+    max-height: 32px !important;
+    padding: 0 14px 0 6px !important;
+    margin: 0;
+    gap: 8px;
+    border: 0;
+    position: relative;
+    z-index: 1;
+    border-radius: var(--ui-radius-pill);
+    background: transparent;
+    box-shadow: none;
+    color: var(--ui-text);
+    font-size: 12.5px;
+    font-weight: 600;
+    transition: background-color .15s ease, color .2s ease;
+}
+
+.nitro-catalog-window .nitro-catalog-tabs-shell .nitro-card-tab-item:hover {
+    background: var(--ui-surface-hover);
+}
+
+/* The category tabs leave the fill to the thumb; the admin cog has no thumb and
+   keeps its own. */
+/* Same weight as the others: a bolder label widens the tab, every tab after it
+   shifts, and the thumb is re-placed mid-glide - that read as a shake. */
+.nitro-catalog-window .nitro-catalog-tabs-shell .nitro-card-tab-item.nitro-card-tab-item-active,
+.nitro-catalog-window .nitro-catalog-tabs-shell .nitro-card-tab-item.active {
+    background: transparent;
+    color: var(--ui-accent-text);
+    font-weight: 600;
+}
+
+.nitro-catalog-window .nitro-catalog-tabs-shell .nitro-card-tab-item.nitro-card-tab-item-active:hover,
+.nitro-catalog-window .nitro-catalog-tabs-shell .nitro-card-tab-item.active:hover {
+    background: transparent;
+}
+
+.nitro-catalog-window .nitro-catalog-tabs-shell .nitro-card-tab-item.nitro-catalog-admin-tab {
+    padding: 0 10px !important;
+}
+
+.nitro-catalog-window .nitro-catalog-tabs-shell .nitro-card-tab-item.nitro-catalog-admin-tab.nitro-card-tab-item-active {
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+}
+
+.nitro-catalog-window .nitro-catalog-tabs-shell .nitro-card-tab-item > div {
+    gap: 8px;
+    height: 22px;
+    line-height: 22px;
+}
+
+/* Every category icon is pixel art of a different size and colour; a white
+   well of one size under each gives the row a single rhythm. */
+.nitro-catalog-window .nitro-catalog-tab-icon-well {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--ui-surface);
+    /* White on the lit rail needs a hairline to read as a well at all. */
+    box-shadow: var(--ui-shadow-soft), inset 0 0 0 1px rgba(16, 24, 40, .08);
+}
+
+.nitro-catalog-window .nitro-card-tab-item.active .nitro-catalog-tab-icon-well,
+.nitro-catalog-window .nitro-card-tab-item.nitro-card-tab-item-active .nitro-catalog-tab-icon-well {
+    background: rgba(255, 255, 255, .75);
+    box-shadow: none;
+}
+
+.nitro-catalog-window .nitro-catalog-tab-icon {
+    width: 16px;
+    height: 16px;
+}
+
+/* Staff only, admin mode only: the page id Arcturus appends to the caption. */
+.nitro-catalog-window .nitro-catalog-tab-id {
+    flex: 0 0 auto;
+    padding: 0 6px;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-surface);
+    color: var(--ui-text-muted);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 16px;
+}
+
+/* The 90px page banner duplicated what the offer preview and the page teaser
+   (.nitro-catalog-welcome) already say, and the mockup gives its height to the
+   preview instead. */
+.nitro-catalog-window .nitro-catalog-standard-header {
+    display: none !important;
+}
+
+/* ---------- sidebar ---------- */
+
+/* The card the navigator draws its sidebar as (tokens in FlatTheme): a lavender
+   pane lit from its rim, rows as 32px pills, the selected one in the accent. */
+.nitro-catalog-window .nitro-catalog-sidebar {
+    gap: 0;
+    padding: 8px 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--ui-radius-card);
+    background: var(--ui-pane);
+    box-shadow: var(--ui-pane-glow), var(--ui-pill-lift);
+}
+
+/* Sits inside the pane like a group heading, separated from the tree by the
+   same hairline the navigator draws between its groups. */
+.nitro-catalog-sidebar-title {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    margin: 0 8px 6px 6px;
+    padding: 0 8px;
+    border-bottom: 1px solid color-mix(in srgb, var(--ui-paper) 80%, transparent);
+    background: none;
+    color: var(--ui-text);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.nitro-catalog-sidebar-title .nitro-catalog-sidebar-title-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+}
+
+.nitro-catalog-sidebar-title .nitro-catalog-sidebar-title-icon img,
+.nitro-catalog-sidebar-title .nitro-catalog-sidebar-title-icon canvas {
+    max-width: 20px;
+    max-height: 20px;
+    image-rendering: pixelated;
+}
+
+/* The scroller lives inside the rounded card, so the bar's lane stops short of
+   the corners and its rail stays off the edge. */
+.nitro-catalog-window .nitro-catalog-navigation-shell {
+    padding: 0 2px 0 6px;
+    border: 0;
+    background: none;
+    box-shadow: none;
+}
+
+.nitro-catalog-window .nitro-catalog-navigation-node {
+    min-height: 32px;
+}
+
+.nitro-catalog-window .nitro-catalog-navigation-item {
+    gap: 7px;
+    height: 32px;
+    min-height: 32px;
+    padding: 0 8px;
+    border-radius: var(--ui-radius-md) !important;
+    color: var(--ui-text);
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 32px;
+    text-shadow: none;
+}
+
+/* The classic blue gradient plate was drawn as a ::before layer under the row;
+   the row itself now carries hover and selection. */
+.nitro-catalog-window .nitro-catalog-navigation-item::before {
+    display: none !important;
+}
+
+.nitro-catalog-window .nitro-catalog-navigation-item:hover {
+    background: color-mix(in srgb, var(--ui-paper) 60%, transparent);
+}
+
+.nitro-catalog-window .nitro-catalog-navigation-item.is-active {
+    border-radius: var(--ui-radius-pill) !important;
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+    font-weight: 700;
+}
+
+/* Room for the expand caret, which is drawn absolute at the right edge. */
+.nitro-catalog-window .nitro-catalog-navigation-item.is-branch {
+    padding-right: 22px;
+}
+
+/* A child row is a narrower pill set in from the parent's edge, not a
+   full-width one with its content pushed right. */
+.nitro-catalog-window .nitro-catalog-navigation-node.is-child .nitro-catalog-navigation-item {
+    margin-left: 16px;
+    padding-left: 8px;
+    color: var(--ui-text-muted);
+    font-style: normal;
+}
+
+.nitro-catalog-window .nitro-catalog-navigation-node.is-child .nitro-catalog-navigation-item.is-active {
+    color: var(--ui-accent-text);
+}
+
+.nitro-catalog-navigation-count {
+    flex: 0 0 auto;
+    padding-left: 4px;
+    color: var(--ui-text-muted);
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.nitro-catalog-window .nitro-catalog-navigation-item.is-active .nitro-catalog-navigation-count,
+.nitro-catalog-window .nitro-catalog-navigation-item.is-active .nitro-catalog-navigation-caret {
+    color: var(--ui-accent-text) !important;
+    opacity: .75;
+}
+
+.nitro-catalog-window .nitro-catalog-navigation-caret {
+    top: 11px;
+    right: 6px;
+}
+
+/* ---------- busy state ---------- */
+
+/*
+ * CatalogExperience.css lays this indicator over the whole window from y=31 -
+ * the classic title bar - with an almost solid fill. Every tab and every
+ * category switch sets isBusy for a frame or two, so what it actually produced
+ * was a white sheet flashing over the window, and over a blurred shell Chromium
+ * re-rasterises the backdrop each time it appears: the window looked like it was
+ * being rebuilt from scratch.
+ *
+ * It belongs over the page area only, and only once a load is actually slow: the
+ * delayed reveal means a switch that resolves in a few frames shows nothing at
+ * all, which is what it was always meant to say.
+ */
+.nitro-catalog-window .nitro-catalog-loading-state {
+    inset: calc(var(--catalog-header-h) + var(--catalog-tabs-h)) var(--catalog-body-pad) var(--catalog-body-pad)
+        calc(var(--catalog-body-pad) + var(--catalog-sidebar-w) + 12px);
+    border-radius: var(--ui-radius-card);
+    background: rgba(240, 245, 255, .55);
+    color: var(--ui-text-muted);
+    font-weight: 600;
+    opacity: 0;
+    animation: nitro-catalog-busy-in 120ms linear 280ms forwards;
+}
+
+/* With the tree hidden there is no sidebar column to leave uncovered. */
+.nitro-catalog-window .nitro-catalog-content-shell:has(.is-navigation-hidden) ~ .nitro-catalog-loading-state,
+.nitro-catalog-window .nitro-catalog-loading-state.is-error {
+    left: var(--catalog-body-pad);
+}
+
+.nitro-catalog-window .nitro-catalog-loading-state.is-error {
+    animation: none;
+    opacity: 1;
+}
+
+@keyframes nitro-catalog-busy-in {
+    to {
+        opacity: 1;
+    }
+}
+
+/* ---------- body height ---------- */
+
+/* Removing the banner freed ~90px. The default layout was pinned to the
+   original client's 460px, so that height would have stayed an empty gap under
+   the purchase row; the grid takes it instead.
+   Three rows, not a flex column: with rows the body's height is shared out by
+   arithmetic, in the order the tracks below set out. A flex column reaches the same result only by
+   shrinking the grid from its content height, and content that cannot shrink
+   the whole way leaves the buttons hanging past the bottom of the window
+   instead - which is what cut them. */
+.nitro-catalog-window .nitro-catalog-default-layout {
+    display: grid !important;
+    /* Track order is the priority order. The pills sit in an `auto` row and the
+       tiles in a row floored at two whole rows - 78px per tile, an 8px gap and the
+       3px of padding either side - so the free height reaches the preview last and
+       leaves it first: on a laptop-height window the preview crops, the two tile
+       rows and the buttons stay whole. */
+    grid-template-rows: minmax(0, 240px) minmax(170px, 1fr) auto;
+    /* One column the width of the window and no wider: with `auto` the column grew to
+       the widest row's min-content - the purchase row at 527px once an offer was picked
+       on a 386px phone screen - and took the preview and the tiles with it. */
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+}
+
+/*
+ * Both boxes below were taken out of flow by the classic layout: the grid is a
+ * 155px window pinned at top:245 and the buttons a 30px slot at top:430 with
+ * overflow hidden, geometry read off the original's 570x460 body. Out of flow
+ * they are not rows of anything - the grid stayed 155px tall however tall the
+ * window was, and the 30px slot is what cut the pills in half.
+ */
+.nitro-catalog-window .nitro-catalog-default-layout > :is(.nitro-catalog-grid-shell, .nitro-catalog-purchase-row) {
+    position: static !important;
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    width: auto !important;
+    height: auto !important;
+}
+
+/* The middle row is the only one that gives way, so the tiles are what scrolls.
+   The preview keeps its own positioning context - the copy card, the limited
+   plate and the rotation arrows are all anchored inside it. */
+.nitro-catalog-window .nitro-catalog-default-layout > .nitro-catalog-grid-shell {
+    grid-row: 2;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+/* Nothing may clip the pills: their ring and their glow are drawn outside the
+   box, and the classic slot was 30px tall with overflow hidden. */
+.nitro-catalog-window .nitro-catalog-default-layout > .nitro-catalog-purchase-row {
+    overflow: visible !important;
+}
+
+/* CatalogView.css pins the preview to 240px, and a grid track cannot shrink a box
+   that carries its own height: without this the track gives way and the room
+   simply overflows it. */
+.nitro-catalog-window .nitro-catalog-default-layout > .nitro-catalog-product-view {
+    grid-row: 1;
+    height: 100% !important;
+    min-height: 0 !important;
+}
+
+/* The trophy page carries the inscription between the preview and the tiles, so
+   it needs a fourth track: the field takes its own height and the tiles keep the
+   floor every other page gives them. Telling the grid which row the tiles are in
+   is enough - auto-placement then drops the inscription into row 2 and the pills
+   into row 4. */
+.nitro-catalog-window .nitro-catalog-trophy-layout {
+    /* One tile row, not two: the inscription row takes the height the second row
+       needed, and the stage has to read at the same 240 as every other page. */
+    grid-template-rows: minmax(0, 240px) auto minmax(84px, 1fr) auto;
+}
+
+/* On a phone the strip is the only navigation wide enough to tap: taller pills
+   that share the row instead of huddling at its left. They grow but never
+   shrink, so a strip with more tabs than room still scrolls (CatalogView.css).
+   NitroCardView.css sets the phone tab type at 12px with four classes, so the
+   pill rule here carries four too. */
+@media (max-width: 640px), (orientation: landscape) and (max-height: 520px) {
+    .nitro-card-shell.nitro-catalog-window {
+        --catalog-tabs-h: 60px;
+    }
+
+    .nitro-catalog-window .nitro-catalog-tabs-shell {
+        padding: 0 12px 12px !important;
+    }
+
+    /* The rail spans the screen and the categories share it. */
+    .nitro-catalog-window .nitro-catalog-tabs-rail {
+        display: flex;
+        width: 100%;
+    }
+
+    /* Grown to share the rail, a tab keeps its icon and label together in its
+       middle: left-aligned they drifted away from the thumb. */
+    .nitro-card-shell.nitro-catalog-window .nitro-catalog-tabs-shell .nitro-card-tab-item {
+        flex: 1 1 0px;
+        justify-content: center !important;
+        height: 40px !important;
+        min-height: 40px !important;
+        max-height: 40px !important;
+        padding: 0 12px !important;
+        font-size: 13.5px;
+    }
+
+    .nitro-card-shell.nitro-catalog-window .nitro-catalog-tabs-shell .nitro-card-tab-item > div {
+        flex: 0 0 auto;
+        width: auto;
+        justify-content: center;
+    }
+
+    .nitro-catalog-window .nitro-catalog-tab-icon-well {
+        width: 26px;
+        height: 26px;
+    }
+
+    .nitro-catalog-window .nitro-catalog-tab-icon {
+        width: 18px;
+        height: 18px;
+    }
+}
+
+/* Portrait: brand, search and promo do not share 430px - the field was left 23px
+   wide. The promo is the one that says nothing the page does not. */
+@media (max-width: 640px) {
+    .nitro-catalog-window .nitro-catalog-header-promo {
+        display: none;
+    }
+}
+
+/* A landscape phone has no laptop height to share: the two-row floor left the
+   preview a sliver. Priority flips there - one whole tile row (78px + 3px padding
+   either side), the pills, and the preview takes everything else. */
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 641px) {
+    .nitro-catalog-window .nitro-catalog-default-layout {
+        grid-template-rows: minmax(0, 1fr) 84px auto;
+    }
+
+    .nitro-catalog-window .nitro-catalog-trophy-layout {
+        grid-template-rows: minmax(0, 1fr) auto 84px auto;
+    }
+}
+
+.nitro-catalog-window .nitro-catalog-trophy-layout > .nitro-catalog-grid-shell {
+    grid-row: 3;
+}
+
+/* The pet page has no tiles: its middle row is the editor, and the colour grid,
+   the breed and the name the purchase needs are the whole point of the page. On
+   the tiles' floor of 170 that row scrolled the name field out of reach, so here
+   the editor takes its own height and the stage is what gives way. */
+.nitro-catalog-window .nitro-catalog-pet-layout {
+    grid-template-rows: minmax(0, 240px) auto auto;
+}
+
+/* FlatInterior.css fills every field in the window with --ui-surface-muted - ink
+   at 5% - so the two boxes the hotel writes in came out as holes in the glass.
+   Both hold text that has to be read while typing, so they carry the gift pill's
+   own white instead. */
+.nitro-catalog-window .nitro-catalog-trophy-inscription,
+.nitro-catalog-window .nitro-catalog-pet-name-field input {
+    background: color-mix(in srgb, var(--ui-paper) 88%, transparent) !important;
+}
+
+/* The classic swatch box is a solid plate, which reads as a grey hole in the
+   glass. White at half opacity is the fill the tiles already carry, and it needs
+   no filter of its own: the shell behind it is blurred at 34px, so a second
+   backdrop-filter would blur nothing but its own flat gradient. */
+.nitro-catalog-window .nitro-catalog-pet-color-grid {
+    border-color: color-mix(in srgb, var(--ui-paper) 55%, transparent);
+    border-radius: var(--ui-radius-md);
+    background: color-mix(in srgb, var(--ui-paper) 50%, transparent);
+}
+
+/* The classic inset of 5px was measured for a 6px radius; on a 10px one the
+   first swatch sits inside the corner's curve and the box, which clips, cuts it.
+   The right-hand 22px stays for the scrollbar. */
+.nitro-catalog-window .nitro-catalog-pet-color-grid .nitro-classic-scroll-area-viewport {
+    padding: 8px 22px 8px 8px;
+}
+
+/* The captions inherited the black of the 360x460 body the layout used to be.
+   They read as the trophy page's own caption now: the same small bold capitals
+   in the muted ink. */
+.nitro-catalog-window .nitro-catalog-pet-field > span,
+.nitro-catalog-window .nitro-catalog-pet-breed-selector > span,
+.nitro-catalog-window .nitro-catalog-pet-name-field > span:first-child {
+    color: var(--ui-text-muted);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+}
+
+/* ================= offer preview ================= */
+
+.nitro-catalog-window .nitro-catalog-product-view {
+    border-radius: var(--ui-radius-card);
+}
+
+/* CatalogView.css fills this box with #000 and the previewer built a room inside
+   it - walls, floor and a room object per surface, re-rendered every frame for a
+   stage that never changes. The stage is one picture now and the previewer only
+   draws the item over it, which is also what CatalogViewProductWidgetView turns
+   the walls and floor off for.
+   The picture is cut to this box's own 576x240, so `cover` crops it only when the
+   window is shorter than that. `cover` about `center` keeps the picture's own
+   centre at the box centre whatever the box height, and the item is drawn at that
+   same centre, so the spot the item stands on has to BE the picture's centre: it
+   is cut around the floor just in front of the wall corner, not around the corner
+   itself, which is what left the item standing against the wall.
+   rgb(27, 41, 67) is the picture's own backdrop, sampled from its corner, so the
+   box matches it wherever the crop cannot reach. */
+.nitro-catalog-window .nitro-catalog-offer-preview {
+    background: rgb(27, 41, 67) url("@/assets/images/catalog/preview-backdrop.webp") center / cover no-repeat;
+}
+
+/* The previewer canvas is a fixed 348 tall and the item is drawn at its middle,
+   but this box is 240 at most and less as the window loses height, so the item
+   fell out of the bottom - invisible while the box was black, plain now that the
+   picture is behind it. Centring the canvas puts the item back in the middle of
+   whatever height the box has, without re-rendering the engine on every resize. */
+.nitro-catalog-window .nitro-catalog-offer-preview > .shadow-room-previewer {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+}
+
+/* CatalogExperience.css pins this slot to a clipped 280x64 - the classic two
+   lines of white text laid straight over the room. The mockup states the copy
+   as a card, so the slot takes the height of what it holds instead. */
+.nitro-catalog-window .nitro-catalog-preview-details {
+    top: 14px;
+    left: 14px;
+    width: 330px;
+    max-width: calc(100% - 120px);
+    height: auto;
+    max-height: calc(100% - 28px);
+}
+
+.nitro-catalog-window .nitro-catalog-preview-details .nitro-catalog-product-details {
+    align-items: flex-start;
+    gap: 8px;
+}
+
+/*
+ * Two cards: the offer's copy, and what the item can and cannot do. The tint is
+ * a neutral cool grey, measured off the mockup: over that pale floor its card
+ * reads about #9d95a3, so it darkens the room a little rather than laying a
+ * near-black sheet over it - which is what rgba(20, 26, 44, .34) did. The text
+ * inside stays white, so the tint has to hold contrast on a white floor too:
+ * that is what the shadow under the name is for, not depth.
+ *
+ * This is the one place a second backdrop-filter is right: the shell blurs the
+ * room behind the window, these blur the room previewer inside it.
+ */
+.nitro-catalog-window .nitro-catalog-product-details-copy,
+.nitro-catalog-window .nitro-catalog-product-details-badges {
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    max-width: 100%;
+    border: 1px solid color-mix(in srgb, var(--ui-paper) 35%, transparent);
+    background: rgba(132, 138, 152, .42);
+    backdrop-filter: var(--ui-glass-blur-soft);
+    box-shadow: 0 6px 18px rgba(12, 17, 30, .18);
+}
+
+.nitro-catalog-window .nitro-catalog-product-details-copy {
+    gap: 2px;
+    padding: 11px 18px 13px;
+    border-radius: 18px;
+}
+
+.nitro-catalog-window .nitro-catalog-product-details-badges {
+    align-items: flex-start;
+    gap: 4px;
+    padding: 9px 12px;
+    border-radius: 14px;
+}
+
+.nitro-catalog-window .nitro-catalog-product-details-name {
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 23px;
+    letter-spacing: -.2px;
+    text-shadow: 0 1px 2px rgba(16, 22, 38, .35);
+}
+
+.nitro-catalog-window .nitro-catalog-product-details-description {
+    font-size: 12px;
+    font-style: normal;
+    line-height: 16px;
+}
+
+/* Without this the card keeps the 4px filler line the classic layout used to
+   hold the two text rows apart. */
+.nitro-catalog-window .nitro-catalog-product-details-description:empty {
+    display: none;
+}
+
+/* The offer's price belongs to the item, so it reads over the preview instead of
+   as a caption under it. Light glass here: it sits on the room's floor, and the
+   coin is the only thing in the window that has to stay gold. */
+.nitro-catalog-window .nitro-catalog-offer-price-chip {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    height: 42px;
+    padding: 0 18px 0 10px;
+    border: 1px solid color-mix(in srgb, var(--ui-paper) 50%, transparent);
+    border-radius: var(--ui-radius-pill);
+    background: color-mix(in srgb, var(--ui-paper) 55%, transparent);
+    backdrop-filter: var(--ui-glass-blur-soft);
+    box-shadow: 0 6px 18px rgba(12, 17, 30, .18);
+    pointer-events: none;
+}
+
+.nitro-catalog-window .nitro-catalog-offer-price-chip .nitro-catalog-standard-price-display {
+    gap: 8px;
+    min-height: 0;
+}
+
+/* The widget writes the amount before the icon; the mockup leads with the coin. */
+.nitro-catalog-window .nitro-catalog-offer-price-chip .nitro-catalog-standard-price-pill {
+    flex-direction: row-reverse;
+    gap: 8px;
+    height: auto;
+    min-width: 0;
+    padding: 0;
+}
+
+.nitro-catalog-window .nitro-catalog-offer-price-chip .nitro-catalog-standard-price-text {
+    color: var(--ui-text) !important;
+    font-size: 18px !important;
+    font-weight: 800 !important;
+    line-height: 22px !important;
+}
+
+.nitro-catalog-window .nitro-catalog-offer-price-chip .nitro-currency-icon {
+    flex: 0 0 24px;
+    width: 24px !important;
+    height: 24px !important;
+}
+
+/* Badge offers are previewed on a light panel instead of a room, and the classic
+   sheet turns their copy dark: the cards flip with it. */
+.nitro-catalog-window .nitro-catalog-offer-preview.is-badge .nitro-catalog-product-details-copy,
+.nitro-catalog-window .nitro-catalog-offer-preview.is-badge .nitro-catalog-product-details-badges {
+    border-color: color-mix(in srgb, var(--ui-paper) 75%, transparent);
+    background: color-mix(in srgb, var(--ui-paper) 60%, transparent);
+}
+
+/* Offers with no price of their own - the builders club pages - would otherwise
+   leave an empty pill on the floor. */
+.nitro-catalog-window .nitro-catalog-offer-price-chip:not(:has(.nitro-catalog-standard-price-pill)) {
+    display: none;
+}
+
+/* ================= grid ================= */
+
+/* The tiles are the cards here, so the box that holds them is the body: a panel
+   under them would put a third translucent sheet over the room. The 3px is what
+   the selected tile's glow needs: this box scrolls, so anything drawn outside a
+   tile is cut at its edge. */
+.nitro-catalog-window .nitro-catalog-default-layout .nitro-catalog-grid-shell {
+    padding: 3px;
+    border: 0;
+    border-radius: 0;
+    background: none;
+}
+
+/* The classic grid packs 53px columns to the left and lets the price plate hang
+   3px outside the tile, which is artwork geometry from a 570px window. At 830
+   the row is shared out instead, which is what gives the tile room for a price
+   line of its own.
+   The column count is the shell's to decide, not the page's: some pages ship
+   --nitro-air-column-count: 11, and eleven columns of a 600px row is a 52px
+   tile - narrower than the 36px sprite plus its margins, which is what cut the
+   icons and the price. 76px is the floor a four-digit price needs; how many of
+   those fit is arithmetic. */
+.nitro-catalog-window .nitro-catalog-grid[class*='nitro-catalog-grid-density-'] {
+    --catalog-tile-min-width: 76px;
+    --catalog-tile-height: 78px;
+    --catalog-tile-radius: 14px;
+    --catalog-tile-icon-top: 9px;
+    --catalog-tile-band-height: 26px;
+    --catalog-tile-band-font: 12px;
+    --catalog-tile-band-font-multi: 11px;
+    --catalog-tile-coin: 16px;
+    --catalog-tile-coin-multi: 13px;
+    grid-template-columns: repeat(auto-fill, minmax(var(--catalog-tile-min-width), 1fr)) !important;
+    grid-auto-rows: var(--catalog-tile-height) !important;
+    column-gap: 8px !important;
+    row-gap: 8px !important;
+}
+
+/* The three sizes the settings offer are the same card at three scales: the
+   sprite stays 36px (pixel art), so the tile grows or shrinks around it and the
+   price band with it. */
+.nitro-catalog-window .nitro-catalog-grid.nitro-catalog-grid-density-compact {
+    --catalog-tile-min-width: 62px;
+    --catalog-tile-height: 64px;
+    --catalog-tile-radius: 12px;
+    --catalog-tile-icon-top: 3px;
+    --catalog-tile-band-height: 22px;
+    --catalog-tile-band-font: 11px;
+    --catalog-tile-band-font-multi: 10px;
+    --catalog-tile-coin: 14px;
+    --catalog-tile-coin-multi: 11px;
+    column-gap: 6px !important;
+    row-gap: 6px !important;
+}
+
+.nitro-catalog-window .nitro-catalog-grid.nitro-catalog-grid-density-large {
+    --catalog-tile-min-width: 92px;
+    --catalog-tile-height: 96px;
+    --catalog-tile-radius: 16px;
+    --catalog-tile-icon-top: 15px;
+    --catalog-tile-band-height: 30px;
+    --catalog-tile-band-font: 13px;
+    --catalog-tile-band-font-multi: 12px;
+    --catalog-tile-coin: 18px;
+    --catalog-tile-coin-multi: 15px;
+}
+
+@layer utilities {
+    /*
+     * CatalogView.css styles the tiles inside this layer, and important
+     * declarations in a layer beat important declarations outside every layer -
+     * so the tile card has to be written here, not in the unlayered part of
+     * this file.
+     */
+    .nitro-catalog-window [class*='nitro-catalog-grid-density-'] .layout-grid-item:not(.has-highlight),
+    .nitro-catalog-window [class*='nitro-catalog-grid-density-'] .layout-grid-item.is-active {
+        height: var(--catalog-tile-height) !important;
+        min-height: var(--catalog-tile-height) !important;
+        border: 0 !important;
+        border-radius: var(--catalog-tile-radius) !important;
+        background-color: color-mix(in srgb, var(--ui-paper) 50%, transparent) !important;
+        box-shadow: 0 2px 6px color-mix(in srgb, var(--ui-shadow) 8%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--ui-paper) 75%, transparent) !important;
+        overflow: hidden !important;
+    }
+
+    .nitro-catalog-window [class*='nitro-catalog-grid-density-'] .layout-grid-item:not(.has-highlight):hover {
+        background-color: color-mix(in srgb, var(--ui-paper) 70%, transparent) !important;
+    }
+
+    .nitro-catalog-window [class*='nitro-catalog-grid-density-'] .layout-grid-item.is-active {
+        background-color: color-mix(in srgb, var(--ui-paper) 82%, transparent) !important;
+        box-shadow: inset 0 0 0 2px var(--ui-accent-strong), 0 4px 14px color-mix(in srgb, var(--ui-accent-border) 45%, transparent) !important;
+    }
+
+    /* The 36px sprites are pixel art: they are centred at their native size
+       rather than scaled up to the wider tile. */
+    .nitro-catalog-window [class*='nitro-catalog-grid-density-'] .layout-grid-item:not(.unique-item) > .nitro-catalog-grid-offer-icon {
+        position: absolute !important;
+        top: var(--catalog-tile-icon-top) !important;
+        left: 50% !important;
+        z-index: 1;
+        width: 36px !important;
+        height: 36px !important;
+        max-width: none !important;
+        max-height: none !important;
+        object-fit: none !important;
+        transform: translateX(-50%) !important;
+    }
+}
+
+/* The classic selection was a white plate drawn under the tile's contents; the
+   tile itself now carries the accent ring. */
+.nitro-catalog-window [class*='nitro-catalog-grid-density-'] .layout-grid-item.is-active::before {
+    display: none;
+}
+
+/* The price plate was 54x19 hung at top:36 left:-3 of a 53px tile. It becomes
+   the tile's own footer: a lighter band across the full width. Unique items are
+   left out - the bottom of those tiles is their series counter. */
+.nitro-catalog-window [class*='nitro-catalog-grid-density-'] .layout-grid-item:not(.unique-item) .nitro-catalog-grid-price,
+.nitro-catalog-window [class*='nitro-catalog-grid-density-'] .layout-grid-item:not(.unique-item) .nitro-catalog-grid-price.is-single-price,
+.nitro-catalog-window [class*='nitro-catalog-grid-density-'] .layout-grid-item:not(.unique-item) .nitro-catalog-grid-price.is-multi-price {
+    position: absolute;
+    z-index: 2;
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: auto;
+    height: var(--catalog-tile-band-height);
+    min-height: var(--catalog-tile-band-height);
+    padding: 0 6px;
+    background: color-mix(in srgb, var(--ui-paper) 72%, transparent);
+    color: var(--ui-text);
+    font-size: var(--catalog-tile-band-font);
+    font-weight: 700;
+    line-height: var(--catalog-tile-band-height);
+    text-shadow: none;
+}
+
+.nitro-catalog-window [class*='nitro-catalog-grid-density-'] .layout-grid-item:not(.unique-item) .nitro-catalog-grid-price-entry {
+    flex-direction: row-reverse;
+    gap: 4px;
+}
+
+/*
+ * With two currencies the classic plate stacked the entries, each one absolute
+ * at a width of its own - 32px at top:0 over 43px at top:15. Stacked they are
+ * 34px tall against a 26px band, which is the second price hanging out of the
+ * tile. Side by side in the band instead, a size down so both fit 76px. The '+'
+ * goes: two coins with a gap between them already read as two prices, and at
+ * this width the glyph is what would push the pair back out.
+ */
+.nitro-catalog-window [class*='nitro-catalog-grid-density-'] .layout-grid-item:not(.unique-item) .nitro-catalog-grid-price.is-multi-price {
+    flex-wrap: nowrap;
+    gap: 5px;
+    font-size: var(--catalog-tile-band-font-multi);
+}
+
+.nitro-catalog-window [class*='nitro-catalog-grid-density-'] .layout-grid-item:not(.unique-item) .nitro-catalog-grid-price.is-multi-price .nitro-catalog-grid-price-entry,
+.nitro-catalog-window [class*='nitro-catalog-grid-density-'] .layout-grid-item:not(.unique-item) .nitro-catalog-grid-price.is-multi-price .nitro-catalog-grid-price-entry:first-child,
+.nitro-catalog-window [class*='nitro-catalog-grid-density-'] .layout-grid-item:not(.unique-item) .nitro-catalog-grid-price.is-multi-price .nitro-catalog-grid-price-entry:nth-child(2) {
+    position: static !important;
+    top: auto !important;
+    right: auto !important;
+    gap: 2px;
+    width: auto !important;
+    height: 16px !important;
+}
+
+.nitro-catalog-window [class*='nitro-catalog-grid-density-'] .layout-grid-item:not(.unique-item) .nitro-catalog-grid-price.is-multi-price .nitro-catalog-grid-price-plus {
+    display: none;
+}
+
+.nitro-catalog-window [class*='nitro-catalog-grid-density-'] .layout-grid-item:not(.unique-item) .nitro-catalog-grid-price.is-multi-price .nitro-catalog-grid-price-currency {
+    width: var(--catalog-tile-coin-multi) !important;
+    height: var(--catalog-tile-coin-multi) !important;
+    min-width: var(--catalog-tile-coin-multi) !important;
+    min-height: var(--catalog-tile-coin-multi) !important;
+}
+
+.nitro-catalog-window [class*='nitro-catalog-grid-density-'] .layout-grid-item:not(.unique-item) .nitro-catalog-grid-price-currency {
+    width: var(--catalog-tile-coin) !important;
+    height: var(--catalog-tile-coin) !important;
+    min-width: var(--catalog-tile-coin) !important;
+    min-height: var(--catalog-tile-coin) !important;
+    object-fit: contain !important;
+}
+
+/* Both badges were placed against the 53px tile's left edge, one over the other;
+   with the tile shared out they take a corner each. */
+.nitro-catalog-window [class*='nitro-catalog-grid-density-'] .layout-grid-item .nitro-catalog-grid-club-level {
+    top: 5px;
+    left: 5px;
+}
+
+.nitro-catalog-window
+    [class*='nitro-catalog-grid-density-']
+    .layout-grid-item:not(.uses-base-grid-template):not(.unique-item)
+    > .layout-item-count {
+    top: calc(var(--catalog-tile-icon-top) + 21px) !important;
+    left: calc(50% + 3px) !important;
+}
+
+/* ================= purchase row ================= */
+
+/* The row is the mockup's glass bar: a translucent panel behind the three
+   controls, 13px of room either side of a 48px pill. With the grid taking
+   whatever height is left over, every pixel spent here is a tile row lost, so
+   the panel is padding and nothing more.
+   That padding is also what saves the buy button's ring: the ring is a
+   box-shadow, drawn outside the button, and `.nitro-catalog-layout-container`
+   clips at the row's own bottom edge - both measured at y 524 on a 551px
+   viewport - so it only survives inside the panel. An outer drop shadow is left
+   out for the same reason: that clip would take all of it, and the fill over the
+   body is what reads as glass anyway. */
+.nitro-catalog-window .nitro-catalog-purchase-row {
+    gap: 12px;
+    padding: 13px 8px;
+    border-radius: var(--ui-radius-card);
+    background: color-mix(in srgb, var(--ui-paper) 35%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-paper) 55%, transparent);
+}
+
+/* CatalogPurchaseWidgetView returns the gift button and the buy button in a
+   fragment, so this element is a grouping wrapper and nothing else: taking it
+   out of the box tree lets the row lay out the three controls the mockup shows,
+   gift - quantity - buy, in that order.
+   `!important` is not decoration here: CatalogView.css declares this wrapper
+   `display: flex !important` at a fixed 350x24, the classic pair of 24px
+   sprites. Left standing, that 24px box held the 38px pills and let them hang
+   14px past its bottom, where the layout's overflow cut them in half: the row
+   measured 29px tall while its content measured 43. */
+.nitro-catalog-window .nitro-catalog-purchase-row .nitro-catalog-offer-actions {
+    display: contents !important;
+}
+
+.nitro-catalog-window .nitro-catalog-purchase-row .nitro-catalog-standard-button {
+    height: 48px !important;
+    min-height: 48px !important;
+    padding: 0 22px !important;
+    gap: 8px;
+    border: 0 !important;
+    border-image: none !important;
+    border-radius: var(--ui-radius-pill) !important;
+    font-family: inherit !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    line-height: 20px !important;
+    text-shadow: none !important;
+    image-rendering: auto !important;
+}
+
+.nitro-catalog-window .nitro-catalog-purchase-row .nitro-catalog-standard-button-icon {
+    flex: 0 0 auto;
+    font-size: 20px;
+}
+
+.nitro-catalog-window .nitro-catalog-purchase-row .nitro-catalog-standard-gift-button {
+    order: 1;
+    width: auto !important;
+    min-width: 0 !important;
+    margin-right: auto !important;
+    background: color-mix(in srgb, var(--ui-paper) 88%, transparent) !important;
+    color: var(--ui-text) !important;
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--ui-shadow) 10%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--ui-paper) 90%, transparent) !important;
+}
+
+.nitro-catalog-window .nitro-catalog-purchase-row .nitro-catalog-standard-gift-button:hover {
+    background: var(--ui-surface) !important;
+}
+
+.nitro-catalog-window .nitro-catalog-purchase-row .nitro-catalog-standard-gift-button:disabled {
+    background: color-mix(in srgb, var(--ui-paper) 50%, transparent) !important;
+    color: var(--ui-text-muted) !important;
+    box-shadow: none !important;
+}
+
+/* CatalogView.css pins this slot `position: absolute; left: 0; top: 0` at 200x25,
+   offsets read off the classic body. Absolutely positioned it never was a child of
+   the row: it resolved against the layout, the only positioned ancestor, and landed
+   at its top left corner - measured at [464, 139], straight over the preview's name
+   card - while `order` had nothing to order. In flow it is the middle control of the
+   row, and the auto margins either side are what hold it between the two pills. */
+.nitro-catalog-window .nitro-catalog-purchase-row .nitro-catalog-spinner-slot {
+    position: static !important;
+    top: auto !important;
+    left: auto !important;
+    order: 2;
+    width: auto !important;
+    height: auto !important;
+    margin-inline: auto;
+}
+
+/* The gift pill is as wide as its label and no wider, but the buy pill is the
+   row's one target and the mockup draws it at 190px - "Acquista" on its own
+   would give about 130. */
+.nitro-catalog-window .nitro-catalog-purchase-row .nitro-catalog-standard-buy-button {
+    order: 3;
+    width: auto !important;
+    min-width: 190px !important;
+    margin-left: 0 !important;
+    background: linear-gradient(100deg, var(--ui-accent-strong) 0%, var(--ui-accent-light) 100%) !important;
+    color: var(--ui-accent-text) !important;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--ui-paper) 95%, transparent), 0 4px 16px color-mix(in srgb, var(--ui-accent-border) 50%, transparent) !important;
+}
+
+.nitro-catalog-window .nitro-catalog-purchase-row .nitro-catalog-standard-buy-button:hover {
+    background: linear-gradient(100deg, var(--ui-accent) 0%, var(--ui-accent-light) 100%) !important;
+    color: var(--ui-accent-text);
+}
+
+.nitro-catalog-window .nitro-catalog-purchase-row .nitro-catalog-standard-buy-button:disabled,
+.nitro-catalog-window .nitro-catalog-purchase-row .nitro-catalog-standard-buy-button.pointer-events-none {
+    background: color-mix(in srgb, var(--ui-paper) 50%, transparent) !important;
+    color: var(--ui-text-muted) !important;
+    box-shadow: none !important;
+}
+
+/* Short "purchased" beat after a successful buy: the button stays blocked so a double click cannot buy twice. */
+.nitro-catalog-window .nitro-catalog-purchase-row .nitro-catalog-standard-buy-button.is-purchased:disabled {
+    background: var(--ui-success) !important;
+    color: var(--ui-accent-text) !important;
+    opacity: 1 !important;
+}
+
+/* A phone held upright has 386px for a row that needs 524 in one line: the quantity
+   takes a line of its own above the two pills, and the buy pill gives up its 190px
+   floor to share the second line with the gift pill. */
+@media (max-width: 640px) {
+    .nitro-catalog-window .nitro-catalog-purchase-row {
+        flex-wrap: wrap;
+        row-gap: 10px;
+    }
+
+    .nitro-catalog-window .nitro-catalog-purchase-row .nitro-catalog-spinner-slot {
+        order: 1;
+        display: flex;
+        flex: 1 0 100%;
+        justify-content: center;
+        margin-inline: 0;
+    }
+
+    .nitro-catalog-window .nitro-catalog-purchase-row .nitro-catalog-standard-gift-button {
+        order: 2;
+    }
+
+    .nitro-catalog-window .nitro-catalog-purchase-row .nitro-catalog-standard-buy-button {
+        order: 3;
+        flex: 1 1 auto;
+        min-width: 0 !important;
+    }
+}
+
+/* ---------- quantity stepper ---------- */
+
+/*
+ * The widget is drawn as artwork: a 200x25 box with the label, both arrows and
+ * the value frame pinned to fixed offsets inside it, each arrow a sprite. The
+ * mockup asks for a label beside a pill, so every offset is dropped and the
+ * three controls are laid out as a flex row - which is also why the markup now
+ * groups them.
+ */
+.nitro-catalog-window .nitro-catalog-standard-spinner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: auto;
+    height: auto;
+}
+
+.nitro-catalog-window .nitro-catalog-standard-spinner-label {
+    position: static;
+    order: 1;
+    width: auto;
+    height: auto;
+    color: var(--ui-text-muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 20px;
+}
+
+.nitro-catalog-window .nitro-catalog-standard-spinner-controls {
+    display: flex;
+    order: 2;
+    align-items: center;
+    height: 40px;
+    padding: 3px;
+    border-radius: var(--ui-radius-pill);
+    background: color-mix(in srgb, var(--ui-paper) 88%, transparent);
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--ui-shadow) 10%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--ui-paper) 90%, transparent);
+}
+
+.nitro-catalog-window button.nitro-catalog-standard-spinner-button,
+.nitro-catalog-window button.nitro-catalog-standard-spinner-button-less,
+.nitro-catalog-window button.nitro-catalog-standard-spinner-button-more {
+    position: static;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px !important;
+    min-width: 32px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    border-radius: var(--ui-radius-pill) !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    color: var(--ui-text);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1;
+    image-rendering: auto !important;
+}
+
+.nitro-catalog-window button.nitro-catalog-standard-spinner-button-less::before {
+    content: "\2212";
+}
+
+.nitro-catalog-window button.nitro-catalog-standard-spinner-button-more::before {
+    content: "+";
+}
+
+.nitro-catalog-window button.nitro-catalog-standard-spinner-button-less:hover,
+.nitro-catalog-window button.nitro-catalog-standard-spinner-button-more:hover {
+    background-color: var(--ui-surface-muted) !important;
+    background-image: none !important;
+}
+
+.nitro-catalog-window button.nitro-catalog-standard-spinner-button-less:active,
+.nitro-catalog-window button.nitro-catalog-standard-spinner-button-more:active {
+    background-image: none !important;
+}
+
+.nitro-catalog-window button.nitro-catalog-standard-spinner-button-less:disabled,
+.nitro-catalog-window button.nitro-catalog-standard-spinner-button-more:disabled {
+    background-image: none !important;
+    color: var(--ui-text-muted);
+    opacity: .5;
+}
+
+.nitro-catalog-window .nitro-catalog-standard-spinner-input-frame {
+    position: static;
+    width: 46px;
+    height: 34px;
+    border-radius: 12px;
+    background: var(--ui-surface-muted);
+}
+
+.nitro-catalog-window .nitro-catalog-standard-spinner-input-frame::before {
+    display: none;
+}
+
+.nitro-catalog-window .nitro-catalog-standard-spinner-value {
+    position: static;
+    width: 46px !important;
+    height: 34px !important;
+    border: 0 !important;
+    border-radius: 12px !important;
+    background: transparent !important;
+    color: var(--ui-text) !important;
+    font-family: inherit;
+    font-size: 14px !important;
+    font-weight: 700;
+    line-height: 34px !important;
+    text-align: center;
+}
+
+/* The bonus-items badge was AIR border artwork pinned inside the same 200px box. */
+.nitro-catalog-window .nitro-catalog-standard-spinner-discount {
+    position: static;
+    display: flex;
+    order: 3;
+    align-items: center;
+    gap: 6px;
+    width: auto;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: var(--ui-radius-pill);
+    background: rgba(146, 210, 124, .92);
+}
+
+.nitro-catalog-window .nitro-catalog-standard-spinner-discount::before {
+    display: none;
+}
+
+.nitro-catalog-window .nitro-catalog-standard-spinner-discount-copy {
+    position: static;
+    width: auto;
+    height: auto;
+    font-family: inherit;
+    font-size: 11px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 15px;
+}
+
+.nitro-catalog-window .nitro-catalog-standard-spinner-discount-star {
+    position: static;
+    width: 18px;
+    height: 18px;
+    background-size: 18px 18px;
+}

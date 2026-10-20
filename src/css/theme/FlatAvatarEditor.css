@@ -1,0 +1,1336 @@
+/**
+ * Flat UI - the avatar editor as the mockup draws it: one wide glass window in
+ * three columns. Left, a card with the title, the categories as pills and the
+ * sub-categories of the open one; centre, the parts as glass tiles under a
+ * counted heading with the New / HC filters and the colour block (current
+ * swatch, hex, nearest-colour picker, round palette, hue slider); right, the
+ * avatar on a lit stage with the rotation arc, the direction dots, the worn
+ * parts, the three actions and the yellow Save.
+ * Scoped under .nitro-avatar-editor; replaces the AIR sheet, which is no
+ * longer imported.
+ */
+
+.nitro-avatar-editor.nitro-card-shell {
+    --ae-header-h: 76px;
+    --ae-sidebar-w: 236px;
+    --ae-side-w: 312px;
+    --ae-gap: 14px;
+    --ae-pad: 14px;
+    --ae-tile-h: 96px;
+    --ae-rim: inset 0 0 0 1px color-mix(in srgb, var(--ui-paper) 85%, transparent), inset 0 1.5px 0 var(--ui-paper), inset 0 -1px 0 color-mix(in srgb, var(--ui-ink) 7%, transparent);
+    --ae-lift: 0 6px 14px color-mix(in srgb, var(--ui-shadow) 12%, transparent);
+    --ae-tile-fill: linear-gradient(180deg, color-mix(in srgb, var(--ui-paper) 96%, transparent) 0%, var(--ui-pane-strong) 100%);
+    --ae-stage-fill: linear-gradient(180deg, #2b2f3a 0%, #1d2028 100%);
+    --ae-room-zoom: 175%;
+    --ae-room-sink: -70px;
+    --ae-room-shift: -15px;
+    --ae-accent-ring: inset 0 0 0 2px var(--ui-accent-border), 0 0 0 3px color-mix(in srgb, var(--ui-accent-border) 35%, transparent);
+    /* Opening size; the corner handle can grow or shrink it down to the minimums. The
+       height floor is the stage plus the actions and Save; the width floor is the
+       icon-only sidebar plus two tiles plus the narrow stage column; the height
+       floor is reached with the short-window layout (see the container queries
+       at the end of the sheet). */
+    container: avatar-editor / size;
+    width: 1240px;
+    min-width: 720px;
+    height: 720px;
+    min-height: 580px;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+}
+
+/* ---------- header: same brand row as inventory / navigator / catalog ---------- */
+
+.nitro-avatar-editor.nitro-card-shell .nitro-card-header-shell {
+    min-height: var(--ae-header-h) !important;
+    max-height: var(--ae-header-h) !important;
+    padding: 0 60px 0 var(--ae-pad);
+}
+
+.nitro-avatar-editor.nitro-card-shell .nitro-card-header-shell > div {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+}
+
+.nitro-avatar-editor.nitro-card-shell .nitro-card-header-shell .nitro-card-title:empty {
+    display: none;
+}
+
+.nitro-avatar-editor.nitro-card-shell .nitro-card-header-shell .nitro-card-close-button {
+    top: 16px !important;
+    transform: none !important;
+}
+
+.nitro-avatar-editor__brand {
+    display: flex;
+    min-width: 0;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 12px;
+}
+
+.nitro-avatar-editor__brand-icon {
+    display: flex;
+    width: 66px;
+    height: 62px;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+}
+
+/* 27x30 pixel art at an exact 2x. */
+.nitro-avatar-editor__brand-icon img.nitro-avatar-editor__brand-logo {
+    width: 54px;
+    height: 60px;
+    image-rendering: pixelated;
+    filter: drop-shadow(0 6px 10px color-mix(in srgb, var(--ui-shadow) 18%, transparent));
+}
+
+.nitro-avatar-editor__brand-title {
+    color: var(--ui-text);
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -.2px;
+    line-height: 24px;
+    white-space: nowrap;
+}
+
+/* ---------- three columns ---------- */
+
+.nitro-avatar-editor .nitro-avatar-editor__content {
+    display: grid;
+    flex: 1 1 auto;
+    min-height: 0;
+    grid-template-columns: var(--ae-sidebar-w) minmax(0, 1fr) var(--ae-side-w);
+    gap: var(--ae-gap);
+    padding: 2px var(--ae-pad) var(--ae-pad);
+    overflow: hidden;
+}
+
+.nitro-avatar-editor__sidebar,
+.nitro-avatar-editor__side {
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+    padding: var(--ae-pad);
+    border-radius: var(--ui-radius-card);
+    background: var(--ui-pane);
+    box-shadow: var(--ui-pane-glow), var(--ui-pill-lift);
+}
+
+.nitro-avatar-editor__main {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    flex-direction: column;
+}
+
+/* ---------- shared controls ---------- */
+
+.nitro-avatar-editor__section-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ui-text-muted);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    line-height: 16px;
+    text-transform: uppercase;
+}
+
+.nitro-avatar-editor__pill {
+    display: inline-flex;
+    box-sizing: border-box;
+    height: 28px;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow);
+    color: var(--ui-text);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 28px;
+    white-space: nowrap;
+}
+
+.nitro-avatar-editor__pill.is-mono {
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    font-weight: 700;
+}
+
+.nitro-avatar-editor__pill.is-button {
+    position: relative;
+    cursor: pointer;
+}
+
+.nitro-avatar-editor__pill.is-button:hover {
+    background: var(--ui-pill-fill-hover);
+}
+
+.nitro-avatar-editor__pill.is-button.is-active {
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+    font-weight: 700;
+}
+
+/* The picker is the native colour input: kept in the button so its dialog
+   opens from the click, hidden because the pill is the control. */
+.nitro-avatar-editor__pill input[type="color"] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.nitro-avatar-editor__empty {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    color: var(--ui-text-muted);
+    font-size: 13px;
+    text-align: center;
+}
+
+/* ---------- sidebar ---------- */
+
+.nitro-avatar-editor__categories {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.nitro-avatar-editor__category {
+    display: flex;
+    box-sizing: border-box;
+    height: 40px;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 0 12px;
+    cursor: pointer;
+    border: 0;
+    border-radius: var(--ui-radius-md);
+    background: transparent;
+    color: var(--ui-text);
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+}
+
+.nitro-avatar-editor__category:hover {
+    background: color-mix(in srgb, var(--ui-paper) 60%, transparent);
+}
+
+.nitro-avatar-editor__category.is-active {
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+    font-weight: 700;
+}
+
+/* Pixel art at its native size: the box holds the widest icon (41x22) and nothing is
+   scaled, because a non-integer nearest-neighbour downscale drops rows and columns. */
+.nitro-avatar-editor__category-icon {
+    flex: 0 0 auto;
+    width: 44px;
+    height: 24px;
+    object-fit: none;
+    object-position: center;
+    image-rendering: pixelated;
+}
+
+.nitro-avatar-editor__category-icon.is-glyph {
+    padding: 4px;
+    color: var(--ui-accent-border);
+    font-size: 16px;
+}
+
+.nitro-avatar-editor__category.is-active .nitro-avatar-editor__category-icon.is-glyph {
+    color: var(--ui-accent-text);
+}
+
+.nitro-avatar-editor__subcategories {
+    display: flex;
+    min-height: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid color-mix(in srgb, var(--ui-paper) 80%, transparent);
+    overflow-y: auto;
+}
+
+.nitro-avatar-editor__gender {
+    display: flex;
+    gap: 6px;
+    padding: 0 0 8px;
+}
+
+.nitro-avatar-editor__gender .nitro-avatar-editor__pill {
+    flex: 1 1 0;
+    justify-content: center;
+    padding: 0 8px;
+}
+
+.nitro-avatar-editor__gender .avatar-editor-icon img {
+    width: 22px;
+    height: 28px;
+    flex: 0 0 auto;
+    object-fit: none;
+    object-position: center;
+    image-rendering: pixelated;
+}
+
+.nitro-avatar-editor__subcategory {
+    display: flex;
+    box-sizing: border-box;
+    height: 32px;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 0 12px;
+    cursor: pointer;
+    border: 0;
+    border-radius: var(--ui-radius-md);
+    background: transparent;
+    color: var(--ui-text-muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    text-align: left;
+}
+
+/* Only drawn in the icon-only sidebar, at native size like the category icons. */
+.nitro-avatar-editor__subcategory .nitro-avatar-editor__subcategory-icon {
+    display: none;
+    width: 40px;
+    height: 30px;
+    flex: 0 0 auto;
+}
+
+.nitro-avatar-editor__subcategory .nitro-avatar-editor__subcategory-icon img {
+    width: 40px;
+    height: 30px;
+    object-fit: none;
+    object-position: center;
+    image-rendering: pixelated;
+}
+
+.nitro-avatar-editor__subcategory::before {
+    content: '';
+    flex: 0 0 auto;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1.5px var(--ui-text-muted);
+}
+
+.nitro-avatar-editor__subcategory:hover {
+    background: color-mix(in srgb, var(--ui-paper) 60%, transparent);
+    color: var(--ui-text);
+}
+
+.nitro-avatar-editor__subcategory.is-active {
+    color: var(--ui-text);
+    font-weight: 700;
+}
+
+.nitro-avatar-editor__subcategory.is-active::before {
+    background: var(--ui-accent);
+    box-shadow: inset 0 0 0 1.5px var(--ui-accent-border), 0 0 0 2px color-mix(in srgb, var(--ui-accent-border) 30%, transparent);
+    color: var(--ui-accent-text);
+}
+
+/* ---------- centre: heading, filters, grid ---------- */
+
+.nitro-avatar-editor__model {
+    display: flex;
+    min-height: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.nitro-avatar-editor__grid-header {
+    display: flex;
+    flex: 0 0 auto;
+    min-height: 28px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 4px 4px 0;
+}
+
+.nitro-avatar-editor__filters {
+    display: flex;
+    gap: 6px;
+}
+
+.nitro-avatar-editor__grid {
+    position: relative;
+    display: flex;
+    min-height: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+}
+
+/* Rows are laid out by the virtualizer; the lane keeps room for the bar so the
+   tiles' drops are not clipped at the right edge. */
+.nitro-avatar-editor__grid .nitro-classic-scroll-area-viewport {
+    box-sizing: border-box;
+    padding: 4px 12px 8px 4px;
+}
+
+.nitro-avatar-editor .nitro-avatar-editor__tile {
+    position: relative;
+    box-sizing: border-box;
+    height: var(--ae-tile-h);
+    min-height: var(--ae-tile-h);
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    border-radius: var(--ui-radius-md);
+    background: var(--ui-pane-strong);
+    background-image: var(--ae-tile-fill);
+    box-shadow: var(--ae-rim), var(--ae-lift);
+    color: var(--ui-text);
+    transition: transform .12s ease, box-shadow .12s ease;
+}
+
+.nitro-avatar-editor .nitro-avatar-editor__tile:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--ae-rim), 0 10px 18px color-mix(in srgb, var(--ui-shadow) 16%, transparent);
+}
+
+.nitro-avatar-editor .nitro-avatar-editor__tile.is-selected {
+    background: var(--ui-surface);
+    background-image: none;
+    box-shadow: var(--ae-accent-ring), var(--ae-lift);
+}
+
+.nitro-avatar-editor .nitro-avatar-editor__tile.is-locked {
+    cursor: not-allowed;
+}
+
+.nitro-avatar-editor .nitro-avatar-editor__tile.is-locked .nitro-avatar-editor__tile-image {
+    opacity: .35;
+}
+
+/* Thumbnails are 50px pixel art drawn at 1x: any other size smears them. */
+.nitro-avatar-editor .nitro-avatar-editor__tile-image {
+    display: block;
+    width: auto;
+    max-width: none;
+    height: auto;
+    max-height: none;
+    object-fit: none;
+    image-rendering: pixelated;
+    pointer-events: none;
+}
+
+.nitro-avatar-editor .nitro-avatar-editor__tile.is-loading::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 18px;
+    height: 18px;
+    border: 2px solid color-mix(in srgb, var(--ui-ink) 15%, transparent);
+    border-top-color: var(--ui-primary);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    animation: nitro-avatar-editor-spin .8s linear infinite;
+    pointer-events: none;
+}
+
+@keyframes nitro-avatar-editor-spin {
+    to {
+        transform: translate(-50%, -50%) rotate(360deg);
+    }
+}
+
+.nitro-avatar-editor__tile-clear-icon {
+    color: var(--ui-text-muted);
+    font-size: 18px;
+}
+
+.nitro-avatar-editor__tile-label {
+    margin-top: 4px;
+    color: var(--ui-text-muted);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.nitro-avatar-editor__tile-check {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    z-index: 3;
+    display: flex;
+    width: 20px;
+    height: 20px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ui-paper) 90%, transparent), 0 3px 8px color-mix(in srgb, var(--ui-accent-border) 45%, transparent);
+    color: var(--ui-accent-text);
+    font-size: 10px;
+    pointer-events: none;
+}
+
+.nitro-avatar-editor__tile-tag {
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    z-index: 2;
+    padding: 1px 5px;
+    border-radius: var(--ui-radius-pill);
+    background: linear-gradient(180deg, #ffb35c 0%, #f28c1c 100%);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-paper) 70%, transparent);
+    color: var(--ui-text-inverse);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .04em;
+    line-height: 12px;
+    pointer-events: none;
+}
+
+.nitro-avatar-editor__tile-tag.is-sellable {
+    background: linear-gradient(180deg, #4dd88f 0%, var(--ui-success) 100%);
+}
+
+.nitro-avatar-editor__tile-lock {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    z-index: 2;
+    display: flex;
+    width: 20px;
+    height: 20px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--ui-surface);
+    box-shadow: var(--ae-rim);
+    color: var(--ui-text-muted);
+    font-size: 10px;
+    pointer-events: none;
+}
+
+.nitro-avatar-editor__tile-price {
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+    z-index: 2;
+}
+
+/* Shown on hover, kept when it is on: a tile full of controls reads as noise. */
+.nitro-avatar-editor__tile-star {
+    position: absolute;
+    bottom: 5px;
+    left: 5px;
+    z-index: 3;
+    display: flex;
+    width: 20px;
+    height: 20px;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+    cursor: pointer;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ui-surface);
+    box-shadow: var(--ae-rim);
+    color: var(--ui-text-muted);
+    font-size: 10px;
+    opacity: 0;
+    transition: opacity .12s ease;
+}
+
+.nitro-avatar-editor__tile:hover .nitro-avatar-editor__tile-star,
+.nitro-avatar-editor__tile-star.is-active,
+.nitro-avatar-editor__tile-star:focus-visible {
+    opacity: 1;
+}
+
+.nitro-avatar-editor__tile-star.is-active {
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    color: var(--ui-accent-text);
+}
+
+/* ---------- centre: colour ---------- */
+
+.nitro-avatar-editor__colors {
+    display: grid;
+    flex: 0 0 auto;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ae-gap);
+}
+
+.nitro-avatar-editor__colors.is-dual {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.nitro-avatar-editor__color {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 14px 14px;
+    border-radius: var(--ui-radius-card);
+    background: var(--ui-pane);
+    box-shadow: var(--ui-pane-glow), var(--ui-pill-lift);
+}
+
+.nitro-avatar-editor__color-body {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+}
+
+.nitro-avatar-editor__color-current {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.nitro-avatar-editor__color-swatch {
+    display: block;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--swatch-color);
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ui-paper) 95%, transparent), 0 0 0 3px var(--ui-accent), 0 6px 14px color-mix(in srgb, var(--ui-shadow) 18%, transparent);
+}
+
+.nitro-avatar-editor__color-palette {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.nitro-avatar-editor__swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-height: 60px;
+    padding: 3px;
+    overflow-y: auto;
+}
+
+.nitro-avatar-editor__swatch {
+    position: relative;
+    box-sizing: border-box;
+    width: 24px;
+    height: 24px;
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 0;
+    cursor: pointer;
+    border: 0;
+    border-radius: 50%;
+    background: var(--swatch-color);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ui-paper) 90%, transparent), 0 2px 5px color-mix(in srgb, var(--ui-shadow) 18%, transparent);
+    transition: transform .1s ease;
+}
+
+.nitro-avatar-editor__swatch:hover {
+    transform: scale(1.1);
+}
+
+.nitro-avatar-editor__swatch.is-selected {
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ui-paper) 95%, transparent), 0 0 0 2.5px var(--ui-accent), 0 2px 6px color-mix(in srgb, var(--ui-accent-border) 40%, transparent);
+}
+
+.nitro-avatar-editor__swatch.is-hc::after {
+    content: '';
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #f28c1c;
+    box-shadow: 0 0 0 1.5px var(--ui-paper);
+}
+
+.nitro-avatar-editor__swatch.is-locked {
+    cursor: not-allowed;
+    opacity: .45;
+}
+
+.nitro-avatar-editor__hue {
+    width: 100%;
+    height: 12px;
+    margin: 0;
+    cursor: pointer;
+    border-radius: var(--ui-radius-pill);
+    background: linear-gradient(90deg, #f00 0%, #ff0 17%, #0f0 33%, #0ff 50%, #00f 67%, #f0f 83%, #f00 100%);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-paper) 90%, transparent);
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.nitro-avatar-editor__hue::-webkit-slider-thumb {
+    width: 20px;
+    height: 20px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ui-paper) 95%, transparent), 0 3px 8px color-mix(in srgb, var(--ui-shadow) 30%, transparent);
+    appearance: none;
+    -webkit-appearance: none;
+    color: var(--ui-accent-text);
+}
+
+.nitro-avatar-editor__hue::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ui-accent);
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ui-paper) 95%, transparent), 0 3px 8px color-mix(in srgb, var(--ui-shadow) 30%, transparent);
+    color: var(--ui-accent-text);
+}
+
+/* ---------- centre: wardrobe ---------- */
+
+.nitro-avatar-editor__wardrobe-grid {
+    display: grid;
+    min-height: 0;
+    flex: 1 1 auto;
+    grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
+    grid-auto-rows: 176px;
+    align-content: start;
+    gap: 10px;
+    padding: 4px 12px 8px 4px;
+    overflow-y: auto;
+}
+
+.nitro-avatar-editor__outfit {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--ui-radius-md);
+    background: var(--ui-pane-strong);
+    background-image: var(--ae-tile-fill);
+    box-shadow: var(--ae-rim), var(--ae-lift);
+}
+
+.nitro-avatar-editor__outfit-figure {
+    position: relative;
+    display: flex;
+    min-height: 0;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+    cursor: pointer;
+    border: 0;
+    background: transparent;
+}
+
+.nitro-avatar-editor__outfit-figure:disabled {
+    cursor: default;
+}
+
+/* The figure stays at 1x (90x130 canvas): 'fit' would stretch it to the card
+   at a fractional scale and the pixelated resampling drops rows. */
+.nitro-avatar-editor__outfit-figure .avatar-image {
+    flex: 0 0 auto;
+}
+
+.nitro-avatar-editor__outfit.is-new {
+    background: transparent;
+    background-image: none;
+    box-shadow: inset 0 0 0 2px var(--ui-accent-border);
+    border-radius: var(--ui-radius-md);
+}
+
+.nitro-avatar-editor__outfit.is-new .nitro-avatar-editor__outfit-figure {
+    opacity: .55;
+}
+
+.nitro-avatar-editor__outfit.is-new:hover .nitro-avatar-editor__outfit-figure {
+    opacity: 1;
+}
+
+.nitro-avatar-editor__outfit-save {
+    margin: 0 10px 10px;
+    justify-content: center;
+    gap: 6px;
+}
+
+.nitro-avatar-editor__outfit-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 10px 10px;
+}
+
+.nitro-avatar-editor__outfit-wear {
+    flex: 1 1 auto;
+    justify-content: center;
+}
+
+.nitro-avatar-editor__outfit-remove {
+    display: flex;
+    flex: 0 0 auto;
+    width: 28px;
+    height: 28px;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+    cursor: pointer;
+    border: 0;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #ff6b6b 0%, var(--ui-danger) 100%);
+    box-shadow: 0 3px 8px rgba(217, 45, 32, .3);
+    color: var(--ui-text-inverse);
+    font-size: 11px;
+}
+
+.nitro-avatar-editor__outfit-remove:hover {
+    background: var(--ui-danger-hover);
+}
+
+/* ---------- right: stage ---------- */
+
+.nitro-avatar-editor__preview {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.nitro-avatar-editor__stage {
+    position: relative;
+    height: 296px;
+    overflow: hidden;
+    border-radius: var(--ui-radius-card);
+    background: var(--ae-stage-fill);
+    box-shadow: var(--ae-rim);
+}
+
+/* The dressing room is drawn at the avatar's scale (a floor tile ~ the 2x
+   figure's width), so only its middle shows: the room sinks below the stage
+   until the wall/floor edge sits just behind the avatar's feet. */
+.nitro-avatar-editor__stage-room {
+    position: absolute;
+    left: 50%;
+    bottom: var(--ae-room-sink);
+    width: var(--ae-room-zoom);
+    max-width: none; /* Tailwind's preflight caps every img at 100% */
+    height: auto;
+    transform: translateX(calc(-50% + var(--ae-room-shift)));
+    pointer-events: none;
+    user-select: none;
+}
+
+/* The 2x sprite keeps ~40px of empty canvas under the soles, so the shadow's
+   centre sits ~82px up, not on the figure box's bottom edge (46px). */
+.nitro-avatar-editor__stage-podium {
+    position: absolute;
+    left: 50%;
+    bottom: 58px;
+    width: 104px;
+    height: 48px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, .38) 0%, rgba(0, 0, 0, .18) 60%, rgba(0, 0, 0, 0) 100%);
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+/* The 90x130 imager canvas is enlarged through background-size, not
+   transform: scale(): Chrome rasterises a transformed layer at 1x and lets the
+   compositor upscale it bilinearly, which blurs the sprite whatever
+   image-rendering says. --ae-figure-scale is set per screen (see
+   AvatarEditorStageScale.ts) so each sprite pixel covers whole device pixels,
+   and the bitmap itself is pre-scaled to that size (pixelScale) so the browser
+   shows it 1:1. */
+.nitro-avatar-editor__stage-figure {
+    --ae-figure-scale: 2;
+    position: absolute;
+    left: 50%;
+    bottom: 46px;
+    width: calc(90px * var(--ae-figure-scale));
+    height: calc(130px * var(--ae-figure-scale));
+    transform: translateX(-50%);
+}
+
+.nitro-avatar-editor__stage-figure .avatar-image {
+    left: calc(-2px * var(--ae-figure-scale));
+    width: calc(90px * var(--ae-figure-scale));
+    height: calc(130px * var(--ae-figure-scale));
+    background-size: calc(90px * var(--ae-figure-scale)) calc(130px * var(--ae-figure-scale));
+    image-rendering: pixelated;
+}
+
+.nitro-avatar-editor__rotate {
+    position: absolute;
+    right: 22px;
+    bottom: 36px;
+    z-index: 2;
+    display: flex;
+    width: 36px;
+    height: 36px;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+    cursor: pointer;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+    font-size: 14px;
+}
+
+.nitro-avatar-editor__rotate:hover {
+    background-image: none;
+    background-color: var(--ui-accent-light);
+    color: var(--ui-accent-text);
+}
+
+.nitro-avatar-editor__dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+}
+
+.nitro-avatar-editor__dot {
+    width: 10px;
+    height: 10px;
+    margin: 0;
+    padding: 0;
+    cursor: pointer;
+    border: 0;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--ui-ink) 18%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-paper) 70%, transparent);
+}
+
+.nitro-avatar-editor__dot:hover {
+    background: color-mix(in srgb, var(--ui-ink) 30%, transparent);
+}
+
+.nitro-avatar-editor__dot.is-active {
+    background: var(--ui-accent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-paper) 90%, transparent), 0 0 0 2px color-mix(in srgb, var(--ui-accent-border) 35%, transparent);
+    color: var(--ui-accent-text);
+}
+
+/* ---------- right: layers ---------- */
+
+.nitro-avatar-editor__layers {
+    display: flex;
+    min-height: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 6px;
+    margin: 12px -4px 0;
+    padding: 0 4px 6px;
+    overflow-y: auto;
+}
+
+.nitro-avatar-editor__layers .nitro-avatar-editor__section-title {
+    margin-bottom: 2px;
+}
+
+.nitro-avatar-editor__layers-count {
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
+}
+
+.nitro-avatar-editor__layers-empty {
+    padding: 6px 2px;
+    color: var(--ui-text-muted);
+    font-size: 12px;
+}
+
+.nitro-avatar-editor__layer {
+    display: flex;
+    flex: 0 0 auto;
+    height: 40px;
+    align-items: center;
+    gap: 8px;
+    padding: 0 6px 0 6px;
+    cursor: pointer;
+    border-radius: var(--ui-radius-md);
+    background: var(--ui-pane-strong);
+    box-shadow: var(--ae-rim);
+}
+
+.nitro-avatar-editor__layer:hover {
+    background: var(--ui-pill-fill-hover);
+}
+
+.nitro-avatar-editor__layer.is-active {
+    background: var(--ui-pill-active-fill);
+    box-shadow: var(--ae-accent-ring);
+    color: var(--ui-accent-text);
+}
+
+.nitro-avatar-editor__layer .nitro-avatar-editor__layer-icon {
+    display: flex;
+    width: 28px;
+    height: 28px;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    cursor: inherit;
+    border-radius: 8px;
+    background: var(--ae-tile-fill);
+}
+
+.nitro-avatar-editor__layer .nitro-avatar-editor__layer-icon img {
+    max-width: 28px;
+    max-height: 28px;
+    image-rendering: pixelated;
+}
+
+.nitro-avatar-editor__layer-label {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    overflow: hidden;
+    color: var(--ui-text);
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.15;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nitro-avatar-editor__layer-label small {
+    color: var(--ui-text-muted);
+    font-size: 10.5px;
+    font-weight: 500;
+}
+
+.nitro-avatar-editor__layer-button {
+    display: flex;
+    width: 24px;
+    height: 24px;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+    cursor: pointer;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ae-rim);
+    color: var(--ui-text);
+    font-size: 10px;
+}
+
+.nitro-avatar-editor__layer-button:hover {
+    background: var(--ui-pill-fill-hover);
+}
+
+.nitro-avatar-editor__layer-button:disabled {
+    cursor: default;
+    opacity: .35;
+}
+
+.nitro-avatar-editor__layer-button.is-danger {
+    background: linear-gradient(180deg, #ff6b6b 0%, var(--ui-danger) 100%);
+    box-shadow: 0 3px 8px rgba(217, 45, 32, .3);
+    color: var(--ui-text-inverse);
+}
+
+.nitro-avatar-editor__layer-button.is-danger:hover {
+    background: var(--ui-danger-hover);
+}
+
+.nitro-avatar-editor__layer-add {
+    display: flex;
+    flex: 0 0 auto;
+    height: 36px;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 0;
+    padding: 0 12px;
+    cursor: pointer;
+    border: 2px dashed var(--ui-accent-border);
+    border-radius: var(--ui-radius-pill);
+    background: transparent;
+    color: var(--ui-text);
+    font-size: 12.5px;
+    font-weight: 700;
+}
+
+.nitro-avatar-editor__layer-add:hover {
+    background: var(--ui-pill-fill-hover);
+}
+
+/* ---------- right: actions and save ---------- */
+
+.nitro-avatar-editor__actions {
+    display: grid;
+    flex: 0 0 auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 12px;
+}
+
+.nitro-avatar-editor__action {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    margin: 0;
+    padding: 0;
+    cursor: pointer;
+    border: 0;
+    background: transparent;
+    color: var(--ui-text-muted);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.nitro-avatar-editor__action-icon {
+    display: flex;
+    width: 42px;
+    height: 42px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
+    color: var(--ui-text);
+    font-size: 15px;
+    transition: transform .12s ease;
+}
+
+.nitro-avatar-editor__action:hover .nitro-avatar-editor__action-icon {
+    transform: translateY(-1px);
+}
+
+.nitro-avatar-editor__action.is-danger .nitro-avatar-editor__action-icon {
+    background: linear-gradient(180deg, #ff6b6b 0%, var(--ui-danger) 100%);
+    box-shadow: 0 6px 14px rgba(217, 45, 32, .35);
+    color: var(--ui-text-inverse);
+}
+
+.nitro-avatar-editor__action.is-primary .nitro-avatar-editor__action-icon {
+    background: linear-gradient(180deg, #5b8cf5 0%, var(--ui-primary) 100%);
+    box-shadow: 0 6px 14px color-mix(in srgb, var(--ui-primary) 35%, transparent);
+    color: var(--ui-text-inverse);
+}
+
+.nitro-avatar-editor .nitro-avatar-editor__save {
+    display: flex;
+    flex: 0 0 auto;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+    margin: 12px 0 0;
+    padding: 0 16px;
+    cursor: pointer;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: .01em;
+}
+
+.nitro-avatar-editor .nitro-avatar-editor__save:hover {
+    background-image: none;
+    background-color: var(--ui-accent-light);
+    color: var(--ui-accent-text);
+}
+
+.nitro-avatar-editor .nitro-avatar-editor__save:active {
+    transform: translateY(1px);
+}
+
+/* ---------- focus ---------- */
+
+.nitro-avatar-editor__category:focus-visible,
+.nitro-avatar-editor__subcategory:focus-visible,
+.nitro-avatar-editor__pill.is-button:focus-visible,
+.nitro-avatar-editor__tile:focus-visible,
+.nitro-avatar-editor__swatch:focus-visible,
+.nitro-avatar-editor__rotate:focus-visible,
+.nitro-avatar-editor__dot:focus-visible,
+.nitro-avatar-editor__layer:focus-visible,
+.nitro-avatar-editor__layer-button:focus-visible,
+.nitro-avatar-editor__layer-add:focus-visible,
+.nitro-avatar-editor__outfit-remove:focus-visible,
+.nitro-avatar-editor__action:focus-visible,
+.nitro-avatar-editor__save:focus-visible {
+    outline: 2px solid var(--ui-primary);
+    outline-offset: 2px;
+}
+
+/* ---------- narrow window: icon-only sidebar, slimmer stage column ---------- */
+
+@container avatar-editor (max-width: 1000px) {
+    .nitro-avatar-editor .nitro-avatar-editor__content {
+        --ae-sidebar-w: 76px;
+        --ae-side-w: 256px;
+    }
+
+    .nitro-avatar-editor__sidebar {
+        padding: 10px;
+    }
+
+    .nitro-avatar-editor__category,
+    .nitro-avatar-editor__subcategory,
+    .nitro-avatar-editor__gender .nitro-avatar-editor__pill {
+        justify-content: center;
+        padding: 0;
+    }
+
+    .nitro-avatar-editor__category > span,
+    .nitro-avatar-editor__subcategory > span,
+    .nitro-avatar-editor__subcategory::before,
+    .nitro-avatar-editor__gender .nitro-avatar-editor__pill > span {
+        display: none;
+    }
+
+    .nitro-avatar-editor__subcategory {
+        height: 36px;
+    }
+
+    .nitro-avatar-editor__subcategory .nitro-avatar-editor__subcategory-icon {
+        display: flex;
+    }
+
+    .nitro-avatar-editor__subcategory.is-active {
+        background: color-mix(in srgb, var(--ui-paper) 85%, transparent);
+        box-shadow: var(--ae-accent-ring);
+    }
+
+    .nitro-avatar-editor__gender {
+        flex-direction: column;
+    }
+}
+
+/* ---------- short window: a phone in landscape, or the handle dragged down ---------- */
+
+/* At 720px the right column is the stage plus actions and Save, the sidebar the
+   category pills: nothing is left for the layers or the sub-categories. Here the
+   header, the stage and the pills give up height so both stay usable; the figure
+   steps down a device pixel to fit the lower stage (AvatarEditorStageScale.ts). */
+@container avatar-editor (max-height: 640px) {
+    .nitro-avatar-editor.nitro-card-shell .nitro-card-header-shell {
+        min-height: 56px !important;
+        max-height: 56px !important;
+    }
+
+    .nitro-avatar-editor.nitro-card-shell .nitro-card-header-shell .nitro-card-close-button {
+        top: calc((56px - var(--ui-close-size)) / 2) !important;
+    }
+
+    .nitro-avatar-editor__brand-icon {
+        width: 44px;
+        height: 44px;
+    }
+
+    .nitro-avatar-editor__brand-icon img.nitro-avatar-editor__brand-logo {
+        width: 36px;
+        height: 40px;
+    }
+
+    .nitro-avatar-editor__brand-title {
+        font-size: 18px;
+    }
+
+    .nitro-avatar-editor__categories {
+        gap: 2px;
+    }
+
+    .nitro-avatar-editor__category {
+        height: 32px;
+    }
+
+    .nitro-avatar-editor__subcategories {
+        margin-top: 6px;
+        padding-top: 6px;
+    }
+
+    .nitro-avatar-editor__subcategory {
+        height: 30px;
+    }
+
+    .nitro-avatar-editor__stage {
+        --ae-room-sink: -105px;
+        height: 210px;
+    }
+
+    .nitro-avatar-editor__stage-figure {
+        bottom: 24px;
+    }
+
+    .nitro-avatar-editor__stage-podium {
+        width: 72px;
+        height: 34px;
+        bottom: 34px;
+    }
+
+    .nitro-avatar-editor__rotate {
+        bottom: 24px;
+    }
+
+    .nitro-avatar-editor__layers {
+        margin-top: 8px;
+    }
+
+    .nitro-avatar-editor__layer {
+        height: 34px;
+    }
+
+    .nitro-avatar-editor__actions {
+        margin-top: 8px;
+    }
+
+    .nitro-avatar-editor__action-icon {
+        width: 38px;
+        height: 38px;
+    }
+
+    .nitro-avatar-editor .nitro-avatar-editor__save {
+        height: 40px;
+        margin-top: 8px;
+    }
+}

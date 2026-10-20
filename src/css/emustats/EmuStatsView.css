@@ -1,0 +1,481 @@
+/* Statistiche emulatore: dashboard flat sui token del tema. */
+
+.nitro-emustats-window .nitro-emustats-window__content {
+    padding: 0 !important;
+    overflow: hidden !important;
+}
+
+.nitro-emustats {
+    display: grid;
+    grid-template-columns: 210px minmax(0, 1fr);
+    height: 100%;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+}
+
+.nitro-emustats__sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 0;
+    padding: 16px 12px 12px;
+    background: var(--ui-surface-muted);
+}
+
+.nitro-emustats__sidebar-brand h2 {
+    margin: 0;
+    color: var(--ui-text);
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -.03em;
+    line-height: 1;
+}
+
+.nitro-emustats__sidebar-brand p {
+    margin: 6px 0 0;
+    color: var(--ui-text-muted);
+    font-size: 12px;
+}
+
+.nitro-emustats__nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.nitro-emustats__nav-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    min-height: 38px;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: var(--ui-form-radius);
+    background: var(--ui-surface);
+    box-shadow: var(--ui-form-rim);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 12.5px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+}
+
+.nitro-emustats__nav-button:hover {
+    box-shadow: var(--ui-form-rim), var(--ui-form-lift);
+}
+
+.nitro-emustats__nav-button.is-active {
+    background: var(--ui-accent-soft);
+    box-shadow: inset 0 0 0 1px var(--ui-accent-border);
+}
+
+.nitro-emustats__nav-button strong {
+    min-width: 22px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--ui-surface-muted);
+    color: var(--ui-text-muted);
+    font-size: 11px;
+    font-weight: 800;
+    text-align: center;
+}
+
+.nitro-emustats__nav-button.is-active strong {
+    background: var(--ui-accent);
+    color: var(--ui-accent-text);
+}
+
+.nitro-emustats__sidebar-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: auto;
+}
+
+.nitro-emustats__sidebar-footer p {
+    margin: 0;
+    color: var(--ui-text-muted);
+    font-size: 11px;
+    text-align: center;
+}
+
+.nitro-emustats__main {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    min-height: 0;
+    padding: 16px 16px 14px;
+}
+
+.nitro-emustats__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.nitro-emustats__header h1 {
+    margin: 0;
+    color: var(--ui-text);
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.nitro-emustats__header p {
+    margin: 5px 0 0;
+    color: var(--ui-text-muted);
+    font-size: 12px;
+}
+
+.nitro-emustats__status-pill {
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ui-success) 18%, var(--ui-surface));
+    color: var(--ui-success);
+    font-size: 11.5px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.nitro-emustats__status-pill[data-status="attention-needed"] {
+    background: color-mix(in srgb, var(--ui-accent-strong) 20%, var(--ui-surface));
+    color: var(--ui-accent-strong);
+}
+
+.nitro-emustats__body,
+.nitro-emustats__overview {
+    min-height: 0;
+    height: 100%;
+}
+
+.nitro-emustats__body {
+    overflow: auto;
+    padding-right: 4px;
+}
+
+.nitro-emustats__overview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    height: auto;
+}
+
+.nitro-emustats__overview-cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    align-content: start;
+}
+
+.nitro-emustats__metric-card,
+.nitro-emustats__chart-card,
+.nitro-emustats__detail-panel,
+.nitro-emustats__empty {
+    border-radius: var(--ui-radius-card);
+    background: var(--ui-pane);
+    box-shadow: var(--ui-pane-glow);
+}
+
+.nitro-emustats__metric-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 82px;
+    padding: 10px 12px;
+}
+
+.nitro-emustats__metric-card::before {
+    content: "";
+    display: block;
+    width: 24px;
+    height: 3px;
+    margin-bottom: 8px;
+    border-radius: 999px;
+    background: var(--emustats-accent, var(--ui-accent));
+}
+
+.nitro-emustats__metric-card span,
+.nitro-emustats__kv-item span,
+.nitro-emustats__chart-meta span,
+.nitro-emustats__chart-axis span,
+.nitro-emustats__section-header p,
+.nitro-emustats__detail-panel-header p,
+.nitro-emustats__chart-tooltip span,
+.nitro-emustats__chart-tooltip small,
+.nitro-emustats__metric-card small {
+    color: var(--ui-text-muted);
+    font-size: 11px;
+}
+
+.nitro-emustats__metric-card strong,
+.nitro-emustats__kv-item strong,
+.nitro-emustats__chart-tooltip strong,
+.nitro-emustats__chart-meta strong {
+    color: var(--ui-text);
+    font-weight: 800;
+    word-break: break-word;
+}
+
+.nitro-emustats__metric-card strong {
+    margin-top: auto;
+    font-size: 14px;
+    line-height: 1.2;
+}
+
+.nitro-emustats__metric-card small {
+    margin-top: 5px;
+    font-size: 10px;
+}
+
+.nitro-emustats__chart-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 270px;
+    padding: 14px;
+}
+
+.nitro-emustats__section-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.nitro-emustats__section-header {
+    margin-bottom: 10px;
+}
+
+.nitro-emustats__section-header h3,
+.nitro-emustats__detail-panel-header h3 {
+    margin: 0;
+    color: var(--ui-text);
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.nitro-emustats__section-header p,
+.nitro-emustats__detail-panel-header p {
+    margin: 4px 0 0;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.nitro-emustats__chart-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+}
+
+.nitro-emustats__chart-meta strong {
+    font-size: 20px;
+}
+
+.nitro-emustats__chart-shell {
+    display: grid;
+    grid-template-columns: 60px minmax(0, 1fr);
+    gap: 10px;
+    height: 200px;
+    min-height: 200px;
+}
+
+.nitro-emustats__chart-axis {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 10px 0 10px 2px;
+}
+
+.nitro-emustats__chart-axis span {
+    line-height: 1;
+}
+
+.nitro-emustats__chart-canvas {
+    position: relative;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    border-radius: var(--ui-form-radius);
+    background: var(--ui-surface);
+    box-shadow: var(--ui-form-rim);
+}
+
+.nitro-emustats__chart {
+    width: 100%;
+    height: 100%;
+}
+
+.nitro-emustats__chart-grid {
+    stroke: color-mix(in srgb, var(--ui-shadow) 12%, transparent);
+    stroke-width: .6;
+}
+
+.nitro-emustats__chart-line {
+    fill: none;
+    stroke: var(--ui-primary);
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.nitro-emustats__chart-hover-line {
+    stroke: color-mix(in srgb, var(--ui-primary) 40%, transparent);
+    stroke-width: .55;
+    stroke-dasharray: 2 2;
+}
+
+.nitro-emustats__chart-hover-point {
+    fill: var(--ui-surface);
+    stroke: var(--ui-primary);
+    stroke-width: .9;
+}
+
+.nitro-emustats__chart-tooltip {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 92px;
+    padding: 8px 10px;
+    border-radius: var(--ui-form-radius);
+    background: var(--ui-surface);
+    box-shadow: var(--ui-form-rim), var(--ui-form-lift);
+    transform: translate(-50%, -100%);
+    pointer-events: none;
+}
+
+.nitro-emustats__chart-tooltip strong {
+    font-size: 12px;
+    line-height: 1.1;
+}
+
+.nitro-emustats__chart-tooltip span,
+.nitro-emustats__chart-tooltip small {
+    font-size: 10px;
+    line-height: 1.2;
+}
+
+.nitro-emustats__table-shell {
+    height: 100%;
+    min-height: 0;
+    overflow: auto;
+    border-radius: var(--ui-form-radius);
+    background: var(--ui-surface);
+    box-shadow: var(--ui-form-rim);
+}
+
+.nitro-emustats__table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.nitro-emustats__table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 10px 12px;
+    background: var(--ui-surface-muted);
+    color: var(--ui-text-muted);
+    font-size: 11.5px;
+    font-weight: 800;
+    text-align: left;
+}
+
+.nitro-emustats__table tbody td {
+    overflow: hidden;
+    padding: 9px 12px;
+    border-bottom: 1px solid color-mix(in srgb, var(--ui-shadow) 8%, transparent);
+    color: var(--ui-text);
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nitro-emustats__table tbody tr:nth-child(even) td {
+    background: color-mix(in srgb, var(--ui-surface-muted) 50%, var(--ui-surface));
+}
+
+.nitro-emustats__table-empty {
+    padding: 24px 12px !important;
+    color: var(--ui-text-muted) !important;
+    text-align: center;
+}
+
+.nitro-emustats__table .is-xs {
+    width: 72px;
+}
+
+.nitro-emustats__table .is-sm {
+    width: 96px;
+}
+
+.nitro-emustats__table .is-md {
+    width: 130px;
+}
+
+.nitro-emustats__empty {
+    padding: 16px 18px;
+    color: var(--ui-text-muted);
+    font-size: 12.5px;
+}
+
+.nitro-emustats__detail-layout {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    align-content: start;
+}
+
+.nitro-emustats__detail-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+    padding: 14px;
+}
+
+.nitro-emustats__kv-grid {
+    display: grid;
+    gap: 8px;
+}
+
+.nitro-emustats__kv-grid.is-2col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.nitro-emustats__kv-grid.is-1col {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.nitro-emustats__kv-item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 9px 12px;
+    border-radius: var(--ui-form-radius);
+    background: var(--ui-surface);
+    box-shadow: var(--ui-form-rim);
+}
+
+.nitro-emustats__kv-item strong {
+    font-size: 13.5px;
+    line-height: 1.25;
+}
+
+.nitro-emustats__detail-panel .nitro-emustats__table-shell {
+    min-height: 220px;
+    max-height: 220px;
+}
+
+.nitro-emustats__kv-item strong[data-tone="good"] {
+    color: var(--ui-success);
+}
+
+.nitro-emustats__kv-item strong[data-tone="warn"] {
+    color: var(--ui-accent-strong);
+}

@@ -1,0 +1,548 @@
+/**
+ * Flat UI - the room settings window, drawn like the room info popup: the
+ * 76px brand header with the rooms sprite and the room name under the title,
+ * the five tabs as pills, then each tab as a column of glass fields, check
+ * rows and panes on the navigator's window. Every rule is scoped under
+ * .nitro-room-settings; the file loads after FlatRoomInfo.css.
+ */
+
+/* ---------- window shell ---------- */
+
+.nitro-card-shell.nitro-room-settings {
+    --room-settings-header-h: 76px;
+    --room-settings-pad: 14px;
+    --room-settings-gap: 10px;
+    --room-settings-field-h: 36px;
+    --room-settings-pill-h: 36px;
+    --room-settings-radius: 12px;
+    --room-settings-rim: inset 0 0 0 1px color-mix(in srgb, var(--ui-paper) 85%, transparent), inset 0 1.5px 0 var(--ui-paper), inset 0 -1px 0 color-mix(in srgb, var(--ui-ink) 7%, transparent);
+    --room-settings-lift: 0 6px 14px color-mix(in srgb, var(--ui-shadow) 12%, transparent);
+    --room-settings-field-fill: var(--ui-field-fill);
+    --room-settings-danger-fill: linear-gradient(180deg, #ff8e86 0%, #f5423a 60%, var(--ui-danger) 100%);
+    --room-settings-focus: 0 0 0 2px color-mix(in srgb, var(--ui-accent) 60%, transparent);
+    width: 460px;
+    min-width: 460px;
+    height: 580px;
+    max-height: none;
+    overflow: hidden !important;
+    resize: none !important;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+}
+
+/* ---------- header ---------- */
+
+.nitro-room-settings .nitro-card-header-shell {
+    min-height: var(--room-settings-header-h) !important;
+    max-height: var(--room-settings-header-h) !important;
+    padding: 0 60px 0 var(--room-settings-pad);
+}
+
+.nitro-room-settings .nitro-card-header-shell > div {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+}
+
+.nitro-room-settings .nitro-card-header-shell .nitro-card-title:empty {
+    display: none;
+}
+
+.nitro-room-settings .nitro-card-header-shell .nitro-card-close-button {
+    top: 16px !important;
+    transform: none !important;
+}
+
+.nitro-room-settings .nitro-card-header-shell .nitro-card-header-info-habbopages {
+    top: 22px;
+    right: 52px;
+}
+
+.nitro-room-settings__brand {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.nitro-room-settings__brand-icon {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 88px;
+    height: 62px;
+}
+
+/* The toolbar sprite is 44x30 pixel art at 2x, an integer scale like the navigator's. */
+.nitro-room-settings__brand-icon img {
+    width: 88px;
+    height: 60px;
+    object-fit: contain;
+    image-rendering: pixelated;
+    filter: drop-shadow(0 6px 10px color-mix(in srgb, var(--ui-shadow) 18%, transparent));
+}
+
+.nitro-room-settings__brand-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+.nitro-room-settings__brand-title {
+    color: var(--ui-text);
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 24px;
+    letter-spacing: -.2px;
+    white-space: nowrap;
+}
+
+.nitro-room-settings__brand-subtitle {
+    overflow: hidden;
+    color: var(--ui-text-muted);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ---------- tabs ---------- */
+
+.nitro-room-settings__tabs {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+    padding: 0 var(--room-settings-pad) var(--room-settings-gap);
+}
+
+.nitro-room-settings__tab {
+    display: inline-flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.nitro-room-settings__tab:hover {
+    background: var(--ui-pill-fill-hover);
+    color: var(--ui-text);
+}
+
+.nitro-room-settings__tab.is-active {
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+}
+
+/* ---------- content ---------- */
+
+.nitro-room-settings .nitro-room-settings__content {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: var(--room-settings-gap);
+    min-height: 0;
+    padding: 2px var(--room-settings-pad) var(--room-settings-pad) !important;
+    overflow: auto !important;
+    background: transparent !important;
+    color: var(--ui-text);
+    font-size: 13px;
+}
+
+.nitro-room-settings .nitro-room-settings__content > * {
+    flex: 0 0 auto;
+}
+
+/* ---------- fields ---------- */
+
+.nitro-room-settings__columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--room-settings-gap);
+    align-items: start;
+}
+
+.nitro-room-settings__field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.nitro-room-settings__label {
+    color: var(--ui-text-muted);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: .01em;
+}
+
+.nitro-room-settings :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+    width: 100%;
+    min-width: 0;
+    height: var(--room-settings-field-h);
+    min-height: var(--room-settings-field-h);
+    padding: 0 12px !important;
+    border: 0 !important;
+    border-radius: var(--room-settings-radius) !important;
+    background: var(--room-settings-field-fill) !important;
+    box-shadow: var(--room-settings-rim), var(--room-settings-lift) !important;
+    color: var(--ui-text) !important;
+    font-family: var(--ui-font) !important;
+    font-size: 13px !important;
+    font-weight: 600;
+    line-height: var(--room-settings-field-h);
+    outline: none !important;
+}
+
+.nitro-room-settings textarea {
+    height: 72px;
+    min-height: 72px;
+    padding: 9px 12px !important;
+    line-height: 1.35;
+    resize: none;
+}
+
+.nitro-room-settings select {
+    padding-right: 32px !important;
+    background-image: var(--room-settings-field-fill), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23667085' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+    background-position: 0 0, right 12px center !important;
+    background-repeat: no-repeat !important;
+    background-size: 100% 100%, 12px 8px !important;
+    appearance: none;
+    cursor: pointer;
+}
+
+.nitro-room-settings :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea):focus {
+    box-shadow: var(--room-settings-rim), var(--room-settings-lift), var(--room-settings-focus) !important;
+}
+
+.nitro-room-settings :where(input, select, textarea, button):disabled {
+    opacity: .55;
+    cursor: default;
+}
+
+.nitro-room-settings__input--short {
+    width: 84px !important;
+    flex: 0 0 84px;
+    text-align: center;
+}
+
+/* ---------- check rows ---------- */
+
+.nitro-room-settings__check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: var(--room-settings-field-h);
+    margin: 0;
+    padding: 6px 12px;
+    border-radius: var(--room-settings-radius);
+    background: var(--ui-pane);
+    box-shadow: var(--ui-pane-glow);
+    color: var(--ui-text);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.25;
+    cursor: pointer;
+}
+
+.nitro-room-settings__check:hover {
+    background: var(--ui-pane-strong);
+}
+
+.nitro-room-settings__check > span {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+/* The native glyph on the accent colour; a `background` here would wipe it. */
+.nitro-room-settings :where(input[type="checkbox"], input[type="radio"]) {
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    min-width: 16px;
+    min-height: 16px;
+    margin: 0;
+    appearance: auto;
+    accent-color: var(--ui-accent);
+    cursor: pointer;
+}
+
+.nitro-room-settings__inline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.nitro-room-settings__inline > .nitro-room-settings__check {
+    flex: 1 1 auto;
+}
+
+/* ---------- panes ---------- */
+
+.nitro-room-settings__section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding: var(--room-settings-gap);
+    border-radius: var(--ui-radius-card);
+    background: var(--ui-pane);
+    box-shadow: var(--ui-pane-glow);
+}
+
+.nitro-room-settings__section-title {
+    color: var(--ui-text);
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.nitro-room-settings__note {
+    margin: 0;
+    overflow-wrap: anywhere;
+    color: var(--ui-text-muted);
+    font-size: 12px;
+    line-height: 1.35;
+}
+
+.nitro-room-settings__error {
+    color: var(--ui-danger);
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.nitro-room-settings__caption {
+    color: var(--ui-text);
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+/* ---------- user lists ---------- */
+
+.nitro-room-settings__list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    height: 150px;
+    padding: 6px;
+    overflow: auto;
+    border-radius: var(--room-settings-radius);
+    background: var(--ui-paper);
+    box-shadow: var(--room-settings-rim), var(--room-settings-lift);
+}
+
+.nitro-room-settings__list-item {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    height: 28px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1;
+    text-align: left;
+    cursor: pointer;
+}
+
+.nitro-room-settings__list-item:hover {
+    background: var(--ui-pill-fill);
+}
+
+.nitro-room-settings__list-item.is-selected {
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    color: var(--ui-accent-text);
+}
+
+.nitro-room-settings__list-item > span {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nitro-room-settings__list-item .user-profile-icon {
+    width: 14px;
+    height: 14px;
+}
+
+.nitro-room-settings__list-empty {
+    margin: auto;
+    color: var(--ui-text-muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* ---------- pills ---------- */
+
+.nitro-room-settings__pill {
+    display: inline-flex;
+    width: 100%;
+    min-width: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    height: var(--room-settings-pill-h);
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.nitro-room-settings__pill:hover:not(:disabled) {
+    background: var(--ui-pill-fill-hover);
+}
+
+.nitro-room-settings__pill > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nitro-room-settings__pill svg {
+    flex: 0 0 auto;
+    font-size: 14px;
+}
+
+.nitro-room-settings__pill--danger {
+    background: var(--ui-danger);
+    background-image: var(--room-settings-danger-fill);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ui-paper) 80%, transparent), 0 6px 16px rgba(217, 45, 32, .35);
+}
+
+.nitro-room-settings__pill--danger:hover:not(:disabled) {
+    background-image: linear-gradient(180deg, #ff7a70 0%, var(--ui-danger) 100%);
+}
+
+/* NitroCardView paints every button/span in a card body with --nitro-card-text
+   at (0,1,1); the doubled class outranks it so the red pill reads white. */
+.nitro-room-settings__pill.nitro-room-settings__pill--danger,
+.nitro-room-settings__pill.nitro-room-settings__pill--danger > span,
+.nitro-room-settings__pill.nitro-room-settings__pill--danger svg {
+    color: var(--ui-text-inverse);
+    font-weight: 800;
+}
+
+/* ---------- against the card body defaults ---------- */
+
+/* NitroCardView types every p, span, label and button in a card body at
+   (0,1,1) - Ubuntu, 12px, --nitro-card-text - so the flat copy repeats its
+   colours and sizes one class deeper. */
+.nitro-room-settings .nitro-room-settings__label {
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 11px;
+}
+
+.nitro-room-settings .nitro-room-settings__note {
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 12px;
+    line-height: 1.35;
+}
+
+.nitro-room-settings .nitro-room-settings__error {
+    color: var(--ui-danger);
+    font-family: var(--ui-font);
+    font-size: 11.5px;
+}
+
+.nitro-room-settings .nitro-room-settings__caption,
+.nitro-room-settings .nitro-room-settings__section-title {
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+}
+
+.nitro-room-settings .nitro-room-settings__caption {
+    font-size: 14px;
+}
+
+.nitro-room-settings .nitro-room-settings__section-title {
+    font-size: 12.5px;
+}
+
+.nitro-room-settings .nitro-room-settings__check,
+.nitro-room-settings .nitro-room-settings__check > span {
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 13px;
+    line-height: 1.25;
+}
+
+.nitro-room-settings .nitro-room-settings__pill,
+.nitro-room-settings .nitro-room-settings__pill > span {
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 13px;
+    line-height: 1;
+}
+
+.nitro-room-settings .nitro-room-settings__list-item,
+.nitro-room-settings .nitro-room-settings__list-item > span {
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 12.5px;
+    line-height: 1;
+}
+
+.nitro-room-settings .nitro-room-settings__list-item.is-selected,
+.nitro-room-settings .nitro-room-settings__list-item.is-selected > span {
+    color: var(--ui-accent-text);
+}
+
+.nitro-room-settings .nitro-room-settings__pill.nitro-room-settings__pill--danger,
+.nitro-room-settings .nitro-room-settings__pill.nitro-room-settings__pill--danger > span {
+    color: var(--ui-text-inverse);
+}
+
+/* Laptop viewports (zoomed browsers land here too). The height stays definite:
+   with `height: auto` the content's `flex: 1 1 0` collapses and the window
+   shrinks to the header, the tabs and one label. */
+@media (max-width: 520px), (max-height: 600px) {
+    .nitro-card-shell.nitro-room-settings {
+        height: min(580px, calc(100vh - 24px));
+    }
+
+    .nitro-room-settings__columns {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

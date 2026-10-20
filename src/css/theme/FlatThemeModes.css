@@ -1,0 +1,120 @@
+/**
+ * Flat UI - colour modes. Loads right after FlatTheme.css and only overrides
+ * the --ui-* tokens declared there, so every window, dock and popover follows
+ * without being edited. uiTheme.ts writes on <html>:
+ *   data-ui-theme  light | dark | custom   (what the user picked)
+ *   data-ui-base   light | dark            (dark also for a dark custom colour)
+ *   --ui-custom / --ui-custom-ink          (custom mode only)
+ */
+
+/* ---------- dark base ---------- */
+
+html[data-ui-base='dark'] {
+    color-scheme: dark;
+
+    --ui-surface: #1b2130;
+    --ui-surface-muted: rgba(255, 255, 255, .06);
+    --ui-surface-hover: rgba(255, 255, 255, .1);
+
+    --ui-glass: rgba(24, 29, 42, .86);
+
+    --ui-border: #2c3446;
+    --ui-border-strong: #3c4559;
+
+    --ui-text: #eef1f7;
+    --ui-text-muted: #9aa4b8;
+
+    --ui-paper: #2c3447;
+    --ui-paper-2: #28303f;
+    --ui-paper-3: #222938;
+    --ui-ink: #ffffff;
+    --ui-shadow: #000000;
+
+    --ui-accent-soft: rgba(255, 198, 56, .18);
+    --ui-accent-soft-light: rgba(255, 198, 56, .1);
+    --ui-accent-soft-text: var(--ui-text);
+    --ui-accent-soft-text-muted: var(--ui-text-muted);
+    /* The cream chips (featured badge, infostand score) become warm dark chips:
+       a yellow wash over the dark glass read as a muddy olive gradient. */
+    --ui-soft-fill: linear-gradient(180deg, color-mix(in srgb, var(--ui-accent) 16%, var(--ui-paper)) 0%, color-mix(in srgb, var(--ui-accent) 10%, var(--ui-paper-3)) 100%);
+    --ui-primary-soft: rgba(47, 111, 235, .22);
+
+    --ui-shadow-card: 0 12px 32px rgba(0, 0, 0, .45), 0 2px 6px rgba(0, 0, 0, .3);
+    --ui-shadow-soft: 0 1px 2px rgba(0, 0, 0, .35);
+
+    --ui-pill-fill: rgba(44, 52, 71, .98);
+    --ui-pill-fill-hover: rgba(62, 72, 95, .95);
+    --ui-pill-ring: rgba(255, 255, 255, .14);
+    --ui-pill-glow: inset 0 0 0 1.5px var(--ui-pill-ring), inset 0 0 14px rgba(255, 255, 255, .05);
+    --ui-pill-lift: 0 6px 16px rgba(0, 0, 0, .3);
+    --ui-pill-active-glow: inset 0 0 0 2px rgba(255, 255, 255, .22), 0 6px 18px rgba(232, 171, 19, .35);
+
+    --ui-window-glass: rgba(28, 33, 48, .88);
+    --ui-window-glass-end: rgba(20, 24, 36, .88);
+    --ui-window-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 30px 70px rgba(0, 0, 0, .55), 0 4px 12px rgba(0, 0, 0, .3);
+
+    --ui-pane: rgba(38, 45, 64, .9);
+    --ui-pane-strong: rgba(48, 56, 78, .96);
+    --ui-pane-glow: inset 0 0 0 1.5px var(--ui-window-ring), inset 0 0 28px rgba(255, 255, 255, .04);
+    --ui-tile: rgba(44, 52, 71, .98);
+    --ui-stage-fill: linear-gradient(180deg, rgba(48, 56, 78, .98) 0%, rgba(34, 41, 58, .96) 50%, rgba(22, 27, 40, .96) 100%);
+}
+
+/* ---------- custom colour: the accent, the primary and every glass take the hue ---------- */
+
+html[data-ui-theme='custom'] {
+    /* --ui-custom-tint / --ui-custom-tint-deep come from uiTheme.ts: the darker
+       the colour the stronger the tint on a light base and vice versa, so a
+       mid colour gives a really coloured interface instead of a near-white or
+       a near-black one. */
+    --ui-accent: var(--ui-custom);
+    --ui-accent-strong: color-mix(in srgb, var(--ui-custom) 82%, #000000);
+    --ui-accent-light: color-mix(in srgb, var(--ui-custom) 72%, #ffffff);
+    --ui-accent-soft: color-mix(in srgb, var(--ui-custom) 22%, var(--ui-surface));
+    --ui-accent-soft-light: color-mix(in srgb, var(--ui-custom) 10%, var(--ui-surface));
+    --ui-accent-border: color-mix(in srgb, var(--ui-custom) 74%, #000000);
+    --ui-accent-text: var(--ui-custom-ink);
+    --ui-accent-soft-text: var(--ui-text);
+    --ui-accent-soft-text-muted: var(--ui-text-muted);
+
+    --ui-primary: color-mix(in srgb, var(--ui-custom) 84%, #000000);
+    --ui-primary-hover: color-mix(in srgb, var(--ui-custom) 66%, #000000);
+    --ui-primary-soft: color-mix(in srgb, var(--ui-custom) 18%, var(--ui-surface));
+
+    --ui-pill-active-glow: inset 0 0 0 2px rgba(255, 255, 255, .85), 0 6px 18px color-mix(in srgb, var(--ui-custom) 45%, transparent);
+}
+
+html[data-ui-theme='custom'][data-ui-base='light'] {
+    --ui-surface: color-mix(in srgb, var(--ui-custom) calc(var(--ui-custom-tint) * .7), #ffffff);
+    --ui-paper: color-mix(in srgb, var(--ui-custom) calc(var(--ui-custom-tint) * .5), #ffffff);
+    --ui-paper-2: color-mix(in srgb, var(--ui-custom) calc(var(--ui-custom-tint) * .8), #f3f6fd);
+    --ui-paper-3: color-mix(in srgb, var(--ui-custom) var(--ui-custom-tint), #dfe6f6);
+    --ui-glass: color-mix(in srgb, var(--ui-custom) calc(var(--ui-custom-tint) * .9), rgba(255, 255, 255, .84));
+    --ui-border: color-mix(in srgb, var(--ui-custom) var(--ui-custom-tint), #e4e7ec);
+    --ui-border-strong: color-mix(in srgb, var(--ui-custom) var(--ui-custom-tint-deep), #d0d5dd);
+    --ui-pill-fill: color-mix(in srgb, var(--ui-custom) calc(var(--ui-custom-tint) * .8), rgba(226, 231, 244, .98));
+    --ui-window-glass: color-mix(in srgb, var(--ui-custom) var(--ui-custom-tint), rgba(236, 238, 248, .84));
+    --ui-window-glass-end: color-mix(in srgb, var(--ui-custom) var(--ui-custom-tint-deep), rgba(222, 229, 245, .84));
+    --ui-pane: color-mix(in srgb, var(--ui-custom) var(--ui-custom-tint-deep), rgba(219, 229, 245, .9));
+    --ui-pane-strong: color-mix(in srgb, var(--ui-custom) calc(var(--ui-custom-tint) * .7), rgba(238, 242, 250, .96));
+    --ui-tile: color-mix(in srgb, var(--ui-custom) calc(var(--ui-custom-tint) * .7), rgba(238, 244, 252, .98));
+    --ui-stage-fill: linear-gradient(180deg, color-mix(in srgb, var(--ui-custom) calc(var(--ui-custom-tint) * .6), rgba(247, 249, 255, .98)) 0%, color-mix(in srgb, var(--ui-custom) var(--ui-custom-tint), rgba(226, 232, 248, .96)) 50%, color-mix(in srgb, var(--ui-custom) var(--ui-custom-tint-deep), rgba(196, 208, 238, .96)) 100%);
+}
+
+html[data-ui-theme='custom'][data-ui-base='dark'] {
+    --ui-surface: color-mix(in srgb, var(--ui-custom) var(--ui-custom-tint), #1b2130);
+    --ui-paper: color-mix(in srgb, var(--ui-custom) var(--ui-custom-tint), #2c3447);
+    --ui-paper-2: color-mix(in srgb, var(--ui-custom) calc(var(--ui-custom-tint) * .8), #28303f);
+    --ui-paper-3: color-mix(in srgb, var(--ui-custom) calc(var(--ui-custom-tint) * .7), #222938);
+    --ui-glass: color-mix(in srgb, var(--ui-custom) var(--ui-custom-tint), rgba(24, 29, 42, .88));
+    --ui-border: color-mix(in srgb, var(--ui-custom) var(--ui-custom-tint-deep), #2c3446);
+    --ui-border-strong: color-mix(in srgb, var(--ui-custom) calc(var(--ui-custom-tint-deep) * 1.2), #3c4559);
+    --ui-pill-fill: color-mix(in srgb, var(--ui-custom) var(--ui-custom-tint), rgba(44, 52, 71, .98));
+    --ui-pill-active-glow: inset 0 0 0 2px rgba(255, 255, 255, .22), 0 6px 18px color-mix(in srgb, var(--ui-custom) 40%, transparent);
+    --ui-window-glass: color-mix(in srgb, var(--ui-custom) var(--ui-custom-tint), rgba(28, 33, 48, .9));
+    --ui-window-glass-end: color-mix(in srgb, var(--ui-custom) var(--ui-custom-tint-deep), rgba(20, 24, 36, .9));
+    --ui-pane: color-mix(in srgb, var(--ui-custom) var(--ui-custom-tint-deep), rgba(38, 45, 64, .92));
+    --ui-pane-strong: color-mix(in srgb, var(--ui-custom) var(--ui-custom-tint), rgba(48, 56, 78, .96));
+    --ui-tile: color-mix(in srgb, var(--ui-custom) var(--ui-custom-tint), rgba(44, 52, 71, .98));
+    --ui-stage-fill: linear-gradient(180deg, color-mix(in srgb, var(--ui-custom) var(--ui-custom-tint), rgba(48, 56, 78, .98)) 0%, color-mix(in srgb, var(--ui-custom) var(--ui-custom-tint-deep), rgba(34, 41, 58, .96)) 50%, color-mix(in srgb, var(--ui-custom) var(--ui-custom-tint-deep), rgba(22, 27, 40, .96)) 100%);
+}

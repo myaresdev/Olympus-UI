@@ -1,0 +1,293 @@
+/**
+ * Flat UI - colour-mode transition. Every colour token of FlatTheme.css and
+ * FlatThemeModes.css is registered as a <color>, so when uiTheme.ts flips
+ * data-ui-theme / data-ui-base on <html> the token itself interpolates and the
+ * gradients, rims and glows built from it follow frame by frame. Lengths,
+ * shadows and blurs stay out: they are not colours and would break if registered.
+ * Loads right after FlatThemeModes.css (FlatThemeTransition.test.ts).
+ */
+
+@property --ui-accent {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --ui-accent-border {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --ui-accent-light {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --ui-accent-soft {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --ui-accent-soft-light {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --ui-accent-soft-text {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --ui-accent-soft-text-muted {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --ui-accent-strong {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --ui-accent-text {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --ui-border {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --ui-border-strong {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --ui-danger {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --ui-danger-hover {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --ui-glass {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --ui-ink {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --ui-pane {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --ui-pane-strong {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --ui-paper {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --ui-paper-2 {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --ui-paper-3 {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --ui-pill-fill {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --ui-pill-fill-hover {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --ui-pill-ring {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --ui-primary {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --ui-primary-hover {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --ui-primary-soft {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --ui-shadow {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --ui-success {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --ui-success-hover {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --ui-surface {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --ui-surface-hover {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --ui-surface-muted {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --ui-text {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --ui-text-inverse {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --ui-text-muted {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --ui-tile {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --ui-window-glass {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --ui-window-glass-end {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+@property --ui-window-ring {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: transparent;
+}
+
+html {
+    --ui-theme-fade: .45s ease;
+
+    transition:
+        --ui-accent var(--ui-theme-fade),
+        --ui-accent-border var(--ui-theme-fade),
+        --ui-accent-light var(--ui-theme-fade),
+        --ui-accent-soft var(--ui-theme-fade),
+        --ui-accent-soft-light var(--ui-theme-fade),
+        --ui-accent-soft-text var(--ui-theme-fade),
+        --ui-accent-soft-text-muted var(--ui-theme-fade),
+        --ui-accent-strong var(--ui-theme-fade),
+        --ui-accent-text var(--ui-theme-fade),
+        --ui-border var(--ui-theme-fade),
+        --ui-border-strong var(--ui-theme-fade),
+        --ui-danger var(--ui-theme-fade),
+        --ui-danger-hover var(--ui-theme-fade),
+        --ui-glass var(--ui-theme-fade),
+        --ui-ink var(--ui-theme-fade),
+        --ui-pane var(--ui-theme-fade),
+        --ui-pane-strong var(--ui-theme-fade),
+        --ui-paper var(--ui-theme-fade),
+        --ui-paper-2 var(--ui-theme-fade),
+        --ui-paper-3 var(--ui-theme-fade),
+        --ui-pill-fill var(--ui-theme-fade),
+        --ui-pill-fill-hover var(--ui-theme-fade),
+        --ui-pill-ring var(--ui-theme-fade),
+        --ui-primary var(--ui-theme-fade),
+        --ui-primary-hover var(--ui-theme-fade),
+        --ui-primary-soft var(--ui-theme-fade),
+        --ui-shadow var(--ui-theme-fade),
+        --ui-success var(--ui-theme-fade),
+        --ui-success-hover var(--ui-theme-fade),
+        --ui-surface var(--ui-theme-fade),
+        --ui-surface-hover var(--ui-theme-fade),
+        --ui-surface-muted var(--ui-theme-fade),
+        --ui-text var(--ui-theme-fade),
+        --ui-text-inverse var(--ui-theme-fade),
+        --ui-text-muted var(--ui-theme-fade),
+        --ui-tile var(--ui-theme-fade),
+        --ui-window-glass var(--ui-theme-fade),
+        --ui-window-glass-end var(--ui-theme-fade),
+        --ui-window-ring var(--ui-theme-fade);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        transition: none;
+    }
+}

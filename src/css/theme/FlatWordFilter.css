@@ -1,0 +1,64 @@
+/* Personal word filter window: reuses the user-settings surface, adds the input row and the list. */
+.nitro-word-filter__add-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.nitro-word-filter__input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 36px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--user-settings-radius);
+    background: var(--user-settings-field-fill);
+    color: var(--ui-text);
+    font: inherit;
+    font-size: 12px;
+}
+
+.nitro-word-filter__input:focus {
+    outline: 2px solid var(--ui-accent, #3b82f6);
+    outline-offset: 1px;
+}
+
+.nitro-word-filter__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 180px;
+    overflow-y: auto;
+    border-radius: var(--user-settings-radius);
+    background: var(--user-settings-field-fill);
+}
+
+.nitro-word-filter__row,
+.nitro-word-filter__empty {
+    padding: 7px 12px;
+    font-size: 12px;
+    line-height: 1.2;
+    color: var(--ui-text);
+}
+
+.nitro-word-filter__empty {
+    color: var(--ui-text-muted);
+}
+
+.nitro-word-filter__row {
+    cursor: pointer;
+}
+
+.nitro-word-filter__row:hover {
+    background: color-mix(in srgb, var(--ui-accent, #3b82f6) 12%, transparent);
+}
+
+.nitro-word-filter__row.is-selected {
+    background: color-mix(in srgb, var(--ui-accent, #3b82f6) 24%, transparent);
+    font-weight: 700;
+}
+
+.nitro-word-filter .nitro-user-settings__pill:disabled {
+    opacity: .5;
+    cursor: default;
+}

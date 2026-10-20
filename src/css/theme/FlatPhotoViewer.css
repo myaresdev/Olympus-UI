@@ -1,0 +1,187 @@
+/* Flat skin: the photo viewer opened by clicking a photo on a wall
+   (FurnitureExternalImageView -> CameraWidgetShowPhotoView). The window
+   itself is the shared flat card; this sheet lays out its content as the
+   phone does: the 320px picture centred and rounded with the white ring the
+   windows wear, a milky chip with the owner and the date, and the paging
+   arrows as the same pills. Loads after FurnitureWidgets.css, which only
+   sizes the card. */
+
+:root {
+    --photo-viewer-size: 320px;
+    --photo-viewer-gap: 10px;
+    --photo-viewer-pill-h: 34px;
+}
+
+.nitro-external-image-widget {
+    width: calc(var(--photo-viewer-size) + 40px);
+    min-width: 0;
+}
+
+.nitro-photo-viewer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--photo-viewer-gap);
+    width: 100%;
+    font-family: var(--ui-font);
+    color: var(--ui-text);
+}
+
+/* The picture: the PNG is 320x320, so cover/center only matters if the
+   server ever hands back a different size. */
+.nitro-photo-viewer__photo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--photo-viewer-size);
+    max-width: 100%;
+    aspect-ratio: 1;
+    border-radius: var(--ui-radius-md);
+    background: var(--ui-surface-muted) center / cover no-repeat;
+    box-shadow: inset 0 0 0 1.5px var(--ui-window-ring), var(--ui-pill-lift);
+    cursor: zoom-in;
+    image-rendering: pixelated;
+}
+
+.nitro-photo-viewer__loading {
+    color: var(--ui-text-muted);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.nitro-photo-viewer__caption {
+    width: var(--photo-viewer-size);
+    max-width: 100%;
+    padding: 0 4px;
+    color: var(--ui-text);
+    font-size: 13px;
+    line-height: 17px;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.nitro-photo-viewer__bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: var(--photo-viewer-size);
+    max-width: 100%;
+}
+
+.nitro-photo-viewer__chip {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+    height: var(--photo-viewer-pill-h);
+    padding: 0 12px;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
+}
+
+.nitro-photo-viewer__owner {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ui-text);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: -.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+
+.nitro-photo-viewer__owner:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--ui-accent-border);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 2px;
+}
+
+.nitro-photo-viewer__owner:disabled {
+    cursor: default;
+    text-decoration: none;
+}
+
+.nitro-photo-viewer__date {
+    flex: none;
+    color: var(--ui-text-muted);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.nitro-photo-viewer__nav {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--photo-viewer-pill-h);
+    height: var(--photo-viewer-pill-h);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
+    color: var(--ui-text);
+    cursor: pointer;
+    transition: background-color .12s ease;
+}
+
+.nitro-photo-viewer__nav:hover {
+    background: var(--ui-pill-fill-hover);
+}
+
+.nitro-photo-viewer__nav:active {
+    background: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+}
+
+.nitro-photo-viewer__nav svg {
+    width: 16px;
+    height: 16px;
+}
+
+.nitro-photo-viewer__nav--next svg {
+    transform: scaleX(-1);
+}
+
+/* The report flag the header adds for gallery photos: the shared header
+   parks it at the same 16px inset as the close button, so its ink used to
+   peek out from behind the red circle. It becomes a neutral pill beside the
+   close button instead. */
+.nitro-external-image-widget .nitro-card-header-report-camera {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    top: 50%;
+    right: calc(16px + var(--ui-close-size) + 8px);
+    width: var(--ui-close-size);
+    height: var(--ui-close-size);
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
+    color: var(--ui-text-muted);
+    transform: translateY(-50%);
+    cursor: pointer;
+    transition: background-color .12s ease, color .12s ease;
+}
+
+.nitro-external-image-widget .nitro-card-header-report-camera:hover {
+    background: var(--ui-pill-fill-hover);
+    color: var(--ui-danger);
+}
+
+.nitro-external-image-widget .nitro-card-header-report-camera .fa-icon {
+    width: 13px;
+    height: 13px;
+}

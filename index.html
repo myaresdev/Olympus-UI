@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Olympus UI by MyAres</title>
+    <!-- Connection hints for the two domains the loader hits first.
+         dns-prefetch + preconnect halve the TLS round-trips on cold load. -->
+    <link rel="preconnect" href="https://challenges.cloudflare.com" crossorigin />
+    <script async defer src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"></script>
+    <!-- First paint, before the bundle arrives: the same dusk sky FlatLoading.css
+         draws on .nitro-loading, on the still-empty root so the CMS page behind the
+         iframe never shows through. Goes away by itself when React mounts. Keep the
+         stops in sync with --loading-sky (LoadingView.test.ts checks). -->
+    <style>
+        #root:empty {
+            --loading-city-h: clamp(300px, 62vh, 760px);
+            --loading-horizon: calc(100% - var(--loading-city-h) * .75);
+            position: fixed;
+            inset: 0;
+            background: #0e2971 linear-gradient(
+                180deg,
+                #0e2971 0,
+                #0a3889 calc(var(--loading-horizon) * .30),
+                #154d9c calc(var(--loading-horizon) * .47),
+                #2d61a8 calc(var(--loading-horizon) * .59),
+                #456dad calc(var(--loading-horizon) * .65),
+                #6579ae calc(var(--loading-horizon) * .70),
+                #8b83a8 calc(var(--loading-horizon) * .77),
+                #b08ca1 calc(var(--loading-horizon) * .82),
+                #cf9498 calc(var(--loading-horizon) * .88),
+                #ea9c8a calc(var(--loading-horizon) * .94),
+                #fdad7d var(--loading-horizon),
+                #f6a487 100%
+            );
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="module" src="/src/bootstrap.ts"></script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+/* Flat skin: the window behind :olympus / :about / :info (NitroSystemAlertView).
+   It is the shared alert card; this sheet lays out its content as a credits
+   page: the Olympus logo on top, the title with its version, a short list of
+   what the UI adds, and the stack it is built on in muted type. Loads after
+   NotificationCenterView.css, which only sizes .nitro-alert-system. */
+
+.nitro-alert.nitro-olympus-about {
+    width: 400px;
+    max-width: 92vw;
+}
+
+.nitro-alert.nitro-olympus-about .nitro-card-content-shell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 18px 18px;
+    font-family: var(--ui-font);
+    color: var(--ui-text);
+}
+
+.nitro-olympus-about__logo {
+    display: block;
+    width: 320px;
+    max-width: 100%;
+    height: auto;
+    image-rendering: auto;
+    filter: drop-shadow(0 6px 14px color-mix(in srgb, var(--ui-shadow) 18%, transparent));
+}
+
+.nitro-olympus-about__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: 6px 8px;
+    text-align: center;
+}
+
+.nitro-olympus-about__title {
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 22px;
+}
+
+.nitro-olympus-about__version {
+    padding: 2px 9px;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 16px;
+}
+
+.nitro-olympus-about__lead {
+    margin: 0;
+    color: var(--ui-text-muted);
+    font-size: 12px;
+    line-height: 16px;
+    text-align: center;
+}
+
+.nitro-olympus-about__features {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    margin: 0;
+    padding: 12px 14px;
+    border-radius: var(--ui-radius-md);
+    background: var(--ui-surface-muted);
+    box-shadow: inset 0 0 0 1.5px var(--ui-window-ring);
+    list-style: none;
+}
+
+.nitro-olympus-about__feature {
+    position: relative;
+    padding-inline-start: 16px;
+    font-size: 12.5px;
+    line-height: 17px;
+}
+
+.nitro-olympus-about__feature::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    top: 5px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ui-accent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--ui-paper) 90%, transparent);
+    color: var(--ui-accent-text);
+}
+
+.nitro-olympus-about__credits {
+    margin: 0;
+    color: var(--ui-text-muted);
+    font-size: 11px;
+    line-height: 15px;
+    text-align: center;
+}
+
+.nitro-olympus-about__footer {
+    width: 100%;
+    margin: 0;
+    padding: 10px 14px;
+    border-radius: var(--ui-radius-md);
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow);
+    color: var(--ui-text);
+    font-size: 12px;
+    font-style: italic;
+    line-height: 16px;
+    text-align: center;
+}

@@ -1,0 +1,697 @@
+/**
+ * Flat UI - layout that belongs to one small window only (translate, HC
+ * centre, customize, badge tools, group creator, trax, emulator stats).
+ * The shared vocabulary (`ui-*`) is in FlatForms.css; this file only places it.
+ */
+
+/* ---------- translate ---------- */
+
+.translation-settings-window .translation-settings-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+/* ---------- HC centre ---------- */
+
+.nitro-hc-center__hero {
+    flex-direction: row;
+    align-items: stretch;
+    gap: 12px;
+}
+
+.nitro-hc-center__hero-copy {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+
+.nitro-hc-center__logo {
+    align-self: flex-start;
+    width: auto;
+    height: 32px;
+    image-rendering: pixelated;
+}
+
+.nitro-hc-center__status {
+    min-height: 52px;
+}
+
+.nitro-hc-center__status .badge-image {
+    flex: 0 0 auto;
+}
+
+.nitro-hc-center__avatar {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: flex-end;
+    justify-content: center;
+    width: 90px;
+    margin: -4px 0 -6px;
+    overflow: hidden;
+}
+
+.nitro-hc-center__avatar .avatar-image {
+    left: 0;
+}
+
+.nitro-hc-center__payday {
+    flex-direction: row;
+    align-items: stretch;
+    gap: 10px;
+}
+
+.nitro-hc-center__payday-copy {
+    flex: 1 1 auto;
+    gap: 6px;
+}
+
+.nitro-hc-center__payday-box {
+    flex: 0 0 150px;
+    justify-content: center;
+    gap: 4px;
+}
+
+.nitro-hc-center .nitro-hc-center__payday-time {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.nitro-hc-center__payday-time > img {
+    width: 18px;
+    height: 18px;
+    image-rendering: pixelated;
+}
+
+.nitro-hc-center__gift {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+}
+
+.nitro-hc-center__benefits {
+    padding-right: 150px;
+    background-repeat: no-repeat;
+    background-position: right -10px top -6px;
+    background-size: 160px auto;
+}
+
+/* ---------- group creator ---------- */
+
+.nitro-group-creator .nitro-group-creator__content {
+    overflow: hidden !important;
+}
+
+.nitro-group-creator__steps {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.nitro-group-creator__steps > .ui-pill {
+    padding: 0 6px;
+    font-size: 11.5px;
+    cursor: default;
+}
+
+.nitro-group-creator__steps > .ui-pill.is-done {
+    color: var(--ui-text-muted);
+}
+
+.nitro-group-creator .nitro-group-creator__caption {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+}
+
+.nitro-group-creator__art {
+    flex: 0 0 auto;
+    background: url("@/assets/images/groups/creator_images.png") no-repeat;
+    image-rendering: pixelated;
+}
+
+.nitro-group-creator__art--1 {
+    width: 99px;
+    height: 50px;
+    background-position: 0 0;
+}
+
+.nitro-group-creator__art--2 {
+    width: 98px;
+    height: 62px;
+    background-position: -99px 0;
+}
+
+.nitro-group-creator__art--3 {
+    width: 96px;
+    height: 45px;
+    background-position: 0 -50px;
+}
+
+.nitro-group-creator__art--4 {
+    width: 114px;
+    height: 61px;
+    background-position: 0 -95px;
+}
+
+.nitro-group-creator__step {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    max-height: 360px;
+    padding-right: 2px;
+    overflow-y: auto;
+}
+
+.nitro-group-creator__step > * {
+    overflow: visible !important;
+}
+
+/* Identity tab: label over the field (the col-span-3 grid utility is inert in a flex column). */
+.nitro-group-creator .nitro-group-manager__field,
+.nitro-group-creator .nitro-group-creator__step .flex.items-center.gap-1 {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+}
+
+.nitro-group-creator .nitro-group-manager__label,
+.nitro-group-creator .nitro-group-creator__step .col-span-3 {
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: left;
+}
+
+/* The spacer that once aligned the home-room warning under a side label. */
+.nitro-group-creator .nitro-group-creator__step .flex.gap-1:not(.items-center) > .col-span-3 {
+    display: none;
+}
+
+.nitro-group-creator .nitro-group-creator__step :where(div, span, p) {
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+}
+
+/* Badge / colours / confirmation tabs: the muted boxes become tiles. */
+.nitro-group-creator .nitro-group-creator__step .bg-muted {
+    border-radius: var(--ui-form-radius);
+    background: var(--ui-surface) !important;
+    box-shadow: var(--ui-form-rim), var(--ui-form-lift);
+}
+
+.nitro-group-creator .nitro-group-creator__step .bg-muted .bg-muted {
+    background: var(--ui-pane) !important;
+    box-shadow: none;
+}
+
+.nitro-group-creator .nitro-group-creator__step .border {
+    border-color: transparent !important;
+    box-shadow: var(--ui-form-rim), var(--ui-form-lift);
+}
+
+.nitro-group-creator .nitro-group-creator__step .bg-muted [class*="w-[16px]"]:not([style]):not(.bg-primary) {
+    border-color: transparent !important;
+    background: var(--ui-surface-muted) !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-shadow) 14%, transparent) !important;
+}
+
+.nitro-group-creator .nitro-group-creator__step .bg-primary {
+    border-radius: var(--ui-form-radius);
+    background: var(--ui-accent) !important;
+    background-image: var(--ui-pill-active-fill) !important;
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text) !important;
+    font-weight: 700;
+}
+
+/* ---------- Badge Creator ---------- */
+
+.nitro-badge-creator .nitro-badge-creator__main {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.nitro-badge-creator .nitro-badge-creator__board {
+    display: flex;
+    flex: 0 0 416px;
+    flex-direction: column;
+    gap: 8px;
+    width: 416px;
+}
+
+.nitro-badge-creator .nitro-badge-creator__tools {
+    width: 100%;
+}
+
+.nitro-badge-creator .nitro-badge-creator__canvas-pane {
+    padding: 8px;
+}
+
+.nitro-badge-creator .nitro-badge-creator__canvas {
+    position: relative;
+    box-sizing: content-box;
+    overflow: hidden;
+    border-radius: 6px;
+    background-color: #fff;
+    box-shadow: var(--ui-form-rim);
+    user-select: none;
+}
+
+.nitro-badge-creator .nitro-badge-creator__canvas.is-gridded {
+    background-image: linear-gradient(to right, rgba(0, 0, 0, .14) 1px, transparent 1px), linear-gradient(to bottom, rgba(0, 0, 0, .14) 1px, transparent 1px);
+}
+
+.nitro-badge-creator .nitro-badge-creator__canvas > canvas,
+.nitro-badge-creator .nitro-badge-creator__preview > canvas {
+    display: block;
+    image-rendering: pixelated;
+    pointer-events: none;
+}
+
+.nitro-badge-creator .nitro-badge-creator__side {
+    display: flex;
+    flex: 0 0 230px;
+    flex-direction: column;
+    gap: 10px;
+    width: 230px;
+}
+
+.nitro-badge-creator .nitro-badge-creator__palette {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+
+.nitro-badge-creator .nitro-badge-creator__palette .ui-swatch {
+    height: 22px;
+}
+
+.nitro-badge-creator .nitro-badge-creator__current-swatch {
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+}
+
+.nitro-badge-creator .nitro-badge-creator__color-input {
+    position: absolute;
+    width: 0;
+    height: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.nitro-badge-creator .nitro-badge-creator__preview,
+.nitro-badge-creator .nitro-badge-creator__thumb {
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    overflow: hidden;
+    border-radius: 4px;
+    background: repeating-conic-gradient(#ddd 0% 25%, #fff 0% 50%) 50% / 8px 8px;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12);
+    image-rendering: pixelated;
+}
+
+.nitro-badge-creator .nitro-badge-creator__preview > canvas {
+    width: 40px;
+    height: 40px;
+}
+
+.nitro-badge-creator .nitro-badge-creator__list {
+    max-height: 116px;
+    overflow: auto;
+}
+
+/* ---------- Trax Machine ---------- */
+
+.trax-editor .trax-editor__layout {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+    min-height: 340px;
+}
+
+.trax-editor .trax-editor__library {
+    display: flex;
+    flex: 0 0 210px;
+    flex-direction: column;
+    gap: 6px;
+    width: 210px;
+    max-height: 520px;
+    overflow-y: auto;
+}
+
+.trax-editor .trax-editor__song {
+    min-height: 46px;
+    padding: 6px 10px;
+    text-align: left;
+}
+
+.trax-editor .trax-editor__song.is-active {
+    background: var(--ui-accent-soft);
+    box-shadow: inset 0 0 0 1px var(--ui-accent-border);
+}
+
+.trax-editor .trax-editor__disk {
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .18);
+}
+
+.trax-editor .trax-editor__disk--empty {
+    background: transparent;
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ui-shadow) 16%, transparent);
+}
+
+.trax-editor .trax-editor__buy {
+    gap: 6px;
+}
+
+.trax-editor .trax-editor__deck {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 320px;
+}
+
+.trax-editor .trax-editor__key {
+    width: 40px;
+    padding: 0;
+    font-size: 14px;
+}
+
+.trax-editor .trax-editor__cartridge {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 4px 6px;
+    text-align: left;
+}
+
+.trax-editor .trax-editor__channel {
+    padding: 6px;
+    border-top: 4px solid transparent;
+    border-radius: var(--ui-form-radius);
+    background: var(--ui-surface);
+    box-shadow: var(--ui-form-rim);
+    cursor: pointer;
+    opacity: .78;
+}
+
+.trax-editor .trax-editor__channel.is-active {
+    box-shadow: var(--ui-form-rim), var(--ui-form-lift);
+    opacity: 1;
+}
+
+.trax-editor .trax-editor__channel-title {
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.trax-editor .trax-editor__tape {
+    padding: 8px;
+    border-radius: var(--ui-form-radius);
+    background: linear-gradient(#222f36, #1a252b);
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, .5);
+    overflow-x: auto;
+}
+
+/* ---------- Hotel view editors (slot / scene / community goal) ---------- */
+
+.hotel-view-editor__form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    gap: 10px;
+}
+
+.hotel-view-editor__form > label {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    color: var(--ui-text-muted);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.hotel-view-editor__form .hotelview-editor-preview,
+.hotel-view-editor__form .hotelview-editor-toggle,
+.hotel-view-editor__form .hotelview-vote-rewards,
+.hotel-view-editor__form .hotelview-reset-votes,
+.hotel-view-editor__form .hotelview-goal-hint,
+.hotel-view-editor__form .hotelview-goal-reward-panel,
+.hotel-view-editor__form > footer {
+    grid-column: 1 / -1;
+}
+
+.hotel-view-editor__form .hotelview-goal-hint {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12px;
+}
+
+.hotel-view-editor__form .hotelview-goal-hint .ui-pill {
+    flex: 0 0 auto;
+}
+
+.hotel-view-editor__form .hotelview-goal-reward-panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.hotel-view-editor__form .hotelview-goal-reward-panel legend,
+.hotel-view-editor__form .hotelview-goal-reward-note {
+    grid-column: 1 / -1;
+}
+
+.hotel-view-editor__form .hotelview-goal-reward-note {
+    margin: 0;
+    color: var(--ui-text-muted);
+    font-size: 11.5px;
+    line-height: 1.35;
+}
+
+.hotel-view-editor__form .hotelview-editor-preview {
+    border: 0;
+    border-radius: var(--ui-radius-card);
+    box-shadow: var(--ui-pane-glow);
+}
+
+.hotel-view-editor__form .hotelview-editor-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: var(--ui-form-radius);
+    background: var(--ui-pane);
+    box-shadow: var(--ui-pane-glow);
+    color: var(--ui-text);
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.hotel-view-editor__form .hotelview-vote-rewards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.hotel-view-editor__form .hotelview-vote-reward-panel {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+    margin: 0;
+    padding: 10px;
+    border: 0;
+    border-radius: var(--ui-radius-card);
+    background: var(--ui-pane);
+    box-shadow: var(--ui-pane-glow);
+}
+
+.hotel-view-editor__form .hotelview-vote-reward-panel legend {
+    padding: 0 4px;
+    color: var(--ui-text);
+    font-size: 12.5px;
+    font-weight: 800;
+}
+
+.hotel-view-editor__form .hotelview-vote-reward-panel label {
+    display: grid;
+    gap: 4px;
+    color: var(--ui-text-muted);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.hotel-view-editor__form .hotelview-reset-votes {
+    justify-self: start;
+    height: 34px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ui-danger) 14%, var(--ui-paper));
+    color: var(--ui-danger);
+    cursor: pointer;
+    font-family: var(--ui-font);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* ---------- Personalizza identità (nick icon / prefix / order) ---------- */
+
+.customize-nick-icon-window__tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    padding: 0 14px 10px;
+}
+
+.customize-nick-icon-window__tab {
+    display: inline-flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
+    color: var(--ui-text-muted);
+    cursor: pointer;
+    font-family: var(--ui-font);
+    font-size: 12.5px;
+    font-weight: 700;
+}
+
+.customize-nick-icon-window__tab:hover {
+    background: var(--ui-pill-fill-hover);
+    color: var(--ui-text);
+}
+
+.customize-nick-icon-window__tab.is-active {
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+}
+
+.customize-nick-icon-window .ui-alert--error {
+    align-items: center;
+}
+
+/* ---------- furni / user chooser (:furni, :users) ---------- */
+
+.nitro-chooser .nitro-chooser__bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+}
+
+.nitro-chooser .nitro-chooser__bar:has(select) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+}
+
+.nitro-chooser .nitro-chooser__all {
+    min-height: 34px;
+    padding: 4px 12px;
+    font-weight: 700;
+}
+
+.nitro-chooser .nitro-chooser__count {
+    flex: 0 0 auto;
+    color: var(--ui-text-muted);
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.nitro-chooser .nitro-chooser__list {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    margin: 0 -4px;
+    padding: 0 4px;
+}
+
+/* the virtualizer measures the wrapper's box, so the row spacing has to be padding, not margin */
+.nitro-chooser .nitro-chooser__list [data-index] {
+    padding: 2px 2px 6px;
+}
+
+.nitro-chooser .nitro-chooser__item {
+    width: 100%;
+    min-height: 40px;
+    padding: 5px 12px;
+    user-select: none;
+}
+
+.nitro-chooser .nitro-chooser__item .ui-row__title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nitro-chooser .nitro-chooser__item.is-active .ui-row__desc,
+.nitro-chooser .nitro-chooser__item.is-active .ui-row__chevron {
+    color: inherit;
+    opacity: .8;
+}
+
+.nitro-chooser .nitro-chooser__empty {
+    padding: 24px 0;
+    text-align: center;
+}
+
+
+/* ---------- room word filter ---------- */
+
+.nitro-room-filter .nitro-room-filter__bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: center;
+}
+
+.nitro-room-filter .nitro-room-filter__list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    height: 180px;
+    overflow-y: auto;
+    margin: 0 -4px;
+    padding: 2px 4px;
+}
+
+.nitro-room-filter .nitro-room-filter__item {
+    min-height: 34px;
+    padding: 4px 12px;
+}
+
+.nitro-room-filter .nitro-room-filter__word {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+}
+
+.nitro-room-filter .nitro-room-filter__item.is-active .ui-row__chevron {
+    color: inherit;
+    opacity: .8;
+}

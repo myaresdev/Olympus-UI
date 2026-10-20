@@ -1,0 +1,61 @@
+/**
+ * Flat UI - the client page's controls (reload, fullscreen, users online) as a row of
+ * pills in the top-left corner, the twin of the purse's action pills on the right.
+ * Scoped under .client-controls.
+ */
+
+.client-controls {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 10;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    zoom: var(--tb-dock-scale);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    line-height: 1;
+}
+
+.client-controls__pill {
+    display: inline-flex;
+    height: 32px;
+    min-width: 32px;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
+    color: var(--ui-text);
+    cursor: pointer;
+    transition: background-color .12s ease;
+}
+
+.client-controls__pill:hover {
+    background: var(--ui-pill-fill-hover);
+}
+
+.client-controls__pill:active {
+    background: var(--ui-surface-muted);
+}
+
+/* The counter is a reading, not a button. */
+.client-controls__pill--online {
+    padding: 0 10px 0 8px;
+    cursor: default;
+}
+
+.client-controls__glyph {
+    display: block;
+    flex: 0 0 auto;
+}
+
+.client-controls__count {
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}

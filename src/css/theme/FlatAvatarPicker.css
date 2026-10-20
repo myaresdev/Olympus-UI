@@ -1,0 +1,481 @@
+/* Flat skin: the avatar picker windows (avatar effects, hand items). The left
+   column is one tall picture of the avatar on the catalog stage, HABBZ sign in
+   view, with the caption and the two actions laid over its foot; the right column
+   is a search pill over a list of cards. Card chrome comes from FlatSkin, the
+   header is the brand row of the other windows. */
+
+.nitro-card-shell.avatar-picker-window {
+    --picker-header-h: 64px;
+    --picker-body-pad: 14px;
+    --picker-hero-w: 300px;
+    --picker-hero-h: 428px;
+    --picker-shade: rgba(16, 22, 38, .74);
+    width: 720px;
+    height: 520px;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+}
+
+/* ---------- header ---------- */
+
+.avatar-picker-window .nitro-card-header-shell {
+    min-height: var(--picker-header-h) !important;
+    max-height: var(--picker-header-h) !important;
+    padding: 0 60px 0 var(--picker-body-pad);
+}
+
+.avatar-picker-window .nitro-card-header-shell > div {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.avatar-picker-window .nitro-card-header-shell .nitro-card-title:empty {
+    display: none;
+}
+
+.avatar-picker-header-title {
+    color: var(--ui-text);
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 24px;
+    letter-spacing: -.2px;
+    white-space: nowrap;
+}
+
+.avatar-picker-window .nitro-card-header-shell .nitro-card-close-button {
+    top: 14px !important;
+    transform: none !important;
+}
+
+/* ---------- body ---------- */
+
+.avatar-picker-window .nitro-card-content-shell.avatar-picker-body {
+    display: flex;
+    flex-direction: row;
+    gap: var(--picker-body-pad);
+    min-height: 0;
+    padding: 0 var(--picker-body-pad) var(--picker-body-pad);
+    overflow: hidden;
+}
+
+/* ---------- hero: the avatar on the stage picture ---------- */
+
+/* The picture is drawn by the previewer inside its canvas; rgb(27, 41, 67) is the
+   picture's own backdrop, for the frame it leaves bare before it loads. */
+.avatar-picker-window .avatar-picker-hero {
+    position: relative;
+    width: var(--picker-hero-w);
+    height: var(--picker-hero-h);
+    flex: 0 0 auto;
+    overflow: hidden;
+    border-radius: var(--ui-radius-md);
+    background: rgb(27, 41, 67);
+    box-shadow: var(--ui-shadow-card);
+    isolation: isolate;
+}
+
+.avatar-picker-window .avatar-picker-hero > .shadow-room-previewer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+}
+
+.avatar-picker-window .avatar-picker-hero__shade {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 40%;
+    background: linear-gradient(180deg, rgba(16, 22, 38, 0) 0%, rgba(16, 22, 38, .12) 40%, var(--picker-shade) 100%);
+    pointer-events: none;
+}
+
+.avatar-picker-window .avatar-picker-rotate {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: inline-flex;
+    padding: 3px;
+    border-radius: var(--ui-radius-pill);
+    background: rgba(16, 22, 38, .46);
+    backdrop-filter: var(--ui-glass-blur-soft);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12);
+    gap: 2px;
+}
+
+.avatar-picker-window .avatar-picker-rotate-pill {
+    display: inline-flex;
+    width: 30px;
+    height: 26px;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: transparent;
+    color: var(--ui-text-inverse);
+    cursor: pointer;
+    transition: background-color .12s ease;
+}
+
+.avatar-picker-window .avatar-picker-rotate-pill:hover,
+.avatar-picker-window .avatar-picker-rotate-pill:focus-visible {
+    background: rgba(255, 255, 255, .18);
+    outline: 0;
+}
+
+.avatar-picker-window .avatar-picker-rotate-pill svg {
+    width: 10px;
+    height: 10px;
+}
+
+.avatar-picker-window .avatar-picker-hero__foot {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    left: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.avatar-picker-window .avatar-picker-caption {
+    display: flex;
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    color: var(--ui-text-inverse);
+    text-shadow: 0 1px 2px rgba(16, 22, 38, .55);
+}
+
+.avatar-picker-window .avatar-picker-caption__id,
+.avatar-picker-window .avatar-picker-caption__state {
+    display: inline-flex;
+    height: 18px;
+    flex: 0 0 auto;
+    align-items: center;
+    padding: 0 7px;
+    border-radius: var(--ui-radius-pill);
+    background: rgba(255, 255, 255, .16);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .05em;
+    text-shadow: none;
+    text-transform: uppercase;
+}
+
+.avatar-picker-window .avatar-picker-caption__state {
+    background: var(--ui-success);
+}
+
+.avatar-picker-window .avatar-picker-caption__name {
+    width: 100%;
+    overflow: hidden;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -.2px;
+    line-height: 22px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.avatar-picker-window .avatar-picker-caption.is-empty .avatar-picker-caption__name {
+    font-size: 14px;
+    font-weight: 600;
+    opacity: .8;
+}
+
+/* ---------- take / drop ---------- */
+
+.avatar-picker-window .avatar-picker-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.avatar-picker-window .avatar-picker-action {
+    display: inline-flex;
+    height: 36px;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    padding: 0 14px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: rgba(255, 255, 255, .14);
+    backdrop-filter: var(--ui-glass-blur-soft);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14);
+    color: var(--ui-text-inverse);
+    font-family: var(--ui-font);
+    font-size: 13px;
+    font-weight: 800;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .12s ease, opacity .12s ease, transform .12s ease;
+}
+
+.avatar-picker-window .avatar-picker-action:hover,
+.avatar-picker-window .avatar-picker-action:focus-visible {
+    background: rgba(255, 255, 255, .24);
+    outline: 0;
+}
+
+.avatar-picker-window .avatar-picker-action.is-primary {
+    flex: 1.4 1 0;
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+}
+
+.avatar-picker-window .avatar-picker-action.is-primary:hover:not(:disabled) {
+    transform: translateY(-1px);
+}
+
+.avatar-picker-window .avatar-picker-action:disabled {
+    opacity: .4;
+    cursor: default;
+}
+
+/* ---------- list ---------- */
+
+.avatar-picker-window .avatar-picker-main {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.avatar-picker-window .avatar-picker-search {
+    display: flex;
+    height: 38px;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 10px;
+    padding: 0 14px;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
+    color: var(--ui-text-muted);
+    transition: box-shadow .12s ease;
+}
+
+.avatar-picker-window .avatar-picker-search:focus-within {
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift), var(--ui-pill-ring);
+}
+
+.avatar-picker-window .avatar-picker-search svg {
+    width: 12px;
+    height: 12px;
+    flex: 0 0 auto;
+}
+
+.avatar-picker-window .avatar-picker-search input {
+    min-width: 0;
+    flex: 1 1 auto;
+    border: 0;
+    background: transparent;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 13px;
+    font-weight: 600;
+    outline: 0;
+}
+
+.avatar-picker-window .avatar-picker-search input::placeholder {
+    color: var(--ui-text-muted);
+}
+
+.avatar-picker-window .avatar-picker-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 6px;
+}
+
+.avatar-picker-window .avatar-picker-count {
+    flex: 1 1 auto;
+    color: var(--ui-text-muted);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.avatar-picker-window .avatar-picker-chip {
+    display: inline-flex;
+    height: 22px;
+    align-items: center;
+    padding: 0 10px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-surface);
+    box-shadow: var(--ui-pill-glow);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .12s ease;
+}
+
+.avatar-picker-window .avatar-picker-chip:hover {
+    background: var(--ui-surface-hover);
+}
+
+.avatar-picker-window .avatar-picker-chip.is-on {
+    background: var(--ui-accent);
+    color: var(--ui-accent-text);
+}
+
+.avatar-picker-window .avatar-picker-list {
+    display: flex;
+    min-height: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 6px;
+    padding: 2px 6px 2px 2px;
+    overflow-y: auto;
+}
+
+.avatar-picker-window .avatar-picker-row {
+    display: flex;
+    height: 42px;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 12px;
+    padding: 0 12px 0 8px;
+    border: 0;
+    border-radius: var(--ui-radius-md);
+    background: var(--ui-pane);
+    box-shadow: var(--ui-pane-glow);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color .12s ease, box-shadow .12s ease, transform .12s ease;
+}
+
+.avatar-picker-window .avatar-picker-row:hover,
+.avatar-picker-window .avatar-picker-row:focus-visible {
+    background: var(--ui-surface);
+    outline: 0;
+    transform: translateX(2px);
+}
+
+.avatar-picker-window .avatar-picker-row.is-selected {
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+    transform: none;
+}
+
+/* The id as a small tile on the left, the way a badge sits in a Traguardi row. */
+.avatar-picker-window .avatar-picker-row__id {
+    display: inline-flex;
+    width: 34px;
+    height: 26px;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-surface);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    letter-spacing: -.02em;
+}
+
+.avatar-picker-window .avatar-picker-row__id::before {
+    content: '#';
+    margin-right: 1px;
+    opacity: .55;
+}
+
+.avatar-picker-window .avatar-picker-row.is-selected .avatar-picker-row__id {
+    background: rgba(255, 255, 255, .22);
+}
+
+.avatar-picker-window .avatar-picker-row__name {
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.avatar-picker-window .avatar-picker-badge {
+    display: inline-flex;
+    height: 18px;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 5px;
+    padding: 0 8px;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-surface);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.avatar-picker-window .avatar-picker-badge.is-active {
+    background: var(--ui-success);
+    color: var(--ui-text-inverse);
+}
+
+.avatar-picker-window .avatar-picker-badge.is-active::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.avatar-picker-window .avatar-picker-row.is-selected .avatar-picker-badge {
+    background: rgba(255, 255, 255, .22);
+    color: inherit;
+}
+
+.avatar-picker-window .avatar-picker-more {
+    display: inline-flex;
+    height: 32px;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 4px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-surface);
+    box-shadow: var(--ui-pill-glow);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.avatar-picker-window .avatar-picker-more span {
+    color: var(--ui-text-muted);
+    font-weight: 600;
+}
+
+.avatar-picker-window .avatar-picker-empty {
+    padding: 12px 8px;
+    color: var(--ui-text-muted);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.avatar-picker-window .avatar-picker-empty.is-error {
+    color: var(--ui-danger);
+}

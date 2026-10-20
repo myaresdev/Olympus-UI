@@ -1,0 +1,288 @@
+/* Flat skin for the two autocomplete popovers over the chat bar: the
+   :command list and the @mention list. Same glass card as the chat bar
+   (FlatChrome.css), a small caption row instead of the Habbo title bar, pill
+   tiles and the accent highlight for the keyboard selection. The list height
+   follows the viewport so the popover never covers half the room on a laptop. */
+
+.chat-input-command-popover,
+.chat-input-mention-popover {
+    --chat-popover-row-h: 36px;
+    --chat-popover-tile: 26px;
+    --chat-popover-list-h: min(224px, 32vh);
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    z-index: 1070;
+    display: flex;
+    flex-direction: column;
+    width: 100%; /* same width as the chat bar it sits on */
+    margin-bottom: 8px;
+    overflow: hidden;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-card);
+    background: var(--ui-glass);
+    -webkit-backdrop-filter: var(--ui-glass-blur);
+    backdrop-filter: var(--ui-glass-blur);
+    box-shadow: var(--ui-shadow-card);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    image-rendering: auto;
+}
+
+/* ---------- caption row ---------- */
+
+.chat-input-command-popover-header,
+.chat-input-mention-popover-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--ui-border);
+    color: var(--ui-text-muted);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: .02em;
+}
+
+.chat-input-command-popover-header-hint {
+    margin-left: auto;
+    font-weight: 500;
+    letter-spacing: 0;
+}
+
+.chat-input-command-popover-header-dot,
+.chat-input-mention-popover-header-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ui-accent);
+    box-shadow: 0 0 0 2px var(--ui-accent-soft);
+}
+
+.chat-input-mention-popover-header-dot {
+    background: var(--ui-primary);
+    box-shadow: 0 0 0 2px var(--ui-primary-soft);
+}
+
+/* ---------- list ---------- */
+
+.chat-input-command-popover-list,
+.chat-input-mention-popover-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-height: var(--chat-popover-list-h);
+    padding: 6px;
+    overflow-y: auto;
+}
+
+.chat-input-command-row,
+.chat-input-mention-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: var(--chat-popover-row-h);
+    padding: 4px 8px;
+    border-radius: var(--ui-radius-md);
+    cursor: pointer;
+    transition: background .08s linear;
+}
+
+.chat-input-command-row:hover,
+.chat-input-mention-row:hover {
+    background: var(--ui-surface-hover);
+}
+
+.chat-input-command-row.is-selected,
+.chat-input-mention-row.is-selected {
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .7);
+    color: var(--ui-accent-text);
+}
+
+/* ---------- command chips ---------- */
+
+.chat-input-command-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 10px;
+}
+
+.chat-input-command-chip {
+    height: 30px;
+    padding: 0 14px;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-surface);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 28px;
+    cursor: pointer;
+    transition: background .08s linear;
+}
+
+.chat-input-command-chip:hover {
+    background: var(--ui-surface-hover);
+}
+
+.chat-input-command-chip.is-selected {
+    border-color: var(--ui-accent-border);
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .7);
+    color: var(--ui-accent-text);
+}
+
+/* ---------- tiles ---------- */
+
+.chat-input-command-row-tile,
+.chat-input-mention-row-tile {
+    position: relative;
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: var(--chat-popover-tile);
+    height: var(--chat-popover-tile);
+    overflow: hidden;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-surface-muted);
+    color: var(--ui-primary);
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.chat-input-mention-row-tile {
+    background: var(--ui-surface);
+    box-shadow: inset 0 0 0 1px var(--ui-border);
+}
+
+.chat-input-mention-row-tile.is-alias {
+    background: var(--ui-primary-soft);
+    box-shadow: none;
+}
+
+.chat-input-command-row.is-selected .chat-input-command-row-tile,
+.chat-input-mention-row.is-selected .chat-input-mention-row-tile.is-alias {
+    background: rgba(255, 255, 255, .75);
+    color: var(--ui-accent-text);
+}
+
+.chat-input-mention-row-tile .avatar-image {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    left: 0 !important;
+    background-repeat: no-repeat;
+    background-position: -27px -37px;
+    background-size: auto;
+}
+
+/* ---------- text ---------- */
+
+.chat-input-command-row-body,
+.chat-input-mention-row-body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+.chat-input-command-row-name,
+.chat-input-mention-row-name {
+    overflow: hidden;
+    color: var(--ui-text);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.chat-input-command-row-desc,
+.chat-input-mention-row-desc {
+    overflow: hidden;
+    color: var(--ui-text-muted);
+    font-size: 11px;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.chat-input-command-row.is-selected .chat-input-command-row-name,
+.chat-input-mention-row.is-selected .chat-input-mention-row-name {
+    color: var(--ui-accent-text);
+}
+
+.chat-input-command-row.is-selected .chat-input-command-row-desc,
+.chat-input-mention-row.is-selected .chat-input-mention-row-desc {
+    color: rgba(61, 44, 0, .72);
+}
+
+/* ---------- mention kind chip ---------- */
+
+.chat-input-mention-row-kind {
+    flex: 0 0 auto;
+    padding: 3px 8px;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-surface-muted);
+    color: var(--ui-text-muted);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.chat-input-mention-row-kind.is-alias {
+    background: var(--ui-primary-soft);
+    color: var(--ui-primary);
+}
+
+.chat-input-mention-row.is-selected .chat-input-mention-row-kind {
+    background: rgba(255, 255, 255, .75);
+    color: var(--ui-accent-text);
+}
+
+/* ---------- small screens ---------- */
+
+/* Laptop heights: a shorter list and single-line rows with the description
+   inline, so the popover stays a strip above the chat bar instead of a second window. */
+@media (max-height: 760px) {
+    .chat-input-command-popover,
+    .chat-input-mention-popover {
+        --chat-popover-row-h: 30px;
+        --chat-popover-tile: 22px;
+        --chat-popover-list-h: min(180px, 28vh);
+    }
+
+    .chat-input-command-row-body,
+    .chat-input-mention-row-body {
+        flex-direction: row;
+        align-items: baseline;
+        gap: 8px;
+    }
+
+    .chat-input-command-row-name,
+    .chat-input-mention-row-name {
+        flex: 0 0 auto;
+    }
+
+    .chat-input-command-row-tile,
+    .chat-input-mention-row-tile {
+        font-size: 12px;
+    }
+
+    .chat-input-mention-row-tile .avatar-image {
+        background-position: -29px -39px;
+    }
+}
+

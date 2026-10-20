@@ -1,0 +1,42 @@
+/**
+ * Flat UI - the name bubble shown while the pointer rests on an avatar. It is the
+ * same pill the bezel wears as its crown when that avatar is clicked (see
+ * .bezel-crown--name in FlatAvatarBezel.css), so hovering and selecting show the
+ * same object: sizes, tokens and type must stay in step with that rule.
+ * ContextMenuView still positions and fades it; this sheet only undresses the AIR
+ * speech bubble and dresses the pill. Scoped under .name-only.
+ */
+
+.nitro-context-menu.name-only {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: auto;
+    min-width: 0;
+    height: 32px;
+    min-height: 32px;
+    padding: 0 16px;
+    overflow: visible;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+    font-family: var(--ui-font);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    text-shadow: none;
+}
+
+.nitro-context-menu.name-only .text-shadow {
+    text-shadow: none;
+}
+
+/* The AIR speech-bubble tail. */
+.nitro-context-menu.name-only::after {
+    content: none;
+}

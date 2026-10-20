@@ -1,0 +1,237 @@
+/* Flat skin: the standalone group window (badge click, "group info" links).
+   Same glass card as the profile's group tab: the 76px brand header with the
+   window title over the group name, then one pane with the badge on its own
+   tile, the member count and role under it, and beside them the name, the
+   creation line, the description, the link pills and the join/leave pill.
+   Every rule is scoped under .nitro-group-information-standalone; the file
+   loads after FlatProfile.css, whose group card it mirrors. */
+
+.nitro-card-shell.nitro-group-information-standalone {
+    --group-info-header-h: 76px;
+    --group-info-pad: 14px;
+    --group-info-badge: 96px;
+    --group-info-rim: inset 0 0 0 1px color-mix(in srgb, var(--ui-paper) 85%, transparent), inset 0 1.5px 0 var(--ui-paper), inset 0 -1px 0 color-mix(in srgb, var(--ui-ink) 7%, transparent);
+    --group-info-lift: 0 6px 14px color-mix(in srgb, var(--ui-shadow) 12%, transparent);
+    width: 440px;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+}
+
+/* ---------- header ---------- */
+
+.nitro-group-information-standalone .nitro-card-header-shell {
+    min-height: var(--group-info-header-h) !important;
+    max-height: var(--group-info-header-h) !important;
+    padding: 0 60px 0 var(--group-info-pad);
+}
+
+.nitro-group-information-standalone .nitro-card-header-shell > div {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.nitro-group-information-standalone .nitro-card-header-shell .nitro-card-title:empty {
+    display: none;
+}
+
+.nitro-group-information-standalone .nitro-card-header-shell .nitro-card-close-button {
+    top: 16px !important;
+    transform: none !important;
+}
+
+.nitro-group-info__brand {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+.nitro-group-info__brand-title {
+    color: var(--ui-text);
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 24px;
+    letter-spacing: -.2px;
+    white-space: nowrap;
+}
+
+.nitro-group-info__brand-subtitle {
+    overflow: hidden;
+    color: var(--ui-text-muted);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ---------- content ---------- */
+
+.nitro-group-information-standalone .nitro-group-info__content {
+    padding: 0 var(--group-info-pad) var(--group-info-pad) !important;
+    background: transparent !important;
+    overflow: visible !important;
+}
+
+/* ---------- the card ---------- */
+
+.nitro-group-information-standalone .nitro-extended-profile-group-info {
+    display: grid;
+    grid-template-columns: var(--group-info-badge) minmax(0, 1fr);
+    gap: 14px;
+    padding: 14px;
+    border-radius: var(--ui-radius-card);
+    background: var(--ui-pane-strong);
+    box-shadow: var(--group-info-rim), var(--group-info-lift);
+}
+
+.nitro-group-information-standalone .nitro-extended-profile-group-info__badge-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.nitro-group-information-standalone .nitro-extended-profile-group-info__badge-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--group-info-badge);
+    height: var(--group-info-badge);
+    border-radius: var(--ui-radius-card);
+    background: var(--ui-surface);
+    box-shadow: var(--group-info-rim);
+}
+
+/* LayoutBadgeImageView draws the badge at 2x into an 80px box; no further scaling. */
+.nitro-group-information-standalone .nitro-extended-profile-group-info__badge-wrap .group-badge {
+    width: 80px !important;
+    height: 80px !important;
+    transform: none !important;
+    background-size: contain !important;
+    image-rendering: auto;
+}
+
+.nitro-group-information-standalone .nitro-extended-profile-group-info__meta {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.nitro-group-information-standalone .nitro-extended-profile-group-info__member-link {
+    color: var(--ui-primary);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    cursor: pointer;
+}
+
+.nitro-group-information-standalone .nitro-extended-profile-group-info__member-link:hover {
+    text-decoration: underline;
+}
+
+.nitro-group-information-standalone .nitro-extended-profile-group-info__role {
+    display: flex;
+    justify-content: center;
+    min-height: 20px;
+}
+
+.nitro-group-information-standalone .nitro-extended-profile-group-info__content {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.nitro-group-information-standalone .nitro-extended-profile-group-info__header-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.nitro-group-information-standalone .nitro-extended-profile-group-info__header-copy .font-bold {
+    overflow: hidden;
+    font-size: 16px;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nitro-group-information-standalone .nitro-extended-profile-group-info__header-copy .text-sm {
+    color: var(--ui-text-muted);
+    font-size: 12px;
+}
+
+/* Three lines at most: the window has no scroll, a long description is clipped. */
+.nitro-group-information-standalone .nitro-extended-profile-group-info__description {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    margin-top: 8px;
+    overflow: hidden;
+    color: var(--ui-text);
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.nitro-group-information-standalone .nitro-extended-profile-group-info__links {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.nitro-group-information-standalone .nitro-extended-profile-group-info__links > * {
+    display: inline-flex;
+    align-items: center;
+    height: 26px;
+    padding: 0 10px;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow);
+    color: var(--ui-text);
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.nitro-group-information-standalone .nitro-extended-profile-group-info__links > *:hover {
+    background: var(--ui-pill-fill-hover);
+}
+
+/* FlatSkin styles .habbo-btn-primary with !important, so the pill needs it too. */
+.nitro-group-information-standalone .nitro-extended-profile-group-info__button {
+    align-self: flex-start;
+    min-width: 0;
+    min-height: 32px !important;
+    margin-top: 12px;
+    padding: 0 16px !important;
+    border: 0 !important;
+    border-radius: var(--ui-radius-pill) !important;
+    background: var(--ui-accent) !important;
+    background-image: var(--ui-pill-active-fill) !important;
+    box-shadow: var(--ui-pill-active-glow) !important;
+    color: var(--ui-accent-text) !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+}
+
+.nitro-group-information-standalone .nitro-extended-profile-group-info__button:hover {
+    background-image: linear-gradient(180deg, var(--ui-accent) 0%, var(--ui-accent-strong) 100%) !important;
+    color: var(--ui-accent-text);
+}
+
+.nitro-group-information-standalone .nitro-extended-profile-group-info__button.is-disabled {
+    background: var(--ui-pill-fill) !important;
+    background-image: none !important;
+    box-shadow: var(--ui-pill-glow) !important;
+    color: var(--ui-text-muted) !important;
+    opacity: 1;
+    cursor: default;
+}

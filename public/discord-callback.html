@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="it">
+<head>
+    <meta charset="utf-8">
+    <title>Discord</title>
+    <meta name="robots" content="noindex">
+    <style>
+        body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; font: 14px/1.4 system-ui, sans-serif; background: #313338; color: #dbdee1; }
+        p { margin: 0; padding: 16px 24px; }
+    </style>
+</head>
+<body>
+    <p id="status">Collegamento in corso…</p>
+    <script>
+        (function () {
+            var params = new URLSearchParams(window.location.search);
+            var message = {
+                type: 'olympus-discord-code',
+                code: params.get('code') || '',
+                state: params.get('state') || '',
+                error: params.get('error') || ''
+            };
+            var status = document.getElementById('status');
+
+            if (window.opener && !window.opener.closed) {
+                window.opener.postMessage(message, window.location.origin);
+                status.textContent = 'Puoi chiudere questa finestra.';
+                window.setTimeout(function () { window.close(); }, 300);
+            } else {
+                status.textContent = 'Apri il client dell\'hotel e riprova il collegamento da lì.';
+            }
+        })();
+    </script>
+</body>
+</html>

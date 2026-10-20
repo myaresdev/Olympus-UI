@@ -1,0 +1,147 @@
+const ChevronIcon = () => (
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+);
+
+const CloseIcon = () => (
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+    </svg>
+);
+
+const SlidersIcon = () => (
+    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+        <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+        </g>
+        <g fill="currentColor">
+            <circle cx="9" cy="7" r="2.6" />
+            <circle cx="15" cy="12" r="2.6" />
+            <circle cx="8" cy="17" r="2.6" />
+        </g>
+    </svg>
+);
+
+const SignalIcon = () => (
+    <svg viewBox="0 0 16 12" width="16" height="12" aria-hidden="true">
+        <g fill="currentColor">
+            <rect x="0" y="8" width="3" height="4" rx="0.8" />
+            <rect x="4.3" y="5.5" width="3" height="6.5" rx="0.8" />
+            <rect x="8.6" y="3" width="3" height="9" rx="0.8" />
+            <rect x="13" y="0" width="3" height="12" rx="0.8" />
+        </g>
+    </svg>
+);
+
+const BatteryIcon = () => (
+    <svg viewBox="0 0 26 12" width="26" height="12" aria-hidden="true">
+        <rect x="0.75" y="0.75" width="21.5" height="10.5" rx="3" fill="none" stroke="currentColor" strokeWidth="1.5" />
+        <rect x="23.5" y="3.5" width="2" height="5" rx="1" fill="currentColor" />
+        <rect x="2.5" y="2.5" width="16" height="7" rx="1.6" fill="currentColor" />
+    </svg>
+);
+
+const TrashIcon = () => (
+    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+        <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6" />
+        </g>
+    </svg>
+);
+
+const DownloadIcon = () => (
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <g fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19h14" />
+        </g>
+    </svg>
+);
+
+const ZoomIcon = ({ zoomed = false }: { zoomed?: boolean }) => (
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <g fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="10.5" cy="10.5" r="6.5" />
+            <path d="M15.5 15.5L20 20M7.5 10.5h6" />
+            {!zoomed && <path d="M10.5 7.5v6" />}
+        </g>
+    </svg>
+);
+
+const SearchIcon = () => (
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+        <g fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="10.5" cy="10.5" r="6.5" />
+            <path d="M15.5 15.5L20 20" />
+        </g>
+    </svg>
+);
+
+const UserIcon = () => (
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <g fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4.5 20c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5" />
+        </g>
+    </svg>
+);
+
+const FollowIcon = () => (
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <g fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 3.5l7 7.5-7 7.5M19 11H4" />
+        </g>
+    </svg>
+);
+
+const FlagIcon = () => (
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <g fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M5 21V4M5 4h11l-1.5 4L16 12H5" />
+        </g>
+    </svg>
+);
+
+const SendIcon = () => (
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <g fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 19V5M5.5 11.5L12 5l6.5 6.5" />
+        </g>
+    </svg>
+);
+
+const ChatIcon = () => (
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <g fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4 5.5h16v10.5H9.5L5 20v-4H4z" />
+            <path d="M8 9.5h8M8 12.5h5" />
+        </g>
+    </svg>
+);
+
+const CameraIcon = () => (
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <g fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4 8h3.5l1.5-2.5h6L16.5 8H20v11H4z" />
+            <circle cx="12" cy="13" r="3.5" />
+        </g>
+    </svg>
+);
+
+export const PearPhoneIcons = {
+    Chat: ChatIcon,
+    Camera: CameraIcon,
+    Chevron: ChevronIcon,
+    User: UserIcon,
+    Follow: FollowIcon,
+    Flag: FlagIcon,
+    Send: SendIcon,
+    Search: SearchIcon,
+    Close: CloseIcon,
+    Sliders: SlidersIcon,
+    Signal: SignalIcon,
+    Battery: BatteryIcon,
+    Trash: TrashIcon,
+    Download: DownloadIcon,
+    Zoom: ZoomIcon
+};

@@ -1,0 +1,293 @@
+/**
+ * Navigator - AIR pixel skin for the pieces that still draw themselves:
+ * the room info bubble, the room creator window, the room link field.
+ * The navigator window itself is a NitroCard restyled in theme/FlatNavigator.css.
+ */
+.nitro-navigator-air__group {
+    display: block;
+    width: 13px;
+    height: 11px;
+    background: url("@/assets/images/navigator/air/icon-group.png") center / contain no-repeat;
+    image-rendering: pixelated;
+}
+
+.nitro-navigator-air__room-bubble {
+    position: fixed;
+    z-index: 1070;
+    box-sizing: border-box;
+    width: 374px;
+    min-height: 220px;
+    padding: 8px 8px 8px 11px;
+    border-style: solid;
+    border-width: 7px;
+    border-image-source: url("@/assets/images/habbo-skin/slices/bubble-7.png");
+    border-image-slice: 7 fill;
+    border-image-width: 7px;
+    border-image-repeat: stretch;
+    background: transparent;
+    color: #111;
+    font-family: HabboAirUbuntu, UbuntuRegular, Ubuntu, sans-serif;
+    font-size: 12px;
+    filter: drop-shadow(4px 4px 4px rgba(0, 0, 0, 0.349));
+    image-rendering: pixelated;
+}
+
+.nitro-navigator-air__room-bubble::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: -11px;
+    width: 11px;
+    height: 18px;
+    margin-top: -9px;
+    background: url("@/assets/images/habbo-skin/slices/bubble-pointer-left.png") center / 11px 18px no-repeat;
+    image-rendering: pixelated;
+}
+
+.nitro-navigator-air__room-bubble-content {
+    display: flex;
+    width: 345px;
+    max-width: 100%;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.nitro-navigator-air__room-popover-header {
+    display: grid;
+    box-sizing: border-box;
+    grid-template-columns: 112px minmax(0, 219px);
+    width: 345px;
+    max-width: 100%;
+    height: 125px;
+    padding: 6px 7px 7px;
+    background: #fff;
+}
+
+.nitro-navigator-air__room-popover-thumbnail {
+    position: relative;
+    width: 110px !important;
+    height: 110px !important;
+    border: 1px solid #111 !important;
+    border-radius: 0 !important;
+    background-color: #000;
+    background-image: url("@/assets/images/navigator/air/default-room.png") !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+}
+
+.nitro-navigator-air__room-badge {
+    position: absolute !important;
+    top: 1px;
+    left: 1px;
+    z-index: 2;
+    width: 48px;
+    height: 48px;
+}
+
+.nitro-navigator-air__room-popover-copy {
+    min-width: 0;
+    height: 112px;
+    padding: 0 0 0 6px;
+}
+
+.nitro-navigator-air__room-popover-title {
+    min-height: 16px;
+    max-height: 33px;
+    overflow: hidden;
+    font-family: HabboAirUbuntu, UbuntuBold, Ubuntu, sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 16px;
+}
+
+.nitro-navigator-air__room-popover-description {
+    max-height: 80px;
+    overflow: hidden;
+    color: #333;
+    font-size: 11px;
+    line-height: 13px;
+}
+
+.nitro-navigator-air__room-popover-owner-row {
+    display: flex;
+    box-sizing: border-box;
+    width: 344px;
+    max-width: 100%;
+    height: 30px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 3px 5px 0;
+}
+
+.nitro-navigator-air__room-owner,
+.nitro-navigator-air__room-group {
+    display: inline-flex;
+    max-width: 170px;
+    align-items: center;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    background: transparent;
+    color: #111;
+    cursor: pointer;
+    font-family: HabboAirUbuntu, UbuntuBold, Ubuntu, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+.nitro-navigator-air__room-popover-details {
+    display: grid;
+    grid-template-columns: 166px 170px;
+    width: 344px;
+    max-width: 100%;
+    min-height: 80px;
+}
+
+.nitro-navigator-air__room-popover-properties {
+    display: grid;
+    grid-template-columns: 70px 85px;
+    grid-auto-rows: 20px;
+    align-content: start;
+    font-size: 11px;
+}
+
+.nitro-navigator-air__room-popover-properties .is-label {
+    font-weight: 700;
+}
+
+.nitro-navigator-air__room-popover-actions {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    padding-left: 12px;
+}
+
+.nitro-navigator-air__room-popover-actions button {
+    display: flex;
+    width: 170px;
+    height: 20px;
+    align-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #111;
+    cursor: pointer;
+    font-size: 11px;
+    text-align: left;
+}
+
+.nitro-navigator-air__room-popover-actions button > i {
+    display: block;
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+    background-position: center;
+    background-repeat: no-repeat;
+    image-rendering: pixelated;
+}
+
+.nitro-navigator-air__room-popover-actions .icon-navigator-favorite-room {
+    background-image: url("@/assets/images/navigator/air/icon-fav-no.png");
+}
+
+.nitro-navigator-air__room-popover-actions .icon-navigator-favorite-room.active {
+    background-image: url("@/assets/images/navigator/air/icon-fav-yes.png");
+}
+
+.nitro-navigator-air__room-popover-actions .icon-navigator-my-room {
+    background-image: url("@/assets/images/navigator/air/icon-home-no.png");
+}
+
+.nitro-navigator-air__room-popover-actions .icon-navigator-my-room.active {
+    background-image: url("@/assets/images/navigator/air/icon-home-yes.png");
+}
+
+.nitro-navigator-air__room-popover-actions .icon-navigator-room-settings {
+    background-image: url("@/assets/images/navigator/air/room-settings.png");
+}
+
+.nitro-navigator-air__room-popover-actions .icon-navigator-room-report {
+    background-image: url("@/assets/images/navigator/air/report-room.png");
+}
+
+.nitro-navigator-air__room-popover-actions button:hover span,
+.nitro-navigator-air__room-popover-actions button:focus-visible span {
+    text-decoration: underline;
+}
+
+.nitro-navigator-air__room-popover-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.nitro-navigator-air__tag {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #0f557b;
+    cursor: pointer;
+    font-size: 11px;
+    text-decoration: underline;
+}
+
+.nitro-navigator-air__room-popover-event {
+    display: grid;
+    box-sizing: border-box;
+    grid-template-columns: 48px minmax(0, 1fr);
+    width: 331px;
+    max-width: 100%;
+    min-height: 55px;
+    overflow: hidden;
+    border: 1px solid #123f53;
+    background: rgba(15, 26, 112, 0.7);
+    color: #fff;
+}
+
+.nitro-navigator-air__room-popover-event-icon {
+    width: 38px;
+    height: 38px;
+    align-self: center;
+    justify-self: center;
+    background: url("@/assets/images/navigator/air/event-icon.png") center / contain no-repeat;
+    image-rendering: pixelated;
+}
+
+.nitro-navigator-air__room-popover-event-copy {
+    min-width: 0;
+    padding: 3px 2px 2px 0;
+}
+
+.nitro-navigator-air__room-popover-event-name,
+.nitro-navigator-air__room-popover-event-description {
+    display: block;
+    overflow: hidden;
+    color: #fff;
+    font-size: 11px;
+    line-height: 16px;
+}
+
+.nitro-navigator-air__room-popover-event-name {
+    height: 16px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.nitro-navigator-air__room-popover-event-description {
+    max-height: 36px;
+}
+
+.nitro-navigator-air__link-field {
+    display: flex;
+    gap: 5px;
+    margin-top: 5px;
+}
+
+.nitro-navigator-air__link-field input {
+    min-height: 28px;
+}
+
+.nitro-navigator-air__door-state {
+    gap: 10px;
+}

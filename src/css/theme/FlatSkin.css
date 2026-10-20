@@ -1,0 +1,353 @@
+/**
+ * Flat UI - card chrome and buttons.
+ *
+ * Overrides only the rules where the base stylesheets hardcode the Habbo Air
+ * look (pixel 9-slice frames, blue title bars, gradient buttons). !important is
+ * used exclusively where the base rule already carries it.
+ */
+
+/* ---------- window shell ---------- */
+
+.nitro-card,
+.nitro-card-shell:not(.nitro-wired) {
+    border: 1.5px solid var(--ui-window-ring) !important;
+    border-radius: var(--ui-window-radius);
+    background: var(--ui-window-fill);
+    -webkit-backdrop-filter: var(--ui-window-blur);
+    backdrop-filter: var(--ui-window-blur);
+    box-shadow: var(--ui-window-shadow);
+    filter: none;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+}
+
+/* ---------- header ---------- */
+
+.nitro-card-header,
+.nitro-card-header-shell {
+    min-height: var(--ui-header-h) !important;
+    max-height: var(--ui-header-h) !important;
+    padding: 0 52px 0 18px;
+    background: transparent;
+    border: 0;
+    border-bottom: 0;
+    border-radius: var(--ui-window-radius) var(--ui-window-radius) 0 0;
+    box-shadow: none;
+}
+
+.nitro-card-header::before,
+.nitro-card-header-shell::before {
+    display: none;
+}
+
+/* Alerts centre their title, so the room left for the close button has to be
+   matched on the other side or the title sits off centre by half the difference. */
+.nitro-alert .nitro-card-header,
+.nitro-alert .nitro-card-header-shell {
+    padding: 0 52px;
+}
+
+.nitro-card-header .nitro-card-header-text,
+.nitro-card-header .nitro-card-title,
+.nitro-card-header-shell .nitro-card-header-text,
+.nitro-card-header-shell .nitro-card-title {
+    margin: 0;
+    min-height: var(--ui-header-h);
+    color: var(--ui-text);
+    text-align: left;
+    text-shadow: none;
+    font-family: var(--ui-font);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: var(--ui-header-h);
+}
+
+.nitro-card-header .nitro-card-close-button,
+.nitro-card-header-shell .nitro-card-close-button,
+.nitro-card-header .nitro-card-header-close,
+.nitro-card-header-shell .nitro-card-header-close {
+    width: var(--ui-close-size) !important;
+    height: var(--ui-close-size) !important;
+    right: 16px !important;
+    border: 0 !important;
+    border-radius: var(--ui-radius-pill) !important;
+    background: var(--ui-close-fill) !important;
+    box-shadow: var(--ui-close-shadow) !important;
+}
+
+.nitro-card-header .nitro-card-close-button:hover,
+.nitro-card-header-shell .nitro-card-close-button:hover {
+    background: var(--ui-danger-hover) !important;
+    filter: none;
+}
+
+.nitro-card-header .nitro-card-close-button::before,
+.nitro-card-header .nitro-card-close-button::after,
+.nitro-card-header-shell .nitro-card-close-button::before,
+.nitro-card-header-shell .nitro-card-close-button::after {
+    width: 14px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--ui-text-inverse);
+}
+
+/* ---------- tabs ---------- */
+
+.nitro-card-tabs,
+.nitro-card-tabs-shell {
+    gap: 8px;
+    min-height: var(--ui-tabs-h);
+    max-height: var(--ui-tabs-h);
+    align-items: center;
+    padding: 0 18px 10px !important;
+    background: transparent;
+    border: 0;
+    border-bottom: 0;
+}
+
+.nitro-card-tabs .nav-item,
+.nitro-card-tabs .nitro-card-tab-item,
+.nitro-card-tabs-shell .nav-item,
+.nitro-card-tabs-shell .nitro-card-tab-item {
+    min-height: 28px !important;
+    max-height: 28px !important;
+    min-width: 0;
+    padding: 0 14px !important;
+    color: var(--ui-text-muted);
+    background: var(--ui-surface-muted);
+    border: 1px solid transparent;
+    border-radius: var(--ui-radius-pill);
+    box-shadow: none;
+    font-family: var(--ui-font);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 26px;
+}
+
+.nitro-card-tabs .nitro-card-tab-item:hover,
+.nitro-card-tabs-shell .nitro-card-tab-item:hover {
+    background: var(--ui-surface-hover);
+}
+
+.nitro-card-tabs .nav-item.active,
+.nitro-card-tabs .nitro-card-tab-item.active,
+.nitro-card-tabs .nitro-card-tab-item-active,
+.nitro-card-tabs-shell .nav-item.active,
+.nitro-card-tabs-shell .nitro-card-tab-item.active,
+.nitro-card-tabs-shell .nitro-card-tab-item-active {
+    color: var(--ui-primary-hover);
+    background: var(--ui-primary-soft);
+    border-color: var(--ui-primary);
+    box-shadow: none;
+}
+
+/* ---------- content ---------- */
+
+.content-area,
+.nitro-card-content-shell {
+    padding: 16px 18px 18px;
+    background: transparent;
+    border-radius: 0 0 var(--ui-radius-card) var(--ui-radius-card);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+}
+
+.content-area h1, .content-area h2, .content-area h3,
+.content-area h4, .content-area h5, .content-area h6,
+.nitro-card-content-shell h1, .nitro-card-content-shell h2, .nitro-card-content-shell h3,
+.nitro-card-content-shell h4, .nitro-card-content-shell h5, .nitro-card-content-shell h6,
+.content-area p, .content-area span, .content-area label, .content-area li,
+.content-area td, .content-area th, .content-area input, .content-area textarea,
+.content-area select, .content-area button,
+.nitro-card-content-shell p, .nitro-card-content-shell span, .nitro-card-content-shell label,
+.nitro-card-content-shell li, .nitro-card-content-shell td, .nitro-card-content-shell th,
+.nitro-card-content-shell input, .nitro-card-content-shell textarea,
+.nitro-card-content-shell select, .nitro-card-content-shell button {
+    font-family: var(--ui-font);
+}
+
+.nitro-card-panel {
+    background: var(--ui-surface-muted) !important;
+    border: 1px solid var(--ui-border) !important;
+    border-radius: var(--ui-radius-md) !important;
+}
+
+.nitro-card-row {
+    background: transparent !important;
+    border: 1px solid var(--ui-border) !important;
+    border-radius: var(--ui-radius-md) !important;
+}
+
+.nitro-card-row:hover {
+    background: var(--ui-surface-muted) !important;
+    border-color: var(--ui-border-strong) !important;
+}
+
+.nitro-card-divider {
+    border-color: var(--ui-border) !important;
+}
+
+.nitro-card-shell :where(input[type="text"], input[type="search"], input[type="number"], input[type="password"], textarea, select) {
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-md);
+    background: var(--ui-surface-muted);
+    color: var(--ui-text);
+    box-shadow: none;
+}
+
+.nitro-card-shell :where(input[type="text"], input[type="search"], input[type="number"], input[type="password"], textarea, select):focus {
+    border-color: var(--ui-primary);
+    background: var(--ui-surface);
+}
+
+/* ---------- pixel 9-slice frame (frameStyle={3}) flattened ---------- */
+
+.nitro-card-shell.nitro-card-frame-3 {
+    overflow: hidden !important;
+    border: 1px solid var(--ui-border) !important;
+    border-radius: var(--ui-radius-card) !important;
+    background: var(--ui-glass) !important;
+    -webkit-backdrop-filter: var(--ui-glass-blur);
+    backdrop-filter: var(--ui-glass-blur);
+    box-shadow: var(--ui-shadow-card) !important;
+    filter: none !important;
+}
+
+.nitro-card-shell.nitro-card-frame-3::before {
+    display: none !important;
+}
+
+.nitro-card-shell.nitro-card-frame-3 > .nitro-card-header-shell {
+    position: relative !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: var(--ui-header-h) !important;
+    min-height: var(--ui-header-h) !important;
+    max-height: var(--ui-header-h) !important;
+    padding: 0 52px 0 18px !important;
+}
+
+.nitro-card-shell.nitro-card-frame-3 > .nitro-card-header-shell .nitro-card-title {
+    position: relative !important;
+    top: 0 !important;
+    right: auto !important;
+    left: auto !important;
+    height: auto !important;
+    min-height: var(--ui-header-h) !important;
+    color: var(--ui-text) !important;
+    text-align: left !important;
+    font-family: var(--ui-font) !important;
+    font-size: 15px !important;
+    line-height: var(--ui-header-h) !important;
+}
+
+.nitro-card-shell.nitro-card-frame-3 > .nitro-card-header-shell .nitro-card-close-button {
+    top: 50% !important;
+    right: 12px !important;
+    width: 28px !important;
+    height: 28px !important;
+    border-radius: var(--ui-radius-pill) !important;
+    background: var(--ui-surface-muted) !important;
+    transform: translateY(-50%) !important;
+}
+
+.nitro-card-shell.nitro-card-frame-3 > .nitro-card-header-shell .nitro-card-close-button::before,
+.nitro-card-shell.nitro-card-frame-3 > .nitro-card-header-shell .nitro-card-close-button::after {
+    display: block !important;
+}
+
+/* ---------- buttons ---------- */
+
+.habbo-btn-secondary,
+.habbo-btn-slice,
+.habbo-btn-primary,
+.habbo-btn-buy,
+.habbo-btn-success,
+.habbo-btn-danger {
+    min-height: 32px !important;
+    padding: 0 16px !important;
+    border: 1px solid var(--ui-border) !important;
+    border-image: none !important;
+    border-radius: var(--ui-radius-md) !important;
+    background: var(--ui-surface) !important;
+    color: var(--ui-text) !important;
+    box-shadow: var(--ui-shadow-soft) !important;
+    text-shadow: none !important;
+    font-family: var(--ui-font) !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    image-rendering: auto !important;
+    transition: background-color .12s ease, border-color .12s ease;
+}
+
+.habbo-btn-secondary:hover,
+.habbo-btn-slice:hover {
+    background: var(--ui-surface-muted) !important;
+    border-color: var(--ui-border-strong) !important;
+}
+
+.habbo-btn-primary,
+.habbo-btn-buy,
+.nitro-catalog-window .nitro-catalog-swf-buy-button,
+.nitro-catalog-window .nitro-catalog-swf-confirm-button,
+.nitro-catalog-window .nitro-catalog-standard-buy-button {
+    border: 1px solid var(--ui-primary) !important;
+    border-image: none !important;
+    border-radius: var(--ui-radius-md) !important;
+    background: var(--ui-primary) !important;
+    color: var(--ui-text-inverse) !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
+}
+
+.habbo-btn-primary:hover,
+.habbo-btn-buy:hover,
+.nitro-catalog-window .nitro-catalog-swf-buy-button:hover,
+.nitro-catalog-window .nitro-catalog-swf-confirm-button:hover,
+.nitro-catalog-window .nitro-catalog-standard-buy-button:hover {
+    background: var(--ui-primary-hover) !important;
+    border-color: var(--ui-primary-hover) !important;
+}
+
+.habbo-btn-success {
+    background: var(--ui-success) !important;
+    border-color: var(--ui-success) !important;
+    color: var(--ui-text-inverse) !important;
+}
+
+.habbo-btn-success:hover {
+    background: var(--ui-success-hover) !important;
+    border-color: var(--ui-success-hover) !important;
+}
+
+.habbo-btn-danger {
+    background: var(--ui-danger) !important;
+    border-color: var(--ui-danger) !important;
+    color: var(--ui-text-inverse) !important;
+}
+
+.habbo-btn-danger:hover {
+    background: var(--ui-danger-hover) !important;
+    border-color: var(--ui-danger-hover) !important;
+}
+
+.nitro-catalog-window .nitro-catalog-swf-button,
+.nitro-catalog-window .nitro-catalog-swf-gift-button,
+.nitro-catalog-window .nitro-catalog-standard-gift-button {
+    border: 1px solid var(--ui-border) !important;
+    border-image: none !important;
+    border-radius: var(--ui-radius-md) !important;
+    background: var(--ui-surface) !important;
+    color: var(--ui-text) !important;
+    box-shadow: var(--ui-shadow-soft) !important;
+    text-shadow: none !important;
+    image-rendering: auto !important;
+}
+
+.nitro-catalog-window .nitro-catalog-swf-button:hover,
+.nitro-catalog-window .nitro-catalog-swf-gift-button:hover,
+.nitro-catalog-window .nitro-catalog-standard-gift-button:hover {
+    background: var(--ui-surface-muted) !important;
+    border-color: var(--ui-border-strong) !important;
+}

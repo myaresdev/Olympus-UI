@@ -1,0 +1,1123 @@
+/**
+ * Flat UI - navigator window, drawn to the frosted-glass mockup and to the
+ * inventory's density (header 76, pill 34, field 38, title 22). The window is a
+ * 560px portrait column: inactive tabs collapse to their icon, tiles run two abreast.
+ *
+ * The AIR bitmap skin is gone from the window; NavigatorView.css keeps only the
+ * room info bubble, the room creator and the room link field. Every rule here is
+ * scoped under .nitro-navigator-window, and the file loads after FlatInventory.css.
+ */
+
+/* ---------- window shell ---------- */
+
+.nitro-card-shell.nitro-navigator-window {
+    --navigator-header-h: 76px;
+    --navigator-tabs-h: 48px;
+    --navigator-tab-h: 34px;
+    --navigator-tab-motion: .45s;
+    --navigator-tab-ease: cubic-bezier(.4, 0, .2, 1);
+    --navigator-control-h: 38px;
+    --navigator-body-pad: 14px;
+    --navigator-sidebar-w: 168px;
+    --navigator-radius-card: 16px;
+    --navigator-radius-tile: 12px;
+    --navigator-pane: var(--ui-pane);
+    --navigator-pane-strong: var(--ui-pane-strong);
+    --navigator-tile: var(--ui-tile);
+    --navigator-control: var(--ui-pill-fill);
+    --navigator-ring: var(--ui-window-ring);
+    --navigator-glow: var(--ui-pane-glow);
+    --navigator-glow-control: var(--ui-pill-glow);
+    --navigator-lift: var(--ui-pill-lift);
+}
+
+.nitro-navigator-window .nitro-navigator-body {
+    display: flex;
+    flex: 1 1 0;
+    min-height: 0;
+    flex-direction: column;
+    gap: 12px;
+    padding: 0 var(--navigator-body-pad) var(--navigator-body-pad);
+}
+
+/* ---------- header ---------- */
+
+.nitro-navigator-window .nitro-card-header-shell {
+    min-height: var(--navigator-header-h) !important;
+    max-height: var(--navigator-header-h) !important;
+    padding: 0 60px 0 var(--navigator-body-pad);
+}
+
+.nitro-navigator-window .nitro-card-header-shell > div {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+}
+
+.nitro-navigator-window .nitro-card-header-shell .nitro-card-title:empty {
+    display: none;
+}
+
+.nitro-navigator-header-brand {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.nitro-navigator-header-icon {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 88px;
+    height: 62px;
+}
+
+/* The toolbar sprite is 44x30 pixel art. 1.5x came out grainy (uneven pixels
+   along every outline); 2x is an integer scale at 100%, 150% and 200% displays. */
+.nitro-navigator-header-icon img.nitro-navigator-header-logo {
+    width: 88px;
+    height: 60px;
+    object-fit: contain;
+    image-rendering: pixelated;
+    filter: drop-shadow(0 6px 10px color-mix(in srgb, var(--ui-shadow) 18%, transparent));
+}
+
+.nitro-navigator-header-copy {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 1px;
+}
+
+.nitro-navigator-header-title {
+    color: var(--ui-text);
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 24px;
+    letter-spacing: -.2px;
+    white-space: nowrap;
+}
+
+.nitro-navigator-header-subtitle {
+    color: var(--ui-text-muted);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 13px;
+    white-space: nowrap;
+}
+
+.nitro-navigator-window .nitro-card-header-shell .nitro-card-close-button {
+    top: 16px !important;
+    transform: none !important;
+}
+
+/* ---------- tabs ---------- */
+
+.nitro-navigator-window .nitro-navigator-tabs-shell {
+    flex: 0 0 var(--navigator-tabs-h);
+    height: var(--navigator-tabs-h);
+    min-height: var(--navigator-tabs-h);
+    max-height: var(--navigator-tabs-h);
+    padding: 0 var(--navigator-body-pad) 12px !important;
+    gap: 10px;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.nitro-navigator-window .nitro-navigator-tabs-shell .nitro-card-tab-item {
+    flex: 0 1 var(--navigator-tab-h);
+    width: var(--navigator-tab-h);
+    height: var(--navigator-tab-h) !important;
+    min-height: var(--navigator-tab-h) !important;
+    max-height: var(--navigator-tab-h) !important;
+    min-width: var(--navigator-tab-h);
+    padding: 0 !important;
+    margin: 0;
+    justify-content: center;
+    overflow: visible;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--navigator-control);
+    box-shadow: var(--navigator-glow-control), var(--navigator-lift);
+    color: var(--ui-text);
+    font-size: 12.5px;
+    font-weight: 600;
+    transition:
+        flex-grow var(--navigator-tab-motion) var(--navigator-tab-ease),
+        padding var(--navigator-tab-motion) var(--navigator-tab-ease),
+        background-color var(--navigator-tab-motion) var(--navigator-tab-ease),
+        box-shadow var(--navigator-tab-motion) var(--navigator-tab-ease),
+        color var(--navigator-tab-motion) var(--navigator-tab-ease);
+}
+
+.nitro-navigator-window .nitro-navigator-tabs-shell .nitro-card-tab-item:hover {
+    background: var(--ui-pill-fill-hover);
+}
+
+.nitro-navigator-window .nitro-navigator-tabs-shell .nitro-card-tab-item.nitro-card-tab-item-active,
+.nitro-navigator-window .nitro-navigator-tabs-shell .nitro-card-tab-item.active {
+    border-color: var(--ui-accent-border);
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+    font-weight: 700;
+}
+
+/* Only the active tab spells out its name: the pill grows into the free space
+   while the label fades in (flex-grow and max-width animate, display would not).
+   The label cap sits just above the longest name, so the width tween has no dead
+   stretch before the text starts to show; the fade waits until there is room and
+   leaves first when the tab loses focus. */
+.nitro-navigator-window .nitro-navigator-tabs-shell .nitro-card-tab-item.nitro-card-tab-item-active,
+.nitro-navigator-window .nitro-navigator-tabs-shell .nitro-card-tab-item.active {
+    flex-grow: 1;
+    padding: 0 14px !important;
+}
+
+.nitro-navigator-window .nitro-navigator-tabs-shell .nitro-card-tab-item:not(.nitro-card-tab-item-active):not(.active) .nitro-navigator-tab-label {
+    max-width: 0;
+    margin-left: 0;
+    opacity: 0;
+    transition:
+        max-width var(--navigator-tab-motion) var(--navigator-tab-ease),
+        margin-left var(--navigator-tab-motion) var(--navigator-tab-ease),
+        opacity .15s ease;
+}
+
+.nitro-navigator-window .nitro-navigator-tabs-shell .nitro-card-tab-item > div {
+    gap: 0;
+    min-width: 0;
+}
+
+.nitro-navigator-window .nitro-navigator-tab-icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    line-height: 1;
+}
+
+.nitro-navigator-window .nitro-navigator-tab-label {
+    max-width: 120px;
+    margin-left: 8px;
+    overflow: hidden;
+    white-space: nowrap;
+    opacity: 1;
+    transition:
+        max-width var(--navigator-tab-motion) var(--navigator-tab-ease),
+        margin-left var(--navigator-tab-motion) var(--navigator-tab-ease),
+        opacity .25s ease .18s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .nitro-navigator-window .nitro-navigator-tabs-shell .nitro-card-tab-item,
+    .nitro-navigator-window .nitro-navigator-tab-label {
+        transition: none;
+    }
+}
+
+/* ---------- search + filter ---------- */
+
+.nitro-navigator-window .nitro-navigator-search {
+    display: flex;
+    flex: 0 0 var(--navigator-control-h);
+    align-items: center;
+    gap: 10px;
+    height: var(--navigator-control-h);
+}
+
+.nitro-navigator-window .nitro-navigator-filter {
+    position: relative;
+    flex: 0 0 auto;
+    height: var(--navigator-control-h);
+    z-index: 6;
+}
+
+.nitro-navigator-window .nitro-navigator-filter-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: var(--navigator-control-h);
+    padding: 0 16px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--navigator-control);
+    box-shadow: var(--navigator-glow-control), var(--navigator-lift);
+    color: var(--ui-text);
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.nitro-navigator-window .nitro-navigator-filter-button:hover {
+    background: var(--ui-pill-fill-hover);
+}
+
+.nitro-navigator-window .nitro-navigator-filter-icon {
+    font-size: 12px;
+}
+
+.nitro-navigator-window .nitro-navigator-filter-caret {
+    font-size: 10px;
+    color: var(--ui-text-muted);
+}
+
+.nitro-navigator-window .nitro-navigator-filter-list {
+    position: absolute;
+    top: calc(var(--navigator-control-h) + 6px);
+    left: 0;
+    z-index: 8;
+    min-width: 100%;
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+    border-radius: 14px;
+    background: var(--navigator-pane-strong);
+    box-shadow: var(--navigator-glow-control), 0 14px 30px color-mix(in srgb, var(--ui-shadow) 18%, transparent);
+}
+
+.nitro-navigator-window .nitro-navigator-filter-list button {
+    display: block;
+    width: 100%;
+    padding: 7px 12px;
+    border: 0;
+    border-radius: var(--ui-radius-sm);
+    background: transparent;
+    color: var(--ui-text);
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.nitro-navigator-window .nitro-navigator-filter-list button:hover,
+.nitro-navigator-window .nitro-navigator-filter-list button.is-selected {
+    background: var(--ui-accent-soft);
+    color: var(--ui-accent-text);
+}
+
+.nitro-navigator-window .nitro-navigator-search-field {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: var(--navigator-control-h);
+}
+
+.nitro-navigator-window .nitro-navigator-search-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    z-index: 1;
+    transform: translateY(-50%);
+    color: var(--ui-text);
+    font-size: 13px;
+    pointer-events: none;
+}
+
+.nitro-navigator-window .nitro-navigator-search-input {
+    width: 100%;
+    height: var(--navigator-control-h);
+    min-height: var(--navigator-control-h) !important;
+    padding: 0 40px 0 38px;
+    border: 0 !important;
+    border-radius: var(--ui-radius-pill) !important;
+    background: var(--navigator-pane-strong) !important;
+    box-shadow: var(--navigator-glow-control) !important;
+    color: var(--ui-text) !important;
+    font-size: 12.5px !important;
+    outline: 0;
+}
+
+.nitro-navigator-window .nitro-navigator-search-input::placeholder {
+    color: var(--ui-text-muted);
+}
+
+.nitro-navigator-window .nitro-navigator-search-input:focus {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-accent-border) 28%, transparent) !important;
+}
+
+.nitro-navigator-window .nitro-navigator-search-clear {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    display: inline-flex;
+    width: 26px;
+    height: 26px;
+    align-items: center;
+    justify-content: center;
+    transform: translateY(-50%);
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ui-text-muted);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.nitro-navigator-window .nitro-navigator-search-clear:hover {
+    background: var(--ui-surface-muted);
+    color: var(--ui-text);
+}
+
+.nitro-navigator-window .nitro-navigator-search-refresh {
+    display: inline-flex;
+    flex: 0 0 auto;
+    width: var(--navigator-control-h);
+    height: var(--navigator-control-h);
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 50%;
+    background: var(--navigator-control);
+    box-shadow: var(--navigator-glow-control), var(--navigator-lift);
+    color: var(--ui-text);
+    font-size: 13px;
+    cursor: pointer;
+}
+
+/* ---------- stage: sidebar left, sections right ---------- */
+
+.nitro-navigator-window .nitro-navigator-stage {
+    display: grid;
+    flex: 1 1 0;
+    min-height: 0;
+    grid-template-columns: var(--navigator-sidebar-w) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 10px;
+}
+
+.nitro-navigator-window .nitro-navigator-sidebar {
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+    padding: 8px 0;
+    overflow: hidden;
+    border-radius: var(--navigator-radius-card);
+    background: var(--navigator-pane);
+    box-shadow: var(--navigator-glow), var(--navigator-lift);
+}
+
+/* The scroller lives inside the rounded card, so the bar's lane stops 8px short of
+   the corners instead of running through them, and its rail stays off the edge. */
+.nitro-navigator-window .nitro-navigator-sidebar-scroll {
+    display: flex;
+    flex: 1 1 0;
+    min-height: 0;
+    flex-direction: column;
+    gap: 6px;
+    padding: 0 2px 0 6px;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+.nitro-navigator-window .nitro-navigator-sidebar-group {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    gap: 2px;
+    padding-bottom: 8px;
+}
+
+.nitro-navigator-window .nitro-navigator-sidebar-group + .nitro-navigator-sidebar-group {
+    padding-top: 8px;
+    border-top: 1px solid color-mix(in srgb, var(--ui-paper) 80%, transparent);
+}
+
+.nitro-navigator-window .nitro-navigator-sidebar-label {
+    padding: 2px 10px 6px;
+    color: var(--ui-text-muted);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .3px;
+    text-transform: uppercase;
+}
+
+.nitro-navigator-window .nitro-navigator-sidebar-item {
+    position: relative;
+    display: flex;
+    width: 100%;
+    height: 32px;
+    min-height: 32px;
+    align-items: center;
+    gap: 7px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: var(--ui-radius-md);
+    background: transparent;
+    color: var(--ui-text);
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 32px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.nitro-navigator-window .nitro-navigator-sidebar-item:hover {
+    background: color-mix(in srgb, var(--ui-paper) 60%, transparent);
+}
+
+.nitro-navigator-window .nitro-navigator-sidebar-item.is-active {
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+    font-weight: 700;
+}
+
+.nitro-navigator-window .nitro-navigator-sidebar-item-icon {
+    display: inline-flex;
+    flex: 0 0 16px;
+    width: 16px;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    line-height: 1;
+}
+
+.nitro-navigator-window .nitro-navigator-sidebar-item-label {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* A saved search is a sidebar row that also carries a delete button on hover. */
+.nitro-navigator-window .saved-search-row {
+    padding: 0;
+}
+
+.nitro-navigator-window .saved-search-row__open {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    align-items: center;
+    gap: 9px;
+    padding: 0 10px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.nitro-navigator-window .saved-search-row__delete {
+    display: inline-flex;
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    align-items: center;
+    justify-content: center;
+    margin-right: 5px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ui-text-muted);
+    font-size: 10px;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.nitro-navigator-window .saved-search-row:hover .saved-search-row__delete,
+.nitro-navigator-window .saved-search-row:focus-within .saved-search-row__delete {
+    opacity: 1;
+}
+
+.nitro-navigator-window .saved-search-row__delete:hover {
+    background: rgba(217, 45, 32, .12);
+    color: var(--ui-danger);
+}
+
+/* ---------- results column ---------- */
+
+.nitro-navigator-window .nitro-navigator-results {
+    position: relative;
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+    gap: 12px;
+    padding-right: 4px;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+.nitro-navigator-window .nitro-navigator-results.is-busy {
+    opacity: .6;
+    transition: opacity .15s ease;
+}
+
+.nitro-navigator-window .nitro-navigator-section {
+    flex: 0 0 auto;
+    padding: 8px 10px 10px;
+    border-radius: var(--navigator-radius-card);
+    background: var(--navigator-pane);
+    box-shadow: var(--navigator-glow), var(--navigator-lift);
+}
+
+.nitro-navigator-window .nitro-navigator-section.is-collapsed {
+    padding-bottom: 10px;
+}
+
+.nitro-navigator-window .nitro-navigator-section-header {
+    display: flex;
+    height: 30px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+}
+
+.nitro-navigator-window .nitro-navigator-section-toggle {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 30px;
+    align-items: center;
+    gap: 8px;
+    padding: 0 4px;
+    border: 0;
+    border-radius: var(--ui-radius-sm);
+    background: transparent;
+    color: var(--ui-text);
+    font-size: 13px;
+    font-weight: 800;
+    text-align: left;
+    cursor: pointer;
+}
+
+.nitro-navigator-window .nitro-navigator-section-icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    font-size: 14px;
+    color: var(--ui-accent-border);
+}
+
+.nitro-navigator-window .nitro-navigator-section-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nitro-navigator-window .nitro-navigator-section-caret {
+    display: inline-flex;
+    align-items: center;
+    font-size: 10px;
+    color: var(--ui-text-muted);
+}
+
+.nitro-navigator-window .nitro-navigator-section-controls {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 2px;
+}
+
+.nitro-navigator-window .nitro-navigator-icon-button {
+    display: inline-flex;
+    width: 24px;
+    height: 24px;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ui-text-muted);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.nitro-navigator-window .nitro-navigator-icon-button:hover {
+    background: color-mix(in srgb, var(--ui-paper) 70%, transparent);
+    color: var(--ui-text);
+}
+
+.nitro-navigator-window .nitro-navigator-section-link {
+    display: inline-flex;
+    height: 24px;
+    align-items: center;
+    gap: 4px;
+    padding: 0 5px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: transparent;
+    color: var(--ui-primary);
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.nitro-navigator-window .nitro-navigator-section-link:hover {
+    background: var(--ui-primary-soft);
+    color: var(--ui-primary-hover);
+}
+
+.nitro-navigator-window .nitro-navigator-section-link svg {
+    font-size: 10px;
+}
+
+/* ---------- tiles ---------- */
+
+.nitro-navigator-window .nitro-navigator-tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding-top: 8px;
+}
+
+.nitro-navigator-window .nitro-navigator-tile {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px;
+    border-radius: var(--navigator-radius-tile);
+    background: var(--navigator-tile);
+    box-shadow: var(--navigator-glow-control), var(--navigator-lift);
+    color: var(--ui-text);
+    cursor: pointer;
+    outline: 0;
+}
+
+.nitro-navigator-window .nitro-navigator-tile:hover {
+    background: var(--ui-paper);
+    transform: translateY(-1px);
+}
+
+.nitro-navigator-window .nitro-navigator-tile:focus-visible,
+.nitro-navigator-window .nitro-navigator-row:focus-visible {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-accent-border) 45%, transparent);
+}
+
+/* The thumbnail's own rule is a black-bordered 110px square; the tile takes the full width. */
+.nitro-navigator-window .nitro-navigator-tile-thumb {
+    position: relative;
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 16 / 10;
+    border: 0 !important;
+    border-radius: 10px;
+    background-color: #1f2a44;
+    background-image: linear-gradient(160deg, #3b4b7a 0%, #1f2a44 100%), url("@/assets/images/navigator/air/default-room.png");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover, auto;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-paper) 35%, transparent);
+}
+
+/* The shot is resampled to the tile on a canvas (LayoutRoomThumbnailView smooth):
+   a plain <img> scaled by the browser came out grainy. */
+.nitro-navigator-window .nitro-navigator-tile-thumb img,
+.nitro-navigator-window .nitro-navigator-tile-thumb canvas {
+    border-radius: 10px;
+}
+
+.nitro-navigator-window .nitro-navigator-tile-badge {
+    position: absolute !important;
+    top: 6px;
+    left: 6px;
+    z-index: 2;
+    width: 36px;
+    height: 36px;
+}
+
+.nitro-navigator-window .nitro-navigator-tile-event,
+.nitro-navigator-window .nitro-navigator-row-event {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 7px;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    color: var(--ui-accent-text);
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: .4px;
+    text-transform: uppercase;
+}
+
+.nitro-navigator-window .nitro-navigator-tile-event {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    z-index: 2;
+}
+
+.nitro-navigator-window .nitro-navigator-tile-door {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    z-index: 2;
+    display: inline-flex;
+    width: 22px;
+    height: 22px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--ui-ink) 70%, transparent);
+    color: var(--ui-text-inverse);
+    font-size: 10px;
+}
+
+.nitro-navigator-window .nitro-navigator-tile-name {
+    min-height: 15px;
+    padding: 0 2px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 15px;
+}
+
+.nitro-navigator-window .nitro-navigator-tile-name span {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.nitro-navigator-window .nitro-navigator-tile-meta {
+    display: flex;
+    margin-top: auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.nitro-navigator-window .nitro-navigator-usercount {
+    display: inline-flex;
+    flex: 0 0 auto;
+    height: 22px;
+    align-items: center;
+    gap: 5px;
+    padding: 0 9px;
+    border-radius: var(--ui-radius-pill);
+    color: var(--ui-text-inverse);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 22px;
+    box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ui-paper) 85%, transparent);
+}
+
+.nitro-navigator-window .nitro-navigator-usercount svg {
+    font-size: 10px;
+}
+
+.nitro-navigator-window .nitro-navigator-room-info {
+    display: inline-flex;
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #5b8cf5 0%, var(--ui-primary) 100%);
+    box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--ui-paper) 90%, transparent), 0 4px 10px color-mix(in srgb, var(--ui-primary) 35%, transparent);
+    color: var(--ui-text-inverse);
+    font-size: 10px;
+    cursor: pointer;
+}
+
+.nitro-navigator-window .nitro-navigator-room-info:hover {
+    background: var(--ui-primary-hover);
+}
+
+/* ---------- rows ---------- */
+
+.nitro-navigator-window .nitro-navigator-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 6px;
+}
+
+.nitro-navigator-window .nitro-navigator-row {
+    display: flex;
+    height: 34px;
+    min-height: 34px;
+    align-items: center;
+    gap: 10px;
+    padding: 0 6px 0 6px;
+    border-radius: var(--ui-radius-md);
+    background: var(--navigator-tile);
+    box-shadow: var(--navigator-glow-control);
+    color: var(--ui-text);
+    cursor: pointer;
+    outline: 0;
+}
+
+.nitro-navigator-window .nitro-navigator-row:hover {
+    background: var(--ui-paper);
+}
+
+.nitro-navigator-window .nitro-navigator-row-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 12px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nitro-navigator-window .nitro-navigator-row-door,
+.nitro-navigator-window .nitro-navigator-row-group {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    color: var(--ui-text-muted);
+    font-size: 12px;
+}
+
+/* ---------- empty state ---------- */
+
+.nitro-navigator-window .nitro-navigator-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 40px 20px;
+    border-radius: var(--navigator-radius-card);
+    background: var(--navigator-pane);
+    box-shadow: var(--navigator-glow), var(--navigator-lift);
+    color: var(--ui-text-muted);
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.nitro-navigator-window .nitro-navigator-empty svg {
+    font-size: 26px;
+    opacity: .5;
+}
+
+/* ---------- footer actions ---------- */
+
+.nitro-navigator-window .nitro-navigator-actions {
+    display: grid;
+    flex: 0 0 auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.nitro-navigator-window .nitro-navigator-action {
+    display: flex;
+    height: 56px;
+    align-items: center;
+    gap: 10px;
+    padding: 0 12px 0 10px;
+    border: 0 !important;
+    border-radius: 16px !important;
+    color: var(--ui-text-inverse) !important;
+    text-align: left;
+    text-shadow: none;
+    cursor: pointer;
+}
+
+.nitro-navigator-window .nitro-navigator-action-create {
+    background: linear-gradient(180deg, #5b8cf5 0%, var(--ui-primary) 100%) !important;
+    box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--ui-paper) 95%, transparent), 0 0 0 5px rgba(91, 140, 245, .4), 0 8px 20px color-mix(in srgb, var(--ui-primary) 35%, transparent);
+}
+
+.nitro-navigator-window .nitro-navigator-action-create:hover {
+    background: linear-gradient(180deg, #4a7df0 0%, var(--ui-primary-hover) 100%) !important;
+}
+
+.nitro-navigator-window .nitro-navigator-action-random {
+    background: linear-gradient(180deg, #5fd35f 0%, #2fa62f 100%) !important;
+    box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--ui-paper) 95%, transparent), 0 0 0 5px rgba(95, 211, 95, .45), 0 8px 20px rgba(18, 183, 106, .35);
+}
+
+.nitro-navigator-window .nitro-navigator-action-random:hover {
+    background: linear-gradient(180deg, #4fc84f 0%, var(--ui-success-hover) 100%) !important;
+}
+
+.nitro-navigator-window .nitro-navigator-action-promote {
+    background: var(--ui-accent) !important;
+    background-image: var(--ui-pill-active-fill) !important;
+    box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--ui-paper) 95%, transparent), 0 0 0 5px color-mix(in srgb, var(--ui-accent-border) 40%, transparent), 0 8px 20px color-mix(in srgb, var(--ui-accent-border) 35%, transparent);
+    color: var(--ui-accent-text) !important;
+}
+
+.nitro-navigator-window .nitro-navigator-action-icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--ui-paper) 22%, transparent);
+    font-size: 17px;
+}
+
+.nitro-navigator-window .nitro-navigator-action-copy {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 0;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.nitro-navigator-window .nitro-navigator-action-title {
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 16px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nitro-navigator-window .nitro-navigator-action-subtitle {
+    overflow: hidden;
+    font-size: 10.5px;
+    font-weight: 500;
+    line-height: 13px;
+    opacity: .9;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nitro-navigator-window .nitro-navigator-action-chevron {
+    flex: 0 0 auto;
+    font-size: 14px;
+    opacity: .85;
+}
+
+/* ---------- room creator: the same flat form as the group creator ---------- */
+
+.nitro-navigator-creator .nitro-navigator-creator__content {
+    gap: 12px;
+}
+
+.nitro-navigator-creator__columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 14px;
+    min-height: 0;
+}
+
+.nitro-navigator-creator__form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+
+.nitro-navigator-creator__pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px;
+    align-items: end;
+}
+
+.nitro-navigator-creator .ui-field__hint.is-error {
+    color: var(--ui-danger);
+    font-weight: 600;
+}
+
+.nitro-navigator-creator__models-pane {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    min-height: 0;
+}
+
+.nitro-navigator-creator__models {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    max-height: 348px;
+    padding: 2px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+
+.nitro-navigator-creator .nitro-navigator-creator__model {
+    border: 0;
+    cursor: pointer;
+}
+
+.nitro-navigator-creator .nitro-navigator-creator__model.is-locked {
+    opacity: .6;
+}
+
+/* The hotel ships each layout at its own size (43-136px): show it 1:1 and only shrink the few that
+   overflow the card, smoothly. Any fixed height meant a fractional pixel-art scale and jagged walls. */
+.nitro-navigator-creator__model-art {
+    display: flex;
+    width: 100%;
+    height: 96px;
+    align-items: center;
+    justify-content: center;
+}
+
+.nitro-navigator-creator__model-pic {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    image-rendering: auto;
+}
+
+.nitro-navigator-creator__model-club {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    display: flex;
+    width: 20px;
+    height: 20px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--ui-accent);
+    color: var(--ui-ink);
+    font-size: 10px;
+}
+
+.nitro-navigator-creator .nitro-navigator-creator__promo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+}
+
+.nitro-navigator-creator .nitro-navigator-creator__promo > span {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.nitro-navigator-creator .nitro-navigator-creator__promo > .ui-link {
+    flex: 0 0 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-weight: 700;
+    text-align: left;
+}
+
+/* Phones: one column that scrolls as a whole, the layouts under the form, the actions pinned below. */
+@media (max-width: 640px) {
+    .nitro-navigator-creator__columns {
+        grid-template-columns: minmax(0, 1fr);
+        overflow-y: auto;
+    }
+
+    .nitro-navigator-creator__models {
+        max-height: none;
+        overflow: visible;
+    }
+}

@@ -1,0 +1,965 @@
+/**
+ * Flat UI - the floor plan editor, drawn like the other glass windows: the
+ * 76px brand header with the door sprite and the area under the title; the
+ * drawing tools as 40px pills, the entry direction and the two thickness
+ * pickers as segmented pills, the canvas and the height picker on panes, the
+ * zoom bar as a glass strip, then the toggles and the actions as pills.
+ * Every rule is scoped under .nitro-floorplan-editor; loads after
+ * FlatRoomSettings.css.
+ */
+
+/* ---------- window shell ---------- */
+
+.nitro-card-shell.nitro-floorplan-editor {
+    --floorplan-header-h: 76px;
+    --floorplan-pad: 14px;
+    --floorplan-gap: 10px;
+    --floorplan-tool: 44px;
+    --floorplan-pill-h: 36px;
+    --floorplan-radius: 12px;
+    --floorplan-rim: inset 0 0 0 1px color-mix(in srgb, var(--ui-paper) 85%, transparent), inset 0 1.5px 0 var(--ui-paper), inset 0 -1px 0 color-mix(in srgb, var(--ui-ink) 7%, transparent);
+    --floorplan-lift: 0 6px 14px color-mix(in srgb, var(--ui-shadow) 12%, transparent);
+    --floorplan-field-fill: var(--ui-field-fill);
+    --floorplan-danger-fill: linear-gradient(180deg, #ff8e86 0%, #f5423a 60%, var(--ui-danger) 100%);
+    --floorplan-live: #12b76a;
+    --floorplan-live-fill: linear-gradient(180deg, #5ee0a0 0%, #12b76a 100%);
+    width: 860px;
+    min-width: 860px;
+    height: 660px;
+    max-height: none;
+    overflow: hidden !important;
+    resize: none !important;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+}
+
+.nitro-card-shell.nitro-floorplan-editor--import {
+    width: 640px;
+    min-width: 640px;
+    height: 480px;
+}
+
+/* ---------- header ---------- */
+
+.nitro-floorplan-editor .nitro-card-header-shell {
+    min-height: var(--floorplan-header-h) !important;
+    max-height: var(--floorplan-header-h) !important;
+    padding: 0 60px 0 var(--floorplan-pad);
+}
+
+.nitro-floorplan-editor .nitro-card-header-shell > div {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+}
+
+.nitro-floorplan-editor .nitro-card-header-shell .nitro-card-title:empty {
+    display: none;
+}
+
+.nitro-floorplan-editor .nitro-card-header-shell .nitro-card-close-button {
+    top: 16px !important;
+    transform: none !important;
+}
+
+.nitro-floorplan-editor__brand {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.nitro-floorplan-editor__brand-icon {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 88px;
+    height: 62px;
+}
+
+/* The door sprite is 80x45 pixel art, shown 1:1. */
+.nitro-floorplan-editor__brand-icon img {
+    width: 80px;
+    height: 45px;
+    object-fit: contain;
+    image-rendering: pixelated;
+    filter: drop-shadow(0 6px 10px color-mix(in srgb, var(--ui-shadow) 18%, transparent));
+}
+
+.nitro-floorplan-editor__brand-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+.nitro-floorplan-editor__brand-title {
+    color: var(--ui-text);
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 24px;
+    letter-spacing: -.2px;
+    white-space: nowrap;
+}
+
+.nitro-floorplan-editor__brand-subtitle {
+    overflow: hidden;
+    color: var(--ui-text-muted);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ---------- content ---------- */
+
+.nitro-floorplan-editor .nitro-floorplan-editor__content {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: var(--floorplan-gap);
+    min-height: 0;
+    padding: 2px var(--floorplan-pad) var(--floorplan-pad) !important;
+    overflow: hidden !important;
+    background: transparent !important;
+    color: var(--ui-text);
+    font-size: 13px;
+}
+
+.nitro-floorplan-editor .nitro-floorplan-editor__content > * {
+    flex: 0 0 auto;
+}
+
+.nitro-floorplan-editor .nitro-floorplan-editor__content > .nitro-floorplan-editor__stage {
+    flex: 1 1 0;
+}
+
+/* ---------- rows and labels ---------- */
+
+.nitro-floorplan-editor__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+
+.nitro-floorplan-editor__group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.nitro-floorplan-editor__group--end {
+    margin-left: auto;
+}
+
+.nitro-floorplan-editor .nitro-floorplan-editor__label {
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.1;
+    white-space: nowrap;
+}
+
+/* ---------- drawing tools ---------- */
+
+.nitro-floorplan-editor__tools {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.nitro-floorplan-editor__tool {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: var(--floorplan-tool);
+    height: var(--floorplan-tool);
+    padding: 0;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
+    color: var(--ui-text-muted);
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.nitro-floorplan-editor__tool:hover:not(:disabled) {
+    background: var(--ui-pill-fill-hover);
+    color: var(--ui-text);
+}
+
+.nitro-floorplan-editor__tool.is-active {
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+}
+
+.nitro-floorplan-editor__tool:disabled {
+    opacity: .45;
+    cursor: default;
+}
+
+/* The 40px AIR sprites are pixel art: shown 1:1 inside the 44px pill, never
+   scaled, or they blur. */
+.nitro-floorplan-editor__tool .nitro-icon {
+    flex: 0 0 auto;
+    image-rendering: pixelated;
+    pointer-events: none;
+}
+
+.nitro-floorplan-editor__divider {
+    width: 1px;
+    height: 24px;
+    margin: 0 4px;
+    background: color-mix(in srgb, var(--ui-ink) 14%, transparent);
+}
+
+/* ---------- segmented pickers ---------- */
+
+.nitro-floorplan-editor__segments {
+    display: inline-flex;
+    align-items: stretch;
+    gap: 3px;
+    height: var(--floorplan-pill-h);
+    padding: 3px;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pane);
+    box-shadow: var(--ui-pane-glow);
+}
+
+.nitro-floorplan-editor__segment {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: transparent;
+    color: var(--ui-text-muted);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.nitro-floorplan-editor__segment:hover {
+    background: var(--ui-pill-fill-hover);
+    color: var(--ui-text);
+}
+
+.nitro-floorplan-editor__segment.is-active {
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+}
+
+/* The 80x45 door sprite is pixel art too: the direction group grows to hold
+   it 1:1 instead of scaling it down. */
+.nitro-floorplan-editor__segments--door {
+    height: 51px;
+}
+
+.nitro-floorplan-editor__segment--icon {
+    width: 86px;
+    min-width: 86px;
+    padding: 0;
+}
+
+.nitro-floorplan-editor__segment--icon .nitro-icon {
+    flex: 0 0 auto;
+    image-rendering: pixelated;
+    pointer-events: none;
+}
+
+/* ---------- stage: height picker beside the canvas ---------- */
+
+.nitro-floorplan-editor__stage {
+    display: flex;
+    gap: var(--floorplan-gap);
+    min-height: 0;
+}
+
+/* ---------- 3D preview (WebGL stage, same tools as the SVG canvas) ---------- */
+
+.nitro-floorplan-editor .fp-stage {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 320px;
+    border-radius: var(--ui-radius-card);
+    background: #000000;
+    box-shadow: var(--ui-pane-glow);
+    overflow: hidden;
+}
+
+.nitro-floorplan-editor .fp-stage-buttons {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.nitro-floorplan-editor .fp-stage-toggles {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.nitro-floorplan-editor .fp-stage-hint {
+    position: absolute;
+    left: 8px;
+    top: 8px;
+    z-index: 10;
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: rgba(0, 0, 0, .55);
+    color: #d7d7d7;
+    font-size: 10px;
+    pointer-events: none;
+}
+
+.nitro-floorplan-editor .fp-round-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+    color: var(--ui-accent-text);
+    background: var(--ui-accent);
+    box-shadow: 0 0 0 2px #ffffff, inset 0 -2px 0 rgba(0, 0, 0, .25);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.nitro-floorplan-editor .fp-round-btn:hover:not(:disabled) {
+    filter: brightness(1.1);
+}
+
+.nitro-floorplan-editor .fp-round-btn:disabled {
+    cursor: default;
+    background: #7d7d7d;
+    box-shadow: 0 0 0 2px #cfcfcf, inset 0 -2px 0 rgba(0, 0, 0, .2);
+}
+
+.nitro-floorplan-editor .fp-round-btn.is-small {
+    width: 24px;
+    height: 24px;
+    font-size: 10px;
+}
+
+.nitro-floorplan-editor .fp-pill {
+    padding: 2px 8px;
+    border: 0;
+    border-radius: 10px;
+    cursor: pointer;
+    background: rgba(255, 255, 255, .18);
+    color: #e6e6e6;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 16px;
+}
+
+.nitro-floorplan-editor .fp-pill:hover:not(:disabled) {
+    background: rgba(255, 255, 255, .3);
+}
+
+.nitro-floorplan-editor .fp-pill.is-on {
+    background: var(--ui-accent);
+    color: var(--ui-accent-text);
+}
+
+.nitro-floorplan-editor .fp-pill:disabled {
+    opacity: .4;
+    cursor: default;
+}
+
+.nitro-floorplan-editor__height {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 6px;
+    border-radius: var(--ui-radius-card);
+    background: var(--ui-pane);
+    box-shadow: var(--ui-pane-glow);
+    user-select: none;
+    touch-action: none;
+}
+
+.nitro-floorplan-editor__height-bound {
+    color: var(--ui-text-muted);
+    font-size: 9.5px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+
+.nitro-floorplan-editor__height-rail {
+    position: relative;
+    flex: 1 1 auto;
+}
+
+.nitro-floorplan-editor__height-track {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    overflow: hidden;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-shadow) 25%, transparent), inset 0 2px 4px color-mix(in srgb, var(--ui-shadow) 25%, transparent);
+    transform: translateX(-50%);
+    cursor: pointer;
+}
+
+.nitro-floorplan-editor__height-track.is-hot {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-paper) 40%, transparent), 0 0 0 2px color-mix(in srgb, var(--ui-accent) 55%, transparent);
+}
+
+.nitro-floorplan-editor__height-thumb {
+    position: absolute;
+    left: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    transition: box-shadow .12s, transform .12s;
+}
+
+.nitro-floorplan-editor__height-thumb.is-dark {
+    color: var(--ui-text);
+}
+
+.nitro-floorplan-editor__height-thumb.is-light {
+    color: var(--ui-text-inverse);
+}
+
+.nitro-floorplan-editor__height-thumb.is-dragging {
+    transform: translate(-50%, -50%) scale(1.1);
+}
+
+/* ---------- canvas ---------- */
+
+.nitro-floorplan-editor__canvas {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    padding: var(--floorplan-gap);
+    border-radius: var(--ui-radius-card);
+    background: var(--ui-pane);
+    box-shadow: var(--ui-pane-glow);
+}
+
+.nitro-floorplan-editor__svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: var(--floorplan-radius);
+    background: #eef1f6;
+    box-shadow: var(--floorplan-rim), inset 0 2px 8px color-mix(in srgb, var(--ui-shadow) 8%, transparent);
+    image-rendering: pixelated;
+    user-select: none;
+    transition: transform .15s;
+}
+
+.nitro-floorplan-editor__svg.is-pan {
+    cursor: grab;
+}
+
+.nitro-floorplan-editor__svg.is-panning {
+    cursor: grabbing;
+}
+
+.nitro-floorplan-editor__zoom {
+    position: absolute;
+    bottom: calc(var(--floorplan-gap) + 8px);
+    left: calc(var(--floorplan-gap) + 8px);
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    height: 34px;
+    padding: 3px;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-window-fill);
+    box-shadow: var(--floorplan-rim), var(--floorplan-lift);
+    backdrop-filter: var(--ui-window-blur);
+}
+
+.nitro-floorplan-editor__zoom-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: transparent;
+    color: var(--ui-text-muted);
+    font-size: 12px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.nitro-floorplan-editor__zoom-button:hover:not(:disabled) {
+    background: var(--ui-pill-fill-hover);
+    color: var(--ui-text);
+}
+
+.nitro-floorplan-editor__zoom-button:disabled {
+    opacity: .4;
+    cursor: default;
+}
+
+.nitro-floorplan-editor__zoom-button.is-active {
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    color: var(--ui-accent-text);
+}
+
+.nitro-floorplan-editor__zoom-value {
+    min-width: 48px;
+}
+
+/* ---------- footer: wall height, toggles, actions ---------- */
+
+.nitro-floorplan-editor__stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    height: var(--floorplan-pill-h);
+    padding: 0 4px;
+    border-radius: var(--ui-radius-pill);
+    background: var(--floorplan-field-fill);
+    box-shadow: var(--floorplan-rim), var(--floorplan-lift);
+}
+
+.nitro-floorplan-editor__stepper-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: transparent;
+    color: var(--ui-text-muted);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.nitro-floorplan-editor__stepper-button:hover {
+    background: var(--ui-pill-fill-hover);
+    color: var(--ui-text);
+}
+
+.nitro-floorplan-editor .nitro-floorplan-editor__stepper input {
+    width: 44px !important;
+    height: 26px;
+    min-height: 26px;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--ui-text) !important;
+    font-family: var(--ui-font) !important;
+    font-size: 13px !important;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    outline: none !important;
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+
+.nitro-floorplan-editor .nitro-floorplan-editor__stepper input::-webkit-inner-spin-button,
+.nitro-floorplan-editor .nitro-floorplan-editor__stepper input::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+}
+
+.nitro-floorplan-editor__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: var(--floorplan-pill-h);
+    padding: 0 12px;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pane);
+    box-shadow: var(--ui-pane-glow);
+    color: var(--ui-text-muted);
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.nitro-floorplan-editor__chip strong {
+    color: var(--ui-text);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.nitro-floorplan-editor__pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: var(--floorplan-pill-h);
+    padding: 0 14px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
+    color: var(--ui-text);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.nitro-floorplan-editor__pill:hover:not(:disabled) {
+    background: var(--ui-pill-fill-hover);
+}
+
+.nitro-floorplan-editor__pill svg {
+    flex: 0 0 auto;
+    font-size: 13px;
+}
+
+.nitro-floorplan-editor__pill--toggle {
+    color: var(--ui-text-muted);
+}
+
+.nitro-floorplan-editor__pill--toggle.is-on {
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+}
+
+.nitro-floorplan-editor__pill--toggle.is-on.is-live {
+    background: var(--floorplan-live);
+    background-image: var(--floorplan-live-fill);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ui-paper) 80%, transparent), 0 6px 16px rgba(18, 183, 106, .35);
+    color: var(--ui-text-inverse);
+}
+
+.nitro-floorplan-editor__pill--accent {
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+}
+
+.nitro-floorplan-editor__pill--accent:hover:not(:disabled) {
+    background-image: linear-gradient(180deg, var(--ui-accent) 0%, var(--ui-accent-strong) 100%);
+    color: var(--ui-accent-text);
+}
+
+.nitro-floorplan-editor__pill--danger {
+    background: var(--ui-danger);
+    background-image: var(--floorplan-danger-fill);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ui-paper) 80%, transparent), 0 6px 16px rgba(217, 45, 32, .35);
+}
+
+.nitro-floorplan-editor__pill--danger:hover:not(:disabled) {
+    background-image: linear-gradient(180deg, #ff7a70 0%, var(--ui-danger) 100%);
+}
+
+.nitro-floorplan-editor__actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.nitro-floorplan-editor__actions-end {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* ---------- import / export ---------- */
+
+.nitro-floorplan-editor--import .nitro-floorplan-editor__content > .nitro-floorplan-editor__textarea {
+    flex: 1 1 0;
+}
+
+.nitro-floorplan-editor .nitro-floorplan-editor__textarea {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 0;
+    padding: 10px 12px !important;
+    border: 0 !important;
+    border-radius: var(--floorplan-radius) !important;
+    background: var(--floorplan-field-fill) !important;
+    box-shadow: var(--floorplan-rim), var(--floorplan-lift) !important;
+    color: var(--ui-text) !important;
+    font-family: ui-monospace, Consolas, monospace !important;
+    font-size: 12px !important;
+    line-height: 1.4;
+    resize: none;
+    outline: none !important;
+}
+
+.nitro-floorplan-editor .nitro-floorplan-editor__textarea:focus {
+    box-shadow: var(--floorplan-rim), var(--floorplan-lift), 0 0 0 2px color-mix(in srgb, var(--ui-accent) 60%, transparent) !important;
+}
+
+/* ---------- against the card body defaults ---------- */
+
+/* NitroCardView types every button and span in a card body at (0,1,1) -
+   Ubuntu, 12px, --nitro-card-text - so the pills repeat their type one class
+   deeper, and the red, green and yellow ones stay white or dark on purpose. */
+.nitro-floorplan-editor .nitro-floorplan-editor__pill,
+.nitro-floorplan-editor .nitro-floorplan-editor__pill > span,
+.nitro-floorplan-editor .nitro-floorplan-editor__segment,
+.nitro-floorplan-editor .nitro-floorplan-editor__zoom-button,
+.nitro-floorplan-editor .nitro-floorplan-editor__tool,
+.nitro-floorplan-editor .nitro-floorplan-editor__stepper-button {
+    font-family: var(--ui-font);
+    line-height: 1;
+}
+
+.nitro-floorplan-editor .nitro-floorplan-editor__pill,
+.nitro-floorplan-editor .nitro-floorplan-editor__pill > span {
+    color: var(--ui-text);
+    font-size: 13px;
+}
+
+.nitro-floorplan-editor .nitro-floorplan-editor__pill--toggle,
+.nitro-floorplan-editor .nitro-floorplan-editor__pill--toggle > span,
+.nitro-floorplan-editor .nitro-floorplan-editor__segment,
+.nitro-floorplan-editor .nitro-floorplan-editor__zoom-button,
+.nitro-floorplan-editor .nitro-floorplan-editor__tool,
+.nitro-floorplan-editor .nitro-floorplan-editor__stepper-button {
+    color: var(--ui-text-muted);
+}
+
+.nitro-floorplan-editor .nitro-floorplan-editor__segment,
+.nitro-floorplan-editor .nitro-floorplan-editor__zoom-button {
+    font-size: 12px;
+}
+
+.nitro-floorplan-editor .nitro-floorplan-editor__tool.is-active,
+.nitro-floorplan-editor .nitro-floorplan-editor__segment.is-active,
+.nitro-floorplan-editor .nitro-floorplan-editor__zoom-button.is-active,
+.nitro-floorplan-editor .nitro-floorplan-editor__pill--toggle.is-on,
+.nitro-floorplan-editor .nitro-floorplan-editor__pill--toggle.is-on > span,
+.nitro-floorplan-editor .nitro-floorplan-editor__pill--accent,
+.nitro-floorplan-editor .nitro-floorplan-editor__pill--accent > span {
+    color: var(--ui-accent-text);
+}
+
+.nitro-floorplan-editor .nitro-floorplan-editor__pill--toggle.is-on.is-live,
+.nitro-floorplan-editor .nitro-floorplan-editor__pill--toggle.is-on.is-live > span,
+.nitro-floorplan-editor .nitro-floorplan-editor__pill--danger,
+.nitro-floorplan-editor .nitro-floorplan-editor__pill--danger > span,
+.nitro-floorplan-editor .nitro-floorplan-editor__pill--danger svg {
+    color: var(--ui-text-inverse);
+    font-weight: 800;
+}
+
+.nitro-floorplan-editor .nitro-floorplan-editor__chip,
+.nitro-floorplan-editor .nitro-floorplan-editor__chip > span {
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 12.5px;
+}
+
+/* ---------- touch ---------- */
+
+/* A phone. useWindowFitZoom takes min-width/min-height as the smallest size the
+   window works at, so the 860x660 floor zoomed the whole editor to 0.74 on a phone
+   held sideways and to 0.45 upright. The floor drops to a phone, the zoom stays 1
+   and the rows grow to finger size; the canvas keeps a height of its own and the
+   content scrolls to the footer on a short screen instead of squeezing it. The
+   hints talk about the wheel and the right button, so they go. */
+@media (pointer: coarse), (hover: none) {
+    .nitro-card-shell.nitro-floorplan-editor {
+        --floorplan-pad: 12px;
+        --floorplan-tool: 48px;
+        --floorplan-pill-h: 44px;
+        min-width: 320px;
+        min-height: 440px;
+    }
+
+    .nitro-card-shell.nitro-floorplan-editor--import {
+        min-width: 320px;
+        min-height: 360px;
+    }
+
+    .nitro-floorplan-editor .nitro-floorplan-editor__content {
+        overflow-y: auto !important;
+        font-size: 15px;
+    }
+
+    .nitro-floorplan-editor .nitro-floorplan-editor__content > .nitro-floorplan-editor__stage {
+        min-height: 240px;
+    }
+
+    .nitro-floorplan-editor__row {
+        gap: 12px;
+    }
+
+    .nitro-floorplan-editor .nitro-floorplan-editor__label {
+        font-size: 13px;
+    }
+
+    .nitro-floorplan-editor__tools {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .nitro-floorplan-editor__divider {
+        display: none;
+    }
+
+    .nitro-floorplan-editor__segments {
+        height: 44px;
+        padding: 4px;
+    }
+
+    .nitro-floorplan-editor__segments--door {
+        height: 56px;
+    }
+
+    .nitro-floorplan-editor .nitro-floorplan-editor__segment {
+        min-width: 44px;
+        padding: 0 14px;
+        font-size: 14px;
+    }
+
+    .nitro-floorplan-editor .nitro-floorplan-editor__segment--icon {
+        padding: 0;
+    }
+
+    .nitro-floorplan-editor .fp-stage {
+        min-height: 240px;
+    }
+
+    .nitro-floorplan-editor .fp-stage-hint {
+        display: none;
+    }
+
+    .nitro-floorplan-editor .fp-round-btn {
+        width: 40px;
+        height: 40px;
+        font-size: 16px;
+    }
+
+    .nitro-floorplan-editor .fp-round-btn.is-small {
+        width: 32px;
+        height: 32px;
+        font-size: 12px;
+    }
+
+    .nitro-floorplan-editor .fp-pill {
+        padding: 4px 12px;
+        font-size: 13px;
+        line-height: 20px;
+    }
+
+    .nitro-floorplan-editor__height-bound {
+        font-size: 11px;
+    }
+
+    .nitro-floorplan-editor__height-thumb {
+        font-size: 13px;
+    }
+
+    .nitro-floorplan-editor__zoom {
+        height: 46px;
+        padding: 4px;
+    }
+
+    .nitro-floorplan-editor .nitro-floorplan-editor__zoom-button {
+        min-width: 38px;
+        height: 38px;
+        font-size: 14px;
+    }
+
+    .nitro-floorplan-editor__zoom-value {
+        min-width: 58px;
+    }
+
+    .nitro-floorplan-editor__stepper {
+        padding: 0 6px;
+    }
+
+    .nitro-floorplan-editor__stepper-button {
+        width: 34px;
+        height: 34px;
+        font-size: 15px;
+    }
+
+    .nitro-floorplan-editor .nitro-floorplan-editor__stepper input {
+        width: 52px !important;
+        height: 34px;
+        min-height: 34px;
+        font-size: 16px !important;
+    }
+
+    .nitro-floorplan-editor .nitro-floorplan-editor__chip,
+    .nitro-floorplan-editor .nitro-floorplan-editor__chip > span {
+        font-size: 14px;
+    }
+
+    .nitro-floorplan-editor__pill {
+        padding: 0 16px;
+    }
+
+    .nitro-floorplan-editor .nitro-floorplan-editor__pill,
+    .nitro-floorplan-editor .nitro-floorplan-editor__pill > span {
+        font-size: 15px;
+    }
+
+    .nitro-floorplan-editor__pill svg {
+        font-size: 15px;
+    }
+
+    .nitro-floorplan-editor__actions {
+        flex-wrap: wrap;
+    }
+
+    .nitro-floorplan-editor .nitro-floorplan-editor__textarea {
+        font-size: 14px !important;
+    }
+}

@@ -1,0 +1,1281 @@
+/**
+ * Flat UI - the moderation windows: the mod tools panel, room info, the three
+ * chatlogs, user info, sanction, room visits, send message, the report tool and
+ * its issue window. They share one vocabulary (hero strip, section title, tiles,
+ * pills, tables) drawn on the navigator's glass, so a moderator moves between
+ * them without a change of style. Every rule is scoped under
+ * .nitro-mod-tools-window, the class every one of these NitroCardViews carries.
+ *
+ * Each window states its natural width here and NitroCardView zooms the whole
+ * card to the viewport (useWindowFitZoom), so there is no viewport clamp: only
+ * the short-screen breakpoint at the end lets a body scroll.
+ */
+
+/* ---------- window shells ---------- */
+
+.nitro-card-shell.nitro-mod-tools-window {
+    --mod-tools-pad: 14px;
+    --mod-tools-gap: 10px;
+    --mod-tools-radius: 12px;
+    --mod-tools-field-h: 34px;
+    --mod-tools-pill-h: 34px;
+    --mod-tools-rim: inset 0 0 0 1px color-mix(in srgb, var(--ui-paper) 85%, transparent), inset 0 1.5px 0 var(--ui-paper), inset 0 -1px 0 color-mix(in srgb, var(--ui-ink) 7%, transparent);
+    --mod-tools-lift: 0 6px 14px color-mix(in srgb, var(--ui-shadow) 12%, transparent);
+    --mod-tools-field-fill: var(--ui-field-fill);
+    --mod-tools-tile-fill: linear-gradient(180deg, color-mix(in srgb, var(--ui-paper) 96%, transparent) 0%, var(--ui-pane-strong) 100%);
+    --mod-tools-focus: 0 0 0 2px color-mix(in srgb, var(--ui-accent) 60%, transparent);
+    --mod-tools-ok: var(--ui-success);
+    --mod-tools-ok-soft: rgba(18, 183, 106, .14);
+    --mod-tools-info: var(--ui-primary);
+    --mod-tools-info-soft: var(--ui-primary-soft);
+    --mod-tools-warn: var(--ui-accent-border);
+    --mod-tools-warn-soft: var(--ui-accent-soft);
+    --mod-tools-danger: var(--ui-danger);
+    --mod-tools-danger-soft: rgba(217, 45, 32, .12);
+    --mod-tools-primary-fill: linear-gradient(180deg, #5b8ff5 0%, var(--ui-primary) 60%, var(--ui-primary-hover) 100%);
+    --mod-tools-success-fill: linear-gradient(180deg, #3ed08a 0%, var(--ui-success) 60%, var(--ui-success-hover) 100%);
+    --mod-tools-danger-fill: linear-gradient(180deg, #ff8e86 0%, #f5423a 60%, var(--ui-danger) 100%);
+    --mod-tools-dark-fill: linear-gradient(180deg, #5a6478 0%, #3b4456 60%, #2a3140 100%);
+    min-width: 0;
+    max-height: 640px;
+    overflow: hidden !important;
+    resize: none !important;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+}
+
+.nitro-card-shell.nitro-mod-tools { width: 280px; }
+.nitro-card-shell.nitro-mod-tools-room { width: 460px; }
+.nitro-card-shell.nitro-mod-tools-chatlog { width: 560px; }
+.nitro-card-shell.nitro-mod-tools-user { width: 500px; }
+.nitro-card-shell.nitro-mod-tools-user-action { width: 460px; }
+.nitro-card-shell.nitro-mod-tools-user-visits { width: 440px; }
+.nitro-card-shell.nitro-mod-tools-user-message { width: 420px; }
+.nitro-card-shell.nitro-mod-tools-tickets { width: 680px; }
+.nitro-card-shell.nitro-mod-tools-handle-issue { width: 500px; }
+
+.nitro-mod-tools-window .nitro-card-content-shell {
+    gap: var(--mod-tools-gap);
+    min-height: 0;
+    padding: var(--mod-tools-pad);
+    overflow: auto;
+    background: transparent;
+}
+
+/* Fixed-height list windows: the log scrolls inside, the frame does not grow with it. */
+.nitro-card-shell.nitro-mod-tools-chatlog,
+.nitro-card-shell.nitro-mod-tools-tickets {
+    height: 520px;
+}
+
+.nitro-mod-tools-chatlog .nitro-card-content-shell,
+.nitro-mod-tools-tickets .nitro-card-content-shell {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* The visits list is virtualised (InfiniteScroll), so it needs a height of its own. */
+.nitro-mod-tools-user-visits .nitro-mod-tools__table {
+    height: 300px;
+}
+
+/* ---------- copy ---------- */
+
+/* FlatSkin types every span, label and button in a card body at (0,1,1), so each
+   flat element repeats its size one class deeper. */
+.nitro-mod-tools-window .nitro-mod-tools__section-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__section-title--rule {
+    padding-bottom: 5px;
+    border-bottom: 1px solid var(--ui-border);
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__section-title--warn {
+    color: var(--ui-accent-text);
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__section-title small {
+    font-weight: 500;
+    text-transform: none;
+    opacity: .7;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__note {
+    margin: 0;
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 11.5px;
+    line-height: 1.35;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__note--split {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__hint {
+    padding-left: 4px;
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 11px;
+    font-style: italic;
+}
+
+.nitro-mod-tools__section {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.nitro-mod-tools__stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mod-tools-gap);
+    min-width: 0;
+}
+
+.nitro-mod-tools__scroll {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mod-tools-gap);
+    max-height: 280px;
+    padding-right: 4px;
+    overflow: auto;
+}
+
+/* ---------- hero strip ---------- */
+
+.nitro-mod-tools__hero {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 9px 12px;
+    border-radius: var(--mod-tools-radius);
+    background: var(--mod-tools-tile-fill);
+    box-shadow: var(--mod-tools-rim), var(--mod-tools-lift);
+}
+
+.nitro-mod-tools__hero--info { box-shadow: var(--mod-tools-rim), var(--mod-tools-lift), inset 4px 0 0 var(--mod-tools-info); }
+.nitro-mod-tools__hero--warn { box-shadow: var(--mod-tools-rim), var(--mod-tools-lift), inset 4px 0 0 var(--mod-tools-warn); }
+.nitro-mod-tools__hero--danger { box-shadow: var(--mod-tools-rim), var(--mod-tools-lift), inset 4px 0 0 var(--mod-tools-danger); }
+
+.nitro-mod-tools__hero-icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    background: var(--ui-pane);
+    color: var(--ui-text-muted);
+}
+
+.nitro-mod-tools__hero--info .nitro-mod-tools__hero-icon { color: var(--mod-tools-info); background: var(--mod-tools-info-soft); }
+.nitro-mod-tools__hero--warn .nitro-mod-tools__hero-icon { color: var(--ui-accent-text); background: var(--mod-tools-warn-soft); }
+.nitro-mod-tools__hero--danger .nitro-mod-tools__hero-icon { color: var(--mod-tools-danger); background: var(--mod-tools-danger-soft); }
+
+.nitro-mod-tools__hero-copy {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__hero-title {
+    overflow: hidden;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 14.5px;
+    font-weight: 800;
+    line-height: 1.15;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__hero-subtitle {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    overflow: hidden;
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ---------- badges & dots ---------- */
+
+.nitro-mod-tools-window .nitro-mod-tools__badge {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    height: 22px;
+    padding: 0 9px;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    box-shadow: inset 0 0 0 1.5px var(--ui-pill-ring);
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__badge--fit {
+    width: fit-content;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__badge--ok { background: var(--mod-tools-ok-soft); color: var(--ui-success-hover); }
+.nitro-mod-tools-window .nitro-mod-tools__badge--info { background: var(--mod-tools-info-soft); color: var(--ui-primary-hover); }
+.nitro-mod-tools-window .nitro-mod-tools__badge--warn { background: var(--mod-tools-warn-soft); color: var(--ui-accent-text); }
+.nitro-mod-tools-window .nitro-mod-tools__badge--danger { background: var(--mod-tools-danger-soft); color: var(--ui-danger-hover); }
+.nitro-mod-tools-window .nitro-mod-tools__badge--kick { background: rgba(247, 144, 9, .16); color: #93370d; }
+.nitro-mod-tools-window .nitro-mod-tools__badge--trade { background: rgba(158, 119, 237, .16); color: #53389e; }
+
+.nitro-mod-tools__dot {
+    display: inline-block;
+    flex: 0 0 auto;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ui-border-strong);
+}
+
+.nitro-mod-tools__dot--ok { background: var(--mod-tools-ok); }
+.nitro-mod-tools__dot--info { background: var(--mod-tools-info); }
+
+.nitro-mod-tools-window .nitro-mod-tools__count {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: var(--ui-radius-pill);
+    background: var(--mod-tools-danger-fill);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ui-paper) 80%, transparent), 0 3px 8px rgba(217, 45, 32, .35);
+    color: var(--ui-text-inverse);
+    font-family: var(--ui-font);
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__tab-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 16px;
+    padding: 0 5px;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 10px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__tab-count--warn { background: var(--mod-tools-warn-soft); color: var(--ui-accent-text); }
+.nitro-mod-tools-window .nitro-mod-tools__tab-count--info { background: var(--mod-tools-info-soft); color: var(--ui-primary-hover); }
+
+.nitro-mod-tools-window .nitro-mod-tools__tab-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* ---------- tabs (tickets) ---------- */
+
+/* Same pill row as inventory and navigator: the tabs share the width edge to
+   edge, the active one goes accent yellow. */
+.nitro-mod-tools-window .nitro-mod-tools__tabs-shell {
+    flex: 0 0 46px;
+    height: 46px;
+    min-height: 46px;
+    max-height: 46px;
+    padding: 0 14px 12px !important;
+    gap: 10px;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__tabs-shell .nitro-card-tab-item {
+    flex: 1 1 0;
+    height: 34px !important;
+    min-height: 34px !important;
+    max-height: 34px !important;
+    min-width: 0;
+    padding: 0 14px !important;
+    margin: 0;
+    align-items: center;
+    justify-content: center;
+    overflow: visible;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__tabs-shell .nitro-card-tab-item:hover {
+    background: var(--ui-pill-fill-hover);
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__tabs-shell .nitro-card-tab-item.nitro-card-tab-item-active {
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+    font-weight: 700;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__tabs-shell .nitro-card-tab-item.nitro-card-tab-item-active .nitro-mod-tools__tab-count {
+    background: color-mix(in srgb, var(--ui-paper) 85%, transparent);
+    color: var(--ui-accent-text);
+}
+
+/* ---------- icon buttons ---------- */
+
+.nitro-mod-tools-window .nitro-mod-tools__icon-button {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--ui-text-muted);
+    cursor: pointer;
+    transition: background .12s, color .12s;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__icon-button:hover {
+    background: var(--ui-surface-hover);
+    color: var(--ui-text);
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__icon-button--small {
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__icon-button--danger:hover {
+    background: var(--mod-tools-danger-soft);
+    color: var(--ui-danger);
+}
+
+/* ---------- stat tiles ---------- */
+
+.nitro-mod-tools__tiles {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 8px;
+}
+
+.nitro-mod-tools__tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+    padding: 8px 8px 7px;
+    border-radius: var(--mod-tools-radius);
+    background: var(--mod-tools-tile-fill);
+    box-shadow: var(--mod-tools-rim), var(--mod-tools-lift);
+    color: var(--ui-text);
+}
+
+.nitro-mod-tools__tile--info { box-shadow: var(--mod-tools-rim), var(--mod-tools-lift), inset 0 -3px 0 var(--mod-tools-info); }
+.nitro-mod-tools__tile--warn { box-shadow: var(--mod-tools-rim), var(--mod-tools-lift), inset 0 -3px 0 var(--mod-tools-warn); }
+.nitro-mod-tools__tile--danger { box-shadow: var(--mod-tools-rim), var(--mod-tools-lift), inset 0 -3px 0 var(--mod-tools-danger); }
+
+.nitro-mod-tools__tile--warn .nitro-mod-tools__tile-value { color: var(--ui-accent-text); }
+.nitro-mod-tools__tile--danger .nitro-mod-tools__tile-value { color: var(--ui-danger-hover); }
+.nitro-mod-tools__tile--info .nitro-mod-tools__tile-value { color: var(--ui-primary-hover); }
+
+.nitro-mod-tools-window .nitro-mod-tools__tile-label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    max-width: 100%;
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__tile-label > span {
+    min-width: 0;
+    line-height: 1.15;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__tile-value {
+    max-width: 100%;
+    overflow: hidden;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 18px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__tile-value--link {
+    font-size: 13px;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__tile-value--link:hover {
+    color: var(--ui-primary);
+}
+
+/* ---------- definition lists ---------- */
+
+.nitro-mod-tools__fields {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 5px 12px;
+    margin: 0;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__fields dt {
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.35;
+    white-space: nowrap;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__fields dd {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__empty-value {
+    color: var(--ui-text-muted);
+    opacity: .6;
+}
+
+/* ---------- panes ---------- */
+
+.nitro-mod-tools__pane {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+    padding: 10px;
+    border-radius: var(--ui-radius-card);
+    background: var(--ui-pane);
+    box-shadow: var(--ui-pane-glow);
+}
+
+.nitro-mod-tools__pane--warn {
+    background: var(--ui-soft-fill);
+}
+
+.nitro-mod-tools__pane--history {
+    gap: 3px;
+    padding: 8px 10px;
+}
+
+.nitro-mod-tools__pane--history .nitro-mod-tools__section-title {
+    color: var(--ui-accent-text);
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__history-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 11px;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__history-line strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__history-line svg {
+    flex: 0 0 auto;
+    opacity: .5;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__history-time {
+    flex: 0 0 auto;
+    margin-left: auto;
+    color: var(--ui-text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.nitro-mod-tools__chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+/* ---------- selected user (mod tools panel) ---------- */
+
+.nitro-mod-tools__selected {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 8px;
+    border-radius: var(--mod-tools-radius);
+    background: var(--mod-tools-tile-fill);
+    box-shadow: var(--mod-tools-rim), var(--mod-tools-lift);
+}
+
+.nitro-mod-tools__selected--present {
+    box-shadow: var(--mod-tools-rim), var(--mod-tools-lift), inset 4px 0 0 var(--mod-tools-ok);
+}
+
+.nitro-mod-tools__selected-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    padding-left: 4px;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__selected-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 13.5px;
+    font-weight: 800;
+    line-height: 1.15;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nitro-mod-tools__placeholder {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 1.5px dashed var(--ui-border-strong);
+    border-radius: var(--mod-tools-radius);
+    background: color-mix(in srgb, var(--ui-paper) 35%, transparent);
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__placeholder > span {
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 11.5px;
+    font-style: italic;
+}
+
+.nitro-mod-tools__placeholder .nitro-icon {
+    flex: 0 0 auto;
+    opacity: .7;
+}
+
+/* ---------- search ---------- */
+
+.nitro-mod-tools__search {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.nitro-mod-tools__search > input {
+    padding-right: 30px !important;
+}
+
+.nitro-mod-tools__search-icon {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    color: var(--ui-text-muted);
+    pointer-events: none;
+    transform: translateY(-50%);
+    opacity: .6;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__search-clear {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--ui-text-muted);
+    cursor: pointer;
+    transform: translateY(-50%);
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__search-clear:hover {
+    color: var(--ui-danger);
+}
+
+.nitro-mod-tools__search-bar {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 8px;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__search-tally {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 4px;
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.nitro-mod-tools__results {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-height: 132px;
+    padding: 4px;
+    overflow: auto;
+    border-radius: var(--mod-tools-radius);
+    background: var(--ui-paper);
+    box-shadow: var(--mod-tools-rim), var(--mod-tools-lift);
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__result {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    height: 26px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    text-align: left;
+    cursor: pointer;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__result:hover {
+    background: var(--ui-pill-fill);
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__result > span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ---------- fields ---------- */
+
+.nitro-mod-tools__field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.nitro-mod-tools-window :where(input:not([type='checkbox']):not([type='radio']), select, textarea) {
+    width: 100%;
+    min-width: 0;
+    height: var(--mod-tools-field-h);
+    min-height: var(--mod-tools-field-h);
+    padding: 0 12px !important;
+    border: 0 !important;
+    border-radius: var(--mod-tools-radius) !important;
+    background: var(--mod-tools-field-fill) !important;
+    box-shadow: var(--mod-tools-rim), var(--mod-tools-lift) !important;
+    color: var(--ui-text) !important;
+    font-family: var(--ui-font) !important;
+    font-size: 13px !important;
+    font-weight: 600;
+    line-height: var(--mod-tools-field-h);
+    outline: none !important;
+}
+
+.nitro-mod-tools-window textarea {
+    height: 72px;
+    min-height: 72px;
+    padding: 9px 12px !important;
+    line-height: 1.35;
+    resize: none;
+}
+
+.nitro-mod-tools-window textarea.nitro-mod-tools__textarea--tall {
+    height: 104px;
+    min-height: 104px;
+}
+
+.nitro-mod-tools-window select {
+    padding-right: 32px !important;
+    background-image: var(--mod-tools-field-fill), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23667085' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+    background-position: 0 0, right 12px center !important;
+    background-repeat: no-repeat !important;
+    background-size: 100% 100%, 12px 8px !important;
+    appearance: none;
+    cursor: pointer;
+}
+
+.nitro-mod-tools-window :where(input:not([type='checkbox']):not([type='radio']), select, textarea):focus {
+    box-shadow: var(--mod-tools-rim), var(--mod-tools-lift), var(--mod-tools-focus) !important;
+}
+
+.nitro-mod-tools-window :where(input, select, textarea, button):disabled {
+    opacity: .55;
+    cursor: default;
+}
+
+/* ---------- check rows ---------- */
+
+.nitro-mod-tools-window .nitro-mod-tools__check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 30px;
+    margin: 0;
+    padding: 4px 10px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--ui-paper) 50%, transparent);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__check > span {
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 12.5px;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__check:hover {
+    background: color-mix(in srgb, var(--ui-paper) 80%, transparent);
+}
+
+/* ---------- pills ---------- */
+
+.nitro-mod-tools-window .nitro-mod-tools__pill {
+    display: inline-flex;
+    width: 100%;
+    min-width: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: var(--mod-tools-pill-h);
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    transition: background .12s, box-shadow .12s;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__pill > span {
+    overflow: hidden;
+    color: inherit;
+    font-family: var(--ui-font);
+    font-size: 12.5px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__pill svg,
+.nitro-mod-tools-window .nitro-mod-tools__pill .nitro-icon {
+    flex: 0 0 auto;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__pill:hover:not(:disabled) {
+    background: var(--ui-pill-fill-hover);
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__pill--start {
+    justify-content: flex-start;
+    text-align: left;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__pill--start > span {
+    flex: 1 1 auto;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__pill.is-active {
+    background: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__pill--primary,
+.nitro-mod-tools-window .nitro-mod-tools__pill--success,
+.nitro-mod-tools-window .nitro-mod-tools__pill--danger,
+.nitro-mod-tools-window .nitro-mod-tools__pill--dark {
+    color: var(--ui-text-inverse);
+    font-weight: 800;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__pill--primary { background: var(--ui-primary); background-image: var(--mod-tools-primary-fill); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .7), 0 6px 16px rgba(47, 111, 235, .35); }
+.nitro-mod-tools-window .nitro-mod-tools__pill--success { background: var(--ui-success); background-image: var(--mod-tools-success-fill); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .7), 0 6px 16px rgba(18, 183, 106, .35); }
+.nitro-mod-tools-window .nitro-mod-tools__pill--danger { background: var(--ui-danger); background-image: var(--mod-tools-danger-fill); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .8), 0 6px 16px rgba(217, 45, 32, .35); }
+.nitro-mod-tools-window .nitro-mod-tools__pill--dark { background: #3b4456; background-image: var(--mod-tools-dark-fill); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .35), 0 6px 16px rgba(16, 24, 40, .35); }
+
+.nitro-mod-tools-window .nitro-mod-tools__pill--primary:hover:not(:disabled) { background-image: linear-gradient(180deg, #6f9df7 0%, #4a80ee 60%, var(--ui-primary) 100%); }
+.nitro-mod-tools-window .nitro-mod-tools__pill--success:hover:not(:disabled) { background-image: linear-gradient(180deg, #5bdca0 0%, #2cc57e 60%, var(--ui-success) 100%); }
+.nitro-mod-tools-window .nitro-mod-tools__pill--danger:hover:not(:disabled) { background-image: linear-gradient(180deg, #ff7a70 0%, var(--ui-danger) 100%); }
+.nitro-mod-tools-window .nitro-mod-tools__pill--dark:hover:not(:disabled) { background-image: linear-gradient(180deg, #6b768c 0%, #4a5468 60%, #3b4456 100%); }
+
+.nitro-mod-tools-window .nitro-mod-tools__pill--primary > span,
+.nitro-mod-tools-window .nitro-mod-tools__pill--success > span,
+.nitro-mod-tools-window .nitro-mod-tools__pill--danger > span,
+.nitro-mod-tools-window .nitro-mod-tools__pill--dark > span {
+    color: var(--ui-text-inverse);
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__pill--warn {
+    background: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__pill--warn > span {
+    color: var(--ui-accent-text);
+}
+
+.nitro-mod-tools__actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.nitro-mod-tools__actions--three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.nitro-mod-tools__actions--rule {
+    padding-top: var(--mod-tools-gap);
+    border-top: 1px solid var(--ui-border);
+}
+
+.nitro-mod-tools__actions--stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* Row-sized actions in a table cell. */
+.nitro-mod-tools-window .nitro-mod-tools__row-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-width: 0;
+    height: 26px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    box-shadow: inset 0 0 0 1.5px var(--ui-pill-ring);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__row-action--pick { background: var(--ui-success); background-image: var(--mod-tools-success-fill); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .7); color: var(--ui-text-inverse); }
+.nitro-mod-tools-window .nitro-mod-tools__row-action--info { background: var(--ui-primary); background-image: var(--mod-tools-primary-fill); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .7); color: var(--ui-text-inverse); }
+.nitro-mod-tools-window .nitro-mod-tools__row-action--danger { background: var(--ui-danger); background-image: var(--mod-tools-danger-fill); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .8); color: var(--ui-text-inverse); }
+
+.nitro-mod-tools-window .nitro-mod-tools__row-action:hover {
+    filter: brightness(1.06);
+}
+
+/* Small outlined actions inside a chatlog room heading. */
+.nitro-mod-tools-window .nitro-mod-tools__mini-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 24px;
+    padding: 0 9px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    box-shadow: inset 0 0 0 1.5px var(--ui-pill-ring);
+    color: var(--ui-primary-hover);
+    font-family: var(--ui-font);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__mini-action:hover {
+    background: var(--ui-pill-fill-hover);
+}
+
+/* ---------- links ---------- */
+
+.nitro-mod-tools-window .nitro-mod-tools__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    max-width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ui-primary-hover);
+    font-family: var(--ui-font);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: left;
+    cursor: pointer;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__link > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__link:hover {
+    color: var(--ui-primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__link svg {
+    flex: 0 0 auto;
+    opacity: .6;
+}
+
+/* ---------- tables ---------- */
+
+.nitro-mod-tools__table {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    border-radius: var(--mod-tools-radius);
+    background: color-mix(in srgb, var(--ui-paper) 60%, transparent);
+    box-shadow: var(--mod-tools-rim);
+}
+
+.nitro-mod-tools__table-body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    overflow: auto;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__table-head,
+.nitro-mod-tools-window .nitro-mod-tools__table-row {
+    display: grid;
+    gap: 8px;
+    align-items: center;
+    min-width: 0;
+    padding: 6px 10px;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 12px;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__table-head {
+    flex: 0 0 auto;
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--ui-border);
+    background: color-mix(in srgb, var(--ui-paper) 70%, transparent);
+    color: var(--ui-text-muted);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__table-head > div {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__table-row {
+    align-items: start;
+    border-bottom: 1px solid color-mix(in srgb, var(--ui-ink) 6%, transparent);
+    transition: background .12s;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__table-row:nth-child(even) {
+    background: color-mix(in srgb, var(--ui-ink) 2.5%, transparent);
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__table-row:hover {
+    background: var(--mod-tools-info-soft);
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__table-row--highlight {
+    background: var(--mod-tools-warn-soft);
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__table-row--center {
+    align-items: center;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__table-row > span,
+.nitro-mod-tools-window .nitro-mod-tools__table-row > .nitro-mod-tools__link {
+    font-family: var(--ui-font);
+    font-size: 12px;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__cell-time {
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__cell-name {
+    min-width: 0;
+    overflow: hidden;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__cell-name--muted {
+    color: var(--ui-text-muted);
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__cell-text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    line-height: 1.35;
+}
+
+.nitro-mod-tools__table--chatlog { grid-template-columns: 78px 118px minmax(0, 1fr); }
+.nitro-mod-tools__table--open { grid-template-columns: 110px minmax(0, 1fr) 92px 96px; }
+.nitro-mod-tools__table--mine { grid-template-columns: 110px minmax(0, 1fr) 92px 84px 84px; }
+.nitro-mod-tools__table--picked { grid-template-columns: 110px minmax(0, 1fr) 92px 120px; }
+.nitro-mod-tools__table--visits { grid-template-columns: 64px minmax(0, 1fr) 84px; }
+
+.nitro-mod-tools-window .nitro-mod-tools__mark {
+    padding: 0 1px;
+    border-radius: 2px;
+    background: var(--ui-accent-soft);
+    color: inherit;
+}
+
+.nitro-mod-tools__room-heading {
+    margin: 6px 6px 4px;
+}
+
+.nitro-mod-tools__room-heading .nitro-mod-tools__hero-title {
+    font-size: 13px;
+}
+
+.nitro-mod-tools__room-heading-actions {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 6px;
+}
+
+/* ---------- empty & loading ---------- */
+
+.nitro-mod-tools-window .nitro-mod-tools__empty {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 28px 12px;
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 12.5px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__empty > span {
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 12.5px;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__empty svg {
+    opacity: .45;
+}
+
+.nitro-mod-tools__spin {
+    animation: nitro-mod-tools-spin 1s linear infinite;
+}
+
+@keyframes nitro-mod-tools-spin {
+    to { transform: rotate(360deg); }
+}
+
+/* ---------- confirm overlay (sanction) ---------- */
+
+.nitro-mod-tools-window .nitro-card-content-shell.nitro-mod-tools__body--relative {
+    position: relative;
+}
+
+.nitro-mod-tools__confirm {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 16px;
+    background: var(--ui-glass);
+    backdrop-filter: var(--ui-glass-blur);
+    text-align: center;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__confirm-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 13px;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__confirm-copy strong {
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.nitro-mod-tools-window .nitro-mod-tools__confirm-copy > span {
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 12px;
+}
+
+.nitro-mod-tools__confirm-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.nitro-mod-tools__confirm-actions .nitro-mod-tools__pill {
+    width: auto;
+    min-width: 120px;
+}
+
+.nitro-mod-tools__confirm > svg {
+    color: var(--ui-accent-border);
+}
+
+/* ---------- short screens ---------- */
+
+@media (max-width: 720px), (max-height: 600px) {
+    .nitro-card-shell.nitro-mod-tools-window {
+        max-height: 100vh;
+    }
+
+    .nitro-card-shell.nitro-mod-tools-chatlog,
+    .nitro-card-shell.nitro-mod-tools-tickets {
+        height: auto;
+        max-height: 100vh;
+    }
+
+    .nitro-mod-tools__actions,
+    .nitro-mod-tools__actions--three {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .nitro-mod-tools__tiles {
+        grid-auto-flow: row;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}

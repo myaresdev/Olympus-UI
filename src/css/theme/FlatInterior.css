@@ -1,0 +1,242 @@
+/**
+ * Flat UI - window interiors.
+ *
+ * FlatSkin.css flattens the shared nitro-card chrome; the windows that ship
+ * their own Habbo Air interior (own palette, zebra rows, gradient buttons) are
+ * converted here, one section per window, so the base stylesheets stay
+ * untouched and dropping this import restores their original look.
+ */
+
+/* ---------- friends list (.habbo-friend-list) ---------- */
+
+.habbo-friend-list {
+    /* A window in all but markup: it takes the shared window sheet. */
+    border: 1.5px solid var(--ui-window-ring);
+    border-radius: var(--ui-window-radius);
+    background: var(--ui-window-fill);
+    -webkit-backdrop-filter: var(--ui-window-blur);
+    backdrop-filter: var(--ui-window-blur);
+    box-shadow: var(--ui-window-shadow);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+}
+
+.habbo-friend-list button {
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+}
+
+.habbo-friend-list .hfl-titlebar {
+    border-bottom: 1px solid var(--ui-border);
+    background: none;
+}
+
+.habbo-friend-list .hfl-titlebar-grip,
+.habbo-friend-list .hfl-bottom {
+    background: none;
+}
+
+.habbo-friend-list .hfl-title {
+    color: var(--ui-text);
+    text-shadow: none;
+}
+
+/* The sprite is a blue Air cross on a blue bar: drawn instead, like the card close. */
+.habbo-friend-list .hfl-close {
+    background: none;
+}
+
+.habbo-friend-list .hfl-close::before,
+.habbo-friend-list .hfl-close::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 9px;
+    height: 1.5px;
+    background: var(--ui-text-muted);
+}
+
+.habbo-friend-list .hfl-close::before {
+    transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.habbo-friend-list .hfl-close::after {
+    transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+.habbo-friend-list .hfl-category {
+    border-top: 0;
+    border-bottom: 1px solid var(--ui-border);
+    background: none;
+}
+
+/* Every full-width container stays clear so the frosted shell reads as one sheet. */
+.habbo-friend-list .hfl-content,
+.habbo-friend-list .hfl-list,
+.habbo-friend-list .hfl-footer,
+.habbo-friend-list .hfl-requests,
+.habbo-friend-list .hfl-search-results,
+.habbo-friend-list.search-mode .hfl-content,
+.habbo-friend-list.requests-mode .hfl-content {
+    background: none;
+}
+
+.habbo-friend-list .hfl-friend {
+    background: none;
+}
+
+.habbo-friend-list .hfl-list .hfl-friend:nth-child(even),
+.habbo-friend-list .hfl-request,
+.habbo-friend-list .hfl-search-result {
+    background: var(--ui-surface-muted);
+}
+
+.habbo-friend-list .hfl-friend:hover,
+.habbo-friend-list .hfl-friend.selected,
+.habbo-friend-list .hfl-list .hfl-friend:nth-child(even):hover,
+.habbo-friend-list .hfl-list .hfl-friend:nth-child(even).selected {
+    background: var(--ui-primary-soft);
+}
+
+.habbo-friend-list .hfl-section-header,
+.habbo-friend-list .hfl-search-section h4 {
+    background: var(--ui-surface-muted);
+    color: var(--ui-text-muted);
+}
+
+.habbo-friend-list .hfl-search-strip {
+    border-top: 1px solid var(--ui-border);
+    border-bottom: 1px solid var(--ui-border);
+    background: var(--ui-surface-muted);
+    color: var(--ui-text) !important;
+    text-shadow: none;
+}
+
+/* Both strip chevrons are white PNGs, so the one on a light strip is inverted. */
+.habbo-friend-list .hfl-search-strip::after {
+    filter: invert(1);
+    opacity: .55;
+}
+
+.habbo-friend-list .hfl-request-strip {
+    border-top: 1px solid var(--ui-primary);
+    border-bottom: 1px solid var(--ui-primary);
+    background: var(--ui-primary);
+    color: var(--ui-text-inverse) !important;
+    text-shadow: none;
+}
+
+.habbo-friend-list .hfl-bottom::after {
+    background: repeating-linear-gradient(135deg, transparent 0 2px, color-mix(in srgb, var(--ui-ink) 12%, transparent) 2px 3px);
+}
+
+.habbo-friend-list .hfl-relationship-menu {
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-surface);
+    box-shadow: var(--ui-shadow-card);
+}
+
+.habbo-friend-list .hfl-relationship-menu button,
+.habbo-friend-list .hfl-relationship-menu button:nth-child(even) {
+    background-color: transparent;
+}
+
+.habbo-friend-list .hfl-relationship-menu button:hover {
+    background-color: var(--ui-primary-soft);
+}
+
+.habbo-friend-list .hfl-footer-border,
+.habbo-friend-list .hfl-search-form {
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-md);
+    background: var(--ui-surface-muted);
+}
+
+.habbo-friend-list .hfl-footer-search input,
+.habbo-friend-list .hfl-search-form input {
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-surface);
+    color: var(--ui-text);
+}
+
+.habbo-friend-list .hfl-footer-search button::before,
+.habbo-friend-list .hfl-footer-search button::after {
+    background: var(--ui-text-muted);
+}
+
+.habbo-friend-list .hfl-footer-button,
+.habbo-friend-list .hfl-search-form button,
+.habbo-friend-list .hfl-request-footer button {
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-surface);
+    box-shadow: var(--ui-shadow-soft);
+}
+
+.habbo-friend-list .hfl-footer-button:hover,
+.habbo-friend-list .hfl-search-form button:hover,
+.habbo-friend-list .hfl-request-footer button:hover {
+    background: var(--ui-surface-muted);
+}
+
+.habbo-friend-list .hfl-footer-button:active,
+.habbo-friend-list .hfl-search-form button:active,
+.habbo-friend-list .hfl-request-footer button:active {
+    background: var(--ui-surface-hover);
+}
+
+.habbo-friend-list .hfl-request-actions .accept::before {
+    border-bottom-color: var(--ui-success);
+    border-left-color: var(--ui-success);
+}
+
+.habbo-friend-list .hfl-request-actions .decline::before,
+.habbo-friend-list .hfl-request-actions .decline::after {
+    background: var(--ui-danger);
+}
+
+/* ---------- catalog (.nitro-catalog-window) ---------- */
+
+/* The catalog carries its own beige palette, declared on the window element, so
+   the tokens are remapped here the way --habbo-* is remapped in FlatTheme.css.
+   Transparent --catalog-standard-bg is what lets the frosted shell through the
+   whole body: .nitro-catalog-content-shell paints with it. The builders-club
+   orange is left alone, it marks an offer instead of filling a surface. */
+.nitro-catalog-window {
+    --catalog-standard-bg: transparent;
+    --catalog-standard-panel: var(--ui-surface-muted);
+    --catalog-standard-panel-2: var(--ui-surface-hover);
+    --catalog-standard-border: var(--ui-border);
+    --catalog-standard-border-dark: var(--ui-border-strong);
+    --catalog-standard-text: var(--ui-text);
+    --catalog-standard-muted: var(--ui-text-muted);
+    --catalog-standard-blue: var(--ui-primary);
+    --catalog-standard-blue-dark: var(--ui-primary-hover);
+    --catalog-standard-blue-border: var(--ui-primary);
+    --catalog-standard-select: var(--ui-primary-soft);
+    --catalog-standard-select-outer: var(--ui-primary);
+}
+
+/* The two boxes that filled the middle and the bottom with solid #f7f7f2. */
+.nitro-catalog-window .nitro-catalog-stage,
+.nitro-catalog-window .nitro-catalog-grid-shell,
+.nitro-catalog-window .nitro-catalog-search-shell {
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-md);
+    background: var(--ui-surface-muted);
+    box-shadow: none;
+}
+
+.nitro-catalog-window .nitro-catalog-navigation-shell {
+    background: none;
+}
+
+.nitro-catalog-window :where(input, select, textarea) {
+    border: 1px solid var(--ui-border) !important;
+    border-radius: var(--ui-radius-sm) !important;
+    background: var(--ui-surface-muted) !important;
+    box-shadow: none !important;
+}

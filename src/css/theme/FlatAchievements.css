@@ -1,0 +1,427 @@
+/* Flat skin: the achievements window. A grid of category cards, each with its
+   badge art, a count pill and a thin progress bar; the footer sums it all up.
+   Inside a category: a back pill, the achievement tiles and a details card.
+   Card chrome comes from FlatSkin, the header is the brand row of the Battle
+   Pass and the inventory. */
+
+.nitro-card-shell.achievements-window {
+    --ach-header-h: 76px;
+    --ach-body-pad: 14px;
+    --ach-art-w: 68px;
+    --ach-art-h: 64px;
+    width: 470px;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+}
+
+/* ---------- header ---------- */
+
+.achievements-window .nitro-card-header-shell {
+    min-height: var(--ach-header-h) !important;
+    max-height: var(--ach-header-h) !important;
+    padding: 0 60px 0 var(--ach-body-pad);
+}
+
+.achievements-window .nitro-card-header-shell > div {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.achievements-window .nitro-card-header-shell .nitro-card-title:empty {
+    display: none;
+}
+
+.achievements-header-title {
+    color: var(--ui-text);
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 24px;
+    letter-spacing: -.2px;
+    white-space: nowrap;
+}
+
+.achievements-window .nitro-card-header-shell .nitro-card-close-button {
+    top: 16px !important;
+    transform: none !important;
+}
+
+.achievements-window .nitro-card-content-shell {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 6px var(--ach-body-pad) var(--ach-body-pad);
+    overflow: visible;
+}
+
+/* ---------- category cards ---------- */
+
+.achievements-window .achievements-categories {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.achievements-window .achievements-category {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 8px 8px;
+    border: 0;
+    border-radius: var(--ui-radius-md);
+    background: var(--ui-pane);
+    box-shadow: var(--ui-pane-glow);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    text-align: center;
+    cursor: pointer;
+    transition: background-color .12s ease, box-shadow .12s ease;
+}
+
+.achievements-window .achievements-category:hover,
+.achievements-window .achievements-category:focus-visible {
+    background: var(--ui-surface);
+    outline: 0;
+}
+
+.achievements-window .achievements-category.is-active {
+    background: var(--ui-surface);
+    box-shadow: inset 0 0 0 2px var(--ui-accent), 0 6px 18px color-mix(in srgb, var(--ui-accent-border) 35%, transparent);
+}
+
+.achievements-window .achievements-category__title {
+    width: 100%;
+    overflow: hidden;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 16px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* The 68x64 AIR art at 1x: pixel art stays pixel art. */
+.achievements-window .achievements-category__art,
+.achievements-window .achievements-category-header__art {
+    width: var(--ach-art-w);
+    height: var(--ach-art-h);
+    object-fit: contain;
+    image-rendering: pixelated;
+    pointer-events: none;
+}
+
+.achievements-window .achievements-category__count {
+    display: inline-flex;
+    height: 20px;
+    align-items: center;
+    padding: 0 9px;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-surface);
+    box-shadow: var(--ui-pill-glow);
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.achievements-window .achievements-category.is-active .achievements-category__count {
+    background: var(--ui-accent);
+    color: var(--ui-accent-text);
+}
+
+.achievements-window .achievements-category .achievements-bar {
+    width: 100%;
+    height: 6px;
+}
+
+/* Pending counter overhanging the top-right corner, ringed like the purse's. */
+.achievements-window .achievements-unseen {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    display: inline-flex;
+    min-width: 18px;
+    height: 18px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 5px;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-danger);
+    box-shadow: 0 0 0 2px var(--ui-surface);
+    color: var(--ui-text-inverse);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* ---------- summary footer ---------- */
+
+.achievements-window .achievements-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 12px 14px;
+    border-radius: var(--ui-radius-md);
+    background: var(--ui-pane);
+    box-shadow: var(--ui-pane-glow);
+}
+
+.achievements-window .achievements-summary__row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.achievements-window .achievements-summary__score {
+    color: var(--ui-text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* ---------- progress bar ---------- */
+
+.achievements-window .achievements-bar {
+    position: relative;
+    height: 12px;
+    overflow: hidden;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-surface);
+    box-shadow: inset 0 1px 2px color-mix(in srgb, var(--ui-shadow) 12%, transparent);
+}
+
+.achievements-window .achievements-bar__fill {
+    height: 100%;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-active-fill);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-paper) 60%, transparent);
+    transition: width .3s ease;
+}
+
+.achievements-window .achievements-bar--labelled {
+    height: 18px;
+}
+
+.achievements-window .achievements-bar__text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ui-text);
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+/* ---------- inside a category ---------- */
+
+.achievements-window .achievements-category-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: var(--ach-art-h);
+}
+
+.achievements-window .achievements-back {
+    display: inline-flex;
+    width: 32px;
+    height: 32px;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
+    color: var(--ui-text);
+    cursor: pointer;
+    transition: background-color .12s ease;
+}
+
+.achievements-window .achievements-back:hover,
+.achievements-window .achievements-back:focus-visible {
+    background: var(--ui-pill-fill-hover);
+    outline: 0;
+}
+
+.achievements-window .achievements-back svg {
+    display: block;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.achievements-window .achievements-category-header__text {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.achievements-window .achievements-category-header__name {
+    overflow: hidden;
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 22px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.achievements-window .achievements-category-header__progress {
+    color: var(--ui-text-muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* ---------- achievement tiles ---------- */
+
+.achievements-window .achievements-list {
+    /* Three rows of tiles exactly: 3 x 56 + 2 x 6 gap + 2 x 2 padding. */
+    display: grid;
+    max-height: 184px;
+    padding: 2px;
+    grid-template-columns: repeat(auto-fill, 56px);
+    gap: 6px;
+    justify-content: start;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+.achievements-window .achievements-tile {
+    position: relative;
+    display: flex;
+    width: 56px;
+    height: 56px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-pane);
+    box-shadow: var(--ui-pane-glow);
+    cursor: pointer;
+    transition: background-color .12s ease, box-shadow .12s ease;
+}
+
+.achievements-window .achievements-tile:hover,
+.achievements-window .achievements-tile:focus-visible {
+    background: var(--ui-surface);
+    outline: 0;
+}
+
+.achievements-window .achievements-tile.is-selected {
+    background: var(--ui-surface);
+    box-shadow: inset 0 0 0 2px var(--ui-accent);
+}
+
+.achievements-window .achievements-tile.is-unseen::after {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 8px;
+    height: 8px;
+    content: '';
+    border-radius: 50%;
+    background: var(--ui-success);
+    box-shadow: 0 0 0 2px var(--ui-surface);
+}
+
+/* ---------- details card ---------- */
+
+
+.achievements-window .achievements-details {
+    display: grid;
+    grid-template-columns: 80px minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    column-gap: 14px;
+    row-gap: 4px;
+    padding: 12px 14px;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-md);
+    background: var(--ui-surface);
+}
+
+.achievements-window .achievements-details__badge {
+    display: flex;
+    width: 80px;
+    height: 80px;
+    grid-row: 1 / span 3;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--ui-pane);
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
+}
+
+.achievements-window .achievements-details__name {
+    font-size: 13.5px;
+    font-weight: 800;
+    line-height: 18px;
+}
+
+.achievements-window .achievements-details__description {
+    color: var(--ui-text-muted);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    overflow-wrap: break-word;
+}
+
+.achievements-window .achievements-details__meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-top: 2px;
+    font-size: 12px;
+}
+
+.achievements-window .achievements-details__level {
+    display: inline-flex;
+    height: 20px;
+    align-items: center;
+    padding: 0 9px;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.achievements-window .achievements-details__reward {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--ui-text-muted);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.achievements-window .achievements-details__reward strong {
+    color: var(--ui-text);
+    font-weight: 800;
+}
+
+.achievements-window .achievements-details__currency {
+    width: 20px;
+    height: 20px;
+    background-size: contain;
+}
+
+.achievements-window .achievements-details .achievements-bar {
+    grid-column: 1 / -1;
+    margin-top: 6px;
+    background: var(--ui-pane);
+}

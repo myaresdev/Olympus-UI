@@ -1,0 +1,35 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+const read = (relative: string) => readFileSync(resolve(__dirname, relative), 'utf8');
+const selector = read('./useChatCommandSelector.ts');
+const actions = read('./useChatInputActions.ts');
+
+const clientKeys = [ ...selector.matchAll(/\{ key: '([a-z]+)', descriptionKey: '([a-z.]+)' \}/g) ].map((m) => ({ key: m[1], descriptionKey: m[2] }));
+const interceptedKeys = new Set([ ...actions.matchAll(/case ':([a-z]+)':/g) ].map((m) => m[1]));
+
+describe('CLIENT_COMMANDS', () => {
+    it('lists only commands the chat input really intercepts', () => {
+        expect(clientKeys.length).toBeGreaterThan(0);
+
+        for (const { key } of clientKeys) expect(interceptedKeys, `:${ key } is advertised but never handled`).toContain(key);
+    });
+
+    it('covers every intercepted command the server never sees', () => {
+        const advertised = new Set(clientKeys.map((c) => c.key));
+
+        // :about and :info are Arcturus commands too (cmd_about), the server list carries them.
+        for (const key of interceptedKeys) {
+            if (key === 'about' || key === 'info') continue;
+
+            expect(advertised, `:${ key } is handled but missing from the popover`).toContain(key);
+        }
+    });
+
+    it('has an Italian label for every description key', () => {
+        const texts = JSON.parse(readFileSync(resolve(__dirname, '../../../../../atomcms/public/nitro-assets/gamedata/UITexts.json'), 'utf8'));
+
+        for (const { descriptionKey } of clientKeys) expect(texts[descriptionKey], descriptionKey).toBeTruthy();
+    });
+});

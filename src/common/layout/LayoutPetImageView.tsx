@@ -1,0 +1,148 @@
+import { GetRoomEngine, IPetCustomPart, PetFigureData, TextureUtils, Vector3d } from '@olympus/renderer';
+import { CSSProperties, FC, useEffect, useMemo, useRef, useState } from 'react';
+import { Base, BaseProps } from '../Base';
+
+interface LayoutPetImageViewProps extends BaseProps<HTMLDivElement> {
+    figure?: string;
+    typeId?: number;
+    paletteId?: number;
+    petColor?: number;
+    customParts?: IPetCustomPart[];
+    posture?: string;
+    headOnly?: boolean;
+    direction?: number;
+    scale?: number;
+}
+
+export const LayoutPetImageView: FC<LayoutPetImageViewProps> = (props) => {
+    const {
+        figure = '',
+        typeId = -1,
+        paletteId = -1,
+        petColor = 0xffffff,
+        customParts = [],
+        posture = 'std',
+        headOnly = false,
+        direction = 0,
+        scale = 1,
+        style = {},
+        ...rest
+    } = props;
+    const [petUrl, setPetUrl] = useState<string>(null);
+    const [width, setWidth] = useState(0);
+    const [height, setHeight] = useState(0);
+    const isDisposed = useRef(false);
+    const imageRequestGeneration = useRef(0);
+
+    const getStyle = useMemo(() => {
+        let newStyle: CSSProperties = {};
+
+        if (petUrl && petUrl.length) newStyle.backgroundImage = `url(${petUrl})`;
+
+        if (scale !== 1) {
+            newStyle.transform = `scale(${scale})`;
+
+            if (!(scale % 1)) newStyle.imageRendering = 'pixelated';
+        }
+
+        newStyle.width = width;
+        newStyle.height = height;
+
+        if (Object.keys(style).length) newStyle = { ...newStyle, ...style };
+
+        return newStyle;
+    }, [petUrl, scale, style, width, height]);
+
+    useEffect(() => {
+        const generation = ++imageRequestGeneration.current;
+        const isCurrentRequest = () => !isDisposed.current && imageRequestGeneration.current === generation;
+        let url = null;
+
+        let petTypeId = typeId;
+        let petPaletteId = paletteId;
+        let petColor1 = petColor;
+        let petCustomParts: IPetCustomPart[] = customParts;
+        let petHeadOnly = headOnly;
+
+        if (figure && figure.length) {
+            const petFigureData = new PetFigureData(figure);
+
+            petTypeId = petFigureData.typeId;
+            petPaletteId = petFigureData.paletteId;
+            petColor1 = petFigureData.color;
+            petCustomParts = petFigureData.customParts;
+        }
+
+        if (petTypeId === 16) petHeadOnly = false;
+
+        const imageResult = GetRoomEngine().getRoomObjectPetImage(
+            petTypeId,
+            petPaletteId,
+            petColor1,
+            new Vector3d(direction * 45),
+            64,
+            {
+                imageReady: async (result) => {
+                    if (!isCurrentRequest()) return;
+
+                    const { image, data: texture } = result;
+
+                    if (image) {
+                        if (!isCurrentRequest()) return;
+
+                        setPetUrl(image.src);
+                        setWidth(image.width);
+                        setHeight(image.height);
+                    } else if (texture) {
+                        const generatedUrl = await TextureUtils.generateImageUrl(texture);
+
+                        if (!isCurrentRequest()) return;
+
+                        setPetUrl(generatedUrl);
+                        setWidth(texture.width);
+                        setHeight(texture.height);
+                    }
+                },
+                imageFailed: () => {
+                    // no-op
+                }
+            },
+            petHeadOnly,
+            0,
+            petCustomParts,
+            posture
+        );
+
+        // id 0 is the engine's "finished render" signal. A positive id means the pet
+        // bundle was still downloading, so the texture handed back is the white
+        // place_holder_pet blob; the real pet arrives through imageReady, and
+        // painting the placeholder first is what made pets look half drawn.
+        if (imageResult && imageResult.id === 0) {
+            (async () => {
+                const image = await imageResult.getImage();
+
+                if (image && isCurrentRequest()) {
+                    setPetUrl(image.src);
+                    setWidth(image.width);
+                    setHeight(image.height);
+                }
+            })();
+        }
+
+        return () => {
+            if (imageRequestGeneration.current === generation) imageRequestGeneration.current++;
+        };
+    }, [figure, typeId, paletteId, petColor, customParts, posture, headOnly, direction]);
+
+    useEffect(() => {
+        isDisposed.current = false;
+
+        return () => {
+            isDisposed.current = true;
+        };
+    }, []);
+
+    const url = `url('${petUrl}')`;
+
+    return <Base classNames={['pet-image']} style={getStyle} {...rest} />;
+};

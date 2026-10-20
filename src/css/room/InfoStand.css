@@ -1,0 +1,379 @@
+.nitro-use-product-confirmation {
+  width: 350px;
+  min-width: 0;
+
+  .nitro-card-content-shell {
+    overflow: auto;
+  }
+
+  .product-preview {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 75px; /* Aligned with .body-image.pet */
+    height: 80px;
+    background: url('@/assets/images/room-widgets/avatar-info/preview-background.png') no-repeat center;
+
+    .pet-image {
+      width: 75px;
+      height: 80px;
+    }
+
+    .monsterplant-image {
+      width: 75px;
+      height: 80px;
+      background: url('@/assets/images/room-widgets/furni-context-menu/monsterplant-preview.png') no-repeat center;
+    }
+  }
+}
+
+@media (max-width: 420px) {
+  .nitro-use-product-confirmation .nitro-card-content-shell > .flex {
+    flex-direction: column;
+  }
+}
+
+/* AIR user_view: border style-1 black 190px, list x=10 y=10 w=170. */
+.nitro-infostand {
+  position: relative;
+  box-sizing: border-box;
+  width: 190px;
+  min-width: 190px;
+  max-width: 190px;
+  z-index: 30;
+  pointer-events: auto;
+  padding: 4px;
+  border: 6px solid transparent;
+  border-radius: 6px;
+  border-image-source: url('../../assets/images/habbo-skin/slices/border-black.png');
+  border-image-slice: 24;
+  border-image-width: 6px;
+  border-image-repeat: stretch;
+  background-color: #3d3d3d;
+  background-clip: padding-box;
+  box-shadow: none;
+  color: #ffffff;
+  font-family: Ubuntu, sans-serif;
+  font-size: 11px;
+  image-rendering: pixelated;
+
+  @media (max-width: 576px) {
+    top: 0;
+    padding: 4px;
+  }
+
+  .form-control-sm {
+    height: 25px;
+    min-height: 25px;
+    padding: 0.1rem 0.25rem;
+  }
+
+  .content-area {
+    background: transparent;
+    padding: 0;
+    height: auto;
+    overflow: visible;
+    border-radius: 0;
+    font-family: inherit;
+    color: inherit;
+  }
+
+  .nitro-infostand__close {
+    position: absolute;
+    top: 0;
+    right: -2px;
+    z-index: 2;
+    width: 18px;
+    height: 16px;
+    padding: 0;
+    border: 0;
+    background: transparent url('../../assets/images/habbo-skin/slices/close-black.png') left top / 15px 15px no-repeat;
+    cursor: pointer;
+    image-rendering: pixelated;
+  }
+
+  .nitro-infostand__header {
+    position: relative;
+    width: 170px;
+    height: 12px;
+  }
+
+  .nitro-infostand__home {
+    position: absolute;
+    top: 1px;
+    left: -2px;
+    width: 16px;
+    height: 15px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+
+    img {
+      display: block;
+      width: 11px;
+      height: 10px;
+      image-rendering: pixelated;
+    }
+  }
+
+  .nitro-infostand__profile-link {
+    position: absolute;
+    top: 0;
+    left: 18px;
+    display: block;
+    width: 135px;
+    height: 12px;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    background: transparent;
+    color: #ffffff;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover .nitro-infostand__identity,
+    &:hover .nitro-infostand__identity .text-white {
+      color: #91c9ff;
+    }
+  }
+
+  .nitro-infostand__identity {
+    max-width: 135px;
+    overflow: hidden;
+    background: #3d3d3d;
+    color: #ffffff;
+    font-family: Volter, monospace;
+    font-size: 9px;
+    font-weight: bold;
+    line-height: 12px;
+    -webkit-font-smoothing: none;
+  }
+
+  .nitro-infostand__rule {
+    width: 170px;
+    height: 1px;
+    margin: 3px 0;
+    background: #333333;
+  }
+
+  .nitro-infostand__rule--footer {
+    margin-bottom: 0;
+  }
+
+  .nitro-infostand__figure-row {
+    position: relative;
+    display: flex;
+    gap: 5px;
+    width: 170px;
+    min-height: 132px;
+  }
+
+  .nitro-infostand__avatar-well {
+    position: relative;
+    display: flex;
+    flex: 0 0 67px;
+    align-items: flex-end;
+    justify-content: center;
+    width: 67px;
+    height: 130px;
+    overflow: hidden;
+    border-radius: 0;
+    background-color: transparent;
+    cursor: pointer;
+    z-index: 1;
+  }
+
+  .nitro-infostand__badges {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 42px 42px;
+    grid-auto-rows: 42px;
+    gap: 1px 1px;
+    width: 85px;
+    margin-top: 1px;
+  }
+
+  .nitro-infostand__badge-slot {
+    box-sizing: border-box;
+    transition: opacity 150ms ease, background-color 150ms ease;
+
+    &.is-empty {
+      border: 1px dashed rgba(255, 255, 255, 0.2);
+      opacity: 0.4;
+
+      &:hover {
+        opacity: 0.7;
+      }
+    }
+
+    &.is-drag-over {
+      background: rgba(255, 255, 255, 0.1);
+      opacity: 1;
+    }
+  }
+
+  .nitro-infostand__badge-slot-plus {
+    color: rgba(255, 255, 255, 0.75);
+    font-family: Arial, sans-serif;
+    font-size: 10px;
+    font-weight: bold;
+    line-height: 1;
+  }
+
+  .nitro-infostand__motto {
+    box-sizing: border-box;
+    position: relative;
+    display: flex;
+    width: 170px;
+    min-height: 26px;
+    max-height: 53px;
+    align-items: flex-start;
+    gap: 0;
+    padding: 2px 10px 2px 20px;
+    overflow: hidden;
+    background: transparent;
+  }
+
+  .nitro-infostand__motto-text {
+    box-sizing: border-box;
+    max-height: 50px;
+    padding-top: 6px;
+    overflow: hidden;
+    color: #ffffff;
+    font-size: 11px;
+    line-height: 15px;
+
+    &.is-placeholder {
+      color: #aaaaaa;
+    }
+  }
+
+  .nitro-infostand__pen {
+    position: absolute;
+    top: 4px;
+    left: 3px;
+    width: 17px;
+    height: 18px;
+    image-rendering: pixelated;
+  }
+
+  .nitro-infostand__score {
+    display: grid;
+    grid-template-rows: 15px 15px;
+    gap: 3px;
+    width: 170px;
+    color: #ffffff;
+    font-family: Volter, monospace;
+    font-size: 9px;
+    font-weight: bold;
+    line-height: 15px;
+    -webkit-font-smoothing: none;
+  }
+
+  .body-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 67px;
+    max-width: 67px;
+    height: 130px;
+    border-radius: 0;
+
+    &.pet {
+      max-width: 75px;
+    }
+
+    &.bot {
+      background-image: url('@/assets/images/infostand/bot_background.png');
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+
+    &.furni {
+      background-color: transparent;
+      margin-right: 0;
+    }
+  }
+
+  .body-image-plant {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 68px;
+    height: 85px;
+    max-height: 90px;
+    border-radius: 0.5rem;
+  }
+
+  .badge-image {
+    width: 45px;
+    height: 45px;
+  }
+
+  .motto-content {
+    min-height: 18px;
+  }
+
+  .motto-input {
+    box-sizing: border-box;
+    width: 100%;
+    height: 23px;
+    min-height: 23px;
+    font-size: 11px;
+    line-height: 15px;
+    padding: 6px 0 0;
+    outline: 0;
+    border: 0;
+    color: rgba(255, 255, 255, 1);
+    position: relative;
+    background: transparent;
+    resize: none;
+
+    &:focus {
+      font-style: italic;
+    }
+  }
+
+  .flex-tags {
+    flex-wrap: wrap;
+    margin-bottom: -10px;
+
+    .text-tags {
+      padding: 2px;
+      border-radius: 3px;
+      background: #333;
+      margin-right: 5px;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+  }
+
+  .button-container {
+    pointer-events: auto;
+  }
+
+  .pet-stats {
+    height: 18px;
+    transition: width 0.3s ease-in-out; /* Smooth progress bar animation */
+  }
+}
+
+.nitro-infostand.profile-card-background {
+  background-clip: padding-box;
+}
+
+.nitro-rarity-level {
+    width: 36px;
+    height: 28px;
+    background: url('@/assets/images/infostand/rarity-level.png');
+
+    div {
+        line-height: 28px;
+        text-align: center;
+        color: #000;
+        font-weight: bold;
+    }
+}

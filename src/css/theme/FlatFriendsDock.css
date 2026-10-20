@@ -1,0 +1,754 @@
+/* Flat skin: friends dock. The whole right side of the bottom bar is one
+   sphere; its panel is a drawer glued to the right and bottom screen edges,
+   and the sphere hangs off the drawer's left edge next to the footer, so
+   open and closed read as one object. Scoped under .friends-dock so
+   FriendsView.css keeps owning the messenger and the legacy list window. */
+
+/* --friends-dock-sphere-size is a :root token in FlatChrome.css, because the
+   infostand dock there has to clear the sphere too. Declared on the panel as
+   well as the rail, since the panel lives in a body portal. */
+.friends-dock__panel,
+.friends-dock {
+    /* Sphere and tongue sit this far above the screen edge; the fillet below
+       the tongue fills exactly that strip. */
+    --friends-dock-tongue-lift: 24px;
+    /* How far the tongue reaches left of the drawer: to the sphere's centre, which
+       sits where the two fillets end, so the top and bottom of the disc take over
+       from the fillets with the same horizontal tangent and no flat run between. */
+    --friends-dock-tongue-reach: var(--friends-dock-tongue-lift);
+}
+
+.friends-dock {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 100%;
+    padding: 0 12px 0 4px;
+}
+
+/* The rail sphere hands over to the copy embedded in the panel. */
+.friends-dock.is-open > .friends-dock__toggle {
+    visibility: hidden;
+}
+
+.friends-dock__toggle {
+    position: relative;
+    display: flex;
+    width: var(--friends-dock-sphere-size);
+    height: var(--friends-dock-sphere-size);
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    /* Same solid white disc as the toolbar spheres on the left (.tb-slot). */
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-surface);
+    box-shadow: var(--ui-shadow-card);
+    color: var(--ui-text);
+    cursor: pointer;
+    transition: box-shadow .12s ease;
+}
+
+.friends-dock__toggle:hover {
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--ui-shadow) 16%, transparent);
+}
+
+.friends-dock__toggle-icon {
+    width: calc(var(--friends-dock-sphere-size) * .5);
+    height: calc(var(--friends-dock-sphere-size) * .5);
+}
+
+/* Hangs off the drawer at footer height, centred on the tongue reach; the
+   drawer glass (.friends-dock__panel::before) runs behind its right half. */
+.friends-dock__panel-sphere {
+    position: absolute;
+    left: calc(-1 * var(--friends-dock-tongue-reach) - var(--friends-dock-sphere-size) / 2);
+    bottom: var(--friends-dock-tongue-lift);
+    z-index: 2;
+}
+
+/* Counters overhang the sphere: online top-right, alerts bottom-right. */
+.friends-dock__badge {
+    position: absolute;
+    display: inline-flex;
+    min-width: calc(var(--friends-dock-sphere-size) * .27);
+    height: calc(var(--friends-dock-sphere-size) * .27);
+    align-items: center;
+    justify-content: center;
+    padding: 0 calc(var(--friends-dock-sphere-size) * .07);
+    border-radius: var(--ui-radius-pill);
+    box-shadow: 0 0 0 2px var(--ui-surface);
+    color: var(--ui-text-inverse);
+    font-family: var(--ui-font);
+    font-size: calc(var(--friends-dock-sphere-size) * .15);
+    font-weight: 700;
+    line-height: 1;
+    pointer-events: none;
+}
+
+.friends-dock__toggle .friends-dock__badge--online {
+    top: -2px;
+    right: -2px;
+    background: var(--ui-success);
+}
+
+.friends-dock__toggle .friends-dock__badge--alert {
+    right: -2px;
+    bottom: 0;
+    background: var(--ui-danger);
+}
+
+/* ---------- panel ---------- */
+
+/* Drawer flush with the right and bottom edges: only the top-left corner is
+   rounded (the footer tongue takes over the bottom-left one); the overflow
+   stays visible so the tongue and the sphere can hang off the side. */
+.friends-dock__panel {
+    position: fixed;
+    top: 12px;
+    right: 0;
+    bottom: 0;
+    z-index: 450;
+    display: flex;
+    width: min(400px, calc(100vw - 40px));
+    flex-direction: column;
+    border-radius: var(--ui-window-radius) 0 0 0;
+    box-shadow: var(--ui-window-shadow);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    overflow: visible;
+}
+
+/* Drawer glass and tongue are ONE pseudo-element, so they share fill, blur
+   and backdrop by construction (a separate blurred tongue inside the drawer
+   only sees the drawer behind it and comes out a different shade). The box
+   reaches left to the sphere's centre and a mask cuts the silhouette:
+   drawer body, rounded top-left corner, tongue, and the two concave fillets.
+   Mask tiles overlap by 2px where they meet; in a mask that costs nothing
+   and kills anti-aliasing seams. */
+.friends-dock__panel::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: calc(-1 * var(--friends-dock-tongue-reach));
+    z-index: -1;
+    background: var(--ui-window-fill);
+    -webkit-backdrop-filter: var(--ui-window-blur);
+    backdrop-filter: var(--ui-window-blur);
+    -webkit-mask-image:
+        linear-gradient(#000, #000),
+        linear-gradient(#000, #000),
+        radial-gradient(circle at 100% 100%, #000 calc(var(--ui-window-radius) - .5px), transparent calc(var(--ui-window-radius) + .5px)),
+        linear-gradient(#000, #000),
+        radial-gradient(circle at 0 0, transparent calc(var(--friends-dock-tongue-lift) - .5px), #000 calc(var(--friends-dock-tongue-lift) + .5px)),
+        radial-gradient(circle at 0 100%, transparent calc(var(--friends-dock-tongue-lift) - .5px), #000 calc(var(--friends-dock-tongue-lift) + .5px));
+    -webkit-mask-size:
+        calc(100% - var(--friends-dock-tongue-reach) - var(--ui-window-radius)) 100%,
+        var(--ui-window-radius) calc(100% - var(--ui-window-radius)),
+        var(--ui-window-radius) var(--ui-window-radius),
+        calc(var(--friends-dock-tongue-reach) + 2px) var(--friends-dock-sphere-size),
+        calc(var(--friends-dock-tongue-lift) + 2px) calc(var(--friends-dock-tongue-lift) + 2px),
+        calc(var(--friends-dock-tongue-lift) + 2px) calc(var(--friends-dock-tongue-lift) + 2px);
+    -webkit-mask-position:
+        100% 0,
+        var(--friends-dock-tongue-reach) var(--ui-window-radius),
+        var(--friends-dock-tongue-reach) 0,
+        0 calc(100% - var(--friends-dock-tongue-lift)),
+        calc(var(--friends-dock-tongue-reach) - var(--friends-dock-tongue-lift)) calc(100% - var(--friends-dock-tongue-lift) - var(--friends-dock-sphere-size) + 2px),
+        calc(var(--friends-dock-tongue-reach) - var(--friends-dock-tongue-lift)) 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-image:
+        linear-gradient(#000, #000),
+        linear-gradient(#000, #000),
+        radial-gradient(circle at 100% 100%, #000 calc(var(--ui-window-radius) - .5px), transparent calc(var(--ui-window-radius) + .5px)),
+        linear-gradient(#000, #000),
+        radial-gradient(circle at 0 0, transparent calc(var(--friends-dock-tongue-lift) - .5px), #000 calc(var(--friends-dock-tongue-lift) + .5px)),
+        radial-gradient(circle at 0 100%, transparent calc(var(--friends-dock-tongue-lift) - .5px), #000 calc(var(--friends-dock-tongue-lift) + .5px));
+    mask-size:
+        calc(100% - var(--friends-dock-tongue-reach) - var(--ui-window-radius)) 100%,
+        var(--ui-window-radius) calc(100% - var(--ui-window-radius)),
+        var(--ui-window-radius) var(--ui-window-radius),
+        calc(var(--friends-dock-tongue-reach) + 2px) var(--friends-dock-sphere-size),
+        calc(var(--friends-dock-tongue-lift) + 2px) calc(var(--friends-dock-tongue-lift) + 2px),
+        calc(var(--friends-dock-tongue-lift) + 2px) calc(var(--friends-dock-tongue-lift) + 2px);
+    mask-position:
+        100% 0,
+        var(--friends-dock-tongue-reach) var(--ui-window-radius),
+        var(--friends-dock-tongue-reach) 0,
+        0 calc(100% - var(--friends-dock-tongue-lift)),
+        calc(var(--friends-dock-tongue-reach) - var(--friends-dock-tongue-lift)) calc(100% - var(--friends-dock-tongue-lift) - var(--friends-dock-sphere-size) + 2px),
+        calc(var(--friends-dock-tongue-reach) - var(--friends-dock-tongue-lift)) 100%;
+    mask-repeat: no-repeat;
+}
+
+/* The drawer's ring is drawn as an overlay so it can stop where the tongue and
+   its fillets join the left edge, instead of showing through them as a seam. */
+.friends-dock__panel::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1.5px var(--ui-window-ring);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 3px 100%, 3px calc(100% - var(--friends-dock-sphere-size) - var(--friends-dock-tongue-lift) * 2), 0 calc(100% - var(--friends-dock-sphere-size) - var(--friends-dock-tongue-lift) * 2));
+    pointer-events: none;
+}
+
+.friends-dock__header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 16px 10px 18px;
+}
+
+.friends-dock__header-icon {
+    width: 28px;
+    height: 28px;
+    flex: 0 0 auto;
+    color: var(--ui-text);
+}
+
+.friends-dock__header-text {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+}
+
+.friends-dock__title {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.friends-dock__subtitle {
+    color: var(--ui-text-muted);
+    font-size: 12px;
+}
+
+.friends-dock__add {
+    display: flex;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: linear-gradient(180deg, var(--ui-accent-light) 0%, var(--ui-accent) 100%);
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ui-paper) 85%, transparent), 0 6px 18px color-mix(in srgb, var(--ui-accent-border) 45%, transparent);
+    color: var(--ui-accent-text);
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.friends-dock__add:hover {
+    filter: brightness(1.04);
+}
+
+.friends-dock__search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin: 0 14px 10px;
+}
+
+.friends-dock__search-icon {
+    position: absolute;
+    left: 14px;
+    width: 14px;
+    height: 14px;
+    color: var(--ui-text-muted);
+    pointer-events: none;
+}
+
+.friends-dock__search-input {
+    width: 100%;
+    height: 40px;
+    padding: 0 14px 0 38px;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-surface);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 13px;
+    outline: none;
+}
+
+.friends-dock__search-input:focus {
+    border-color: var(--ui-accent-border);
+    box-shadow: 0 0 0 3px var(--ui-accent-soft);
+}
+
+.friends-dock__tabs {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 14px 12px;
+}
+
+/* The same pill the inventory and catalog tabs are drawn as (tokens in FlatTheme.css). */
+.friends-dock__tab,
+.friends-dock__tab-icon {
+    position: relative;
+    display: inline-flex;
+    height: 36px;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+/* Text tabs give way before the two icon pills get pushed off the edge. */
+.friends-dock__tab {
+    flex: 0 1 auto;
+    min-width: 0;
+    padding: 0 14px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1;
+}
+
+/* Icon-only pills keep the pill shape: wider than tall, not squeezed into a circle. */
+.friends-dock__tab-icon {
+    flex: 0 0 auto;
+    width: 44px;
+    padding: 0;
+    font-size: 16px;
+}
+
+/* Glyph and dot never shrink with the pill: the label is what gives way. */
+.friends-dock__tab-glyph {
+    flex: 0 0 auto;
+    font-size: 14px;
+    line-height: 1;
+}
+
+.friends-dock__tab-dot {
+    flex: 0 0 auto;
+    width: 9px;
+    height: 9px;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-success);
+}
+
+.friends-dock__tab:hover,
+.friends-dock__tab-icon:hover:not(:disabled) {
+    background: var(--ui-pill-fill-hover);
+}
+
+.friends-dock__tab.is-active,
+.friends-dock__tab-icon.is-active {
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+    font-weight: 700;
+}
+
+.friends-dock__tab-icon:disabled {
+    opacity: .45;
+    cursor: default;
+}
+
+/* The unseen count sits on the pill's shoulder, as on the inventory tabs. */
+.friends-dock__tab-icon .friends-dock__badge {
+    top: -7px;
+    right: -5px;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    background: linear-gradient(180deg, #ff6b6b 0%, var(--ui-danger) 100%);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--ui-paper) 95%, transparent), 0 4px 10px rgba(217, 45, 32, .35);
+    font-size: 11px;
+}
+
+.friends-dock__tabs-spacer {
+    flex: 1 1 auto;
+}
+
+/* The sphere rises above the footer, so the list keeps its last row clear of it. */
+.friends-dock__body {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 0 10px calc(var(--friends-dock-sphere-size) / 2);
+    overflow-y: auto;
+}
+
+.friends-dock__section {
+    margin-bottom: 8px;
+}
+
+.friends-dock__section-title {
+    margin: 6px 6px 4px;
+    color: var(--ui-text-muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+}
+
+.friends-dock__list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.friends-dock__row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 56px;
+    padding: 6px 8px 6px 6px;
+    border: 1px solid color-mix(in srgb, var(--ui-paper) 70%, transparent);
+    border-radius: var(--ui-radius-card);
+    background: var(--ui-pane-strong);
+    box-shadow: var(--ui-shadow-soft);
+}
+
+.friends-dock__avatar {
+    position: relative;
+    display: flex;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-surface);
+    box-shadow: inset 0 0 0 1.5px var(--ui-window-ring), 0 2px 6px color-mix(in srgb, var(--ui-shadow) 10%, transparent);
+    cursor: pointer;
+    overflow: visible;
+}
+
+.friends-dock__avatar .avatar-image {
+    position: relative;
+    inset: auto;
+    width: 40px;
+    height: 40px;
+}
+
+.friends-dock__presence {
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+    width: 12px;
+    height: 12px;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-text-muted);
+    box-shadow: 0 0 0 2px var(--ui-surface);
+}
+
+.friends-dock__row.is-online .friends-dock__presence {
+    background: var(--ui-success);
+}
+
+.friends-dock__row-body {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+}
+
+.friends-dock__name {
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.friends-dock__motto {
+    overflow: hidden;
+    color: var(--ui-text-muted);
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.friends-dock__actions {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 4px;
+}
+
+.friends-dock__action {
+    display: inline-flex;
+    width: 30px;
+    height: 30px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-surface);
+    color: var(--ui-text);
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.friends-dock__action:hover:not(:disabled) {
+    background: var(--ui-accent-soft);
+    border-color: var(--ui-accent-border);
+}
+
+.friends-dock__action:disabled {
+    opacity: .35;
+    cursor: default;
+}
+
+.friends-dock__action--accent {
+    border-color: var(--ui-accent-border);
+    background: linear-gradient(180deg, var(--ui-accent-light) 0%, var(--ui-accent) 100%);
+    color: var(--ui-accent-text);
+}
+
+.friends-dock__pill {
+    height: 28px;
+    padding: 0 12px;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-surface);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.friends-dock__pill--accept {
+    border-color: var(--ui-accent-border);
+    background: linear-gradient(180deg, var(--ui-accent-light) 0%, var(--ui-accent) 100%);
+    color: var(--ui-accent-text);
+}
+
+/* One card per room: thumbnail, "name (n)" with the heads of the friends in
+   it, and the go pill. The accent bar is a real left border, so it follows the
+   rounded corners instead of being clipped by them. */
+.friends-dock__room-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px 10px 9px;
+    border: 0;
+    border-left: 5px solid var(--ui-accent);
+    border-radius: var(--ui-radius-card);
+    background: var(--ui-pane-strong);
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
+    overflow: hidden;
+}
+
+/* The component's own rule is a black-bordered 110px square whose fallback
+   picture only shows when nothing overrides background-image: without it a
+   room with no photo reads as an empty box. */
+.friends-dock__room-thumb {
+    width: 52px !important;
+    height: 52px !important;
+    flex: 0 0 auto;
+    border: 0 !important;
+    border-radius: 10px;
+    background-color: var(--ui-surface);
+    background-image: url("@/assets/images/navigator/air/default-room.png");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    box-shadow: inset 0 0 0 1.5px var(--ui-window-ring), 0 2px 6px color-mix(in srgb, var(--ui-shadow) 10%, transparent);
+    overflow: hidden;
+}
+
+.friends-dock__room-thumb img {
+    border-radius: 10px;
+}
+
+.friends-dock__room-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.friends-dock__room-title .friends-dock__tab-dot {
+    width: 10px;
+    height: 10px;
+    flex: 0 0 auto;
+}
+
+.friends-dock__room-name {
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.friends-dock__room-heads {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+}
+
+.friends-dock__room-head,
+.friends-dock__room-more {
+    position: relative;
+    display: flex;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-surface);
+    box-shadow: inset 0 0 0 2px var(--ui-pill-ring), 0 2px 6px color-mix(in srgb, var(--ui-shadow) 10%, transparent);
+    cursor: pointer;
+}
+
+.friends-dock__room-head .avatar-image {
+    position: relative;
+    inset: auto;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--ui-radius-pill);
+}
+
+.friends-dock__room-head .friends-dock__presence {
+    right: -1px;
+    bottom: -1px;
+    width: 12px;
+    height: 12px;
+    background: var(--ui-success);
+}
+
+.friends-dock__room-more {
+    background: var(--ui-pill-fill);
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: default;
+}
+
+.friends-dock__room-go {
+    display: inline-flex;
+    height: 36px;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 6px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+    font-family: var(--ui-font);
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.friends-dock__room-go svg {
+    font-size: 11px;
+}
+
+.friends-dock__room-go:hover:not(:disabled) {
+    filter: brightness(1.04);
+}
+
+.friends-dock__room-go:disabled {
+    cursor: default;
+}
+
+.friends-dock__offline-toggle {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+    padding: 12px 14px;
+    border: 1px solid color-mix(in srgb, var(--ui-paper) 70%, transparent);
+    border-radius: var(--ui-radius-card);
+    background: var(--ui-pane);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.friends-dock__offline-toggle span {
+    flex: 1 1 auto;
+    text-align: left;
+}
+
+.friends-dock__offline-toggle + .friends-dock__list {
+    margin-top: 6px;
+}
+
+.friends-dock__empty,
+.friends-dock__hint {
+    margin: 18px 10px;
+    color: var(--ui-text-muted);
+    font-size: 12px;
+    text-align: center;
+}
+
+.friends-dock__footer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px 14px 18px;
+    border-top: 1px solid color-mix(in srgb, var(--ui-paper) 60%, transparent);
+}
+
+.friends-dock__footer-link {
+    display: inline-flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 38px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: transparent;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.friends-dock__footer-link svg {
+    font-size: 15px;
+}
+
+.friends-dock__footer-link:hover {
+    background: var(--ui-surface-hover);
+}
+
+.friends-dock__footer-divider {
+    width: 1px;
+    height: 20px;
+    background: var(--ui-border-strong);
+}

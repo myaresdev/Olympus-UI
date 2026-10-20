@@ -1,0 +1,578 @@
+/* Flat skin: the Mentions window (bell in the purse). One scoped sheet replaces
+   the AIR-era MentionsPanel.css: pill search and filter tabs as in the friends
+   dock, one pane card per mention with a round head, the type badge on the head
+   and an accent left edge while unread. The card chrome comes from FlatSkin. */
+
+.nitro-card-shell.mentions-window {
+    --mentions-control-h: 36px;
+    --mentions-body-pad: 14px;
+    width: 400px;
+    font-family: var(--ui-font);
+    color: var(--ui-text);
+}
+
+.mentions-window .nitro-card-content-shell {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 6px var(--mentions-body-pad) var(--mentions-body-pad);
+}
+
+/* ---------- search ---------- */
+
+.mentions-window .mentions-search {
+    position: relative;
+    display: flex;
+    height: var(--mentions-control-h);
+    align-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: transparent;
+    box-shadow: none;
+}
+
+.mentions-window .mentions-search-icon {
+    position: absolute;
+    left: 14px;
+    z-index: 1;
+    color: var(--ui-text-muted);
+    font-size: 13px;
+    pointer-events: none;
+}
+
+.mentions-window .mentions-search input {
+    width: 100%;
+    height: var(--mentions-control-h);
+    padding: 0 14px 0 38px;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-surface);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 13px;
+    outline: none;
+}
+
+.mentions-window .mentions-search input::placeholder {
+    color: var(--ui-text-muted);
+}
+
+.mentions-window .mentions-search input:focus {
+    border-color: var(--ui-accent-border);
+    box-shadow: 0 0 0 3px var(--ui-accent-soft);
+}
+
+/* ---------- filter pills + refresh ---------- */
+
+.mentions-window .mentions-toolbar {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.mentions-window .mentions-filters {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+/* The same pill the inventory, catalog and friends tabs are drawn as. */
+.mentions-window .mentions-filter {
+    display: inline-flex;
+    height: 30px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 13px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .12s ease, box-shadow .12s ease, color .12s ease;
+}
+
+.mentions-window .mentions-filter:hover {
+    background: var(--ui-pill-fill-hover);
+}
+
+.mentions-window .mentions-filter.is-active {
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+    font-weight: 700;
+}
+
+.mentions-window .mentions-refresh {
+    display: inline-flex;
+    width: 30px;
+    height: 30px;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-surface);
+    color: var(--ui-text);
+    font-size: 12px;
+    cursor: pointer;
+    transition: background-color .12s ease, border-color .12s ease;
+}
+
+.mentions-window .mentions-refresh:hover {
+    border-color: var(--ui-accent-border);
+    background: var(--ui-accent-soft);
+}
+
+.mentions-window .mentions-refresh:active {
+    transform: translateY(1px);
+}
+
+/* ---------- list + date groups ---------- */
+
+.mentions-window .mentions-list {
+    display: flex;
+    min-height: 120px;
+    max-height: 380px;
+    flex-direction: column;
+    gap: 6px;
+    padding-right: 2px;
+    overflow-y: auto;
+}
+
+.mentions-window .mentions-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.mentions-window .mentions-group-label {
+    padding: 6px 6px 0;
+    color: var(--ui-text-muted);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: .6px;
+    text-transform: uppercase;
+}
+
+/* One pane card per mention. The left edge is a real border, so it follows the
+   rounded corners; it only takes the accent while the mention is unread. */
+.mentions-window .mention-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 56px;
+    padding: 6px 8px 6px 8px;
+    border: 1px solid color-mix(in srgb, var(--ui-paper) 70%, transparent);
+    border-left: 4px solid transparent;
+    border-radius: var(--ui-radius-card);
+    background: var(--ui-pane-strong);
+    box-shadow: var(--ui-shadow-soft);
+    cursor: pointer;
+    transition: background-color .12s ease, box-shadow .12s ease;
+}
+
+.mentions-window .mention-row:hover {
+    background: var(--ui-surface);
+    box-shadow: var(--ui-pill-lift);
+}
+
+.mentions-window .mention-row.is-unread {
+    border-left-color: var(--ui-accent);
+    background: var(--ui-surface);
+}
+
+.mentions-window .mention-row-unread-dot {
+    display: none;
+}
+
+.mentions-window .mention-row-avatar {
+    position: relative;
+    display: flex;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-surface);
+    box-shadow: inset 0 0 0 1.5px var(--ui-window-ring), 0 2px 6px color-mix(in srgb, var(--ui-shadow) 10%, transparent);
+    overflow: visible;
+}
+
+.mentions-window .mention-row-avatar .avatar-image {
+    position: relative;
+    inset: auto;
+    width: 40px;
+    height: 40px;
+    margin: 0;
+}
+
+/* Type badge on the head: @ for a direct mention, * for a room one. */
+.mentions-window .mention-row-type {
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+    display: inline-flex;
+    min-width: 17px;
+    height: 17px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 3px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    box-shadow: 0 0 0 2px var(--ui-surface);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.mentions-window .mention-row-type.is-direct {
+    background: var(--ui-primary);
+    color: var(--ui-text-inverse);
+}
+
+.mentions-window .mention-row-type.is-room {
+    background: var(--ui-accent);
+    color: var(--ui-accent-text);
+}
+
+.mentions-window .mention-row-body {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.mentions-window .mention-row-head {
+    display: flex;
+    min-width: 0;
+    align-items: baseline;
+    gap: 6px;
+}
+
+.mentions-window .mention-row-name {
+    flex: 0 1 auto;
+    overflow: hidden;
+    color: var(--ui-text);
+    font-size: 13px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mentions-window .mention-row-room {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ui-text-muted);
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mentions-window .mention-row-msg {
+    display: block;
+    overflow: hidden;
+    color: var(--ui-text-muted);
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mentions-window .mention-row-meta {
+    display: flex;
+    min-width: 40px;
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+.mentions-window .mention-row-time {
+    color: var(--ui-text-muted);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+}
+
+.mentions-window .mention-row-actions {
+    display: none;
+    gap: 4px;
+}
+
+.mentions-window .mention-row:hover .mention-row-time {
+    display: none;
+}
+
+.mentions-window .mention-row:hover .mention-row-actions {
+    display: flex;
+}
+
+.mentions-window .mention-row-action {
+    display: inline-flex;
+    width: 28px;
+    height: 28px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-surface);
+    color: var(--ui-text);
+    font-size: 11px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color .12s ease, border-color .12s ease, color .12s ease;
+}
+
+.mentions-window .mention-row-action:hover {
+    border-color: var(--ui-accent-border);
+    background: var(--ui-accent-soft);
+    color: var(--ui-accent-text);
+}
+
+.mentions-window .mention-row-action.is-remove:hover {
+    border-color: var(--ui-danger);
+    background: var(--ui-danger);
+    color: var(--ui-text-inverse);
+}
+
+/* ---------- empty state ---------- */
+
+.mentions-window .mentions-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 36px 20px;
+    border-radius: var(--ui-radius-card);
+    background: var(--ui-pane);
+    box-shadow: var(--ui-pane-glow), var(--ui-pill-lift);
+    color: var(--ui-text-muted);
+    text-align: center;
+}
+
+.mentions-window .mentions-empty-glyph {
+    display: inline-flex;
+    width: 52px;
+    height: 52px;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-accent-soft);
+    color: var(--ui-accent-text);
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.mentions-window .mentions-empty-text {
+    color: var(--ui-text-muted);
+    font-size: 13.5px;
+    font-weight: 700;
+}
+
+/* ---------- mark all read ---------- */
+
+/* The one primary action of the window: the same accent pill the room cards use. */
+.mentions-window .mentions-markall {
+    display: inline-flex;
+    width: 100%;
+    height: var(--mentions-control-h);
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+    font-family: var(--ui-font);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: filter .12s ease;
+}
+
+.mentions-window .mentions-markall:hover {
+    filter: brightness(1.04);
+}
+
+/* ---------- toast ---------- */
+
+/* The mention toast goes through the standard bubble stream, so it inherits the
+   glass card and its width from FlatRoomCards.css; this block lays its content
+   out in the window's grammar: round head, name + type chip, muted room, message,
+   then the stock action stack (accent pill across, text link centred under it). */
+.nitro-swf-notification-bubble.mention-toast {
+    gap: 8px;
+}
+
+.mention-toast .mention-toast-avatar {
+    position: relative;
+    display: flex;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-surface);
+    box-shadow: inset 0 0 0 1.5px var(--ui-window-ring), 0 2px 6px color-mix(in srgb, var(--ui-shadow) 10%, transparent);
+    overflow: visible;
+}
+
+.mention-toast .mention-toast-avatar .avatar-image {
+    position: relative;
+    inset: auto;
+    width: 32px;
+    height: 32px;
+    margin: 0;
+}
+
+.mention-toast .mention-toast-name {
+    color: var(--ui-text);
+    font-size: 12.5px;
+}
+
+.mention-toast .mention-toast-chip {
+    flex: none;
+    padding: 2px 6px;
+    border-radius: var(--ui-radius-pill);
+    font-size: 8.5px;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: .3px;
+    text-transform: uppercase;
+}
+
+.mention-toast .mention-toast-chip.is-direct {
+    background: var(--ui-primary);
+    color: var(--ui-text-inverse);
+}
+
+.mention-toast .mention-toast-chip.is-room {
+    background: var(--ui-accent);
+    color: var(--ui-accent-text);
+}
+
+.mention-toast .mention-toast-spacer {
+    flex: 1 1 auto;
+}
+
+.mention-toast .mention-toast-time {
+    flex: none;
+    color: var(--ui-text-muted);
+    font-size: 10.5px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+/* The stock bubble paints every button as the accent pill (!important): the
+   dismiss cross and the text link take theirs back. */
+.nitro-swf-notification-bubble.mention-toast .mention-toast-dismiss {
+    display: inline-flex;
+    width: 20px;
+    height: 20px;
+    min-height: 0;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid var(--ui-border) !important;
+    border-radius: var(--ui-radius-pill) !important;
+    background: var(--ui-surface) !important;
+    box-shadow: none;
+    color: var(--ui-text-muted) !important;
+    font-size: 8px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.nitro-swf-notification-bubble.mention-toast .mention-toast-dismiss:hover {
+    border-color: var(--ui-danger) !important;
+    background: var(--ui-danger) !important;
+    color: var(--ui-text-inverse) !important;
+    filter: none;
+}
+
+.mention-toast .mention-toast-meta {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+}
+
+.mention-toast .mention-toast-room {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ui-text-muted);
+    font-size: 11px;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mention-toast .mention-toast-message {
+    display: -webkit-box;
+    margin-top: 2px;
+    overflow: hidden;
+    color: var(--ui-text);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.35;
+    text-overflow: ellipsis;
+    word-break: break-word;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+}
+
+.mention-toast .mention-toast-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+/* «Go to room» keeps the stock accent pill; only its height is pinned. */
+.nitro-swf-notification-bubble.mention-toast .mention-toast-btn {
+    display: inline-flex;
+    height: var(--room-card-pill-h);
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.nitro-swf-notification-bubble.mention-toast .mention-toast-link {
+    min-height: 0;
+    padding: 0 !important;
+    border: 0 !important;
+    background: none !important;
+    box-shadow: none;
+    color: var(--ui-text-muted) !important;
+    font-family: var(--ui-font);
+    font-size: 11px;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+}
+
+.nitro-swf-notification-bubble.mention-toast .mention-toast-link:hover {
+    color: var(--ui-text) !important;
+    text-decoration: underline;
+    filter: none;
+}

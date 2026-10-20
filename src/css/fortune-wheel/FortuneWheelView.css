@@ -1,0 +1,316 @@
+/* ---------- layout (flat vocabulary) ---------- */
+
+/* Floor read by useWindowFitZoom: on touch the card fills the screen at zoom 1
+   and the layout below stretches to it, instead of a 780px desktop window
+   shrunk to fit. */
+.wheel-card {
+    min-width: 320px;
+    min-height: 480px;
+}
+
+.wheel-card .wheel-body {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.wheel-card .wheel-layout {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+}
+
+@media (min-width: 640px) {
+    .wheel-card .wheel-layout {
+        flex-direction: row;
+        align-items: stretch;
+    }
+}
+
+.wheel-card .wheel-stage {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 0;
+    max-width: 420px;
+    margin: 0 auto;
+}
+
+/* Sized by the scale, never squeezed by the stage: the disc inside is absolute. */
+.wheel-card .wheel-host {
+    position: relative;
+    flex: 0 0 auto;
+    width: 100%;
+}
+
+.wheel-card .wheel-pointer {
+    position: absolute;
+    left: 50%;
+    top: -8px;
+    z-index: 20;
+    width: 0;
+    height: 0;
+    border-left: 14px solid transparent;
+    border-right: 14px solid transparent;
+    border-top: 28px solid var(--ui-accent);
+    transform: translateX(-50%);
+    filter: drop-shadow(0 2px 2px rgba(16, 24, 40, .25));
+}
+
+.wheel-card .wheel-disc {
+    position: absolute;
+    inset: 0;
+    border: 10px solid var(--ui-accent);
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px var(--ui-accent-border), var(--ui-shadow-card), inset 0 0 24px rgba(16, 24, 40, .08);
+}
+
+.wheel-card .wheel-divider {
+    position: absolute;
+    bottom: 50%;
+    left: 50%;
+    width: 2px;
+    transform-origin: bottom;
+}
+
+.wheel-card .wheel-hub {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 10;
+    width: 56px;
+    height: 56px;
+    border: 5px solid var(--ui-accent);
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px var(--ui-accent-border), 0 4px 10px rgba(16, 24, 40, .2);
+    transform: translate(-50%, -50%);
+}
+
+.wheel-card .wheel-free {
+    margin-top: 6px;
+    font-size: 15px;
+}
+
+.wheel-card .wheel-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    margin-top: 4px;
+}
+
+/* The pane is as tall as the stage beside it (or the screen under it on touch)
+   and the list takes all of that height, scrolling inside. */
+.wheel-card .wheel-winners {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+}
+
+@media (min-width: 640px) {
+    .wheel-card .wheel-winners {
+        min-width: 260px;
+    }
+}
+
+.wheel-card .wheel-winners__list {
+    display: flex;
+    flex: 1 1 0px;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 160px;
+    overflow-y: auto;
+}
+
+.wheel-card .wheel-winners__row {
+    flex: 0 0 auto;
+    min-height: 48px;
+    padding: 6px 10px;
+}
+
+.wheel-card .wheel-winners__avatar {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    overflow: hidden;
+}
+
+/* The components-layer .avatar-image pins a 90x130 box; with inset-0 that size
+   wins and the head lands outside the 40px clip. Unlayered so it beats it. */
+.wheel-card .wheel-winners__avatar .avatar-image.compact-head {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/* Touch: full-width wheel, finger-sized pills in two columns. */
+@media (pointer: coarse), (hover: none) {
+    .wheel-card .wheel-free {
+        font-size: 17px;
+    }
+
+    .wheel-card .wheel-actions .ui-pill {
+        flex: 1 1 110px;
+        justify-content: center;
+    }
+}
+
+@keyframes wheelPop {
+    from {
+        transform: scale(0.35);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes wheelConfettiFall {
+    0% {
+        transform: translate(0, -10%) rotate(0deg);
+        opacity: 1;
+    }
+
+    100% {
+        transform: translate(var(--drift), 320px) rotate(720deg);
+        opacity: 0;
+    }
+}
+
+@keyframes wheelGlow {
+    0%,
+    100% {
+        box-shadow: 0 0 18px 4px rgba(255, 211, 77, 0.55);
+    }
+
+    50% {
+        box-shadow: 0 0 30px 10px rgba(255, 211, 77, 0.9);
+    }
+}
+
+.wheel-win-reveal {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 18px;
+    background: rgba(12, 18, 22, 0.48);
+    backdrop-filter: blur(1px);
+    -webkit-backdrop-filter: blur(1px);
+}
+
+.wheel-win-reveal.is-rare {
+    background: rgba(12, 11, 18, 0.70);
+}
+
+.wheel-win-reveal.is-quiet {
+    background: rgba(12, 18, 22, 0.34);
+}
+
+.wheel-win-card {
+    display: flex;
+    width: min(260px, 86%);
+    min-height: 92px;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 2px solid rgba(255, 255, 255, 0.90);
+    border-radius: 10px;
+    background: linear-gradient(180deg, #fff7d9 0%, #f0d58f 100%);
+    box-shadow:
+        0 9px 0 rgba(53, 62, 66, 0.35),
+        0 16px 28px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    animation: wheelPop 0.45s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+}
+
+.wheel-win-card.is-rare {
+    animation:
+        wheelPop 0.45s cubic-bezier(0.18, 0.89, 0.32, 1.28),
+        wheelGlow 1.4s ease-in-out 0.5s infinite;
+}
+
+.wheel-win-card.is-quiet {
+    width: min(230px, 82%);
+    min-height: 78px;
+    justify-content: center;
+    background: linear-gradient(180deg, #f9fbfc 0%, #dce5ea 100%);
+}
+
+.wheel-win-icon {
+    display: flex;
+    width: 66px;
+    height: 66px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: 2px solid rgba(70, 83, 89, 0.30);
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 25%, #ffffff 0%, #eef5f8 55%, #c9d7de 100%);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.90),
+        0 2px 4px rgba(0, 0, 0, 0.18);
+}
+
+.wheel-win-icon.is-empty {
+    color: #6c7c84;
+    font-size: 28px;
+    font-weight: 900;
+}
+
+.wheel-win-copy {
+    min-width: 0;
+    flex: 1;
+    text-align: left;
+}
+
+.wheel-win-title,
+.wheel-win-jackpot {
+    color: #ffffff;
+    font-weight: 900;
+    text-shadow:
+        0 1px 0 #27323a,
+        0 2px 4px rgba(0, 0, 0, 0.45);
+}
+
+.wheel-win-card .wheel-win-title {
+    color: #35424a;
+    font-size: 15px;
+    line-height: 1.05;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+.wheel-win-prize {
+    max-width: 100%;
+    margin-top: 4px;
+    overflow: hidden;
+    color: #111c22;
+    font-size: 18px;
+    font-weight: 900;
+    line-height: 1.05;
+    text-overflow: ellipsis;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+    white-space: nowrap;
+}
+
+.wheel-win-jackpot {
+    color: #ffd34d;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}

@@ -1,0 +1,400 @@
+/* Flat skin: the Battle Pass window (rising-line bubble in the purse). One
+   season, one XP counter fed by daily logins and time online, and a horizontal
+   track of tiers: a pane card per tier, the accent on the ones ready to claim,
+   the success tint on the ones already taken. Card chrome comes from FlatSkin. */
+
+.nitro-card-shell.battlepass-window {
+    --bp-header-h: 76px;
+    --bp-body-pad: 14px;
+    --bp-tier-w: 92px;
+    width: 560px;
+    font-family: var(--ui-font);
+    color: var(--ui-text);
+}
+
+/* ---------- header ---------- */
+
+/* Same brand row as inventory and navigator: title flush left at 22px, no centred caption. */
+.battlepass-window .nitro-card-header-shell {
+    min-height: var(--bp-header-h) !important;
+    max-height: var(--bp-header-h) !important;
+    padding: 0 60px 0 var(--bp-body-pad);
+}
+
+.battlepass-window .nitro-card-header-shell > div {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.battlepass-window .nitro-card-header-shell .nitro-card-title:empty {
+    display: none;
+}
+
+.battlepass-header-brand {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    min-width: 0;
+}
+
+.battlepass-header-title {
+    color: var(--ui-text);
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 24px;
+    letter-spacing: -.2px;
+    white-space: nowrap;
+}
+
+.battlepass-window .nitro-card-header-shell .nitro-card-close-button {
+    top: 16px !important;
+    transform: none !important;
+}
+
+.battlepass-window .nitro-card-content-shell {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 6px var(--bp-body-pad) var(--bp-body-pad);
+    /* Fullscreen on phones: without this the flex children shrink and the
+       track clips the tiers instead of letting the body scroll. */
+    min-height: 0;
+}
+
+.battlepass-window .battlepass-empty {
+    padding: 32px 0;
+    color: var(--ui-text-muted);
+    font-size: 13px;
+    text-align: center;
+}
+
+/* ---------- season strip ---------- */
+
+.battlepass-window .battlepass-season {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.battlepass-window .battlepass-season__name {
+    display: inline-flex;
+    height: 30px;
+    align-items: center;
+    padding: 0 13px;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.battlepass-window .battlepass-season__ends {
+    color: var(--ui-text-muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* ---------- level + XP bar ---------- */
+
+.battlepass-window .battlepass-level {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+    border-radius: var(--ui-radius-md);
+    background: var(--ui-pane);
+    box-shadow: var(--ui-pane-glow);
+}
+
+.battlepass-window .battlepass-level__badge {
+    display: flex;
+    width: 72px;
+    height: 72px;
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--ui-surface);
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
+}
+
+.battlepass-window .battlepass-level__label {
+    color: var(--ui-text-muted);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.battlepass-window .battlepass-level__value {
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.battlepass-window .battlepass-level__progress {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.battlepass-window .battlepass-level__xp {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.battlepass-window .battlepass-level__next {
+    color: var(--ui-text-muted);
+    font-weight: 600;
+}
+
+.battlepass-window .battlepass-bar {
+    height: 12px;
+    overflow: hidden;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-surface);
+    box-shadow: inset 0 1px 2px color-mix(in srgb, var(--ui-shadow) 12%, transparent);
+}
+
+.battlepass-window .battlepass-bar__fill {
+    height: 100%;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-active-fill);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-paper) 60%, transparent);
+    transition: width .3s ease;
+    color: var(--ui-accent-text);
+}
+
+/* ---------- login / online stats ---------- */
+
+.battlepass-window .battlepass-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.battlepass-window .battlepass-stat {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+    column-gap: 8px;
+    padding: 8px 12px;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-md);
+    background: var(--ui-surface);
+}
+
+.battlepass-window .battlepass-stat__value {
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.battlepass-window .battlepass-stat__label {
+    grid-row: 2;
+    color: var(--ui-text-muted);
+    font-size: 11.5px;
+    font-weight: 600;
+}
+
+.battlepass-window .battlepass-stat__xp {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    padding: 3px 9px;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-accent-soft);
+    color: var(--ui-accent-text);
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* ---------- tier track ---------- */
+
+.battlepass-window .battlepass-track {
+    display: flex;
+    gap: 8px;
+    padding: 4px 2px 10px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x proximity;
+    flex: 0 0 auto;
+}
+
+.battlepass-window .battlepass-tier {
+    position: relative;
+    display: flex;
+    width: var(--bp-tier-w);
+    min-height: 132px;
+    flex: 0 0 var(--bp-tier-w);
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 6px;
+    border-radius: var(--ui-radius-md);
+    background: var(--ui-pane);
+    box-shadow: var(--ui-pane-glow);
+    scroll-snap-align: start;
+    text-align: center;
+}
+
+.battlepass-window .battlepass-tier.is-locked {
+    opacity: .72;
+}
+
+.battlepass-window .battlepass-tier.is-locked .battlepass-tier__reward {
+    filter: grayscale(1);
+}
+
+.battlepass-window .battlepass-tier.is-claimable {
+    background: var(--ui-surface);
+    box-shadow: inset 0 0 0 2px var(--ui-accent), 0 6px 18px color-mix(in srgb, var(--ui-accent-border) 35%, transparent);
+}
+
+.battlepass-window .battlepass-tier.is-claimed {
+    background: var(--ui-surface);
+    box-shadow: inset 0 0 0 1.5px var(--ui-success);
+}
+
+.battlepass-window .battlepass-tier__level {
+    display: inline-flex;
+    height: 20px;
+    align-items: center;
+    padding: 0 9px;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-surface);
+    box-shadow: var(--ui-pill-glow);
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.battlepass-window .battlepass-tier.is-claimable .battlepass-tier__level {
+    background: var(--ui-accent);
+    color: var(--ui-accent-text);
+}
+
+.battlepass-window .battlepass-tier.is-claimed .battlepass-tier__level {
+    background: var(--ui-success);
+    color: var(--ui-text-inverse);
+}
+
+.battlepass-window .battlepass-tier__reward {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+}
+
+.battlepass-window .battlepass-tier__currency {
+    width: 30px;
+    height: 30px;
+    background-size: contain;
+}
+
+.battlepass-window .battlepass-tier__badge {
+    width: 40px;
+    height: 40px;
+}
+
+.battlepass-window .battlepass-tier__gift {
+    color: var(--ui-primary);
+    font-size: 26px;
+}
+
+.battlepass-window .battlepass-tier__amount {
+    font-size: 12.5px;
+    font-weight: 800;
+}
+
+.battlepass-window .battlepass-tier__state {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--ui-text-muted);
+    font-size: 10.5px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.battlepass-window .battlepass-tier.is-claimed .battlepass-tier__state {
+    color: var(--ui-success);
+}
+
+.battlepass-window .battlepass-tier__claim,
+.battlepass-window .battlepass-claim-all {
+    display: inline-flex;
+    height: 26px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+    font-family: var(--ui-font);
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: filter .12s ease, transform .12s ease;
+}
+
+.battlepass-window .battlepass-tier__claim:hover,
+.battlepass-window .battlepass-claim-all:hover:not(:disabled) {
+    filter: brightness(1.04);
+}
+
+.battlepass-window .battlepass-tier__claim:active,
+.battlepass-window .battlepass-claim-all:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+/* ---------- footer ---------- */
+
+.battlepass-window .battlepass-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex: 0 0 auto;
+}
+
+.battlepass-window .battlepass-footer__rules {
+    color: var(--ui-text-muted);
+    font-size: 11.5px;
+    font-weight: 600;
+}
+
+.battlepass-window .battlepass-claim-all {
+    height: 32px;
+    flex: 0 0 auto;
+    padding: 0 16px;
+    font-size: 12.5px;
+}
+
+.battlepass-window .battlepass-claim-all:disabled {
+    background: var(--ui-pill-fill);
+    background-image: none;
+    box-shadow: var(--ui-pill-glow);
+    color: var(--ui-text-muted);
+    cursor: default;
+}

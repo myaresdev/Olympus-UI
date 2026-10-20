@@ -1,0 +1,352 @@
+/* Flat skin: the group manager ("Habbo Gruppo" with the Identity / Badge /
+   Colours / Settings tabs), drawn like the room settings window: the 76px
+   brand header with the group name under the title, the tabs as pills, a
+   caption pane for the current tab, then glass fields, check rows and the
+   red delete pill. Every rule is scoped under .nitro-group-manager; the file
+   loads after FlatGroupInfo.css. */
+
+.nitro-card-shell.nitro-group-manager {
+    --group-manager-header-h: 76px;
+    --group-manager-pad: 14px;
+    --group-manager-gap: 10px;
+    --group-manager-field-h: 36px;
+    --group-manager-radius: 12px;
+    --group-manager-rim: inset 0 0 0 1px color-mix(in srgb, var(--ui-paper) 85%, transparent), inset 0 1.5px 0 var(--ui-paper), inset 0 -1px 0 color-mix(in srgb, var(--ui-ink) 7%, transparent);
+    --group-manager-lift: 0 6px 14px color-mix(in srgb, var(--ui-shadow) 12%, transparent);
+    --group-manager-field-fill: var(--ui-field-fill);
+    --group-manager-danger-fill: linear-gradient(180deg, #ff8e86 0%, #f5423a 60%, var(--ui-danger) 100%);
+    --group-manager-focus: 0 0 0 2px color-mix(in srgb, var(--ui-accent) 60%, transparent);
+    width: 560px;
+    min-width: 560px;
+    max-height: none;
+    overflow: hidden !important;
+    resize: none !important;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+}
+
+/* ---------- header ---------- */
+
+.nitro-group-manager .nitro-card-header-shell {
+    min-height: var(--group-manager-header-h) !important;
+    max-height: var(--group-manager-header-h) !important;
+    padding: 0 60px 0 var(--group-manager-pad);
+}
+
+.nitro-group-manager .nitro-card-header-shell > div {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.nitro-group-manager .nitro-card-header-shell .nitro-card-title:empty {
+    display: none;
+}
+
+.nitro-group-manager .nitro-card-header-shell .nitro-card-close-button {
+    top: 16px !important;
+    transform: none !important;
+}
+
+.nitro-group-manager__brand {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+.nitro-group-manager__brand-title {
+    color: var(--ui-text);
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 24px;
+    letter-spacing: -.2px;
+    white-space: nowrap;
+}
+
+.nitro-group-manager__brand-subtitle {
+    overflow: hidden;
+    color: var(--ui-text-muted);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ---------- tabs ---------- */
+
+.nitro-group-manager__tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    padding: 0 var(--group-manager-pad) var(--group-manager-gap);
+}
+
+.nitro-group-manager__tab {
+    display: inline-flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.nitro-group-manager__tab:hover {
+    background: var(--ui-pill-fill-hover);
+    color: var(--ui-text);
+}
+
+.nitro-group-manager__tab.is-active {
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+}
+
+/* ---------- content ---------- */
+
+.nitro-group-manager .nitro-group-manager__content {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--group-manager-gap);
+    max-height: calc(100vh - 160px);
+    padding: 2px var(--group-manager-pad) 22px !important;
+    overflow: auto !important;
+    background: transparent !important;
+    color: var(--ui-text);
+    font-size: 13px;
+}
+
+.nitro-group-manager .nitro-group-manager__content > * {
+    flex: 0 0 auto;
+}
+
+/* The content is the only scroll box: the tab wrappers clip nothing, so the
+   field and pill shadows (6px down, 16px blur) are not cut flat. */
+.nitro-group-manager .nitro-group-manager__pane,
+.nitro-group-manager .nitro-group-manager__identity,
+.nitro-group-manager .nitro-group-manager__settings {
+    overflow: visible !important;
+}
+
+/* ---------- caption pane ---------- */
+
+.nitro-group-manager__section {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    padding: var(--group-manager-gap) 12px;
+    border-radius: var(--ui-radius-card);
+    background: var(--ui-pane);
+    box-shadow: var(--ui-pane-glow);
+}
+
+.nitro-group-manager .nitro-group-manager__section-title {
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.nitro-group-manager .nitro-group-manager__note {
+    margin: 0;
+    overflow-wrap: anywhere;
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 12px;
+    line-height: 1.35;
+}
+
+/* ---------- identity: fields ---------- */
+
+.nitro-group-manager .nitro-group-manager__identity {
+    gap: var(--group-manager-gap);
+}
+
+.nitro-group-manager .nitro-group-manager__fields {
+    gap: var(--group-manager-gap);
+}
+
+/* Label over the field, like the room settings tabs. The label's col-span-3
+   (a grid utility) is inert in a flex column. */
+.nitro-group-manager .nitro-group-manager__field {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+}
+
+.nitro-group-manager .nitro-group-manager__label {
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: .01em;
+    text-align: left;
+}
+
+.nitro-group-manager :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+    width: 100%;
+    min-width: 0;
+    height: var(--group-manager-field-h);
+    min-height: var(--group-manager-field-h);
+    padding: 0 12px !important;
+    border: 0 !important;
+    border-radius: var(--group-manager-radius) !important;
+    background: var(--group-manager-field-fill) !important;
+    box-shadow: var(--group-manager-rim), var(--group-manager-lift) !important;
+    color: var(--ui-text) !important;
+    font-family: var(--ui-font) !important;
+    font-size: 13px !important;
+    font-weight: 600;
+    line-height: var(--group-manager-field-h);
+    outline: none !important;
+}
+
+.nitro-group-manager textarea {
+    height: 72px;
+    min-height: 72px !important;
+    padding: 9px 12px !important;
+    line-height: 1.35;
+    resize: none;
+}
+
+.nitro-group-manager :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea):focus {
+    box-shadow: var(--group-manager-rim), var(--group-manager-lift), var(--group-manager-focus) !important;
+}
+
+/* ---------- identity: delete pill ---------- */
+
+/* A plain <button>: the shared Button adds `rounded-none!`, a Tailwind utility
+   whose layered !important outranks every unlayered rule, pill included. */
+.nitro-group-manager .nitro-group-manager__pill {
+    display: inline-flex;
+    width: 100%;
+    min-width: 0;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--group-manager-field-h) !important;
+    padding: 0 12px !important;
+    border: 0 !important;
+    border-radius: var(--ui-radius-pill) !important;
+    background: var(--ui-pill-fill) !important;
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift) !important;
+    color: var(--ui-text) !important;
+    font-family: var(--ui-font) !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.nitro-group-manager .nitro-group-manager__pill.nitro-group-manager__pill--danger {
+    background: var(--ui-danger) !important;
+    background-image: var(--group-manager-danger-fill) !important;
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ui-paper) 80%, transparent), 0 6px 16px rgba(217, 45, 32, .35) !important;
+    color: var(--ui-text-inverse) !important;
+    font-weight: 800 !important;
+}
+
+.nitro-group-manager .nitro-group-manager__pill.nitro-group-manager__pill--danger:hover {
+    background-image: linear-gradient(180deg, #ff7a70 0%, var(--ui-danger) 100%) !important;
+}
+
+/* ---------- settings: check rows ---------- */
+
+.nitro-group-manager .nitro-group-manager__settings {
+    gap: var(--group-manager-gap);
+}
+
+.nitro-group-manager .nitro-group-manager__checks {
+    gap: 6px;
+}
+
+.nitro-group-manager .nitro-group-manager__settings hr {
+    display: none;
+}
+
+.nitro-group-manager .nitro-group-manager__check {
+    gap: 12px;
+    min-height: var(--group-manager-field-h);
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: var(--group-manager-radius);
+    background: var(--ui-pane);
+    box-shadow: var(--ui-pane-glow);
+    color: var(--ui-text);
+    cursor: pointer;
+}
+
+.nitro-group-manager .nitro-group-manager__check:hover {
+    background: var(--ui-pane-strong);
+}
+
+.nitro-group-manager .nitro-group-manager__check-title {
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.nitro-group-manager .nitro-group-manager__check-help {
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 12px;
+    line-height: 1.3;
+}
+
+/* The native glyph on the accent colour; a `background` here would wipe it. */
+.nitro-group-manager :where(input[type="checkbox"], input[type="radio"]) {
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    min-width: 16px;
+    min-height: 16px;
+    margin: 0;
+    appearance: auto;
+    accent-color: var(--ui-accent);
+    cursor: pointer;
+}
+
+/* ---------- badge and colour tabs: the muted boxes become tiles ---------- */
+
+.nitro-group-manager .nitro-group-manager__content .bg-muted {
+    border-radius: var(--group-manager-radius);
+    background: var(--ui-surface) !important;
+    box-shadow: var(--group-manager-rim), var(--group-manager-lift);
+}
+
+.nitro-group-manager .nitro-group-manager__content .bg-muted .bg-muted {
+    background: var(--ui-pane) !important;
+    box-shadow: none;
+}
+
+.nitro-group-manager .nitro-group-manager__content .border {
+    border-color: transparent !important;
+    box-shadow: var(--group-manager-rim), var(--group-manager-lift);
+}
+
+/* The nine position boxes in the badge editor are white-on-white on the tile;
+   the colour swatches beside them carry an inline background and stay as is. */
+.nitro-group-manager .nitro-group-manager__content .bg-muted [class*="w-[16px]"]:not([style]):not(.bg-primary) {
+    border-color: transparent !important;
+    background: var(--ui-surface-muted) !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-shadow) 14%, transparent) !important;
+}

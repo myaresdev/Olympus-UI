@@ -139,6 +139,19 @@ try {
     setBootDebug(`boot: configuration init failed ${error?.message || error}`);
 }
 
+// The emulator plugin serves the config with `setup.completed: false` until the
+// hotel owner has filled the setup page: index.tsx then mounts <SetupView/>
+// instead of <App/>, so the renderer never starts against half-empty URLs.
+try {
+    const configuration = GetConfiguration();
+
+    (window as any).__olympusSetupPending = configuration.definitions.has('setup.completed') && configuration.getValue<boolean>('setup.completed', true) === false;
+} catch {
+    (window as any).__olympusSetupPending = false;
+}
+
+if ((window as any).__olympusSetupPending) setBootDebug('boot: setup pending, showing the setup page');
+
 import('./index')
     .then(() => setBootDebug('boot: app bundle imported'))
     .catch((error) => {

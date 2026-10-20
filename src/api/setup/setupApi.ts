@@ -1,0 +1,104 @@
+import { GetConfiguration } from '@olympus/renderer';
+
+export type SetupOverrides = { renderer: Record<string, unknown>; ui: Record<string, unknown> };
+
+export interface SetupState {
+    completed: boolean;
+    writable: boolean;
+    loopback: boolean;
+    discovered: {
+        'base.url': string;
+        'assets.url': string;
+        renderer: Record<string, string>;
+        ui: Record<string, string>;
+    };
+    emulator: { version: string; 'ws.port': number; tls: boolean };
+    assets: { present: boolean; dir: string };
+    ui: { dir: string; 'configuration.dir': string };
+}
+
+export type ProbeResult = { url: string; ok: boolean; status?: number; error?: string };
+
+export class SetupApiError extends Error {
+    constructor(
+        public readonly code: string,
+        public readonly status: number
+    ) {
+        super(code);
+    }
+}
+
+const TOKEN_HEADER = 'X-Olympus-Setup-Token';
+
+export const getSetupApiBase = (): string => {
+    try {
+        const configuration = GetConfiguration();
+
+        if (configuration.definitions.has('setup.api.url')) {
+            const configured = configuration.getValue<string>('setup.api.url', '');
+
+            if (configured) return configured.replace(/\/$/, '');
+        }
+    } catch {}
+
+    return window.location.origin;
+};
+
+const request = async <T>(path: string, token: string, init: RequestInit = {}): Promise<T> => {
+    const headers: Record<string, string> = { Accept: 'application/json', ...((init.headers as Record<string, string>) ?? {}) };
+
+    if (token) headers[TOKEN_HEADER] = token;
+
+    const response = await fetch(`${getSetupApiBase()}${path}`, { ...init, headers, cache: 'no-store' });
+    const payload = (await response.json().catch(() => null)) as (T & { ok?: boolean; error?: string }) | null;
+
+    if (!response.ok) throw new SetupApiError(payload?.error ?? `http_${response.status}`, response.status);
+    if (payload === null) throw new SetupApiError('invalid_response', response.status);
+
+    return payload;
+};
+
+export const getSetupState = (): Promise<SetupState> => request<SetupState>('/api/setup/state', '');
+
+export const saveSetup = (overrides: SetupOverrides, token = ''): Promise<void> =>
+    request<{ ok: boolean }>('/api/setup', token, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(overrides)
+    }).then(() => undefined);
+
+export const resetSetup = (token = ''): Promise<void> => request<{ ok: boolean }>('/api/setup/reset', token, { method: 'POST' }).then(() => undefined);
+
+export const probeUrl = (url: string, token = ''): Promise<ProbeResult> => request<ProbeResult>(`/api/setup/probe?url=${encodeURIComponent(url)}`, token);
+
+/** Proposed config as the plugin serves it (template + discovered values), to be completed client-side. */
+export const getProposedConfig = (name: 'renderer-config.json' | 'ui-config.json'): Promise<Record<string, unknown>> =>
+    request<Record<string, unknown>>(`/configuration/${name}`, '');
+
+const WS_TEST_TIMEOUT_MS = 5000;
+
+export const testWebSocket = (url: string): Promise<boolean> =>
+    new Promise((resolve) => {
+        let socket: WebSocket;
+
+        try {
+            socket = new WebSocket(url);
+        } catch {
+            resolve(false);
+            return;
+        }
+
+        const finish = (ok: boolean) => {
+            clearTimeout(timer);
+            socket.onopen = socket.onerror = socket.onclose = null;
+            try {
+                socket.close();
+            } catch {}
+            resolve(ok);
+        };
+        const timer = setTimeout(() => finish(false), WS_TEST_TIMEOUT_MS);
+
+        socket.onopen = () => finish(true);
+        socket.onerror = () => finish(false);
+        socket.onclose = () => finish(false);
+    });

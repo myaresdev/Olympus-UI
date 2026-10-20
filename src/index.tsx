@@ -5,6 +5,7 @@ import { ErrorBoundary } from 'react-error-boundary';
 import { App } from './App';
 import { bootUiTheme } from './api/ui-theme';
 import { LoadingView } from './components/loading/LoadingView';
+import { SetupView } from './components/setup/SetupView';
 
 const queryClient = new QueryClient({
     defaultOptions: {
@@ -50,6 +51,7 @@ import './css/guide-tool/GuideToolView.css';
 import './css/hotelview/HotelView.css';
 
 import './css/login/LoginView.css';
+import './css/setup/SetupView.css';
 
 import './css/icons/icons.css';
 
@@ -140,7 +142,7 @@ createRoot(document.getElementById('root')).render(
                     />
                 )}
             >
-                <App />
+                {(window as any).__olympusSetupPending ? <SetupView /> : <App />}
             </ErrorBoundary>
         </QueryClientProvider>
     </StrictMode>

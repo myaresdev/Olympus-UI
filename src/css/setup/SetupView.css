@@ -635,6 +635,7 @@
     background-image: var(--ui-pill-active-fill);
     box-shadow: var(--ui-pill-active-glow);
     color: var(--ui-accent-text, var(--s-accent-ink));
+    font-weight: 700;
 }
 
 .setup-btn--primary:hover:not(:disabled) {

@@ -138,7 +138,7 @@ const IT: Record<SetupTextKey, string> = {
     'setup.progress': 'Passo %step% di %total%',
     'setup.auth.eyebrow': 'Accesso',
     'setup.emulator.headline': "Collegamento all'emulatore",
-    'setup.assets.headline': 'Da dove caricare furni, avatar e immagini',
+    'setup.assets.headline': 'Collegamento agli assets (Furni, avatar e immagini)',
     'setup.hotel.headline': 'Come si chiama il tuo hotel',
     'setup.summary.headline': 'Controlla e salva',
     'setup.tile.ws.port': 'WebSocket porta %port%',

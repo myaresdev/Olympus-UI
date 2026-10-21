@@ -7,9 +7,19 @@ interface SetupHotelStepProps {
 }
 
 export const SetupHotelStep: FC<SetupHotelStepProps> = ({ hotelName, onChange }) => (
-    <div className="field">
-        <label htmlFor="setup-hotel-name">{setupText('setup.hotel.name.label')}</label>
-        <input id="setup-hotel-name" type="text" maxLength={32} value={hotelName} placeholder="Habbo" onChange={(event) => onChange(event.target.value)} />
-        <span className="setup-hint">{setupText('setup.hotel.name.hint')}</span>
+    <div className="ui-field">
+        <label className="ui-field__label" htmlFor="setup-hotel-name">
+            {setupText('setup.hotel.name.label')}
+        </label>
+        <input
+            id="setup-hotel-name"
+            className="ui-input"
+            type="text"
+            maxLength={32}
+            value={hotelName}
+            placeholder="Habbo"
+            onChange={(event) => onChange(event.target.value)}
+        />
+        <span className="ui-note">{setupText('setup.hotel.name.hint')}</span>
     </div>
 );

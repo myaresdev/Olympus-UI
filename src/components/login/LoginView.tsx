@@ -2,7 +2,14 @@ import { GetAvatarRenderManager, GetConfiguration } from '@olympus/renderer';
 import { FC, useActionState, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { FaDice } from 'react-icons/fa';
-import { ClearRememberLogin, GetConfigurationValue, GetHotelName, GetRememberLogin, persistAccessTokenFromPayload, StoreRememberLoginFromPayload } from '../../api';
+import {
+    ClearRememberLogin,
+    GetConfigurationValue,
+    GetHotelName,
+    GetRememberLogin,
+    persistAccessTokenFromPayload,
+    StoreRememberLoginFromPayload
+} from '../../api';
 import flagEn from '../../assets/images/flag_icon/flag_icon_en.png';
 import flagEs from '../../assets/images/flag_icon/flag_icon_es.png';
 import flagFr from '../../assets/images/flag_icon/flag_icon_fr.png';
@@ -10,6 +17,7 @@ import flagIt from '../../assets/images/flag_icon/flag_icon_it.png';
 import flagNl from '../../assets/images/flag_icon/flag_icon_nl.png';
 import { applyTextTranslationLocale } from '../../hooks/translation/useTranslation';
 import { configFileUrl } from '../../secure-assets';
+import { LoginBackdrop } from './components/LoginBackdrop';
 import { LoginModal } from './components/LoginModal';
 import { NewsWindow } from './components/NewsWindow';
 import { RegistrationAvatarWardrobe } from './components/RegistrationAvatarWardrobe';
@@ -640,12 +648,7 @@ export const LoginView: FC<LoginViewProps> = ({ onAuthenticated, isEntering = fa
 
     return (
         <div className="nitro-login-view" style={backgroundColor ? { background: backgroundColor } : undefined}>
-            {background ? <img className="login-background login-layer login-layer-img" src={background} alt="" draggable={false} /> : null}
-            {sun ? <img className="login-sun login-layer login-layer-img" src={sun} alt="" draggable={false} /> : null}
-            {drape ? <img className="login-drape login-layer login-layer-img" src={drape} alt="" draggable={false} /> : null}
-            {left ? <img className="login-left login-layer login-layer-img" src={left} alt="" draggable={false} /> : null}
-            {rightRepeat ? <div className="login-right-repeat login-layer" style={{ backgroundImage: `url(${rightRepeat})` }} /> : null}
-            {right ? <img className="login-right login-layer login-layer-img" src={right} alt="" draggable={false} /> : null}
+            <LoginBackdrop background={background} sun={sun} drape={drape} left={left} rightRepeat={rightRepeat} right={right} />
             <div className="login-image-preloader" aria-hidden="true" data-version={loginImagesVersion}>
                 {loginImageUrls.map((url) => (
                     <img key={url} src={url} decoding="async" loading="eager" alt="" />

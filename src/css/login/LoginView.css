@@ -30,14 +30,22 @@
     z-index: 100;
 }
 
-.nitro-login-view .login-layer {
+/* Reception backdrop, shared with the setup page. */
+.login-backdrop {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.login-backdrop .login-layer {
     position: absolute;
     background-repeat: no-repeat;
     pointer-events: none;
     transform: translateZ(0);
 }
 
-.nitro-login-view .login-layer-img {
+.login-backdrop .login-layer-img {
     display: block;
     user-select: none;
     -webkit-user-drag: none;
@@ -58,7 +66,7 @@
     height: 1px;
 }
 
-.nitro-login-view .login-background {
+.login-backdrop .login-background {
     top: 0;
     left: 0;
     width: 100%;
@@ -67,7 +75,7 @@
     object-position: center top;
 }
 
-.nitro-login-view .login-sun {
+.login-backdrop .login-sun {
     left: 50%;
     transform: translateX(-50%);
     width: 600px;
@@ -76,7 +84,7 @@
     object-position: center top;
 }
 
-.nitro-login-view .login-drape {
+.login-backdrop .login-drape {
     top: 0;
     left: 0;
     width: 190px;
@@ -86,7 +94,7 @@
     object-position: left top;
 }
 
-.nitro-login-view .login-left {
+.login-backdrop .login-left {
     bottom: 0;
     left: 0;
     width: 100%;
@@ -95,7 +103,7 @@
     object-position: left bottom;
 }
 
-.nitro-login-view .login-right-repeat {
+.login-backdrop .login-right-repeat {
     top: 0;
     right: 0;
     width: 400px;
@@ -104,7 +112,7 @@
     background-position: right top;
 }
 
-.nitro-login-view .login-right {
+.login-backdrop .login-right {
     bottom: 0;
     right: 0;
     width: auto;

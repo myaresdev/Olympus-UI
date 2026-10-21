@@ -1,3 +1,6 @@
+/* First-run setup page: the reception backdrop of the login page behind a
+   regular flat hotel window, so the wizard looks like the rest of the client. */
+
 .olympus-setup-view {
     position: fixed;
     inset: 0;
@@ -6,141 +9,73 @@
     justify-content: center;
     overflow: auto;
     padding: 24px 12px;
-    background: #6eadc8 radial-gradient(circle at 50% 30%, #8ec4dc 0%, #6eadc8 55%, #4f8fab 100%);
+    font-family: var(--ui-font);
     z-index: 100;
 }
 
-.olympus-setup-view .setup-stack {
-    width: min(560px, 100%);
-}
-
-.olympus-setup-view .setup-card .card-body {
-    gap: 10px;
-}
-
-.olympus-setup-view .setup-steps {
+.olympus-setup-view .setup-window {
+    position: relative;
+    z-index: 50;
     display: flex;
-    gap: 4px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    counter-reset: setup-step;
+    flex-direction: column;
+    width: min(560px, 100%);
+    resize: none !important;
 }
 
-.olympus-setup-view .setup-steps li {
-    flex: 1;
-    padding: 4px 6px;
-    border-radius: 4px;
-    background: #cfd6da;
-    color: #5a6670;
-    font-size: 12px;
-    font-weight: 600;
-    text-align: center;
-    counter-increment: setup-step;
+.olympus-setup-view .nitro-card-tabs-shell {
+    display: flex;
+    flex-wrap: wrap;
+    min-height: 0 !important;
+    max-height: none !important;
 }
 
-.olympus-setup-view .setup-steps li::before {
-    content: counter(setup-step) ". ";
+.olympus-setup-view .nitro-card-tab-item {
+    cursor: pointer;
+    user-select: none;
 }
 
-/* Fixed colours: under the flat theme --nitro-card-header is white and the label would vanish. */
-.olympus-setup-view .setup-steps li.current {
-    background: #418db0;
-    color: #ffffff;
+.olympus-setup-view .setup-tab-done:not(.nitro-card-tab-item-active) {
+    color: var(--ui-success);
 }
 
-.olympus-setup-view .setup-steps li.done {
-    background: #a4d4b8;
-    color: #0a4d2e;
-}
-
-.olympus-setup-view .setup-intro,
-.olympus-setup-view .setup-note {
-    margin: 0;
-    font-size: 13px;
-    line-height: 1.4;
-}
-
-.olympus-setup-view .setup-note code {
+.olympus-setup-view .ui-note code {
     font-size: 12px;
     word-break: break-all;
 }
 
-.olympus-setup-view .setup-hint {
-    font-size: 11px;
-    line-height: 1.35;
-    color: #4e5a63;
-}
-
-.olympus-setup-view .setup-actions {
+.olympus-setup-view .setup-form {
     display: flex;
-    justify-content: flex-end;
+    flex-direction: column;
+    gap: 10px;
 }
 
 .olympus-setup-view .setup-nav {
     justify-content: space-between;
-    gap: 8px;
 }
 
-.olympus-setup-view .setup-nav .ok-button {
+.olympus-setup-view .setup-nav .ui-pill--accent {
     margin-left: auto;
 }
 
-.olympus-setup-view button.setup-secondary {
-    cursor: pointer;
-    min-height: 30px;
-    padding: 4px 12px;
-    border: 1px solid #8d8d8d;
-    border-radius: 4px;
-    background: linear-gradient(#ffffff, #e9e9e9);
-    color: var(--nitro-card-text, #151515);
-    font-size: 13px;
-    font-weight: 600;
-}
-
-.olympus-setup-view button.setup-secondary:disabled {
-    opacity: 0.55;
-    cursor: not-allowed;
+.olympus-setup-view .ui-alert {
+    flex-wrap: wrap;
+    align-items: center;
 }
 
 .olympus-setup-view .setup-summary {
     display: grid;
     grid-template-columns: max-content 1fr;
-    gap: 4px 12px;
-    margin: 0;
-    padding: 8px;
-    border: 1px solid #c4cbd0;
-    border-radius: 4px;
-    background: #f6f6f6;
-    font-size: 13px;
+    gap: 6px 14px;
+    font-size: 12.5px;
 }
 
 .olympus-setup-view .setup-summary dt {
-    font-weight: 600;
+    color: var(--ui-text-muted);
+    font-weight: 700;
 }
 
 .olympus-setup-view .setup-summary dd {
     margin: 0;
-    word-break: break-all;
-}
-
-.olympus-setup-view .setup-auth-title {
     font-weight: 600;
-}
-
-.olympus-setup-view .setup-auth-form {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.olympus-setup-view button.setup-link {
-    align-self: center;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: #2e6f8a;
-    font-size: 11px;
-    text-decoration: underline;
-    cursor: pointer;
+    word-break: break-all;
 }

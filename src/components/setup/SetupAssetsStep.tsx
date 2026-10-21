@@ -32,14 +32,17 @@ export const SetupAssetsStep: FC<SetupAssetsStepProps> = ({ state, token, assets
     return (
         <>
             {state.assets.dir && (
-                <div className={state.assets.present ? 'info-line' : 'error-line'}>
+                <div className={state.assets.present ? 'ui-alert ui-alert--success' : 'ui-alert ui-alert--error'}>
                     {setupText(state.assets.present ? 'setup.assets.present' : 'setup.assets.missing', { dir: state.assets.dir })}
                 </div>
             )}
-            <div className="field">
-                <label htmlFor="setup-assets-url">{setupText('setup.assets.label')}</label>
+            <div className="ui-field">
+                <label className="ui-field__label" htmlFor="setup-assets-url">
+                    {setupText('setup.assets.label')}
+                </label>
                 <input
                     id="setup-assets-url"
+                    className="ui-input"
                     type="text"
                     spellCheck={false}
                     value={assetsUrl}
@@ -48,15 +51,15 @@ export const SetupAssetsStep: FC<SetupAssetsStepProps> = ({ state, token, assets
                         onChange(event.target.value);
                     }}
                 />
-                <span className="setup-hint">{setupText('setup.assets.hint')}</span>
+                <span className="ui-note">{setupText('setup.assets.hint')}</span>
             </div>
-            <div className="setup-actions">
-                <button type="button" className="setup-secondary" onClick={() => void runTest()} disabled={testing || !assetsUrl.trim()}>
+            <div className="ui-actions">
+                <button type="button" className="ui-pill ui-pill--sm" onClick={() => void runTest()} disabled={testing || !assetsUrl.trim()}>
                     {testing ? setupText('setup.assets.testing') : setupText('setup.assets.test')}
                 </button>
             </div>
-            {result?.ok === true && <div className="info-line">{setupText('setup.assets.test.ok')}</div>}
-            {result?.ok === false && <div className="error-line">{setupText('setup.assets.test.fail', { status: result.status })}</div>}
+            {result?.ok === true && <div className="ui-alert ui-alert--success">{setupText('setup.assets.test.ok')}</div>}
+            {result?.ok === false && <div className="ui-alert ui-alert--error">{setupText('setup.assets.test.fail', { status: result.status })}</div>}
         </>
     );
 };

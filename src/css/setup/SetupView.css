@@ -41,7 +41,9 @@
     box-sizing: border-box;
 }
 
-.setup-page button {
+/* :where keeps the reset at class specificity so .setup-btn etc. can set
+   their own size and weight. */
+.setup-page :where(button) {
     font: inherit;
 }
 

@@ -15,6 +15,7 @@ export interface SetupState {
     auth: {
         required: boolean;
         'min.rank': number;
+        'token.accepted'?: boolean;
         account: { username: string; rank: number; allowed: boolean } | null;
     };
     emulator: { version: string; 'ws.port': number; tls: boolean };
@@ -66,10 +67,11 @@ const request = async <T>(path: string, token: string, init: RequestInit = {}): 
 /** The sso ticket the CMS put in the client URL tells the plugin whose password to ask for. */
 export const getSsoTicket = (): string => new URLSearchParams(window.location.search).get('sso') ?? '';
 
-export const getSetupState = (): Promise<SetupState> => {
+/** With a token the plugin also says whether it unlocks (`auth['token.accepted']`). */
+export const getSetupState = (token = ''): Promise<SetupState> => {
     const sso = getSsoTicket();
 
-    return request<SetupState>(`/api/setup/state${sso ? `?sso=${encodeURIComponent(sso)}` : ''}`, '');
+    return request<SetupState>(`/api/setup/state${sso ? `?sso=${encodeURIComponent(sso)}` : ''}`, token);
 };
 
 export const authenticateSetup = (password: string): Promise<{ token: string; username: string }> =>

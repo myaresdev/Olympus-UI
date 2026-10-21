@@ -1,5 +1,5 @@
 import { FC, FormEvent, useState } from 'react';
-import { authenticateSetup, SetupApiError, type SetupState, setupText, type SetupTextKey } from '../../api/setup';
+import { authenticateSetup, getSetupState, SetupApiError, type SetupState, type SetupTextKey, setupText } from '../../api/setup';
 
 interface SetupAuthGateProps {
     auth: SetupState['auth'];
@@ -39,6 +39,24 @@ export const SetupAuthGate: FC<SetupAuthGateProps> = ({ auth, onUnlocked }) => {
         }
     };
 
+    const submitToken = async (event: FormEvent) => {
+        event.preventDefault();
+        setChecking(true);
+        setError(null);
+
+        try {
+            const state = await getSetupState(token.trim());
+
+            if (state.auth['token.accepted']) {
+                onUnlocked(token.trim());
+                return;
+            }
+            setError(setupText('setup.error.token'));
+        } catch (failure) {
+            setError(setupText('setup.auth.failed.generic', { error: (failure as Error).message }));
+        }
+        setChecking(false);
+    };
     return (
         <>
             <div className="setup-note setup-auth-title">{setupText('setup.auth.title')}</div>
@@ -72,27 +90,29 @@ export const SetupAuthGate: FC<SetupAuthGateProps> = ({ auth, onUnlocked }) => {
                 </div>
             )}
             {useToken && (
-                <form
-                    className="setup-auth-form"
-                    onSubmit={(event) => {
-                        event.preventDefault();
-                        onUnlocked(token.trim());
-                    }}
-                >
+                <form className="setup-auth-form" onSubmit={(event) => void submitToken(event)}>
                     <div className="field">
                         <label htmlFor="setup-token">{setupText('setup.token.label')}</label>
                         <input id="setup-token" type="password" autoComplete="off" autoFocus value={token} onChange={(event) => setToken(event.target.value)} />
                         <span className="setup-hint">{setupText('setup.token.hint')}</span>
                     </div>
+                    {error && <div className="error-line">{error}</div>}
                     <div className="submit-row setup-nav">
-                        <button type="submit" className="ok-button" disabled={!token.trim()}>
-                            {setupText('setup.next')}
+                        <button type="submit" className="ok-button" disabled={checking || !token.trim()}>
+                            {checking ? setupText('setup.auth.checking') : setupText('setup.next')}
                         </button>
                     </div>
                 </form>
             )}
             {!useToken && (
-                <button type="button" className="setup-link" onClick={() => setUseToken(true)}>
+                <button
+                    type="button"
+                    className="setup-link"
+                    onClick={() => {
+                        setError(null);
+                        setUseToken(true);
+                    }}
+                >
                     {setupText('setup.token.toggle')}
                 </button>
             )}

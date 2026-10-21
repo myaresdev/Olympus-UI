@@ -25,6 +25,7 @@
     z-index: 100;
     display: grid;
     grid-template-columns: minmax(320px, 36%) 1fr;
+    grid-template-rows: minmax(0, 1fr);
     overflow: hidden;
     background: var(--s-paper);
     color: var(--s-ink);
@@ -42,38 +43,60 @@
 
 .setup-page button {
     font: inherit;
-    color: inherit;
 }
 
 /* ---------- side rail ---------- */
 
+/* The client's loading scene sits behind a dark frosted veil: the sky, city
+   and sprites show through blurred, the copy stays readable on top. */
 .setup-side {
     position: relative;
     display: flex;
-    flex-direction: column;
-    gap: 40px;
-    padding: 40px 44px;
+    min-height: 0;
     overflow: hidden;
     color: var(--s-side-fg);
-    background:
-        radial-gradient(720px 520px at 12% 8%, rgba(255, 198, 56, .22), transparent 62%),
-        radial-gradient(640px 520px at 100% 100%, rgba(94, 106, 210, .28), transparent 62%),
-        linear-gradient(165deg, #141826 0%, var(--s-ink) 60%, #090a0f 100%);
+    background: var(--s-ink);
+}
+
+.setup-side__scene.nitro-loading {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.setup-side::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(165deg, rgba(18, 22, 40, .55) 0%, rgba(12, 14, 24, .66) 55%, rgba(8, 9, 14, .78) 100%);
+    -webkit-backdrop-filter: blur(18px) saturate(1.15);
+    backdrop-filter: blur(18px) saturate(1.15);
 }
 
 .setup-side::after {
     content: "";
     position: absolute;
     inset: 0;
+    z-index: 1;
     pointer-events: none;
-    opacity: .35;
+    opacity: .3;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
     mix-blend-mode: soft-light;
 }
 
-.setup-side > * {
+.setup-side__inner {
     position: relative;
-    z-index: 1;
+    z-index: 2;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 40px;
+    min-height: 0;
+    padding: 40px 44px;
+    overflow-y: auto;
 }
 
 .setup-side__brand {
@@ -156,6 +179,7 @@
     padding: 8px 0 18px;
     border: 0;
     background: transparent;
+    color: inherit;
     text-align: left;
     cursor: pointer;
 }
@@ -247,6 +271,7 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
+    min-height: 0;
 }
 
 .setup-progress {
@@ -265,11 +290,13 @@
     transition: width .45s cubic-bezier(.2, .7, .2, 1);
 }
 
+/* Centred with auto margins, not justify-content, so a step taller than the
+   viewport scrolls from its top instead of clipping it. */
 .setup-main__scroll {
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
-    justify-content: center;
+    min-height: 0;
     padding: 64px clamp(32px, 7vw, 112px);
     overflow-y: auto;
 }
@@ -280,6 +307,7 @@
     gap: 22px;
     width: 100%;
     max-width: 580px;
+    margin: auto 0;
     animation: setup-rise .36s cubic-bezier(.2, .7, .2, 1) both;
 }
 
@@ -620,12 +648,54 @@
 
 .setup-footer {
     display: flex;
+    flex: 0 0 auto;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
     padding: 20px clamp(32px, 7vw, 112px);
     border-top: 1px solid var(--s-line);
     background: var(--s-paper);
+}
+
+/* ---------- short screens (laptops) ---------- */
+
+@media (max-height: 820px) {
+    .setup-side__inner {
+        gap: 24px;
+        padding: 28px 36px;
+    }
+
+    .setup-side__body {
+        gap: 18px;
+    }
+
+    .setup-side__title {
+        font-size: clamp(24px, 2.2vw, 32px);
+    }
+
+    .setup-side__lead {
+        font-size: 13px;
+    }
+
+    .setup-stepper__button {
+        padding: 6px 0 12px;
+    }
+
+    .setup-stepper__item:not(:last-child)::after {
+        top: 36px;
+    }
+
+    .setup-side__meta {
+        padding-top: 12px;
+    }
+
+    .setup-main__scroll {
+        padding: 36px clamp(32px, 7vw, 112px);
+    }
+
+    .setup-footer {
+        padding: 14px clamp(32px, 7vw, 112px);
+    }
 }
 
 /* ---------- narrow screens ---------- */
@@ -637,7 +707,7 @@
         overflow-y: auto;
     }
 
-    .setup-side {
+    .setup-side__inner {
         gap: 20px;
         padding: 24px 24px 20px;
     }

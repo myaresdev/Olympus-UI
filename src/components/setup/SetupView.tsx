@@ -13,6 +13,7 @@ import {
     setupText
 } from '../../api/setup';
 import { classNames } from '../../layout/classNames';
+import { LoadingScene } from '../loading/LoadingScene';
 import { SetupAssetsStep } from './SetupAssetsStep';
 import { SetupAuthGate } from './SetupAuthGate';
 import { SetupEmulatorStep } from './SetupEmulatorStep';
@@ -152,38 +153,43 @@ export const SetupView: FC = () => {
     return (
         <div className="setup-page">
             <aside className="setup-side">
-                <header className="setup-side__brand">
-                    <span className="setup-wordmark">Olympus</span>
-                    <span className="setup-wordmark__sub">{setupText('setup.side.sub')}</span>
-                </header>
-                <div className="setup-side__body">
-                    <h1 className="setup-side__title">{setupText('setup.title')}</h1>
-                    <p className="setup-side__lead">{setupText('setup.intro')}</p>
-                    <ol className={classNames('setup-stepper', locked && 'is-locked')}>
-                        {STEPS.map((name, index) => {
-                            const done = !locked && index < stepIndex;
-                            const active = !locked && index === stepIndex;
-
-                            return (
-                                <li key={name} className={classNames('setup-stepper__item', active && 'is-active', done && 'is-done')}>
-                                    <button type="button" className="setup-stepper__button" onClick={() => setStep(name)} disabled={locked || saving}>
-                                        <span className="setup-stepper__index">{done ? <FaCheck /> : pad(index + 1)}</span>
-                                        <span className="setup-stepper__copy">
-                                            <span className="setup-stepper__label">{setupText(`setup.step.${name}`)}</span>
-                                            <span className="setup-stepper__hint">{setupText(`setup.${name}.headline`)}</span>
-                                        </span>
-                                    </button>
-                                </li>
-                            );
-                        })}
-                    </ol>
+                <div className="setup-side__scene nitro-loading" aria-hidden="true">
+                    <LoadingScene />
                 </div>
-                {state && (
-                    <footer className="setup-side__meta">
-                        <span>{state.emulator.version}</span>
-                        <span>{setupText('setup.tile.ws.port', { port: state.emulator['ws.port'] })}</span>
-                    </footer>
-                )}
+                <div className="setup-side__inner">
+                    <header className="setup-side__brand">
+                        <span className="setup-wordmark">Olympus</span>
+                        <span className="setup-wordmark__sub">{setupText('setup.side.sub')}</span>
+                    </header>
+                    <div className="setup-side__body">
+                        <h1 className="setup-side__title">{setupText('setup.title')}</h1>
+                        <p className="setup-side__lead">{setupText('setup.intro')}</p>
+                        <ol className={classNames('setup-stepper', locked && 'is-locked')}>
+                            {STEPS.map((name, index) => {
+                                const done = !locked && index < stepIndex;
+                                const active = !locked && index === stepIndex;
+
+                                return (
+                                    <li key={name} className={classNames('setup-stepper__item', active && 'is-active', done && 'is-done')}>
+                                        <button type="button" className="setup-stepper__button" onClick={() => setStep(name)} disabled={locked || saving}>
+                                            <span className="setup-stepper__index">{done ? <FaCheck /> : pad(index + 1)}</span>
+                                            <span className="setup-stepper__copy">
+                                                <span className="setup-stepper__label">{setupText(`setup.step.${name}`)}</span>
+                                                <span className="setup-stepper__hint">{setupText(`setup.${name}.headline`)}</span>
+                                            </span>
+                                        </button>
+                                    </li>
+                                );
+                            })}
+                        </ol>
+                    </div>
+                    {state && (
+                        <footer className="setup-side__meta">
+                            <span>{state.emulator.version}</span>
+                            <span>{setupText('setup.tile.ws.port', { port: state.emulator['ws.port'] })}</span>
+                        </footer>
+                    )}
+                </div>
             </aside>
             <main className="setup-main">
                 <div className="setup-progress" aria-hidden="true">

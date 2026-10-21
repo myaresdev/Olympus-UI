@@ -628,13 +628,21 @@
     font-size: 12px;
 }
 
+/* Same skin as the client's purchase/confirm pill (.ui-pill--accent), on
+   the setup's larger size. */
 .setup-btn--primary {
-    background: var(--s-ink);
-    color: #fff;
+    background: var(--ui-accent, var(--s-accent));
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text, var(--s-accent-ink));
 }
 
 .setup-btn--primary:hover:not(:disabled) {
-    background: var(--s-ink-2);
+    filter: brightness(1.04);
+}
+
+.setup-btn--primary:disabled {
+    box-shadow: none;
 }
 
 .setup-btn--ghost {

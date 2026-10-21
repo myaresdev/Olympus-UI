@@ -71,9 +71,9 @@
     inset: 0;
     z-index: 1;
     pointer-events: none;
-    background: linear-gradient(165deg, rgba(18, 22, 40, .55) 0%, rgba(12, 14, 24, .66) 55%, rgba(8, 9, 14, .78) 100%);
-    -webkit-backdrop-filter: blur(18px) saturate(1.15);
-    backdrop-filter: blur(18px) saturate(1.15);
+    background: linear-gradient(165deg, rgba(18, 22, 40, .4) 0%, rgba(12, 14, 24, .52) 55%, rgba(8, 9, 14, .66) 100%);
+    -webkit-backdrop-filter: blur(16px) saturate(1.15);
+    backdrop-filter: blur(16px) saturate(1.15);
 }
 
 .setup-side::after {
@@ -87,16 +87,18 @@
     mix-blend-mode: soft-light;
 }
 
+/* Vertical rhythm scales with the viewport height so the rail and the step
+   always fit without a scrollbar, from a 600px laptop to a tall monitor. */
 .setup-side__inner {
     position: relative;
     z-index: 2;
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
-    gap: 40px;
+    gap: clamp(16px, 4.5vh, 40px);
     min-height: 0;
-    padding: 40px 44px;
-    overflow-y: auto;
+    padding: clamp(18px, 4.5vh, 40px) 44px;
+    overflow: hidden;
 }
 
 .setup-side__brand {
@@ -124,12 +126,13 @@
     flex: 1 1 auto;
     flex-direction: column;
     justify-content: center;
-    gap: 28px;
+    gap: clamp(12px, 3vh, 28px);
+    min-height: 0;
 }
 
 .setup-side__title {
     margin: 0;
-    font-size: clamp(28px, 2.6vw, 38px);
+    font-size: clamp(22px, min(2.6vw, 4.4vh), 38px);
     font-weight: 650;
     letter-spacing: -.025em;
     line-height: 1.08;
@@ -146,9 +149,10 @@
 /* ---------- vertical stepper ---------- */
 
 .setup-stepper {
+    --step-pt: clamp(4px, 1vh, 8px);
     display: flex;
     flex-direction: column;
-    margin: 8px 0 0;
+    margin: clamp(0px, 1vh, 8px) 0 0;
     padding: 0;
     list-style: none;
 }
@@ -160,7 +164,7 @@
 .setup-stepper__item:not(:last-child)::after {
     content: "";
     position: absolute;
-    top: 38px;
+    top: calc(var(--step-pt) + 30px);
     bottom: -2px;
     left: 15px;
     width: 1px;
@@ -176,7 +180,7 @@
     width: 100%;
     gap: 16px;
     align-items: flex-start;
-    padding: 8px 0 18px;
+    padding: var(--step-pt) 0 clamp(8px, 2.4vh, 18px);
     border: 0;
     background: transparent;
     color: inherit;
@@ -257,7 +261,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 6px 18px;
-    padding-top: 20px;
+    padding-top: clamp(8px, 2.4vh, 20px);
     border-top: 1px solid var(--s-side-line);
     color: var(--s-side-muted);
     font-family: var(--s-mono);
@@ -297,14 +301,14 @@
     flex: 1 1 auto;
     flex-direction: column;
     min-height: 0;
-    padding: 64px clamp(32px, 7vw, 112px);
-    overflow-y: auto;
+    padding: clamp(20px, 6.5vh, 64px) clamp(32px, 7vw, 112px);
+    overflow: hidden;
 }
 
 .setup-content {
     display: flex;
     flex-direction: column;
-    gap: 22px;
+    gap: clamp(12px, 2.8vh, 22px);
     width: 100%;
     max-width: 580px;
     margin: auto 0;
@@ -340,7 +344,7 @@
 
 .setup-heading {
     margin: 0;
-    font-size: clamp(24px, 2.2vw, 30px);
+    font-size: clamp(22px, min(2.2vw, 3.8vh), 30px);
     font-weight: 650;
     letter-spacing: -.02em;
     line-height: 1.15;
@@ -369,8 +373,8 @@
     grid-template-columns: 128px minmax(0, 1fr) auto;
     gap: 16px;
     align-items: center;
-    min-height: 56px;
-    padding: 12px 18px;
+    min-height: clamp(44px, 7.2vh, 56px);
+    padding: clamp(6px, 1.5vh, 12px) 18px;
 }
 
 .setup-fact + .setup-fact {
@@ -459,7 +463,7 @@
 
 .setup-input {
     width: 100%;
-    height: 50px;
+    height: clamp(42px, 6.4vh, 50px);
     padding: 0 16px;
     border: 1px solid var(--s-line);
     border-radius: 12px;
@@ -652,50 +656,9 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 20px clamp(32px, 7vw, 112px);
+    padding: clamp(10px, 2.5vh, 20px) clamp(32px, 7vw, 112px);
     border-top: 1px solid var(--s-line);
     background: var(--s-paper);
-}
-
-/* ---------- short screens (laptops) ---------- */
-
-@media (max-height: 820px) {
-    .setup-side__inner {
-        gap: 24px;
-        padding: 28px 36px;
-    }
-
-    .setup-side__body {
-        gap: 18px;
-    }
-
-    .setup-side__title {
-        font-size: clamp(24px, 2.2vw, 32px);
-    }
-
-    .setup-side__lead {
-        font-size: 13px;
-    }
-
-    .setup-stepper__button {
-        padding: 6px 0 12px;
-    }
-
-    .setup-stepper__item:not(:last-child)::after {
-        top: 36px;
-    }
-
-    .setup-side__meta {
-        padding-top: 12px;
-    }
-
-    .setup-main__scroll {
-        padding: 36px clamp(32px, 7vw, 112px);
-    }
-
-    .setup-footer {
-        padding: 14px clamp(32px, 7vw, 112px);
-    }
 }
 
 /* ---------- narrow screens ---------- */
@@ -758,5 +721,11 @@
 
     .setup-badge {
         justify-self: start;
+    }
+}
+
+@media (max-height: 600px) {
+    .setup-side__lead {
+        display: none;
     }
 }

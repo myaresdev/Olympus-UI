@@ -781,6 +781,7 @@
 }
 
 .setup-down .setup-actions {
+    justify-content: center;
     padding-top: 6px;
 }
 

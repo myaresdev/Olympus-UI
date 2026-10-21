@@ -558,12 +558,16 @@
 
 /* ---------- preview ---------- */
 
+/* The caption sits in the corner as a label so the headline alone is what
+   gets centred in the box. */
 .setup-preview {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 10px;
-    padding: 40px 28px;
+    justify-content: center;
+    min-height: clamp(150px, 24vh, 210px);
+    padding: 44px 28px;
     border-radius: 18px;
     background:
         radial-gradient(420px 220px at 20% 0%, rgba(255, 198, 56, .3), transparent 65%),
@@ -574,6 +578,9 @@
 }
 
 .setup-preview__caption {
+    position: absolute;
+    top: 16px;
+    left: 20px;
     color: rgba(255, 255, 255, .5);
     font-family: var(--s-mono);
     font-size: 11px;
@@ -582,6 +589,7 @@
 }
 
 .setup-preview__text {
+    text-align: center;
     font-size: clamp(24px, 2.4vw, 32px);
     font-weight: 700;
     letter-spacing: -.025em;

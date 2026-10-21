@@ -51,7 +51,28 @@ const EN = {
     'setup.next': 'Next',
     'setup.error.load': 'The setup API did not answer (%error%). Is the client served by the emulator plugin?',
     'setup.error.token': 'Token refused.',
-    'setup.error.save': 'Save failed (%error%).'
+    'setup.error.save': 'Save failed (%error%).',
+    'setup.progress': 'Step %step% of %total%',
+    'setup.auth.eyebrow': 'Access',
+    'setup.emulator.headline': 'Where the client finds the emulator',
+    'setup.assets.headline': 'Where furniture, avatars and images live',
+    'setup.hotel.headline': 'What your hotel is called',
+    'setup.summary.headline': 'Check and save',
+    'setup.tile.ws.port': 'WebSocket port %port%',
+    'setup.tile.connection': 'Connection',
+    'setup.status.untested': 'Not tested yet',
+    'setup.status.ok': 'Reachable',
+    'setup.status.fail': 'No answer',
+    'setup.assets.source': 'Source',
+    'setup.assets.source.emulator': 'Hosted by the emulator',
+    'setup.assets.source.emulator.missing': 'Emulator folder is empty',
+    'setup.assets.source.site': 'Your website',
+    'setup.assets.check': 'Check',
+    'setup.assets.status.ok': 'FurnitureData.json found',
+    'setup.assets.status.fail': 'Not found',
+    'setup.hotel.preview': 'Welcome to %name%',
+    'setup.summary.changed': 'edited',
+    'setup.summary.detected': 'detected'
 } as const;
 
 export type SetupTextKey = keyof typeof EN;
@@ -109,7 +130,28 @@ const IT: Record<SetupTextKey, string> = {
     'setup.next': 'Avanti',
     'setup.error.load': "L'API di setup non risponde (%error%). Il client è servito dal plugin dell'emulatore?",
     'setup.error.token': 'Token rifiutato.',
-    'setup.error.save': 'Salvataggio fallito (%error%).'
+    'setup.error.save': 'Salvataggio fallito (%error%).',
+    'setup.progress': 'Passo %step% di %total%',
+    'setup.auth.eyebrow': 'Accesso',
+    'setup.emulator.headline': "Dove il client trova l'emulatore",
+    'setup.assets.headline': 'Dove stanno furni, avatar e immagini',
+    'setup.hotel.headline': 'Come si chiama il tuo hotel',
+    'setup.summary.headline': 'Controlla e salva',
+    'setup.tile.ws.port': 'WebSocket porta %port%',
+    'setup.tile.connection': 'Connessione',
+    'setup.status.untested': 'Non ancora provata',
+    'setup.status.ok': 'Raggiungibile',
+    'setup.status.fail': 'Nessuna risposta',
+    'setup.assets.source': 'Origine',
+    'setup.assets.source.emulator': "Ospitati dall'emulatore",
+    'setup.assets.source.emulator.missing': "Cartella dell'emulatore vuota",
+    'setup.assets.source.site': 'Il tuo sito',
+    'setup.assets.check': 'Verifica',
+    'setup.assets.status.ok': 'FurnitureData.json trovato',
+    'setup.assets.status.fail': 'Non trovato',
+    'setup.hotel.preview': 'Benvenuto su %name%',
+    'setup.summary.changed': 'modificato',
+    'setup.summary.detected': 'rilevato'
 };
 
 export const setupLocale = (language: string = typeof navigator === 'undefined' ? 'en' : navigator.language): 'it' | 'en' =>

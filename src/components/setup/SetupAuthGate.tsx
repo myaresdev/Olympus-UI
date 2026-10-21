@@ -59,7 +59,10 @@ export const SetupAuthGate: FC<SetupAuthGateProps> = ({ auth, onUnlocked }) => {
     };
     return (
         <>
-            <p className="ui-pane__title">{setupText('setup.auth.title')}</p>
+            <header className="setup-pane__head">
+                <p className="ui-eyebrow">{setupText('setup.auth.eyebrow')}</p>
+                <h2 className="ui-pane__title">{setupText('setup.auth.title')}</h2>
+            </header>
             {canUsePassword && !useToken && (
                 <form className="setup-form" onSubmit={(event) => void submitPassword(event)}>
                     <p className="ui-note">{setupText('setup.auth.confirm', { username: auth.account.username, rank: auth.account.rank })}</p>

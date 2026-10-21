@@ -1,5 +1,7 @@
 import { FC, useState } from 'react';
+import { FaExclamationTriangle, FaImages, FaSearch } from 'react-icons/fa';
 import { probeUrl, type SetupState, setupText } from '../../api/setup';
+import { SetupStatusTile } from './SetupStatusTile';
 
 interface SetupAssetsStepProps {
     state: SetupState;
@@ -8,6 +10,14 @@ interface SetupAssetsStepProps {
     onChange: (assetsUrl: string) => void;
     onTokenRefused: () => void;
 }
+
+const hostOf = (url: string): string => {
+    try {
+        return new URL(url).host;
+    } catch {
+        return url;
+    }
+};
 
 export const SetupAssetsStep: FC<SetupAssetsStepProps> = ({ state, token, assetsUrl, onChange, onTokenRefused }) => {
     const [testing, setTesting] = useState(false);
@@ -29,11 +39,37 @@ export const SetupAssetsStep: FC<SetupAssetsStepProps> = ({ state, token, assets
         }
     };
 
+    const hostedByEmulator = !!state.assets.dir;
+    const source = hostedByEmulator
+        ? setupText(state.assets.present ? 'setup.assets.source.emulator' : 'setup.assets.source.emulator.missing')
+        : setupText('setup.assets.source.site');
+
     return (
         <>
-            {state.assets.dir && (
-                <div className={state.assets.present ? 'ui-alert ui-alert--success' : 'ui-alert ui-alert--error'}>
-                    {setupText(state.assets.present ? 'setup.assets.present' : 'setup.assets.missing', { dir: state.assets.dir })}
+            <div className="ui-tile-grid ui-tile-grid--2">
+                <div className="ui-tile">
+                    <span className="ui-tile__meta">
+                        <FaImages /> {setupText('setup.assets.source')}
+                    </span>
+                    <span className="ui-tile__name">{source}</span>
+                    <span className="ui-tile__meta setup-tile__path">
+                        {hostedByEmulator ? state.assets.dir : hostOf(assetsUrl.trim() || state.discovered['assets.url'])}
+                    </span>
+                </div>
+                <SetupStatusTile
+                    icon={<FaSearch />}
+                    label={setupText('setup.assets.check')}
+                    status={result === null ? 'idle' : result.ok ? 'ok' : 'fail'}
+                    text={setupText(result === null ? 'setup.status.untested' : result.ok ? 'setup.assets.status.ok' : 'setup.assets.status.fail')}
+                    action={testing ? setupText('setup.assets.testing') : setupText('setup.assets.test')}
+                    disabled={testing || !assetsUrl.trim()}
+                    onAction={() => void runTest()}
+                />
+            </div>
+            {hostedByEmulator && !state.assets.present && (
+                <div className="ui-alert ui-alert--warning">
+                    <FaExclamationTriangle />
+                    <span>{setupText('setup.assets.missing', { dir: state.assets.dir })}</span>
                 </div>
             )}
             <div className="ui-field">
@@ -53,13 +89,12 @@ export const SetupAssetsStep: FC<SetupAssetsStepProps> = ({ state, token, assets
                 />
                 <span className="ui-note">{setupText('setup.assets.hint')}</span>
             </div>
-            <div className="ui-actions">
-                <button type="button" className="ui-pill ui-pill--sm" onClick={() => void runTest()} disabled={testing || !assetsUrl.trim()}>
-                    {testing ? setupText('setup.assets.testing') : setupText('setup.assets.test')}
-                </button>
-            </div>
-            {result?.ok === true && <div className="ui-alert ui-alert--success">{setupText('setup.assets.test.ok')}</div>}
-            {result?.ok === false && <div className="ui-alert ui-alert--error">{setupText('setup.assets.test.fail', { status: result.status })}</div>}
+            {result?.ok === false && (
+                <div className="ui-alert ui-alert--error">
+                    <FaExclamationTriangle />
+                    <span>{setupText('setup.assets.test.fail', { status: result.status })}</span>
+                </div>
+            )}
         </>
     );
 };

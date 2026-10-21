@@ -1,5 +1,6 @@
 /* First-run setup page: the reception backdrop of the login page behind a
-   regular flat hotel window, so the wizard looks like the rest of the client. */
+   hotel window drawn like the settings - brand header with the step icon,
+   pill rail for the steps, one glass pane per step with tiles and fields. */
 
 .olympus-setup-view {
     position: fixed;
@@ -14,68 +15,212 @@
 }
 
 .olympus-setup-view .setup-window {
+    --setup-pad: 16px;
     position: relative;
     z-index: 50;
     display: flex;
     flex-direction: column;
-    width: min(560px, 100%);
+    width: min(640px, 100%);
     resize: none !important;
 }
 
-.olympus-setup-view .nitro-card-tabs-shell {
+/* ---------- header ---------- */
+
+.olympus-setup-view .nitro-card-header-shell {
+    padding: 0 var(--setup-pad) !important;
+}
+
+.olympus-setup-view .setup-brand__icon {
+    font-size: 20px;
+    color: var(--ui-accent-text);
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+}
+
+.olympus-setup-view .setup-progress {
+    height: 3px;
+    margin: 0 var(--setup-pad) 12px;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-surface-muted);
+    overflow: hidden;
+}
+
+.olympus-setup-view .setup-progress > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--ui-accent-light), var(--ui-accent-border));
+    transition: width .35s ease;
+}
+
+/* ---------- step rail ---------- */
+
+.olympus-setup-view .setup-steps {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    padding: 0 var(--setup-pad) 12px;
+}
+
+.olympus-setup-view .setup-step {
+    justify-content: flex-start;
+    gap: 8px;
+    height: 36px;
+    padding: 0 10px;
+    color: var(--ui-text-muted);
+}
+
+.olympus-setup-view .setup-step:disabled {
+    opacity: 1;
+    pointer-events: none;
+}
+
+.olympus-setup-view .setup-step__badge {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--ui-surface);
+    box-shadow: var(--ui-shadow-soft);
+    color: var(--ui-text);
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.olympus-setup-view .setup-step__badge > svg {
+    font-size: 10px;
+}
+
+.olympus-setup-view .setup-step__label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.olympus-setup-view .setup-step.is-done {
+    color: var(--ui-text);
+}
+
+.olympus-setup-view .setup-step.is-done .setup-step__badge {
+    background: var(--ui-success);
+    color: var(--ui-text-inverse);
+}
+
+.olympus-setup-view .setup-step.is-active .setup-step__badge {
+    background: var(--ui-text);
+    color: var(--ui-accent-light);
+}
+
+/* ---------- content ---------- */
+
+.olympus-setup-view .nitro-card-content-shell {
+    gap: 12px;
+    padding: 0 var(--setup-pad) var(--setup-pad);
+}
+
+.olympus-setup-view .setup-pane {
+    gap: 12px;
+    padding: 14px;
+}
+
+.olympus-setup-view .setup-pane__head {
     display: flex;
-    flex-wrap: wrap;
-    min-height: 0 !important;
-    max-height: none !important;
+    flex-direction: column;
+    gap: 4px;
 }
 
-.olympus-setup-view .nitro-card-tab-item {
-    cursor: pointer;
-    user-select: none;
-}
-
-.olympus-setup-view .setup-tab-done:not(.nitro-card-tab-item-active) {
-    color: var(--ui-success);
+.olympus-setup-view .setup-pane__head .ui-pane__title {
+    font-size: 16px;
 }
 
 .olympus-setup-view .ui-note code {
-    font-size: 12px;
+    padding: 1px 5px;
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-surface-muted);
+    font-size: 11.5px;
     word-break: break-all;
+}
+
+.olympus-setup-view .ui-tile__meta > svg {
+    color: var(--ui-accent-border);
+}
+
+.olympus-setup-view .setup-tile__path {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.olympus-setup-view .setup-status__text {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.olympus-setup-view .setup-status--ok .setup-status__text {
+    color: var(--ui-success-hover);
+}
+
+.olympus-setup-view .setup-status--fail .setup-status__text {
+    color: var(--ui-danger);
+}
+
+.olympus-setup-view .setup-status > .ui-pill {
+    align-self: flex-start;
+}
+
+.olympus-setup-view .setup-preview {
+    min-height: 72px;
+    background: var(--ui-stage-fill);
+}
+
+.olympus-setup-view .setup-preview__text {
+    color: var(--ui-text);
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -.3px;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.olympus-setup-view .setup-summary-tile {
+    padding-top: 28px;
+}
+
+.olympus-setup-view .setup-summary-tile__value {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.3;
+}
+
+.olympus-setup-view .setup-summary-tile:not(.is-active) .ui-tag {
+    background: var(--ui-surface-muted);
+    color: var(--ui-text-muted);
 }
 
 .olympus-setup-view .setup-form {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
+}
+
+.olympus-setup-view .ui-alert {
+    align-items: center;
+}
+
+.olympus-setup-view .ui-alert > span {
+    flex: 1 1 auto;
 }
 
 .olympus-setup-view .setup-nav {
     justify-content: space-between;
+    padding-top: 0;
 }
 
 .olympus-setup-view .setup-nav .ui-pill--accent {
     margin-left: auto;
-}
-
-.olympus-setup-view .ui-alert {
-    flex-wrap: wrap;
-    align-items: center;
-}
-
-.olympus-setup-view .setup-summary {
-    display: grid;
-    grid-template-columns: max-content 1fr;
-    gap: 6px 14px;
-    font-size: 12.5px;
-}
-
-.olympus-setup-view .setup-summary dt {
-    color: var(--ui-text-muted);
-    font-weight: 700;
-}
-
-.olympus-setup-view .setup-summary dd {
-    margin: 0;
-    font-weight: 600;
-    word-break: break-all;
 }

@@ -1,5 +1,7 @@
 import { FC, useState } from 'react';
+import { FaExclamationTriangle, FaPlug, FaServer } from 'react-icons/fa';
 import { type SetupState, setupText, testWebSocket } from '../../api/setup';
+import { SetupStatusTile } from './SetupStatusTile';
 
 interface SetupEmulatorStepProps {
     state: SetupState;
@@ -20,7 +22,24 @@ export const SetupEmulatorStep: FC<SetupEmulatorStepProps> = ({ state, socketUrl
 
     return (
         <>
-            <p className="ui-note">{setupText('setup.emulator.version', { version: state.emulator.version, port: state.emulator['ws.port'] })}</p>
+            <div className="ui-tile-grid ui-tile-grid--2">
+                <div className="ui-tile">
+                    <span className="ui-tile__meta">
+                        <FaServer /> {setupText('setup.step.emulator')}
+                    </span>
+                    <span className="ui-tile__name">{state.emulator.version}</span>
+                    <span className="ui-tile__meta">{setupText('setup.tile.ws.port', { port: state.emulator['ws.port'] })}</span>
+                </div>
+                <SetupStatusTile
+                    icon={<FaPlug />}
+                    label={setupText('setup.tile.connection')}
+                    status={result === null ? 'idle' : result ? 'ok' : 'fail'}
+                    text={setupText(result === null ? 'setup.status.untested' : result ? 'setup.status.ok' : 'setup.status.fail')}
+                    action={testing ? setupText('setup.emulator.testing') : setupText('setup.emulator.test')}
+                    disabled={testing || !socketUrl.trim()}
+                    onAction={() => void runTest()}
+                />
+            </div>
             <div className="ui-field">
                 <label className="ui-field__label" htmlFor="setup-socket-url">
                     {setupText('setup.emulator.socket.label')}
@@ -38,13 +57,12 @@ export const SetupEmulatorStep: FC<SetupEmulatorStepProps> = ({ state, socketUrl
                 />
                 <span className="ui-note">{setupText('setup.emulator.socket.hint')}</span>
             </div>
-            <div className="ui-actions">
-                <button type="button" className="ui-pill ui-pill--sm" onClick={() => void runTest()} disabled={testing || !socketUrl.trim()}>
-                    {testing ? setupText('setup.emulator.testing') : setupText('setup.emulator.test')}
-                </button>
-            </div>
-            {result === true && <div className="ui-alert ui-alert--success">{setupText('setup.emulator.test.ok')}</div>}
-            {result === false && <div className="ui-alert ui-alert--error">{setupText('setup.emulator.test.fail')}</div>}
+            {result === false && (
+                <div className="ui-alert ui-alert--error">
+                    <FaExclamationTriangle />
+                    <span>{setupText('setup.emulator.test.fail')}</span>
+                </div>
+            )}
         </>
     );
 };

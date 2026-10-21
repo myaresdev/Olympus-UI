@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { getConnectionFailureAction, getDisconnectReasonKey, getReconnectPresentation, shouldClearLoginAfterDisconnect } from './connectionStateUi.helpers';
+import {
+    getConnectionFailureAction,
+    getDisconnectReasonKey,
+    getReconnectPresentation,
+    isEmulatorUnreachable,
+    shouldClearLoginAfterDisconnect,
+    socketOpened
+} from './connectionStateUi.helpers';
 
 describe('connection state UI decisions', () => {
     it('shows reconnect progress through transport and reauthentication phases', () => {
@@ -56,5 +63,32 @@ describe('connection state UI decisions', () => {
         expect(shouldClearLoginAfterDisconnect(10)).toBe(true);
         expect(shouldClearLoginAfterDisconnect(2)).toBe(false);
         expect(shouldClearLoginAfterDisconnect(12)).toBe(false);
+    });
+});
+
+describe('isEmulatorUnreachable', () => {
+    it('flags the first failure when the socket never opened', () => {
+        expect(isEmulatorUnreachable('connecting', 'failed', false)).toBe(true);
+        expect(isEmulatorUnreachable('connecting', 'disconnected', false)).toBe(true);
+    });
+
+    it('ignores the idle state and repeated failures', () => {
+        expect(isEmulatorUnreachable('disconnected', 'disconnected', false)).toBe(false);
+        expect(isEmulatorUnreachable('failed', 'failed', false)).toBe(false);
+        expect(isEmulatorUnreachable('disconnected', 'connecting', false)).toBe(false);
+    });
+
+    it('leaves closes after a handshake to the session logic', () => {
+        expect(isEmulatorUnreachable('authenticating', 'disconnected', true)).toBe(false);
+        expect(isEmulatorUnreachable('connected', 'failed', true)).toBe(false);
+    });
+});
+
+describe('socketOpened', () => {
+    it('is true from the handshake on', () => {
+        expect(socketOpened('authenticating')).toBe(true);
+        expect(socketOpened('connected')).toBe(true);
+        expect(socketOpened('connecting')).toBe(false);
+        expect(socketOpened('reconnecting')).toBe(false);
     });
 });

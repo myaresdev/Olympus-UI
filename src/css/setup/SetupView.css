@@ -680,6 +680,107 @@
     background: var(--s-paper);
 }
 
+/* ---------- emulator unreachable ---------- */
+
+/* Same scene and frosted veil as the rail, across the whole page, with one
+   centred column: the client cannot start, so there is nothing else to show. */
+.setup-down {
+    grid-template-columns: 1fr;
+    color: var(--s-side-fg);
+    background: var(--s-ink);
+}
+
+.setup-down::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(165deg, rgba(18, 22, 40, .55) 0%, rgba(12, 14, 24, .66) 55%, rgba(8, 9, 14, .78) 100%);
+    -webkit-backdrop-filter: blur(16px) saturate(1.15);
+    backdrop-filter: blur(16px) saturate(1.15);
+}
+
+.setup-down__content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(12px, 2.8vh, 22px);
+    width: 100%;
+    max-width: 620px;
+    margin: auto;
+    padding: clamp(20px, 6vh, 48px) clamp(24px, 6vw, 48px);
+    animation: setup-rise .36s cubic-bezier(.2, .7, .2, 1) both;
+}
+
+.setup-down .setup-eyebrow {
+    color: var(--s-accent);
+}
+
+.setup-down .setup-heading {
+    color: var(--s-side-fg);
+}
+
+.setup-down .setup-lead {
+    color: var(--s-side-muted);
+}
+
+.setup-down .setup-facts {
+    border-color: var(--s-side-line);
+    background: rgba(255, 255, 255, .05);
+}
+
+.setup-down .setup-fact {
+    grid-template-columns: 96px minmax(0, 1fr);
+}
+
+.setup-down .setup-fact + .setup-fact {
+    border-top-color: var(--s-side-line);
+}
+
+.setup-down .setup-fact > dt {
+    color: var(--s-side-muted);
+}
+
+.setup-down .setup-fact > dd {
+    color: var(--s-side-fg);
+}
+
+.setup-down__checks {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.setup-down__checks-title {
+    color: var(--s-side-muted);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .02em;
+}
+
+.setup-checklist {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0 0 0 22px;
+    color: var(--s-side-fg);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.setup-checklist li::marker {
+    color: var(--s-accent);
+    font-family: var(--s-mono);
+    font-size: 12px;
+}
+
+.setup-down .setup-actions {
+    padding-top: 6px;
+}
+
 /* ---------- narrow screens ---------- */
 
 @media (max-width: 880px) {

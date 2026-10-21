@@ -11,6 +11,19 @@ export const getReconnectPresentation = (snapshot: ReconnectSnapshot) => ({
     maxAttempts: snapshot.maxReconnectAttempts
 });
 
+/** The socket is open once the handshake runs; a close before that is a dead address, not a session problem. */
+export const socketOpened = (phase: ConnectionStatePhase): boolean => phase === 'authenticating' || phase === 'connected';
+
+/** True when the first attempt to reach the emulator failed without the socket ever opening. */
+export const isEmulatorUnreachable = (previousPhase: ConnectionStatePhase, currentPhase: ConnectionStatePhase, everOpened: boolean): boolean => {
+    if (everOpened) return false;
+
+    const enteredDisconnected = currentPhase === 'disconnected' && previousPhase !== 'disconnected';
+    const failed = currentPhase === 'failed' && previousPhase !== 'failed';
+
+    return enteredDisconnected || failed;
+};
+
 export const getConnectionFailureAction = (
     previousPhase: ConnectionStatePhase,
     currentPhase: ConnectionStatePhase,

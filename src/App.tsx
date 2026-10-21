@@ -22,7 +22,6 @@ import {
     SetDesiredResolutionMode,
     SetDesiredScaleMode
 } from '@olympus/renderer';
-import { flushPixiPatchReport } from './pixiPatch';
 import { FC, useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import {
     ApplyHotelNameToTexts,
@@ -34,23 +33,28 @@ import {
     SetRememberLogin,
     StoreRememberLoginFromPayload
 } from './api';
+import { describeError, type EmulatorUnreachable } from './api/setup/emulatorUnreachable';
 import { Base } from './common';
 import { parseConfigBoolean, parseResolutionMode, parseScaleMode } from './common/rendererPerformanceConfig';
 import { LoadingView } from './components/loading/LoadingView';
 import { LoginView } from './components/login/LoginView';
 import { MainView } from './components/MainView';
 import { ReconnectView } from './components/reconnect/ReconnectView';
+import { EmulatorUnreachableView } from './components/setup/EmulatorUnreachableView';
 import { SessionEndedEvent } from './events';
 import {
     ClearStoredChatHistory,
     getConnectionFailureAction,
+    isEmulatorUnreachable,
     shouldClearLoginAfterDisconnect,
+    socketOpened,
     useConnectionState,
     useDevicePixelRatio,
     useMessageEvent,
     useNitroEvent,
     useUiEvent
 } from './hooks';
+import { flushPixiPatchReport } from './pixiPatch';
 import { SharedHookRegistry } from './state/useSharedHook';
 
 NitroVersion.UI_VERSION = GetUIVersion();
@@ -94,6 +98,7 @@ export const App: FC<{}> = (props) => {
     const devicePixelRatio = useDevicePixelRatio();
     const [isReady, setIsReady] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
+    const [emulatorProblem, setEmulatorProblem] = useState<EmulatorUnreachable | null>(null);
     const [homeUrl, setHomeUrl] = useState('');
     const [showLogin, setShowLogin] = useState(false);
     const [isEnteringHotel, setIsEnteringHotel] = useState(() => !!window.NitroConfig?.['sso.ticket'] || hasRememberLogin());
@@ -130,6 +135,7 @@ export const App: FC<{}> = (props) => {
     const heartbeatIntervalRef = useRef<number>(null);
     const rememberRotateIntervalRef = useRef<number>(null);
     const previousConnectionPhaseRef = useRef(connectionState.phase);
+    const socketOpenedRef = useRef(false);
     const sessionEndedRef = useRef(false);
 
     const clearStoredCredentials = useCallback(() => {
@@ -305,6 +311,19 @@ export const App: FC<{}> = (props) => {
         const currentPhase = connectionState.phase;
         previousConnectionPhaseRef.current = currentPhase;
 
+        if (socketOpened(currentPhase)) socketOpenedRef.current = true;
+
+        if (!sessionEndedRef.current && isEmulatorUnreachable(previousPhase, currentPhase, socketOpenedRef.current)) {
+            const closeCode = connectionState.closeCode;
+
+            setEmulatorProblem({
+                kind: 'socket',
+                url: GetConfiguration().getValue<string>('socket.url', ''),
+                error: connectionState.closeReason || (closeCode ? `close code ${closeCode}` : describeError(null))
+            });
+            return;
+        }
+
         const action = getConnectionFailureAction(previousPhase, currentPhase, isReady, connectionState.disconnectReason, sessionEndedRef.current);
 
         if (action === 'kicked') {
@@ -316,7 +335,16 @@ export const App: FC<{}> = (props) => {
         } else if (action === 'expired') {
             showSessionExpired();
         }
-    }, [connectionState.phase, connectionState.disconnectReason, clearStoredCredentials, fallbackToLogin, isReady, showSessionExpired]);
+    }, [
+        connectionState.phase,
+        connectionState.disconnectReason,
+        connectionState.closeCode,
+        connectionState.closeReason,
+        clearStoredCredentials,
+        fallbackToLogin,
+        isReady,
+        showSessionExpired
+    ]);
 
     useMessageEvent<LoadGameUrlEvent>(LoadGameUrlEvent, (event) => {
         const parser = event.getParser();
@@ -598,6 +626,8 @@ export const App: FC<{}> = (props) => {
             if (rememberRotateIntervalRef.current !== null) window.clearInterval(rememberRotateIntervalRef.current);
         };
     }, [prepareTrigger, startWarmup, startRenderer, tryRememberLogin, applySsoTicket, rotateRememberLogin, bumpProgress, taskLabel]);
+
+    if (emulatorProblem) return <EmulatorUnreachableView problem={emulatorProblem} />;
 
     return (
         <Base fit overflow="hidden" className={`nitro-app-root ${!(devicePixelRatio % 1) ? 'image-rendering-pixelated' : ''}`}>

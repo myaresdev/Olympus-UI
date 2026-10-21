@@ -3,8 +3,10 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ErrorBoundary } from 'react-error-boundary';
 import { App } from './App';
+import { getBootEmulatorUnreachable } from './api/setup/emulatorUnreachable';
 import { bootUiTheme } from './api/ui-theme';
 import { LoadingView } from './components/loading/LoadingView';
+import { EmulatorUnreachableView } from './components/setup/EmulatorUnreachableView';
 import { SetupView } from './components/setup/SetupView';
 
 const queryClient = new QueryClient({
@@ -130,6 +132,8 @@ import './css/theme/FlatScrollbar.css';
 document.documentElement.classList.add('has-classic-scrollbar');
 bootUiTheme();
 
+const bootProblem = getBootEmulatorUnreachable();
+
 createRoot(document.getElementById('root')).render(
     <StrictMode>
         <QueryClientProvider client={queryClient}>
@@ -142,7 +146,7 @@ createRoot(document.getElementById('root')).render(
                     />
                 )}
             >
-                {(window as any).__olympusSetupPending ? <SetupView /> : <App />}
+                {bootProblem ? <EmulatorUnreachableView problem={bootProblem} /> : (window as any).__olympusSetupPending ? <SetupView /> : <App />}
             </ErrorBoundary>
         </QueryClientProvider>
     </StrictMode>

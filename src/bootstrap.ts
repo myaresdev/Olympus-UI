@@ -1,7 +1,8 @@
 import './pixiPatch';
 
 import { GetConfiguration } from '@olympus/renderer';
-import { derivePetConfig, DerivedPetConfig, PetDefinition } from './api/nitro/PetData';
+import { DerivedPetConfig, derivePetConfig, PetDefinition } from './api/nitro/PetData';
+import { detectConfigUnreachable, setBootEmulatorUnreachable } from './api/setup/emulatorUnreachable';
 import { parseJsonDocument, UiJsonMode } from './json/JsonDocumentParser';
 import { configFileUrl, getClientMode, installSecureFetch } from './secure-assets';
 
@@ -132,12 +133,28 @@ setBootDebug('boot: NitroConfig assigned');
 // every key components read synchronously (asset.url, login.endpoint, …) until
 // prepare()'s deferred init() finally lands. Doing it here makes the config
 // already populated by the time index.tsx mounts <App/>.
+let configInitError: unknown = null;
+
 try {
     await GetConfiguration().init();
     setBootDebug('boot: configuration init done');
 } catch (error) {
+    configInitError = error;
     setBootDebug(`boot: configuration init failed ${error?.message || error}`);
 }
+
+// When the config comes from the emulator plugin, a config without setup.completed
+// means nothing answered (emulator down, plugin missing, wrong base URL): index.tsx
+// then shows the emulator page instead of starting the renderer against nothing.
+try {
+    const emulatorConfigUrl = clientMode.emulatorConfigBaseUrl ? configFileUrl('renderer-config.json') : '';
+
+    setBootEmulatorUnreachable(detectConfigUnreachable(emulatorConfigUrl, GetConfiguration().definitions.has('setup.completed'), configInitError));
+} catch {
+    setBootEmulatorUnreachable(null);
+}
+
+if ((window as any).__olympusEmulatorUnreachable) setBootDebug('boot: emulator unreachable, showing the emulator page');
 
 // The emulator plugin serves the config with `setup.completed: false` until the
 // hotel owner has filled the setup page: index.tsx then mounts <SetupView/>
@@ -145,7 +162,8 @@ try {
 try {
     const configuration = GetConfiguration();
 
-    (window as any).__olympusSetupPending = configuration.definitions.has('setup.completed') && configuration.getValue<boolean>('setup.completed', true) === false;
+    (window as any).__olympusSetupPending =
+        configuration.definitions.has('setup.completed') && configuration.getValue<boolean>('setup.completed', true) === false;
 } catch {
     (window as any).__olympusSetupPending = false;
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeError, detectConfigUnreachable } from './emulatorUnreachable';
+import { describeError, detectConfigUnreachable, shouldShowEmulatorDetails } from './emulatorUnreachable';
 
 describe('detectConfigUnreachable', () => {
     const url = 'http://127.0.0.1:8088/configuration/renderer-config.json';
@@ -26,5 +26,23 @@ describe('describeError', () => {
         expect(describeError(new Error('boom'))).toBe('boom');
         expect(describeError('plain')).toBe('plain');
         expect(describeError(undefined)).toBe('');
+    });
+});
+
+describe('shouldShowEmulatorDetails', () => {
+    it('shows the technical block on the emulator machine', () => {
+        expect(shouldShowEmulatorDetails('127.0.0.1', '', null)).toBe(true);
+        expect(shouldShowEmulatorDetails('localhost', '', null)).toBe(true);
+        expect(shouldShowEmulatorDetails('LOCALHOST', '', null)).toBe(true);
+    });
+
+    it('hides it from players on a public host', () => {
+        expect(shouldShowEmulatorDetails('habbz.it', '?sso=abc', null)).toBe(false);
+        expect(shouldShowEmulatorDetails('192.168.1.20', '', '0')).toBe(false);
+    });
+
+    it('lets an admin opt in with the secure debug switch', () => {
+        expect(shouldShowEmulatorDetails('habbz.it', '?secureDebug=1', null)).toBe(true);
+        expect(shouldShowEmulatorDetails('habbz.it', '', '1')).toBe(true);
     });
 });

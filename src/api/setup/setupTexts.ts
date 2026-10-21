@@ -50,6 +50,9 @@ const EN = {
     'setup.back': 'Back',
     'setup.next': 'Next',
     'setup.error.load': 'The setup API did not answer (%error%). Is the client served by the emulator plugin?',
+    'down.public.eyebrow': 'Hotel',
+    'down.public.title': 'The hotel is not reachable right now',
+    'down.public.lead': 'The hotel server is not answering. Try again in a few minutes; if it keeps happening, let the staff know.',
     'down.eyebrow': 'Emulator',
     'down.config.title': 'The emulator is not answering',
     'down.config.lead':
@@ -151,6 +154,9 @@ const IT: Record<SetupTextKey, string> = {
     'setup.back': 'Indietro',
     'setup.next': 'Avanti',
     'setup.error.load': "L'API di setup non risponde (%error%). Il client è servito dal plugin dell'emulatore?",
+    'down.public.eyebrow': 'Hotel',
+    'down.public.title': "L'hotel al momento non è raggiungibile",
+    'down.public.lead': "Il server dell'hotel non risponde. Riprova tra qualche minuto; se il problema continua, avvisa lo staff.",
     'down.eyebrow': 'Emulatore',
     'down.config.title': "L'emulatore non risponde",
     'down.config.lead':

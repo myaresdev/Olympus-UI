@@ -159,7 +159,7 @@ const IT: Record<SetupTextKey, string> = {
     'down.public.lead': "Il server dell'hotel non risponde. Riprova tra qualche minuto; se il problema continua, avvisa lo staff.",
     'down.eyebrow': 'Emulatore',
     'down.config.title': "L'emulatore non risponde",
-    'down.config.lead': "All'avvio il client chiede la configurazione all'emulatore, ma a questo indirizzo non risponde nessuno. Avvia l'emulatore e riprova.",
+    'down.config.lead': "All'avvio il client chiede la configurazione all'emulatore, ma a questo indirizzo non ha ottenuto risposta. Avvia l'emulatore e riprova.",
     'down.socket.title': "Il client non raggiunge l'emulatore",
     'down.socket.lead':
         "La configurazione è stata caricata, ma la connessione al gioco non si è aperta: l'emulatore è spento oppure l'indirizzo WebSocket salvato nella configurazione è sbagliato.",

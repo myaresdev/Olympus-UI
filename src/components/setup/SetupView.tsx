@@ -1,7 +1,5 @@
-import { GetConfiguration } from '@olympus/renderer';
-import { FC, ReactNode, useEffect, useMemo, useState } from 'react';
-import { FaArrowLeft, FaArrowRight, FaCheck, FaClipboardCheck, FaDownload, FaExclamationTriangle, FaHotel, FaImages, FaLock, FaServer } from 'react-icons/fa';
-import { GetConfigurationValue } from '../../api';
+import { FC, useEffect, useMemo, useState } from 'react';
+import { FaArrowLeft, FaArrowRight, FaCheck } from 'react-icons/fa';
 import {
     buildSetupConfig,
     completeConfig,
@@ -15,7 +13,6 @@ import {
     setupText
 } from '../../api/setup';
 import { classNames } from '../../layout/classNames';
-import { LoginBackdrop, type LoginBackdropImages } from '../login/components/LoginBackdrop';
 import { SetupAssetsStep } from './SetupAssetsStep';
 import { SetupAuthGate } from './SetupAuthGate';
 import { SetupEmulatorStep } from './SetupEmulatorStep';
@@ -25,12 +22,7 @@ const STEPS = ['emulator', 'assets', 'hotel', 'summary'] as const;
 
 type Step = (typeof STEPS)[number];
 
-const STEP_ICONS: Record<Step, ReactNode> = {
-    emulator: <FaServer />,
-    assets: <FaImages />,
-    hotel: <FaHotel />,
-    summary: <FaClipboardCheck />
-};
+const pad = (index: number) => String(index).padStart(2, '0');
 
 const downloadJson = (name: string, content: Record<string, unknown>) => {
     const url = URL.createObjectURL(new Blob([JSON.stringify(content, null, 4)], { type: 'application/json' }));
@@ -42,43 +34,6 @@ const downloadJson = (name: string, content: Record<string, unknown>) => {
     URL.revokeObjectURL(url);
 };
 
-// Same reception artwork the login page draws, read from `loginview.images` of
-// the proposed ui-config: the layers hide themselves if the asset URL is wrong.
-const loginBackdrop = (): LoginBackdropImages & { colour: string } => {
-    const images = (GetConfigurationValue<Record<string, unknown>>('loginview', {})?.['images'] as Record<string, string>) ?? {};
-    const resolve = (key: string) => {
-        const value = images[key];
-
-        if (!value) return '';
-
-        try {
-            return GetConfiguration().interpolate(value) || value;
-        } catch {
-            return value;
-        }
-    };
-
-    return {
-        colour: images['background.colour'] || '#6eadc8',
-        background: resolve('background'),
-        sun: resolve('sun'),
-        drape: resolve('drape'),
-        left: resolve('left'),
-        rightRepeat: resolve('right.repeat'),
-        right: resolve('right')
-    };
-};
-
-const SummaryTile: FC<{ icon: ReactNode; label: string; value: ReactNode; changed: boolean }> = ({ icon, label, value, changed }) => (
-    <div className={classNames('ui-tile setup-summary-tile', changed && 'is-active')}>
-        <span className="ui-tile__meta">
-            {icon} {label}
-        </span>
-        <span className="ui-tile__name setup-summary-tile__value">{value}</span>
-        <span className="ui-tag">{setupText(changed ? 'setup.summary.changed' : 'setup.summary.detected')}</span>
-    </div>
-);
-
 export const SetupView: FC = () => {
     const [state, setState] = useState<SetupState | null>(null);
     const [loadError, setLoadError] = useState<string | null>(null);
@@ -88,7 +43,6 @@ export const SetupView: FC = () => {
     const [answers, setAnswers] = useState<SetupAnswers>({ socketUrl: '', assetsUrl: '', hotelName: '' });
     const [saving, setSaving] = useState(false);
     const [saveError, setSaveError] = useState<string | null>(null);
-    const backdrop = useMemo(loginBackdrop, []);
 
     useEffect(() => {
         getSetupState()
@@ -154,42 +108,39 @@ export const SetupView: FC = () => {
                 const socketUrl = answers.socketUrl.trim() || detected.socketUrl;
                 const assetsUrl = answers.assetsUrl.trim() || detected.assetsUrl;
                 const hotelName = answers.hotelName.trim();
+                const badge = (changed: boolean) => (
+                    <span className={classNames('setup-badge', changed && 'setup-badge--accent')}>
+                        {setupText(changed ? 'setup.summary.changed' : 'setup.summary.detected')}
+                    </span>
+                );
 
                 return (
                     <>
-                        <div className="ui-tile-grid ui-tile-grid--3">
-                            <SummaryTile
-                                icon={STEP_ICONS.emulator}
-                                label={setupText('setup.step.emulator')}
-                                value={socketUrl}
-                                changed={socketUrl !== detected.socketUrl}
-                            />
-                            <SummaryTile
-                                icon={STEP_ICONS.assets}
-                                label={setupText('setup.step.assets')}
-                                value={assetsUrl}
-                                changed={assetsUrl !== detected.assetsUrl}
-                            />
-                            <SummaryTile
-                                icon={STEP_ICONS.hotel}
-                                label={setupText('setup.step.hotel')}
-                                value={hotelName || <em>{setupText('setup.summary.unchanged')}</em>}
-                                changed={!!hotelName}
-                            />
-                        </div>
-                        <p className="ui-note">
-                            {setupText('setup.summary.intro')} <code>{state.ui['configuration.dir']}</code>
-                        </p>
-                        {!state.writable && (
-                            <div className="ui-alert ui-alert--warning">
-                                <FaExclamationTriangle />
-                                <span>{setupText('setup.summary.readonly')}</span>
+                        <dl className="setup-facts">
+                            <div className="setup-fact">
+                                <dt>{setupText('setup.step.emulator')}</dt>
+                                <dd className="setup-mono">{socketUrl}</dd>
+                                {badge(socketUrl !== detected.socketUrl)}
                             </div>
-                        )}
+                            <div className="setup-fact">
+                                <dt>{setupText('setup.step.assets')}</dt>
+                                <dd className="setup-mono">{assetsUrl}</dd>
+                                {badge(assetsUrl !== detected.assetsUrl)}
+                            </div>
+                            <div className="setup-fact">
+                                <dt>{setupText('setup.step.hotel')}</dt>
+                                <dd>{hotelName || <em>{setupText('setup.summary.unchanged')}</em>}</dd>
+                                {badge(!!hotelName)}
+                            </div>
+                            <div className="setup-fact">
+                                <dt>{setupText('setup.summary.target')}</dt>
+                                <dd className="setup-mono">{state.ui['configuration.dir']}</dd>
+                            </div>
+                        </dl>
+                        {!state.writable && <div className="setup-alert setup-alert--warning">{setupText('setup.summary.readonly')}</div>}
                         {saveError && (
-                            <div className="ui-alert ui-alert--error">
-                                <FaExclamationTriangle />
-                                <span>{setupText(tokenRefused ? 'setup.error.token' : 'setup.error.save', { error: saveError })}</span>
+                            <div className="setup-alert setup-alert--error">
+                                {setupText(tokenRefused ? 'setup.error.token' : 'setup.error.save', { error: saveError })}
                             </div>
                         )}
                     </>
@@ -198,106 +149,95 @@ export const SetupView: FC = () => {
         }
     };
 
-    const subtitle = !state
-        ? ''
-        : locked
-          ? setupText('setup.auth.title')
-          : `${setupText('setup.progress', { step: stepIndex + 1, total: STEPS.length })} · ${setupText(`setup.step.${step}`)}`;
-
     return (
-        <div className="olympus-setup-view" style={{ background: backdrop.colour }}>
-            <LoginBackdrop {...backdrop} />
-            <div className="nitro-card-shell ui-flat ui-flat--brand setup-window">
-                <div className="nitro-card-header-shell">
-                    <div className="ui-brand">
-                        <div className="ui-brand__icon setup-brand__icon">{locked ? <FaLock /> : STEP_ICONS[step]}</div>
-                        <div className="ui-brand__copy">
-                            <span className="ui-brand__title">{setupText('setup.title')}</span>
-                            <span className="ui-brand__subtitle">{subtitle}</span>
-                        </div>
-                    </div>
+        <div className="setup-page">
+            <aside className="setup-side">
+                <header className="setup-side__brand">
+                    <span className="setup-wordmark">Olympus</span>
+                    <span className="setup-wordmark__sub">{setupText('setup.side.sub')}</span>
+                </header>
+                <div className="setup-side__body">
+                    <h1 className="setup-side__title">{setupText('setup.title')}</h1>
+                    <p className="setup-side__lead">{setupText('setup.intro')}</p>
+                    <ol className={classNames('setup-stepper', locked && 'is-locked')}>
+                        {STEPS.map((name, index) => {
+                            const done = !locked && index < stepIndex;
+                            const active = !locked && index === stepIndex;
+
+                            return (
+                                <li key={name} className={classNames('setup-stepper__item', active && 'is-active', done && 'is-done')}>
+                                    <button type="button" className="setup-stepper__button" onClick={() => setStep(name)} disabled={locked || saving}>
+                                        <span className="setup-stepper__index">{done ? <FaCheck /> : pad(index + 1)}</span>
+                                        <span className="setup-stepper__copy">
+                                            <span className="setup-stepper__label">{setupText(`setup.step.${name}`)}</span>
+                                            <span className="setup-stepper__hint">{setupText(`setup.${name}.headline`)}</span>
+                                        </span>
+                                    </button>
+                                </li>
+                            );
+                        })}
+                    </ol>
                 </div>
+                {state && (
+                    <footer className="setup-side__meta">
+                        <span>{state.emulator.version}</span>
+                        <span>{setupText('setup.tile.ws.port', { port: state.emulator['ws.port'] })}</span>
+                    </footer>
+                )}
+            </aside>
+            <main className="setup-main">
                 <div className="setup-progress" aria-hidden="true">
                     <span style={{ width: `${progress}%` }} />
                 </div>
-                {state && !locked && (
-                    <div className="setup-steps">
-                        {STEPS.map((name, index) => {
-                            const done = index < stepIndex;
-
-                            return (
-                                <button
-                                    key={name}
-                                    type="button"
-                                    className={classNames('ui-pill setup-step', index === stepIndex && 'is-active', done && 'is-done')}
-                                    onClick={() => setStep(name)}
-                                    disabled={saving}
-                                >
-                                    <span className="setup-step__badge">{done ? <FaCheck /> : index + 1}</span>
-                                    <span className="setup-step__label">{setupText(`setup.step.${name}`)}</span>
-                                </button>
-                            );
-                        })}
-                    </div>
-                )}
-                <div className="nitro-card-content-shell">
-                    {loadError && (
-                        <div className="ui-alert ui-alert--error">
-                            <FaExclamationTriangle />
-                            <span>{setupText('setup.error.load', { error: loadError })}</span>
-                        </div>
-                    )}
-                    {!state && !loadError && <p className="ui-note">…</p>}
-                    {state && locked && (
-                        <section className="ui-pane setup-pane">
-                            <SetupAuthGate auth={state.auth} onUnlocked={setToken} />
-                        </section>
-                    )}
-                    {state && !locked && (
-                        <>
-                            {tokenRefused && (
-                                <div className="ui-alert ui-alert--error">
-                                    <FaExclamationTriangle />
-                                    <span>{setupText('setup.error.token')}</span>
-                                    <button type="button" className="ui-link" onClick={() => setToken('')}>
-                                        {setupText('setup.back')}
-                                    </button>
-                                </div>
-                            )}
-                            <section className="ui-pane setup-pane">
-                                <header className="setup-pane__head">
-                                    <p className="ui-eyebrow">{setupText(`setup.step.${step}`)}</p>
-                                    <h2 className="ui-pane__title">{setupText(`setup.${step}.headline`)}</h2>
-                                    {stepIndex === 0 && <p className="ui-note">{setupText('setup.intro')}</p>}
-                                </header>
+                <div className="setup-main__scroll">
+                    <section className="setup-content" key={locked ? 'auth' : step}>
+                        {loadError && <div className="setup-alert setup-alert--error">{setupText('setup.error.load', { error: loadError })}</div>}
+                        {!state && !loadError && <p className="setup-lead">…</p>}
+                        {state && locked && <SetupAuthGate auth={state.auth} onUnlocked={setToken} />}
+                        {state && !locked && (
+                            <>
+                                <p className="setup-eyebrow">{setupText('setup.progress', { step: pad(stepIndex + 1), total: pad(STEPS.length) })}</p>
+                                <h2 className="setup-heading">{setupText(`setup.${step}.headline`)}</h2>
+                                {tokenRefused && (
+                                    <div className="setup-alert setup-alert--error">
+                                        {setupText('setup.error.token')}{' '}
+                                        <button type="button" className="setup-link" onClick={() => setToken('')}>
+                                            {setupText('setup.back')}
+                                        </button>
+                                    </div>
+                                )}
                                 {renderStep()}
-                            </section>
-                            <footer className="ui-actions setup-nav">
-                                {stepIndex > 0 && (
-                                    <button type="button" className="ui-pill" onClick={() => setStep(STEPS[stepIndex - 1])} disabled={saving}>
-                                        <FaArrowLeft /> {setupText('setup.back')}
-                                    </button>
-                                )}
-                                {step !== 'summary' && (
-                                    <button type="button" className="ui-pill ui-pill--accent" onClick={() => setStep(STEPS[stepIndex + 1])}>
-                                        {setupText('setup.next')} <FaArrowRight />
-                                    </button>
-                                )}
-                                {step === 'summary' && state.writable && (
-                                    <button type="button" className="ui-pill ui-pill--accent" onClick={() => void save()} disabled={saving}>
-                                        <FaCheck /> {saving ? setupText('setup.saving') : setupText('setup.save')}
-                                    </button>
-                                )}
-                                {step === 'summary' && !state.writable && (
-                                    <button type="button" className="ui-pill ui-pill--accent" onClick={() => void download()}>
-                                        <FaDownload /> {setupText('setup.summary.download')}
-                                    </button>
-                                )}
-                            </footer>
-                        </>
-                    )}
+                            </>
+                        )}
+                    </section>
                 </div>
-            </div>
+                {state && !locked && (
+                    <footer className="setup-footer">
+                        {stepIndex > 0 ? (
+                            <button type="button" className="setup-btn setup-btn--ghost" onClick={() => setStep(STEPS[stepIndex - 1])} disabled={saving}>
+                                <FaArrowLeft /> {setupText('setup.back')}
+                            </button>
+                        ) : (
+                            <span />
+                        )}
+                        {step !== 'summary' && (
+                            <button type="button" className="setup-btn setup-btn--primary" onClick={() => setStep(STEPS[stepIndex + 1])}>
+                                {setupText('setup.next')} <FaArrowRight />
+                            </button>
+                        )}
+                        {step === 'summary' && state.writable && (
+                            <button type="button" className="setup-btn setup-btn--primary" onClick={() => void save()} disabled={saving}>
+                                {saving ? setupText('setup.saving') : setupText('setup.save')} <FaCheck />
+                            </button>
+                        )}
+                        {step === 'summary' && !state.writable && (
+                            <button type="button" className="setup-btn setup-btn--primary" onClick={() => void download()}>
+                                {setupText('setup.summary.download')}
+                            </button>
+                        )}
+                    </footer>
+                )}
+            </main>
         </div>
     );
 };

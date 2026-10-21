@@ -1,7 +1,6 @@
 import { FC, useState } from 'react';
-import { FaExclamationTriangle, FaImages, FaSearch } from 'react-icons/fa';
 import { probeUrl, type SetupState, setupText } from '../../api/setup';
-import { SetupStatusTile } from './SetupStatusTile';
+import { SetupProbeRow } from './SetupProbeRow';
 
 interface SetupAssetsStepProps {
     state: SetupState;
@@ -10,14 +9,6 @@ interface SetupAssetsStepProps {
     onChange: (assetsUrl: string) => void;
     onTokenRefused: () => void;
 }
-
-const hostOf = (url: string): string => {
-    try {
-        return new URL(url).host;
-    } catch {
-        return url;
-    }
-};
 
 export const SetupAssetsStep: FC<SetupAssetsStepProps> = ({ state, token, assetsUrl, onChange, onTokenRefused }) => {
     const [testing, setTesting] = useState(false);
@@ -46,18 +37,15 @@ export const SetupAssetsStep: FC<SetupAssetsStepProps> = ({ state, token, assets
 
     return (
         <>
-            <div className="ui-tile-grid ui-tile-grid--2">
-                <div className="ui-tile">
-                    <span className="ui-tile__meta">
-                        <FaImages /> {setupText('setup.assets.source')}
-                    </span>
-                    <span className="ui-tile__name">{source}</span>
-                    <span className="ui-tile__meta setup-tile__path">
-                        {hostedByEmulator ? state.assets.dir : hostOf(assetsUrl.trim() || state.discovered['assets.url'])}
-                    </span>
+            <dl className="setup-facts">
+                <div className="setup-fact">
+                    <dt>{setupText('setup.assets.source')}</dt>
+                    <dd>
+                        {source}
+                        {hostedByEmulator && <span className="setup-fact__sub">{state.assets.dir}</span>}
+                    </dd>
                 </div>
-                <SetupStatusTile
-                    icon={<FaSearch />}
+                <SetupProbeRow
                     label={setupText('setup.assets.check')}
                     status={result === null ? 'idle' : result.ok ? 'ok' : 'fail'}
                     text={setupText(result === null ? 'setup.status.untested' : result.ok ? 'setup.assets.status.ok' : 'setup.assets.status.fail')}
@@ -65,20 +53,15 @@ export const SetupAssetsStep: FC<SetupAssetsStepProps> = ({ state, token, assets
                     disabled={testing || !assetsUrl.trim()}
                     onAction={() => void runTest()}
                 />
-            </div>
+            </dl>
             {hostedByEmulator && !state.assets.present && (
-                <div className="ui-alert ui-alert--warning">
-                    <FaExclamationTriangle />
-                    <span>{setupText('setup.assets.missing', { dir: state.assets.dir })}</span>
-                </div>
+                <div className="setup-alert setup-alert--warning">{setupText('setup.assets.missing', { dir: state.assets.dir })}</div>
             )}
-            <div className="ui-field">
-                <label className="ui-field__label" htmlFor="setup-assets-url">
-                    {setupText('setup.assets.label')}
-                </label>
+            <div className="setup-field">
+                <label htmlFor="setup-assets-url">{setupText('setup.assets.label')}</label>
                 <input
                     id="setup-assets-url"
-                    className="ui-input"
+                    className="setup-input setup-input--mono"
                     type="text"
                     spellCheck={false}
                     value={assetsUrl}
@@ -87,14 +70,9 @@ export const SetupAssetsStep: FC<SetupAssetsStepProps> = ({ state, token, assets
                         onChange(event.target.value);
                     }}
                 />
-                <span className="ui-note">{setupText('setup.assets.hint')}</span>
+                <span className="setup-hint">{setupText('setup.assets.hint')}</span>
             </div>
-            {result?.ok === false && (
-                <div className="ui-alert ui-alert--error">
-                    <FaExclamationTriangle />
-                    <span>{setupText('setup.assets.test.fail', { status: result.status })}</span>
-                </div>
-            )}
+            {result?.ok === false && <div className="setup-alert setup-alert--error">{setupText('setup.assets.test.fail', { status: result.status })}</div>}
         </>
     );
 };

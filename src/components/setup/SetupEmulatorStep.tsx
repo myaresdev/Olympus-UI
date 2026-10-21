@@ -1,7 +1,6 @@
 import { FC, useState } from 'react';
-import { FaExclamationTriangle, FaPlug, FaServer } from 'react-icons/fa';
 import { type SetupState, setupText, testWebSocket } from '../../api/setup';
-import { SetupStatusTile } from './SetupStatusTile';
+import { SetupProbeRow } from './SetupProbeRow';
 
 interface SetupEmulatorStepProps {
     state: SetupState;
@@ -22,16 +21,16 @@ export const SetupEmulatorStep: FC<SetupEmulatorStepProps> = ({ state, socketUrl
 
     return (
         <>
-            <div className="ui-tile-grid ui-tile-grid--2">
-                <div className="ui-tile">
-                    <span className="ui-tile__meta">
-                        <FaServer /> {setupText('setup.step.emulator')}
-                    </span>
-                    <span className="ui-tile__name">{state.emulator.version}</span>
-                    <span className="ui-tile__meta">{setupText('setup.tile.ws.port', { port: state.emulator['ws.port'] })}</span>
+            <dl className="setup-facts">
+                <div className="setup-fact">
+                    <dt>{setupText('setup.step.emulator')}</dt>
+                    <dd>{state.emulator.version}</dd>
                 </div>
-                <SetupStatusTile
-                    icon={<FaPlug />}
+                <div className="setup-fact">
+                    <dt>WebSocket</dt>
+                    <dd>{`${state.emulator.tls ? 'wss' : 'ws'} · ${setupText('setup.fact.port', { port: state.emulator['ws.port'] })}`}</dd>
+                </div>
+                <SetupProbeRow
                     label={setupText('setup.tile.connection')}
                     status={result === null ? 'idle' : result ? 'ok' : 'fail'}
                     text={setupText(result === null ? 'setup.status.untested' : result ? 'setup.status.ok' : 'setup.status.fail')}
@@ -39,14 +38,12 @@ export const SetupEmulatorStep: FC<SetupEmulatorStepProps> = ({ state, socketUrl
                     disabled={testing || !socketUrl.trim()}
                     onAction={() => void runTest()}
                 />
-            </div>
-            <div className="ui-field">
-                <label className="ui-field__label" htmlFor="setup-socket-url">
-                    {setupText('setup.emulator.socket.label')}
-                </label>
+            </dl>
+            <div className="setup-field">
+                <label htmlFor="setup-socket-url">{setupText('setup.emulator.socket.label')}</label>
                 <input
                     id="setup-socket-url"
-                    className="ui-input"
+                    className="setup-input setup-input--mono"
                     type="text"
                     spellCheck={false}
                     value={socketUrl}
@@ -55,14 +52,9 @@ export const SetupEmulatorStep: FC<SetupEmulatorStepProps> = ({ state, socketUrl
                         onChange(event.target.value);
                     }}
                 />
-                <span className="ui-note">{setupText('setup.emulator.socket.hint')}</span>
+                <span className="setup-hint">{setupText('setup.emulator.socket.hint')}</span>
             </div>
-            {result === false && (
-                <div className="ui-alert ui-alert--error">
-                    <FaExclamationTriangle />
-                    <span>{setupText('setup.emulator.test.fail')}</span>
-                </div>
-            )}
+            {result === false && <div className="setup-alert setup-alert--error">{setupText('setup.emulator.test.fail')}</div>}
         </>
     );
 };

@@ -72,7 +72,11 @@ const EN = {
     'setup.assets.status.fail': 'Not found',
     'setup.hotel.preview': 'Welcome to %name%',
     'setup.summary.changed': 'edited',
-    'setup.summary.detected': 'detected'
+    'setup.summary.detected': 'detected',
+    'setup.side.sub': 'First start',
+    'setup.preview.caption': 'Preview',
+    'setup.summary.target': 'Configuration folder',
+    'setup.fact.port': 'port %port%'
 } as const;
 
 export type SetupTextKey = keyof typeof EN;
@@ -151,7 +155,11 @@ const IT: Record<SetupTextKey, string> = {
     'setup.assets.status.fail': 'Non trovato',
     'setup.hotel.preview': 'Benvenuto su %name%',
     'setup.summary.changed': 'modificato',
-    'setup.summary.detected': 'rilevato'
+    'setup.summary.detected': 'rilevato',
+    'setup.side.sub': 'Primo avvio',
+    'setup.preview.caption': 'Anteprima',
+    'setup.summary.target': 'Cartella di configurazione',
+    'setup.fact.port': 'porta %port%'
 };
 
 export const setupLocale = (language: string = typeof navigator === 'undefined' ? 'en' : navigator.language): 'it' | 'en' =>

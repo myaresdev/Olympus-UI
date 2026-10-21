@@ -57,22 +57,19 @@ export const SetupAuthGate: FC<SetupAuthGateProps> = ({ auth, onUnlocked }) => {
         }
         setChecking(false);
     };
+
     return (
         <>
-            <header className="setup-pane__head">
-                <p className="ui-eyebrow">{setupText('setup.auth.eyebrow')}</p>
-                <h2 className="ui-pane__title">{setupText('setup.auth.title')}</h2>
-            </header>
+            <p className="setup-eyebrow">{setupText('setup.auth.eyebrow')}</p>
+            <h2 className="setup-heading">{setupText('setup.auth.title')}</h2>
             {canUsePassword && !useToken && (
                 <form className="setup-form" onSubmit={(event) => void submitPassword(event)}>
-                    <p className="ui-note">{setupText('setup.auth.confirm', { username: auth.account.username, rank: auth.account.rank })}</p>
-                    <div className="ui-field">
-                        <label className="ui-field__label" htmlFor="setup-password">
-                            {setupText('setup.auth.password')}
-                        </label>
+                    <p className="setup-lead">{setupText('setup.auth.confirm', { username: auth.account.username, rank: auth.account.rank })}</p>
+                    <div className="setup-field">
+                        <label htmlFor="setup-password">{setupText('setup.auth.password')}</label>
                         <input
                             id="setup-password"
-                            className="ui-input"
+                            className="setup-input"
                             type="password"
                             autoComplete="current-password"
                             autoFocus
@@ -80,16 +77,16 @@ export const SetupAuthGate: FC<SetupAuthGateProps> = ({ auth, onUnlocked }) => {
                             onChange={(event) => setPassword(event.target.value)}
                         />
                     </div>
-                    {error && <div className="ui-alert ui-alert--error">{error}</div>}
-                    <div className="ui-actions">
-                        <button type="submit" className="ui-pill ui-pill--accent" disabled={checking || !password}>
+                    {error && <div className="setup-alert setup-alert--error">{error}</div>}
+                    <div className="setup-actions">
+                        <button type="submit" className="setup-btn setup-btn--primary" disabled={checking || !password}>
                             {checking ? setupText('setup.auth.checking') : setupText('setup.auth.submit')}
                         </button>
                     </div>
                 </form>
             )}
             {!canUsePassword && !useToken && (
-                <div className="ui-alert ui-alert--error">
+                <div className="setup-alert setup-alert--warning">
                     {auth.account
                         ? setupText('setup.auth.rank.low', { username: auth.account.username, rank: auth.account.rank, min: auth['min.rank'] })
                         : setupText('setup.auth.no.account', { rank: auth['min.rank'] })}
@@ -97,24 +94,22 @@ export const SetupAuthGate: FC<SetupAuthGateProps> = ({ auth, onUnlocked }) => {
             )}
             {useToken && (
                 <form className="setup-form" onSubmit={(event) => void submitToken(event)}>
-                    <div className="ui-field">
-                        <label className="ui-field__label" htmlFor="setup-token">
-                            {setupText('setup.token.label')}
-                        </label>
+                    <div className="setup-field">
+                        <label htmlFor="setup-token">{setupText('setup.token.label')}</label>
                         <input
                             id="setup-token"
-                            className="ui-input"
+                            className="setup-input setup-input--mono"
                             type="password"
                             autoComplete="off"
                             autoFocus
                             value={token}
                             onChange={(event) => setToken(event.target.value)}
                         />
-                        <span className="ui-note">{setupText('setup.token.hint')}</span>
+                        <span className="setup-hint">{setupText('setup.token.hint')}</span>
                     </div>
-                    {error && <div className="ui-alert ui-alert--error">{error}</div>}
-                    <div className="ui-actions">
-                        <button type="submit" className="ui-pill ui-pill--accent" disabled={checking || !token.trim()}>
+                    {error && <div className="setup-alert setup-alert--error">{error}</div>}
+                    <div className="setup-actions">
+                        <button type="submit" className="setup-btn setup-btn--primary" disabled={checking || !token.trim()}>
                             {checking ? setupText('setup.auth.checking') : setupText('setup.next')}
                         </button>
                     </div>
@@ -123,7 +118,7 @@ export const SetupAuthGate: FC<SetupAuthGateProps> = ({ auth, onUnlocked }) => {
             {!useToken && (
                 <button
                     type="button"
-                    className="ui-link"
+                    className="setup-link"
                     onClick={() => {
                         setError(null);
                         setUseToken(true);

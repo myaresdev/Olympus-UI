@@ -8,23 +8,24 @@ const state: SetupState = {
     loopback: true,
     discovered: {
         'base.url': 'http://localhost:8088',
-        'assets.url': 'http://localhost:8088/nitro-assets',
+        'site.url': 'http://localhost:8080',
+        'assets.url': 'http://localhost:8080/nitro-assets',
         renderer: {
             'socket.url': 'ws://localhost:2096',
             'api.url': 'http://localhost:8088',
-            'asset.url': 'http://localhost:8088/nitro-assets/bundled'
+            'asset.url': 'http://localhost:8080/nitro-assets/bundled'
         },
-        ui: { 'url.prefix': 'http://localhost:8088' }
+        ui: { 'url.prefix': 'http://localhost:8080' }
     },
     auth: { required: false, 'min.rank': 7, account: null },
     emulator: { version: '3.5.5', 'ws.port': 2096, tls: false },
-    assets: { present: true, dir: 'C:\\arcturus\\ui\\nitro-assets' },
-    ui: { dir: 'C:\\arcturus\\ui', 'configuration.dir': 'C:\\arcturus\\ui\\configuration' }
+    assets: { present: false },
+    ui: { 'configuration.dir': 'C:\\arcturus\\plugins\\olympus-ui' }
 };
 
 describe('buildSetupConfig', () => {
     it('precompiles the answers from the discovered values', () => {
-        expect(defaultAnswers(state)).toEqual({ socketUrl: 'ws://localhost:2096', assetsUrl: 'http://localhost:8088/nitro-assets', hotelName: '' });
+        expect(defaultAnswers(state)).toEqual({ socketUrl: 'ws://localhost:2096', assetsUrl: 'http://localhost:8080/nitro-assets', hotelName: '' });
     });
 
     it('sends nothing when the user keeps the discovered values', () => {
@@ -32,7 +33,7 @@ describe('buildSetupConfig', () => {
     });
 
     it('ignores blank answers and a trailing slash on the assets url', () => {
-        const answers = { socketUrl: '  ', assetsUrl: 'http://localhost:8088/nitro-assets/', hotelName: '   ' };
+        const answers = { socketUrl: '  ', assetsUrl: 'http://localhost:8080/nitro-assets/', hotelName: '   ' };
 
         expect(buildSetupConfig(state, answers)).toEqual({ renderer: {}, ui: {} });
     });

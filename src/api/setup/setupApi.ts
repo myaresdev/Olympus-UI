@@ -8,6 +8,7 @@ export interface SetupState {
     loopback: boolean;
     discovered: {
         'base.url': string;
+        'site.url': string;
         'assets.url': string;
         renderer: Record<string, string>;
         ui: Record<string, string>;
@@ -19,8 +20,9 @@ export interface SetupState {
         account: { username: string; rank: number; allowed: boolean } | null;
     };
     emulator: { version: string; 'ws.port': number; tls: boolean };
-    assets: { present: boolean; dir: string };
-    ui: { dir: string; 'configuration.dir': string };
+    /** `dir` is absent when the emulator does not host that part itself. */
+    assets: { present: boolean; dir?: string | null };
+    ui: { dir?: string | null; 'configuration.dir': string };
 }
 
 export type ProbeResult = { url: string; ok: boolean; status?: number; error?: string };

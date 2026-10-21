@@ -31,9 +31,11 @@ export const SetupAssetsStep: FC<SetupAssetsStepProps> = ({ state, token, assets
 
     return (
         <>
-            <div className={state.assets.present ? 'info-line' : 'error-line'}>
-                {setupText(state.assets.present ? 'setup.assets.present' : 'setup.assets.missing', { dir: state.assets.dir })}
-            </div>
+            {state.assets.dir && (
+                <div className={state.assets.present ? 'info-line' : 'error-line'}>
+                    {setupText(state.assets.present ? 'setup.assets.present' : 'setup.assets.missing', { dir: state.assets.dir })}
+                </div>
+            )}
             <div className="field">
                 <label htmlFor="setup-assets-url">{setupText('setup.assets.label')}</label>
                 <input

@@ -4,5 +4,6 @@
     "secureApiEnabled": true,
     "apiBaseUrl": "https://nitro.example.com:2096",
     "plainConfigBaseUrl": "https://hotel.example.com/configuration/",
-    "plainGamedataBaseUrl": "https://hotel.example.com/client/nitro/gamedata/"
+    "plainGamedataBaseUrl": "https://hotel.example.com/client/nitro/gamedata/",
+    "emulatorConfigBaseUrl": "https://emulator.example.com:8088/configuration/"
 }

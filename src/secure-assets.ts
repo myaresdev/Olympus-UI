@@ -11,6 +11,8 @@ export type NitroClientMode = {
     apiBaseUrl?: string;
     plainConfigBaseUrl?: string;
     plainGamedataBaseUrl?: string;
+    /** Where the emulator plugin serves renderer-config.json and ui-config.json; every other configuration file stays with the UI. */
+    emulatorConfigBaseUrl?: string;
 };
 
 const CLIENT_MODE_DEFAULTS: NitroClientMode = {
@@ -112,7 +114,8 @@ export const getClientMode = (): NitroClientMode => {
                 secureApiEnabled: configured.secureApiEnabled !== false,
                 apiBaseUrl: typeof configured.apiBaseUrl === 'string' ? configured.apiBaseUrl : '',
                 plainConfigBaseUrl: typeof configured.plainConfigBaseUrl === 'string' ? configured.plainConfigBaseUrl : '',
-                plainGamedataBaseUrl: typeof configured.plainGamedataBaseUrl === 'string' ? configured.plainGamedataBaseUrl : ''
+                plainGamedataBaseUrl: typeof configured.plainGamedataBaseUrl === 'string' ? configured.plainGamedataBaseUrl : '',
+                emulatorConfigBaseUrl: typeof configured.emulatorConfigBaseUrl === 'string' ? configured.emulatorConfigBaseUrl : ''
             };
 
             return clientModeCache;
@@ -237,10 +240,30 @@ export const secureUrl = (kind: 'config' | 'gamedata', file: string, cacheBust =
     return `${base}/nitro-sec/file?kind=${encodeURIComponent(kind)}&file=${encodeURIComponent(file)}${version}`;
 };
 
+const EMULATOR_CONFIG_FILES = new Set(['renderer-config.json', 'ui-config.json']);
+
+const getEmulatorConfigBase = (): string => {
+    const configured = getClientMode().emulatorConfigBaseUrl;
+
+    if (typeof configured !== 'string' || !configured.length) return '';
+
+    return configured.endsWith('/') ? configured : `${configured}/`;
+};
+
 export const configFileUrl = (file: string, cacheBust = false): string => {
+    const name = file.replace(/^\/+/, '');
+    const emulatorBase = EMULATOR_CONFIG_FILES.has(name) ? getEmulatorConfigBase() : '';
+
+    if (emulatorBase) {
+        const url = new URL(name, emulatorBase);
+
+        if (cacheBust) url.searchParams.set('v', Date.now().toString(36));
+
+        return url.toString();
+    }
     if (getClientMode().secureAssetsEnabled) return secureUrl('config', file, cacheBust);
 
-    const plainUrl = new URL(file.replace(/^\/+/, ''), getPlainAssetBase('config'));
+    const plainUrl = new URL(name, getPlainAssetBase('config'));
 
     if (cacheBust) plainUrl.searchParams.set('v', Date.now().toString(36));
 

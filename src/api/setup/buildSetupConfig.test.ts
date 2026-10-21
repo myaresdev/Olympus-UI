@@ -16,6 +16,7 @@ const state: SetupState = {
         },
         ui: { 'url.prefix': 'http://localhost:8088' }
     },
+    auth: { required: false, 'min.rank': 7, account: null },
     emulator: { version: '3.5.5', 'ws.port': 2096, tls: false },
     assets: { present: true, dir: 'C:\\arcturus\\ui\\nitro-assets' },
     ui: { dir: 'C:\\arcturus\\ui', 'configuration.dir': 'C:\\arcturus\\ui\\configuration' }

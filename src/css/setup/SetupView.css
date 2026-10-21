@@ -123,3 +123,24 @@
     margin: 0;
     word-break: break-all;
 }
+
+.olympus-setup-view .setup-auth-title {
+    font-weight: 600;
+}
+
+.olympus-setup-view .setup-auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.olympus-setup-view button.setup-link {
+    align-self: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #2e6f8a;
+    font-size: 11px;
+    text-decoration: underline;
+    cursor: pointer;
+}

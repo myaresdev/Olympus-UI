@@ -12,6 +12,7 @@ import {
     setupText
 } from '../../api/setup';
 import { SetupAssetsStep } from './SetupAssetsStep';
+import { SetupAuthGate } from './SetupAuthGate';
 import { SetupEmulatorStep } from './SetupEmulatorStep';
 import { SetupHotelStep } from './SetupHotelStep';
 
@@ -50,7 +51,7 @@ export const SetupView: FC = () => {
 
     const overrides = useMemo(() => (state ? buildSetupConfig(state, answers) : { renderer: {}, ui: {} }), [state, answers]);
     const stepIndex = STEPS.indexOf(step);
-    const needsToken = !!state && !state.loopback;
+    const locked = !!state && state.auth.required && !token;
 
     const save = async () => {
         setSaving(true);
@@ -128,7 +129,8 @@ export const SetupView: FC = () => {
                     <div className="card-body nitro-card-content-shell">
                         {loadError && <div className="error-line">{setupText('setup.error.load', { error: loadError })}</div>}
                         {!state && !loadError && <div className="setup-note">…</div>}
-                        {state && (
+                        {state && locked && <SetupAuthGate auth={state.auth} onUnlocked={setToken} />}
+                        {state && !locked && (
                             <>
                                 <ol className="setup-steps">
                                     {STEPS.map((name, index) => (
@@ -138,21 +140,12 @@ export const SetupView: FC = () => {
                                     ))}
                                 </ol>
                                 {stepIndex === 0 && <p className="setup-intro">{setupText('setup.intro')}</p>}
-                                {needsToken && (
-                                    <div className="field">
-                                        <label htmlFor="setup-token">{setupText('setup.token.label')}</label>
-                                        <input
-                                            id="setup-token"
-                                            type="password"
-                                            autoComplete="off"
-                                            value={token}
-                                            onChange={(event) => {
-                                                setTokenRefused(false);
-                                                setToken(event.target.value);
-                                            }}
-                                        />
-                                        <span className="setup-hint">{setupText('setup.token.hint')}</span>
-                                        {tokenRefused && <div className="error-line">{setupText('setup.error.token')}</div>}
+                                {tokenRefused && (
+                                    <div className="error-line">
+                                        {setupText('setup.error.token')}
+                                        <button type="button" className="setup-link" onClick={() => setToken('')}>
+                                            {setupText('setup.back')}
+                                        </button>
                                     </div>
                                 )}
                                 {renderStep()}
@@ -168,7 +161,7 @@ export const SetupView: FC = () => {
                                         </button>
                                     )}
                                     {step === 'summary' && state.writable && (
-                                        <button type="button" className="ok-button" onClick={() => void save()} disabled={saving || (needsToken && !token.trim())}>
+                                        <button type="button" className="ok-button" onClick={() => void save()} disabled={saving}>
                                             {saving ? setupText('setup.saving') : setupText('setup.save')}
                                         </button>
                                     )}

@@ -12,6 +12,11 @@ export interface SetupState {
         renderer: Record<string, string>;
         ui: Record<string, string>;
     };
+    auth: {
+        required: boolean;
+        'min.rank': number;
+        account: { username: string; rank: number; allowed: boolean } | null;
+    };
     emulator: { version: string; 'ws.port': number; tls: boolean };
     assets: { present: boolean; dir: string };
     ui: { dir: string; 'configuration.dir': string };
@@ -58,7 +63,21 @@ const request = async <T>(path: string, token: string, init: RequestInit = {}): 
     return payload;
 };
 
-export const getSetupState = (): Promise<SetupState> => request<SetupState>('/api/setup/state', '');
+/** The sso ticket the CMS put in the client URL tells the plugin whose password to ask for. */
+export const getSsoTicket = (): string => new URLSearchParams(window.location.search).get('sso') ?? '';
+
+export const getSetupState = (): Promise<SetupState> => {
+    const sso = getSsoTicket();
+
+    return request<SetupState>(`/api/setup/state${sso ? `?sso=${encodeURIComponent(sso)}` : ''}`, '');
+};
+
+export const authenticateSetup = (password: string): Promise<{ token: string; username: string }> =>
+    request<{ ok: boolean; token: string; username: string }>('/api/setup/auth', '', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sso: getSsoTicket(), password })
+    });
 
 export const saveSetup = (overrides: SetupOverrides, token = ''): Promise<void> =>
     request<{ ok: boolean }>('/api/setup', token, {

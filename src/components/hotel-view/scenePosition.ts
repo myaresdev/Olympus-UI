@@ -47,7 +47,10 @@ export const SCENE_LAYER_DEFAULTS: Record<HotelViewSceneLayer, ScenePosition> = 
     avatar: { x: 57, y: 966 }
 };
 
+// 1000 = flush with the anchored side. Vertically the range runs on past it so artwork
+// taller than the viewport can sink below the floor and show its upper part.
 export const SCENE_POSITION_MAX = 1000;
+export const SCENE_POSITION_Y_MAX = 1500;
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
 
@@ -56,7 +59,7 @@ const percent = (permille: number) => `${permille / 10}%`;
 export const scenePositionStyle = (layer: HotelViewSceneLayer, position: ScenePosition): CSSProperties => {
     const anchor = SCENE_LAYER_ANCHORS[layer];
     const x = clamp(position.x, 0, SCENE_POSITION_MAX);
-    const y = clamp(position.y, 0, SCENE_POSITION_MAX);
+    const y = clamp(position.y, 0, SCENE_POSITION_Y_MAX);
 
     return {
         left: anchor.horizontal === 'left' ? percent(x) : 'auto',
@@ -68,20 +71,20 @@ export const scenePositionStyle = (layer: HotelViewSceneLayer, position: ScenePo
 };
 
 // Converts a dragged box (top-left corner relative to the container, in container pixels)
-// into the stored permille. The box is kept fully inside the container whenever it fits;
-// an image larger than the container stays flush with its anchored side.
+// into the stored permille. The box is kept between its two flush positions: fully inside
+// the container when it fits, and between bottom-flush and top-flush when it is larger.
 export const scenePositionFromPixels = (layer: HotelViewSceneLayer, box: SceneBox, container: SceneSize): ScenePosition => {
     const anchor = SCENE_LAYER_ANCHORS[layer];
-    const left = clamp(box.left, 0, Math.max(0, container.width - box.width));
-    const top = clamp(box.top, 0, Math.max(0, container.height - box.height));
+    const left = clamp(box.left, Math.min(0, container.width - box.width), Math.max(0, container.width - box.width));
+    const top = clamp(box.top, Math.min(0, container.height - box.height), Math.max(0, container.height - box.height));
     const offsetX = anchor.horizontal === 'left' ? left : container.width - (left + box.width);
     const offsetY = anchor.vertical === 'top' ? top : container.height - (top + box.height);
-    const permille = (offset: number, size: number) => (size > 0 ? clamp(Math.round((offset / size) * SCENE_POSITION_MAX), 0, SCENE_POSITION_MAX) : 0);
+    const permille = (offset: number, size: number) => (size > 0 ? Math.round((offset / size) * SCENE_POSITION_MAX) : 0);
     const x = permille(offsetX, container.width);
     const y = permille(offsetY, container.height);
 
     return {
-        x: anchor.horizontal === 'left' ? x : SCENE_POSITION_MAX - x,
-        y: anchor.vertical === 'top' ? y : SCENE_POSITION_MAX - y
+        x: clamp(anchor.horizontal === 'left' ? x : SCENE_POSITION_MAX - x, 0, SCENE_POSITION_MAX),
+        y: clamp(anchor.vertical === 'top' ? y : SCENE_POSITION_MAX - y, 0, SCENE_POSITION_Y_MAX)
     };
 };

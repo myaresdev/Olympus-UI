@@ -17,7 +17,7 @@ import { loadReceptionImages, receptionImageName, receptionImageTemplate, SCENE_
 import { AVATAR_ANIMATIONS, AVATAR_DIRECTIONS } from './avatarAnimation';
 import { HotelViewAvatar } from './HotelViewAvatar';
 import { defaultHallOfFameSlot, HALL_OF_FAME_SLOTS, type HallOfFameSlotLayout, parseHallOfFameLayout, serializeHallOfFameLayout } from './hallOfFameLayout';
-import { type HotelViewSceneLayer, SCENE_LAYER_DEFAULTS, SCENE_POSITION_MAX, scenePositionFromPixels, scenePositionStyle } from './scenePosition';
+import { type HotelViewSceneLayer, SCENE_LAYER_DEFAULTS, SCENE_POSITION_MAX, SCENE_POSITION_Y_MAX, scenePositionFromPixels, scenePositionStyle } from './scenePosition';
 import { defaultSceneBackground, GRADIENT_PRESETS, parseSceneBackground, type SceneBackground, type SceneBackgroundKind, sceneBackgroundImage, serializeSceneBackground, SOLID_PRESETS } from './sceneBackground';
 
 interface HotelViewLandingData {
@@ -894,7 +894,7 @@ export const HotelView: FC = () => {
                                         </div>
                                         <label className="hotelview-angle-input"><span>Scale</span><input type="range" min={SCENE_SCALE_MIN} max={SCENE_SCALE_MAX} step="5" value={scalePercent} onChange={(event) => setEditingScene({ ...editingScene, [`${image}Scale`]: Number(event.target.value) })} /><span>{scalePercent}%</span></label>
                                         <label className="hotelview-angle-input"><span>Horizontal</span><input type="range" min="0" max={SCENE_POSITION_MAX} step="5" value={position.x} onChange={(event) => setPosition({ x: Number(event.target.value) })} /><span>{Math.round(position.x / 10)}%</span></label>
-                                        <label className="hotelview-angle-input"><span>Vertical</span><input type="range" min="0" max={SCENE_POSITION_MAX} step="5" value={position.y} onChange={(event) => setPosition({ y: Number(event.target.value) })} /><span>{Math.round(position.y / 10)}%</span></label>
+                                        <label className="hotelview-angle-input"><span>Vertical</span><input type="range" min="0" max={SCENE_POSITION_Y_MAX} step="5" value={position.y} onChange={(event) => setPosition({ y: Number(event.target.value) })} /><span>{Math.round(position.y / 10)}%</span></label>
                                         {image === 'avatar' && (
                                             <div className="hotelview-layout-editor__avatar">
                                                 <label>Facing<select value={editingScene.avatarDirection} onChange={(event) => setEditingScene({ ...editingScene, avatarDirection: Number(event.target.value) })}>{AVATAR_DIRECTIONS.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}</select></label>

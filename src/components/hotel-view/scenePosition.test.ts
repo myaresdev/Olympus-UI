@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SCENE_LAYER_DEFAULTS, scenePositionFromPixels, scenePositionStyle } from './scenePosition';
+import { SCENE_LAYER_DEFAULTS, SCENE_POSITION_Y_MAX, scenePositionFromPixels, scenePositionStyle } from './scenePosition';
 
 const LAPTOP = { width: 1366, height: 768 };
 const DESKTOP = { width: 2560, height: 1440 };
@@ -29,8 +29,12 @@ describe('scenePositionStyle', () => {
         expect(Math.round((Number.parseFloat(String(style.bottom)) / 100) * 1080)).toBe(37);
     });
 
-    it('clamps out-of-range values instead of producing negative offsets', () => {
-        expect(scenePositionStyle('left', { x: -50, y: 1500 })).toMatchObject({ left: '0%', bottom: '0%' });
+    it('lets bottom-anchored artwork sink below the floor past y=1000', () => {
+        expect(scenePositionStyle('left', { x: 0, y: 1300 })).toMatchObject({ bottom: '-30%' });
+        expect(scenePositionStyle('left', { x: -50, y: SCENE_POSITION_Y_MAX + 900 })).toMatchObject({
+            left: '0%',
+            bottom: `-${(SCENE_POSITION_Y_MAX - 1000) / 10}%`
+        });
     });
 });
 
@@ -52,12 +56,18 @@ describe('scenePositionFromPixels', () => {
     it('keeps an image that fits fully inside the container', () => {
         const art = { width: 400, height: 300 };
 
-        expect(scenePositionFromPixels('right', { ...art, left: 5000, top: -900 }, DESKTOP)).toEqual({ x: 1000, y: 1000 - Math.round(((DESKTOP.height - 300) / DESKTOP.height) * 1000) });
+        expect(scenePositionFromPixels('right', { ...art, left: 5000, top: -900 }, DESKTOP)).toEqual({
+            x: 1000,
+            y: 1000 - Math.round(((DESKTOP.height - 300) / DESKTOP.height) * 1000)
+        });
         expect(scenePositionFromPixels('drape', { ...art, left: -80, top: 9000 }, DESKTOP)).toEqual({ x: 0, y: 1000 - Math.round((300 / 1440) * 1000) });
     });
 
-    it('pins an image taller than the container to its anchored edge', () => {
+    it('lets an image taller than the container travel between bottom-flush and top-flush', () => {
         expect(scenePositionFromPixels('left', { ...TALL_ART, left: 0, top: -2000 }, LAPTOP).y).toBe(1000);
+        expect(scenePositionFromPixels('left', { ...TALL_ART, left: 0, top: 2000 }, LAPTOP).y).toBe(
+            1000 + Math.round(((TALL_ART.height - LAPTOP.height) / LAPTOP.height) * 1000)
+        );
         expect(scenePositionFromPixels('drape', { ...TALL_ART, left: 0, top: 2000 }, LAPTOP).y).toBe(0);
     });
 

@@ -13,6 +13,7 @@ import { CSSProperties, FC, FormEvent, PointerEvent, useEffect, useRef, useState
 import { BrandText, GetConfigurationValue, GetHotelName, SendMessageComposer } from '../../api';
 import { LayoutAvatarImageView, NitroCardContentView, NitroCardHeaderView, NitroCardView } from '../../common';
 import { useMessageEvent } from '../../hooks';
+import { loadReceptionImages, receptionImageName, receptionImageTemplate, SCENE_IMAGE_FIELDS, type SceneImageField } from './receptionImages';
 
 interface HotelViewLandingData {
     canEdit: boolean;
@@ -217,6 +218,8 @@ export const HotelView: FC = () => {
     const [editingSlot, setEditingSlot] = useState<IHotelViewLandingSlot | null>(null);
     const [countdownInput, setCountdownInput] = useState('');
     const [editingScene, setEditingScene] = useState<IHotelViewLandingScene | null>(null);
+    const [scenePick, setScenePick] = useState<SceneImageField | null>(null);
+    const [receptionImages, setReceptionImages] = useState<string[]>([]);
     const [editingGoal, setEditingGoal] = useState<IHotelViewLandingSlot | null>(null);
     const [goalEndsInput, setGoalEndsInput] = useState('');
     const [slotDrag, setSlotDrag] = useState<HotelViewSlotDrag | null>(null);
@@ -398,6 +401,29 @@ export const HotelView: FC = () => {
         SendMessageComposer(new HotelViewLandingSaveComposer(slotToSave));
         setEditingSlot(null);
         setCountdownInput('');
+    };
+
+    const imagesUrl = GetConfigurationValue<string>('images.url', '');
+
+    useEffect(() => {
+        if (!editingScene) {
+            setScenePick(null);
+            return;
+        }
+
+        if (receptionImages.length) return;
+
+        let cancelled = false;
+
+        loadReceptionImages(imagesUrl).then((names) => { if (!cancelled) setReceptionImages(names); });
+
+        return () => { cancelled = true; };
+    }, [editingScene, receptionImages.length, imagesUrl]);
+
+    const pickSceneImage = (name: string | null) => {
+        if (!editingScene || !scenePick) return;
+
+        setEditingScene({ ...editingScene, [scenePick]: name ? receptionImageTemplate(name) : '' });
     };
 
     const saveScene = (event: FormEvent<HTMLFormElement>) => {
@@ -711,10 +737,32 @@ export const HotelView: FC = () => {
                                     {editingScene.rightUrl && <img className="hotelview-editor-scene-right" src={resolveImageUrl(editingScene.rightUrl, imageLibraryUrl, assetUrl)} alt="" />}
                                 </div>
                             </div>
-                            <label>Background URL<input value={editingScene.backgroundUrl} onChange={(event) => setEditingScene({ ...editingScene, backgroundUrl: event.target.value })} /></label>
-                            <label>Drape URL<input value={editingScene.drapeUrl} onChange={(event) => setEditingScene({ ...editingScene, drapeUrl: event.target.value })} /></label>
-                            <label>Left image URL<input value={editingScene.leftUrl} onChange={(event) => setEditingScene({ ...editingScene, leftUrl: event.target.value })} /></label>
-                            <label>Right image URL<input value={editingScene.rightUrl} onChange={(event) => setEditingScene({ ...editingScene, rightUrl: event.target.value })} /></label>
+                            {SCENE_IMAGE_FIELDS.map(({ field, label }) => (
+                                <label key={field}>{label} URL
+                                    <span className="hotelview-url-field">
+                                        <input value={editingScene[field]} onChange={(event) => setEditingScene({ ...editingScene, [field]: event.target.value })} />
+                                        <button type="button" className={`ui-pill ui-pill--sm${scenePick === field ? ' ui-pill--accent' : ''}`} aria-pressed={scenePick === field} onClick={() => setScenePick(scenePick === field ? null : field)}>Browse</button>
+                                    </span>
+                                </label>
+                            ))}
+                            {scenePick && (
+                                <section className="hotelview-asset-gallery" aria-label="Images in the asset folder">
+                                    <header>
+                                        <span>Asset folder <code>images/reception</code> · {SCENE_IMAGE_FIELDS.find((entry) => entry.field === scenePick)?.label}</span>
+                                        <button type="button" className="ui-pill ui-pill--sm" onClick={() => setScenePick(null)}>Close</button>
+                                    </header>
+                                    {!receptionImages.length && <p className="hotelview-asset-gallery__empty">Loading…</p>}
+                                    <div className="hotelview-asset-gallery__grid">
+                                        <button type="button" className={`hotelview-asset-tile hotelview-asset-tile--none${editingScene[scenePick] ? '' : ' is-selected'}`} onClick={() => pickSceneImage(null)}><span>None</span></button>
+                                        {receptionImages.map((name) => (
+                                            <button key={name} type="button" className={`hotelview-asset-tile${receptionImageName(editingScene[scenePick]) === name ? ' is-selected' : ''}`} title={name} onClick={() => pickSceneImage(name)}>
+                                                <img src={resolveImageUrl(receptionImageTemplate(name), imageLibraryUrl, assetUrl)} alt="" loading="lazy" />
+                                                <span>{name}</span>
+                                            </button>
+                                        ))}
+                                    </div>
+                                </section>
+                            )}
                             <label className="hotelview-editor-toggle"><input type="checkbox" checked={editingScene.hallOfFameEnabled} onChange={(event) => setEditingScene({ ...editingScene, hallOfFameEnabled: event.target.checked })} /><span>Hall of Fame: {editingScene.hallOfFameEnabled ? 'Enabled' : 'Disabled'}</span></label>
                             {editingScene.hallOfFameEnabled && <>
                                 <label>Hall of Fame ranking<select value={editingScene.hallOfFameMode} onChange={(event) => setEditingScene({ ...editingScene, hallOfFameMode: event.target.value })}><option value="latest_registered">Latest registered users</option><option value="online_time">Most online time</option><option value="achievement_score">Highest achievement score</option><option value="currency">Highest currency balance</option></select></label>

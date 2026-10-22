@@ -851,6 +851,43 @@
     text-align: right;
 }
 
+.hotel-view-editor__form .hotelview-layout-editor {
+    display: grid;
+    grid-column: 1 / -1;
+    gap: 6px;
+    min-width: 0;
+    margin: 0;
+    padding: 10px;
+    border: 0;
+    border-radius: var(--ui-radius-card, 16px);
+    background: var(--ui-pane, #d8e7e9);
+    box-shadow: var(--ui-pane-glow);
+}
+
+.hotelview-layout-editor > legend {
+    float: left;
+    width: 100%;
+    margin-bottom: 2px;
+    padding: 0;
+    color: var(--ui-text-muted);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.hotelview-layout-editor .hotelview-angle-input > span:first-child {
+    min-width: 72px;
+    text-align: left;
+}
+
+.hotelview-layout-editor__actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    color: var(--ui-text-muted);
+    font-size: 11.5px;
+}
+
 .hotelview-url-field {
     display: flex;
     gap: 6px;

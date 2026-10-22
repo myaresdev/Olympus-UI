@@ -37,4 +37,13 @@ describe('hotel view layers', () => {
         expect(css).not.toMatch(/\n\.hotelview-editor (header|footer|label|input)/);
         expect(small).toContain('.hotel-view-editor__form {');
     });
+
+    it('keeps the scene editor readable: one layout fieldset and a capped, scrolling shell', () => {
+        // useWindowFitZoom shrinks a card taller than the viewport; the editor caps its
+        // content instead and shows the sliders of one image at a time.
+        expect(view.match(/className="hotelview-layout-editor"/g)).toHaveLength(1);
+        expect(view).toContain('<div className="hotelview-layout-editor__images" role="tablist">');
+        expect(view).toContain("useState<HotelViewSceneImage>('right')");
+        expect(rule('.hotel-view-editor .nitro-card-content-shell')).toMatch(/max-height:\s*min\(80vh, 760px\)/);
+    });
 });

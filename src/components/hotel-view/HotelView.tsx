@@ -229,6 +229,7 @@ export const HotelView: FC = () => {
     const [countdownInput, setCountdownInput] = useState('');
     const [editingScene, setEditingScene] = useState<IHotelViewLandingScene | null>(null);
     const [scenePick, setScenePick] = useState<SceneImageField | null>(null);
+    const [layoutImage, setLayoutImage] = useState<HotelViewSceneImage>('right');
     const [receptionImages, setReceptionImages] = useState<string[]>([]);
     const [editingGoal, setEditingGoal] = useState<IHotelViewLandingSlot | null>(null);
     const [goalEndsInput, setGoalEndsInput] = useState('');
@@ -822,7 +823,13 @@ export const HotelView: FC = () => {
                                     </span>
                                 </label>
                             ))}
-                            {SCENE_IMAGES.filter(({ image }) => editingScene[`${image}Url`]).map(({ image, label }) => {
+                            {(() => {
+                                const images = SCENE_IMAGES.filter(({ image }) => editingScene[`${image}Url`]);
+                                const active = images.find((entry) => entry.image === layoutImage) ?? images[0];
+
+                                if (!active) return null;
+
+                                const { image } = active;
                                 const x = editingScene[`${image}X`];
                                 const y = editingScene[`${image}Y`];
                                 const scalePercent = editingScene[`${image}Scale`] > 0 ? editingScene[`${image}Scale`] : 100;
@@ -832,8 +839,13 @@ export const HotelView: FC = () => {
                                 const setPosition = (next: Partial<{ x: number; y: number }>) => setEditingScene({ ...editingScene, [`${image}X`]: next.x ?? position.x, [`${image}Y`]: next.y ?? position.y });
 
                                 return (
-                                    <fieldset key={image} className="hotelview-layout-editor">
-                                        <legend>{label} · size and position</legend>
+                                    <fieldset className="hotelview-layout-editor">
+                                        <legend>Size and position</legend>
+                                        <div className="hotelview-layout-editor__images" role="tablist">
+                                            {images.map((entry) => (
+                                                <button key={entry.image} type="button" role="tab" aria-selected={entry.image === image} className={`ui-pill ui-pill--sm${entry.image === image ? ' ui-pill--accent' : ''}`} onClick={() => setLayoutImage(entry.image)}>{entry.label}</button>
+                                            ))}
+                                        </div>
                                         <label className="hotelview-angle-input"><span>Scale</span><input type="range" min={SCENE_SCALE_MIN} max={SCENE_SCALE_MAX} step="5" value={scalePercent} onChange={(event) => setEditingScene({ ...editingScene, [`${image}Scale`]: Number(event.target.value) })} /><span>{scalePercent}%</span></label>
                                         <label className="hotelview-angle-input"><span>Horizontal</span><input type="range" min="0" max="1000" step="5" value={position.x} onChange={(event) => setPosition({ x: Number(event.target.value) })} /><span>{Math.round(position.x / 10)}%</span></label>
                                         <label className="hotelview-angle-input"><span>Vertical</span><input type="range" min="0" max="1000" step="5" value={position.y} onChange={(event) => setPosition({ y: Number(event.target.value) })} /><span>{Math.round(position.y / 10)}%</span></label>
@@ -843,7 +855,7 @@ export const HotelView: FC = () => {
                                         </div>
                                     </fieldset>
                                 );
-                            })}
+                            })()}
                             <label className="hotelview-editor-toggle"><input type="checkbox" checked={editingScene.hallOfFameEnabled} onChange={(event) => setEditingScene({ ...editingScene, hallOfFameEnabled: event.target.checked })} /><span>Hall of Fame: {editingScene.hallOfFameEnabled ? 'Enabled' : 'Disabled'}</span></label>
                             {editingScene.hallOfFameEnabled && <>
                                 <label>Hall of Fame ranking<select value={editingScene.hallOfFameMode} onChange={(event) => setEditingScene({ ...editingScene, hallOfFameMode: event.target.value })}><option value="latest_registered">Latest registered users</option><option value="online_time">Most online time</option><option value="achievement_score">Highest achievement score</option><option value="currency">Highest currency balance</option></select></label>

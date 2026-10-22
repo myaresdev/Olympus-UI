@@ -851,6 +851,14 @@
     text-align: right;
 }
 
+/* The card is drawn at its monitor size and useWindowFitZoom shrinks whatever does
+   not fit the viewport: with background, three URLs and the layout sliders in one
+   column the editor shrank to unreadable. Capped here instead, the shell scrolls and
+   the card measures as fitting. */
+.hotel-view-editor .nitro-card-content-shell {
+    max-height: min(80vh, 760px);
+}
+
 .hotel-view-editor__form .hotelview-layout-editor {
     display: grid;
     grid-column: 1 / -1;
@@ -862,6 +870,13 @@
     border-radius: var(--ui-radius-card, 16px);
     background: var(--ui-pane, #d8e7e9);
     box-shadow: var(--ui-pane-glow);
+}
+
+.hotelview-layout-editor__images {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 2px;
 }
 
 .hotelview-layout-editor > legend {

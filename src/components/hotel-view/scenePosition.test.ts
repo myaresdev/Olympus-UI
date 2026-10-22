@@ -1,81 +1,64 @@
 import { describe, expect, it } from 'vitest';
-import { SCENE_LAYER_DEFAULTS, SCENE_POSITION_Y_MAX, scenePositionFromPixels, scenePositionStyle } from './scenePosition';
-
-const LAPTOP = { width: 1366, height: 768 };
-const DESKTOP = { width: 2560, height: 1440 };
-const TALL_ART = { width: 600, height: 1100 };
+import {
+    isScenePositionPlaced,
+    SCENE_HEIGHT,
+    SCENE_LAYER_DEFAULTS,
+    SCENE_POSITION_MAX_Y,
+    SCENE_POSITION_MIN_X,
+    SCENE_WIDTH,
+    scenePositionFromBox,
+    scenePositionStyle
+} from './scenePosition';
 
 describe('scenePositionStyle', () => {
-    it('pins each layer to its own side at the default position', () => {
-        expect(scenePositionStyle('left', SCENE_LAYER_DEFAULTS.left)).toMatchObject({ left: '0%', bottom: '0%', right: 'auto', top: 'auto' });
-        expect(scenePositionStyle('right', SCENE_LAYER_DEFAULTS.right)).toMatchObject({ right: '0%', bottom: '0%', left: 'auto', top: 'auto' });
-        expect(scenePositionStyle('drape', SCENE_LAYER_DEFAULTS.drape)).toMatchObject({ left: '0%', top: '0%', right: 'auto', bottom: 'auto' });
+    it('pins each layer to its own canvas edge at the default position', () => {
+        expect(scenePositionStyle('left', SCENE_LAYER_DEFAULTS.left)).toMatchObject({ left: '0px', bottom: '0px', right: 'auto', top: 'auto' });
+        expect(scenePositionStyle('right', SCENE_LAYER_DEFAULTS.right)).toMatchObject({ right: '0px', bottom: '0px', left: 'auto', top: 'auto' });
+        expect(scenePositionStyle('drape', SCENE_LAYER_DEFAULTS.drape)).toMatchObject({ left: '0px', top: '0px', right: 'auto', bottom: 'auto' });
+        expect(scenePositionStyle('avatar', SCENE_LAYER_DEFAULTS.avatar)).toMatchObject({ left: '109px', bottom: '37px' });
     });
 
-    it('never relies on a percentage transform of the image itself', () => {
-        expect(scenePositionStyle('left', { x: 300, y: 700 }).transform).toBe('none');
+    it('uses canvas pixels only, never a percentage of the viewport or a transform', () => {
+        const style = scenePositionStyle('left', { x: 300, y: 700 });
+
+        expect(style).toMatchObject({ left: '300px', bottom: `${SCENE_HEIGHT - 700}px`, transform: 'none' });
+        expect(JSON.stringify(style)).not.toContain('%');
     });
 
-    it('moves bottom-anchored artwork up when y shrinks, measured against the container', () => {
-        expect(scenePositionStyle('left', { x: 0, y: 900 })).toMatchObject({ bottom: '10%' });
-        expect(scenePositionStyle('right', { x: 950, y: 500 })).toMatchObject({ right: '5%', bottom: '50%' });
-        expect(scenePositionStyle('drape', { x: 200, y: 100 })).toMatchObject({ left: '20%', top: '10%' });
+    it('lets artwork spill outside the canvas into the side bands or below the floor', () => {
+        expect(scenePositionStyle('left', { x: -150, y: SCENE_HEIGHT + 200 })).toMatchObject({ left: '-150px', bottom: '-200px' });
+        expect(scenePositionStyle('right', { x: SCENE_WIDTH + 90, y: SCENE_HEIGHT })).toMatchObject({ right: '-90px' });
     });
 
-    it('keeps the avatar default where the CSS puts it on a 1920x1080 view', () => {
-        const style = scenePositionStyle('avatar', SCENE_LAYER_DEFAULTS.avatar);
-
-        expect(Math.round((Number.parseFloat(String(style.left)) / 100) * 1920)).toBe(109);
-        expect(Math.round((Number.parseFloat(String(style.bottom)) / 100) * 1080)).toBe(37);
-    });
-
-    it('lets bottom-anchored artwork sink below the floor past y=1000', () => {
-        expect(scenePositionStyle('left', { x: 0, y: 1300 })).toMatchObject({ bottom: '-30%' });
-        expect(scenePositionStyle('left', { x: -50, y: SCENE_POSITION_Y_MAX + 900 })).toMatchObject({
-            left: '0%',
-            bottom: `-${(SCENE_POSITION_Y_MAX - 1000) / 10}%`
-        });
+    it('clamps runaway values to the drag bounds', () => {
+        expect(scenePositionStyle('drape', { x: -99999, y: 99999 })).toMatchObject({ left: `${SCENE_POSITION_MIN_X}px`, top: `${SCENE_POSITION_MAX_Y}px` });
     });
 });
 
-describe('scenePositionFromPixels', () => {
-    it('reads a bottom-flush image as y=1000 whether it fits the container or not', () => {
-        expect(scenePositionFromPixels('left', { ...TALL_ART, left: 0, top: LAPTOP.height - TALL_ART.height }, LAPTOP).y).toBe(1000);
-        expect(scenePositionFromPixels('left', { ...TALL_ART, left: 0, top: DESKTOP.height - TALL_ART.height }, DESKTOP).y).toBe(1000);
+describe('scenePositionFromBox', () => {
+    it('stores the anchored corner of the dragged box', () => {
+        expect(scenePositionFromBox('left', { left: 40, top: 300, width: 500, height: 400 })).toEqual({ x: 40, y: 700 });
+        expect(scenePositionFromBox('right', { left: 600, top: 300, width: 500, height: 400 })).toEqual({ x: 1100, y: 700 });
+        expect(scenePositionFromBox('drape', { left: 40, top: 12, width: 500, height: 400 })).toEqual({ x: 40, y: 12 });
     });
 
-    it('raising the image lowers y on both screen sizes', () => {
-        const raisedOnLaptop = scenePositionFromPixels('left', { ...TALL_ART, left: 0, top: -400 }, LAPTOP);
-        const raisedOnDesktop = scenePositionFromPixels('left', { ...TALL_ART, left: 0, top: 200 }, DESKTOP);
+    it('round-trips through scenePositionStyle', () => {
+        const box = { left: -120, top: 522, width: 640, height: 480 };
+        const stored = scenePositionFromBox('left', box);
 
-        expect(raisedOnLaptop.y).toBeLessThanOrEqual(1000);
-        expect(raisedOnDesktop.y).toBeLessThan(1000);
-        expect(raisedOnDesktop.y).toBe(1000 - Math.round(((DESKTOP.height - 200 - TALL_ART.height) / DESKTOP.height) * 1000));
+        expect(scenePositionStyle('left', stored)).toMatchObject({ left: '-120px', bottom: `${SCENE_HEIGHT - (522 + 480)}px` });
     });
 
-    it('keeps an image that fits fully inside the container', () => {
-        const art = { width: 400, height: 300 };
-
-        expect(scenePositionFromPixels('right', { ...art, left: 5000, top: -900 }, DESKTOP)).toEqual({
-            x: 1000,
-            y: 1000 - Math.round(((DESKTOP.height - 300) / DESKTOP.height) * 1000)
-        });
-        expect(scenePositionFromPixels('drape', { ...art, left: -80, top: 9000 }, DESKTOP)).toEqual({ x: 0, y: 1000 - Math.round((300 / 1440) * 1000) });
+    it('rounds to whole canvas pixels', () => {
+        expect(scenePositionFromBox('drape', { left: 10.6, top: 3.2, width: 1, height: 1 })).toEqual({ x: 11, y: 3 });
     });
+});
 
-    it('lets an image taller than the container travel between bottom-flush and top-flush', () => {
-        expect(scenePositionFromPixels('left', { ...TALL_ART, left: 0, top: -2000 }, LAPTOP).y).toBe(1000);
-        expect(scenePositionFromPixels('left', { ...TALL_ART, left: 0, top: 2000 }, LAPTOP).y).toBe(
-            1000 + Math.round(((TALL_ART.height - LAPTOP.height) / LAPTOP.height) * 1000)
-        );
-        expect(scenePositionFromPixels('drape', { ...TALL_ART, left: 0, top: 2000 }, LAPTOP).y).toBe(0);
-    });
-
-    it('round-trips with scenePositionStyle at the same container size', () => {
-        const stored = scenePositionFromPixels('right', { width: 500, height: 400, left: 1800, top: 700 }, DESKTOP);
-        const style = scenePositionStyle('right', stored);
-
-        expect(Math.round((Number.parseFloat(String(style.right)) / 100) * DESKTOP.width)).toBeCloseTo(DESKTOP.width - 1800 - 500, -1);
-        expect(Math.round((Number.parseFloat(String(style.bottom)) / 100) * DESKTOP.height)).toBeCloseTo(DESKTOP.height - 700 - 400, -1);
+describe('isScenePositionPlaced', () => {
+    it('treats -1/-1 as the CSS default and anything else as placed', () => {
+        expect(isScenePositionPlaced({ x: -1, y: -1 })).toBe(false);
+        expect(isScenePositionPlaced({ x: 0, y: 0 })).toBe(true);
+        expect(isScenePositionPlaced({ x: -150, y: 900 })).toBe(true);
+        expect(isScenePositionPlaced({ x: Number.NaN, y: 0 })).toBe(false);
     });
 });

@@ -31,6 +31,28 @@
     z-index: 2;
 }
 
+/* The edge artwork and the own avatar sit on a second 1172x822 canvas, scaled and
+   centred exactly like the stage but never clipped, so artwork pushed past the canvas
+   edge spills into the side bands instead of being cut. */
+.hotelview-scene {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--hotel-view-scaled-width);
+    height: var(--hotel-view-scaled-height);
+    transform: translate(-50%, -50%);
+    z-index: 1;
+    pointer-events: none;
+}
+
+.hotelview-scene-canvas {
+    position: relative;
+    width: 1172px;
+    height: 822px;
+    transform: scale(var(--hotel-view-scale));
+    transform-origin: top left;
+}
+
 .hotelview {
     position: relative;
     width: 1172px;
@@ -1102,7 +1124,8 @@
 
 
 @media (max-width: 949px), (max-height: 599px) {
-    .hotelview-stage {
+    .hotelview-stage,
+    .hotelview-scene {
         top: 0;
         transform: translateX(-50%);
     }

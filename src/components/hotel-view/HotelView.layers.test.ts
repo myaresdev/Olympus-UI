@@ -26,6 +26,20 @@ describe('hotel view layers', () => {
         expect(rule('.hotelview-edge-left')).not.toContain('z-index');
     });
 
+    it('composes the edge artwork on a canvas scaled like the stage, so one layout fits every screen', () => {
+        // Anchored to the viewport in native pixels, the artwork drifted away from the
+        // scaled widgets whenever the window or the browser zoom changed.
+        expect(zIndex('.hotelview-scene')).toBeLessThan(zIndex('.hotelview-stage'));
+        expect(rule('.hotelview-scene')).toContain('width: var(--hotel-view-scaled-width)');
+        expect(rule('.hotelview-scene')).not.toContain('overflow');
+        expect(rule('.hotelview-scene-canvas')).toContain('transform: scale(var(--hotel-view-scale))');
+        expect(view).toContain('<div className="hotelview-scene"><div ref={sceneRef} className="hotelview-scene-canvas">');
+        expect(view.indexOf('className="hotelview-edge hotelview-edge-drape"')).toBeLessThan(view.indexOf('<div className="hotelview-stage">'));
+        expect(view).toContain("'--hotel-view-scale': scale,");
+        expect(view).not.toContain('scenePositionFromPixels');
+        expect(css).toMatch(/\.hotelview-stage,\n\s+\.hotelview-scene \{\n\s+top: 0;/);
+    });
+
     it('draws the own avatar as its own layer, over the left artwork and under the stage', () => {
         const stage = zIndex('.hotelview-stage');
 

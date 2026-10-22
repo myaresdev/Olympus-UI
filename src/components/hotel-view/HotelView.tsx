@@ -10,12 +10,13 @@ import {
     HotelViewLandingVoteComposer
 } from '@olympus/renderer';
 import { CSSProperties, FC, FormEvent, PointerEvent, useEffect, useRef, useState } from 'react';
-import { BrandText, GetConfigurationValue, GetHotelName, SendMessageComposer } from '../../api';
-import { LayoutAvatarImageView, NitroCardContentView, NitroCardHeaderView, NitroCardView } from '../../common';
+import { BrandText, GetConfigurationValue, SendMessageComposer } from '../../api';
+import { NitroCardContentView, NitroCardHeaderView, NitroCardView } from '../../common';
 import { useMessageEvent } from '../../hooks';
 import { loadReceptionImages, receptionImageName, receptionImageTemplate, SCENE_IMAGE_FIELDS, type SceneImageField } from './receptionImages';
 import { AVATAR_ANIMATIONS, AVATAR_DIRECTIONS } from './avatarAnimation';
 import { HotelViewAvatar } from './HotelViewAvatar';
+import { defaultHallOfFameSlot, HALL_OF_FAME_SLOTS, type HallOfFameSlotLayout, parseHallOfFameLayout, serializeHallOfFameLayout } from './hallOfFameLayout';
 import { defaultSceneBackground, GRADIENT_PRESETS, parseSceneBackground, type SceneBackground, type SceneBackgroundKind, sceneBackgroundImage, serializeSceneBackground, SOLID_PRESETS } from './sceneBackground';
 
 interface HotelViewLandingData {
@@ -64,8 +65,10 @@ interface HotelViewSlotDrag {
 
 // Edge artwork and the own avatar are anchored to the viewport-sized container; the
 // Hall of Fame lives in the scaled stage. All of them are draggable scene targets.
-type HotelViewSceneDragTarget = 'left' | 'right' | 'drape' | 'avatar' | 'hallOfFame';
-type HotelViewSceneLayer = Exclude<HotelViewSceneDragTarget, 'hallOfFame'>;
+// `hof:N` is the Hall of Fame avatar of rank N, placed on its own in the stage.
+type HotelViewSceneDragTarget = 'left' | 'right' | 'drape' | 'avatar' | 'hallOfFame' | `hof:${number}`;
+type HotelViewSceneLayer = 'left' | 'right' | 'drape' | 'avatar';
+const hallOfFameRank = (target: HotelViewSceneDragTarget) => (target.startsWith('hof:') ? Number(target.slice(4)) : -1);
 type HotelViewSceneImage = Exclude<HotelViewSceneLayer, 'avatar'>;
 
 const SCENE_IMAGES: Array<{ image: HotelViewSceneImage; label: string }> = [
@@ -95,7 +98,7 @@ interface HotelViewSceneDrag {
 
 const HOTEL_VIEW_WIDTH = 1172;
 const HOTEL_VIEW_HEIGHT = 822;
-const EMPTY_SCENE: IHotelViewLandingScene = { backgroundUrl: '', leftUrl: '', rightUrl: '', drapeUrl: '', leftX: -1, leftY: -1, rightX: -1, rightY: -1, drapeX: -1, drapeY: -1, hallOfFameX: -1, hallOfFameY: -1, hallOfFameEnabled: false, hallOfFameMode: 'latest_registered', hallOfFameCurrencyType: 0, hallOfFameUsers: [], leftScale: 100, rightScale: 100, drapeScale: 100, avatarX: -1, avatarY: -1, avatarScale: 100, avatarDirection: 2, avatarAnimation: '' };
+const EMPTY_SCENE: IHotelViewLandingScene = { backgroundUrl: '', leftUrl: '', rightUrl: '', drapeUrl: '', leftX: -1, leftY: -1, rightX: -1, rightY: -1, drapeX: -1, drapeY: -1, hallOfFameX: -1, hallOfFameY: -1, hallOfFameEnabled: false, hallOfFameMode: 'latest_registered', hallOfFameCurrencyType: 0, hallOfFameUsers: [], leftScale: 100, rightScale: 100, drapeScale: 100, avatarX: -1, avatarY: -1, avatarScale: 100, avatarDirection: 2, avatarAnimation: '', hallOfFameLayout: '' };
 const HOTEL_VIEW_ACTIONS = [
     { value: 'catalog/open', label: 'Open catalogue' },
     { value: 'catalog/open/credits', label: 'Open credits catalogue' },
@@ -240,6 +243,7 @@ export const HotelView: FC = () => {
     const [editingScene, setEditingScene] = useState<IHotelViewLandingScene | null>(null);
     const [scenePick, setScenePick] = useState<SceneImageField | null>(null);
     const [layoutImage, setLayoutImage] = useState<HotelViewSceneLayer>('right');
+    const [hallOfFameRankTab, setHallOfFameRankTab] = useState(0);
     const [receptionImages, setReceptionImages] = useState<string[]>([]);
     const [editingGoal, setEditingGoal] = useState<IHotelViewLandingSlot | null>(null);
     const [goalEndsInput, setGoalEndsInput] = useState('');
@@ -293,6 +297,14 @@ export const HotelView: FC = () => {
     // While the editor is open the stage follows the draft, so position, scale and
     // background are judged on the real screen before Save.
     const scene = editingScene ?? landingData.scene ?? EMPTY_SCENE;
+    const hallOfFameLayout = parseHallOfFameLayout(scene.hallOfFameLayout);
+    const withHallOfFameSlot = (source: IHotelViewLandingScene, rank: number, patch: Partial<HallOfFameSlotLayout>) => {
+        const slots = parseHallOfFameLayout(source.hallOfFameLayout);
+
+        slots[rank] = { ...slots[rank], ...patch };
+
+        return { ...source, hallOfFameLayout: serializeHallOfFameLayout(slots) };
+    };
     const backgroundImage = sceneBackgroundImage(scene.backgroundUrl, (url) => resolveImageUrl(url, imageLibraryUrl, assetUrl));
     const stageStyle = {
         '--hotel-view-scale': scale,
@@ -538,11 +550,16 @@ export const HotelView: FC = () => {
     };
 
     const getSceneCoordinates = (target: HotelViewSceneDragTarget) => {
-        const key = target === 'hallOfFame' ? 'hallOfFame' : target;
-        const x = scene[`${key}X` as keyof IHotelViewLandingScene] as number;
-        const y = scene[`${key}Y` as keyof IHotelViewLandingScene] as number;
+        if (sceneDragPosition?.target === target) return sceneDragPosition;
 
-        return sceneDragPosition?.target === target ? sceneDragPosition : { x, y };
+        const rank = hallOfFameRank(target);
+
+        if (rank >= 0) return hallOfFameLayout[rank];
+
+        const x = scene[`${target}X` as keyof IHotelViewLandingScene] as number;
+        const y = scene[`${target}Y` as keyof IHotelViewLandingScene] as number;
+
+        return { x, y };
     };
 
     const getScenePositionStyle = (target: HotelViewSceneDragTarget) => {
@@ -554,6 +571,11 @@ export const HotelView: FC = () => {
         // coordinates are plain design-space pixels.
         if (target === 'hallOfFame') {
             return { left: `${position.x}px`, top: `${position.y}px`, right: 'auto', bottom: 'auto', transform: 'none' } as CSSProperties;
+        }
+
+        // A placed rank keeps its CSS transform: that is where its scale lives.
+        if (hallOfFameRank(target) >= 0) {
+            return { left: `${position.x}px`, top: `${position.y}px` } as CSSProperties;
         }
 
         // The edge artwork is a fixed-size image anchored to the viewport-sized container.
@@ -580,16 +602,18 @@ export const HotelView: FC = () => {
     const sceneDragHandle = (image: HotelViewSceneLayer, title: string) => landingData.canEdit && <button type="button" className="hotelview-scene-drag-handle" onPointerDown={(event) => startSceneDrag(event, image)} onPointerMove={moveSceneDrag} onPointerUp={finishSceneDrag} onPointerCancel={finishSceneDrag} title={title}>↕</button>;
 
     const startSceneDrag = (event: PointerEvent<HTMLButtonElement>, target: HotelViewSceneDragTarget) => {
-        const isScaled = target === 'hallOfFame';
+        const isScaled = target === 'hallOfFame' || hallOfFameRank(target) >= 0;
         const dragRoot = isScaled ? hotelViewRef.current : containerRef.current;
-        const element = event.currentTarget.closest<HTMLElement>(target === 'hallOfFame' ? '.hotelview-hall-of-fame' : '.hotelview-edge');
+        const element = event.currentTarget.closest<HTMLElement>(target === 'hallOfFame' ? '.hotelview-hall-of-fame' : isScaled ? '.hotelview-hall-of-fame-user' : '.hotelview-edge');
         const rootRect = dragRoot?.getBoundingClientRect();
         const elementRect = element?.getBoundingClientRect();
 
         if (!landingData.canEdit || !rootRect || !elementRect) return;
 
         event.preventDefault();
-        event.currentTarget.setPointerCapture(event.pointerId);
+        // A rank leaves the strip for the stage layer on its first move, which remounts its
+        // handle and drops any capture: those drags are followed from the window instead.
+        if (hallOfFameRank(target) < 0) event.currentTarget.setPointerCapture(event.pointerId);
         sceneDragPositionRef.current = null;
         setSceneDrag({
             target,
@@ -602,7 +626,7 @@ export const HotelView: FC = () => {
         });
     };
 
-    const moveSceneDrag = (event: PointerEvent<HTMLButtonElement>) => {
+    const moveSceneDrag = (event: Pick<PointerEvent<HTMLButtonElement>, 'clientX' | 'clientY' | 'pointerId'>) => {
         if (!sceneDrag || sceneDrag.pointerId !== event.pointerId) return;
 
         const dragRoot = sceneDrag.scaled ? hotelViewRef.current : containerRef.current;
@@ -631,18 +655,16 @@ export const HotelView: FC = () => {
         setSceneDragPosition(position);
     };
 
-    const finishSceneDrag = (event: PointerEvent<HTMLButtonElement>) => {
+    const finishSceneDrag = (event: Pick<PointerEvent<HTMLButtonElement>, 'pointerId'>) => {
         if (!sceneDrag || sceneDrag.pointerId !== event.pointerId) return;
 
         const position = sceneDragPositionRef.current?.target === sceneDrag.target ? sceneDragPositionRef.current : null;
 
         if (position) {
-            const key = position.target === 'hallOfFame' ? 'hallOfFame' : position.target;
-            const updatedScene = {
-                ...scene,
-                [`${key}X`]: position.x,
-                [`${key}Y`]: position.y
-            } as IHotelViewLandingScene;
+            const rank = hallOfFameRank(position.target);
+            const updatedScene = rank >= 0
+                ? withHallOfFameSlot(scene, rank, { x: position.x, y: position.y })
+                : ({ ...scene, [`${position.target}X`]: position.x, [`${position.target}Y`]: position.y } as IHotelViewLandingScene);
 
             if (editingScene) {
                 setEditingScene(updatedScene);
@@ -656,6 +678,29 @@ export const HotelView: FC = () => {
         sceneDragPositionRef.current = null;
         setSceneDragPosition(null);
     };
+
+    const moveSceneDragRef = useRef(moveSceneDrag);
+    const finishSceneDragRef = useRef(finishSceneDrag);
+
+    moveSceneDragRef.current = moveSceneDrag;
+    finishSceneDragRef.current = finishSceneDrag;
+
+    useEffect(() => {
+        if (!sceneDrag || hallOfFameRank(sceneDrag.target) < 0) return;
+
+        const move = (event: globalThis.PointerEvent) => moveSceneDragRef.current(event);
+        const finish = (event: globalThis.PointerEvent) => finishSceneDragRef.current(event);
+
+        window.addEventListener('pointermove', move);
+        window.addEventListener('pointerup', finish);
+        window.addEventListener('pointercancel', finish);
+
+        return () => {
+            window.removeEventListener('pointermove', move);
+            window.removeEventListener('pointerup', finish);
+            window.removeEventListener('pointercancel', finish);
+        };
+    }, [sceneDrag]);
 
     return (
         <div ref={containerRef} className="nitro-hotel-view block fixed w-full h-full" style={containerStyle}>
@@ -718,17 +763,35 @@ export const HotelView: FC = () => {
                             </section>
                         ))}
                     </main>
-                    {scene.hallOfFameEnabled && scene.hallOfFameUsers.length > 0 && <div className="hotelview-hall-of-fame" style={getScenePositionStyle('hallOfFame')} aria-label="Hall of Fame">
-                        <header>
-                            <h2>Hall of Fame</h2>
-                            <p>Celebrating the hotel’s standout {GetHotelName()}s</p>
-                        </header>
-                        {scene.hallOfFameUsers.map((user, index) => <div key={user.id} className="hotelview-hall-of-fame-user" title={user.username}>
-                            <LayoutAvatarImageView classNames={['hotelview-hall-of-fame-avatar']} figure={user.figure} gender={user.gender} direction={[2, 4][index % 2]} />
-                            <span>{user.username}</span>
-                        </div>)}
-                        {landingData.canEdit && <button type="button" className="hotelview-hall-of-fame-drag-handle" onPointerDown={(event) => startSceneDrag(event, 'hallOfFame')} onPointerMove={moveSceneDrag} onPointerUp={finishSceneDrag} onPointerCancel={finishSceneDrag} title="Drag to move the Hall of Fame for everyone" aria-label="Move Hall of Fame"><span aria-hidden="true">↕</span> Move Hall of Fame</button>}
-                    </div>}
+                    {scene.hallOfFameEnabled && scene.hallOfFameUsers.length > 0 && (() => {
+                        const renderUser = (user: IHotelViewLandingScene['hallOfFameUsers'][number], index: number, placed: boolean) => {
+                            const slot = hallOfFameLayout[index];
+                            const style = placed ? getScenePositionStyle(`hof:${index}`) : undefined;
+
+                            return (
+                                <div key={user.id} className={`hotelview-hall-of-fame-user${placed ? ' hotelview-hall-of-fame-user--placed' : ''}`} style={{ ...style, '--hof-scale': slot.scale / 100 } as CSSProperties} title={user.username}>
+                                    <HotelViewAvatar className="hotelview-hall-of-fame-avatar" figure={user.figure} gender={user.gender} direction={slot.direction} animation={slot.animation} />
+                                    <span>{user.username}</span>
+                                    {landingData.canEdit && <button type="button" className="hotelview-scene-drag-handle hotelview-hall-of-fame-user-drag-handle" onPointerDown={(event) => startSceneDrag(event, `hof:${index}`)} title={`Drag ${user.username}`} aria-label={`Move ${user.username}`}>↕</button>}
+                                </div>
+                            );
+                        };
+                        const isPlaced = (index: number) => {
+                            const position = getSceneCoordinates(`hof:${index}`);
+
+                            return position.x >= 0 && position.y >= 0;
+                        };
+
+                        return <>
+                            <div className="hotelview-hall-of-fame" style={getScenePositionStyle('hallOfFame')} aria-label="Hall of Fame">
+                                {scene.hallOfFameUsers.map((user, index) => (isPlaced(index) ? null : renderUser(user, index, false)))}
+                                {landingData.canEdit && <button type="button" className="hotelview-hall-of-fame-drag-handle" onPointerDown={(event) => startSceneDrag(event, 'hallOfFame')} onPointerMove={moveSceneDrag} onPointerUp={finishSceneDrag} onPointerCancel={finishSceneDrag} title="Drag to move the Hall of Fame strip for everyone" aria-label="Move Hall of Fame"><span aria-hidden="true">↕</span> Move Hall of Fame</button>}
+                            </div>
+                            <div className="hotelview-hall-of-fame-free">
+                                {scene.hallOfFameUsers.map((user, index) => (isPlaced(index) ? renderUser(user, index, true) : null))}
+                            </div>
+                        </>;
+                    })()}
                     {editingSlot && (
                         <NitroCardView className="hotel-view-editor ui-flat ui-flat--forms w-[560px] max-w-[95vw]" isResizable={false} theme="primary-slim" uniqueKey="hotel-view-slot-editor">
                         <NitroCardHeaderView headerText={`Edit slot ${editingSlot.id}`} onCloseClick={() => { setEditingSlot(null); setCountdownInput(''); }} />
@@ -871,6 +934,38 @@ export const HotelView: FC = () => {
                             {editingScene.hallOfFameEnabled && <>
                                 <label>Hall of Fame ranking<select value={editingScene.hallOfFameMode} onChange={(event) => setEditingScene({ ...editingScene, hallOfFameMode: event.target.value })}><option value="latest_registered">Latest registered users</option><option value="online_time">Most online time</option><option value="achievement_score">Highest achievement score</option><option value="currency">Highest currency balance</option></select></label>
                                 {editingScene.hallOfFameMode === 'currency' && <label>Currency type<input type="number" min="0" value={editingScene.hallOfFameCurrencyType} onChange={(event) => setEditingScene({ ...editingScene, hallOfFameCurrencyType: Math.max(0, Number(event.target.value) || 0) })} /></label>}
+                                {(() => {
+                                    const slots = parseHallOfFameLayout(editingScene.hallOfFameLayout);
+                                    const rank = Math.min(hallOfFameRankTab, HALL_OF_FAME_SLOTS - 1);
+                                    const slot = slots[rank];
+                                    const fallback = defaultHallOfFameSlot(rank);
+                                    const placed = slot.x >= 0 && slot.y >= 0;
+                                    // A rank still in the strip starts from roughly where the strip draws it.
+                                    const position = placed ? slot : { x: Math.round(HOTEL_VIEW_WIDTH / 2 - 32 + (rank - (slots.length - 1) / 2) * 64), y: HOTEL_VIEW_HEIGHT - 166 };
+                                    const isDefault = !placed && slot.scale === 100 && slot.direction === fallback.direction && !slot.animation;
+                                    const update = (patch: Partial<HallOfFameSlotLayout>) => setEditingScene(withHallOfFameSlot(editingScene, rank, patch));
+                                    const setPosition = (next: Partial<{ x: number; y: number }>) => update({ x: next.x ?? position.x, y: next.y ?? position.y });
+
+                                    return (
+                                        <fieldset className="hotelview-layout-editor hotelview-layout-editor--ranks">
+                                            <legend>Hall of Fame avatars</legend>
+                                            <div className="hotelview-layout-editor__images" role="tablist">
+                                                {slots.map((_, index) => <button key={index} type="button" role="tab" aria-selected={index === rank} className={`ui-pill ui-pill--sm${index === rank ? ' ui-pill--accent' : ''}`} title={landingData.scene.hallOfFameUsers[index]?.username} onClick={() => setHallOfFameRankTab(index)}>#{index + 1}</button>)}
+                                            </div>
+                                            <label className="hotelview-angle-input"><span>Scale</span><input type="range" min={SCENE_SCALE_MIN} max={SCENE_SCALE_MAX} step="5" value={slot.scale} onChange={(event) => update({ scale: Number(event.target.value) })} /><span>{slot.scale}%</span></label>
+                                            <label className="hotelview-angle-input"><span>Horizontal</span><input type="range" min="0" max={HOTEL_VIEW_WIDTH} step="2" value={position.x} onChange={(event) => setPosition({ x: Number(event.target.value) })} /><span>{position.x}</span></label>
+                                            <label className="hotelview-angle-input"><span>Vertical</span><input type="range" min="0" max={HOTEL_VIEW_HEIGHT} step="2" value={position.y} onChange={(event) => setPosition({ y: Number(event.target.value) })} /><span>{position.y}</span></label>
+                                            <div className="hotelview-layout-editor__avatar">
+                                                <label>Facing<select value={slot.direction} onChange={(event) => update({ direction: Number(event.target.value) })}>{AVATAR_DIRECTIONS.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}</select></label>
+                                                <label>Animation<select value={slot.animation} onChange={(event) => update({ animation: event.target.value })}>{AVATAR_ANIMATIONS.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}</select></label>
+                                            </div>
+                                            <div className="hotelview-layout-editor__actions">
+                                                <span>{landingData.scene.hallOfFameUsers[rank] ? `${landingData.scene.hallOfFameUsers[rank].username} · ` : ''}{placed ? 'Placed on the stage · drag the ↕ handle to fine-tune' : 'In the strip'}</span>
+                                                <button type="button" className="ui-pill ui-pill--sm" disabled={isDefault} onClick={() => update(fallback)}>Reset</button>
+                                            </div>
+                                        </fieldset>
+                                    );
+                                })()}
                             </>}
                             <footer className="ui-actions"><button type="button" className="ui-pill" onClick={() => setEditingScene(null)}>Cancel</button><button type="submit" className="ui-pill ui-pill--accent">Save</button></footer>
                         </form>

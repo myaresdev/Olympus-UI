@@ -36,10 +36,24 @@ describe('hotel view layers', () => {
         expect(view).not.toContain('hotelview-avatar-fallback');
         expect(view).not.toMatch(/hotelview-edge-left[^\n]*LayoutAvatarImageView/);
         expect(rule('.hotelview-edge-avatar')).not.toContain('z-index');
-        expect(view.indexOf('className="hotelview-edge hotelview-edge-avatar"')).toBeGreaterThan(view.indexOf('className="hotelview-edge hotelview-edge-left"'));
+        expect(view.indexOf('className="hotelview-edge hotelview-edge-avatar"')).toBeGreaterThan(
+            view.indexOf('className="hotelview-edge hotelview-edge-left"')
+        );
         expect(zIndex('.hotelview-edge')).toBeLessThan(stage);
         expect(view).toContain("{ image: 'avatar', label: 'Your avatar' }");
         expect(view).toContain('<label>Animation<select value={editingScene.avatarAnimation}');
+    });
+
+    it('lets each Hall of Fame rank stand on its own: no title, no plinth, own layout', () => {
+        expect(view).not.toContain('<h2>Hall of Fame</h2>');
+        expect(view).not.toContain('Celebrating the hotel');
+        expect(css).not.toMatch(/\n\.hotelview-hall-of-fame header \{/);
+        expect(css).not.toMatch(/\n\.hotelview-hall-of-fame-user::before \{/);
+        expect(rule('.hotelview-hall-of-fame-user')).toContain('var(--hof-scale, 1)');
+        expect(zIndex('.hotelview-hall-of-fame-free')).toBe(zIndex('.hotelview-hall-of-fame'));
+        expect(view).toContain('<HotelViewAvatar className="hotelview-hall-of-fame-avatar"');
+        expect(view).toContain('startSceneDrag(event, `hof:${index}`)');
+        expect(view).toContain('<legend>Hall of Fame avatars</legend>');
     });
 
     it('opens the slot and scene editors as flat draggable cards', () => {

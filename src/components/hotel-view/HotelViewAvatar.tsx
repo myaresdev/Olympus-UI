@@ -8,6 +8,7 @@ interface HotelViewAvatarProps {
     gender: string;
     direction: number;
     animation: string;
+    className?: string;
     style?: CSSProperties;
 }
 
@@ -19,7 +20,7 @@ const LOOP_CACHE_MAX = 32;
  * animation is rendered frame by frame off one AvatarImage (the SnowWar arena does the
  * same) and played back as a CSS background, so nothing of the room engine is needed.
  */
-export const HotelViewAvatar: FC<HotelViewAvatarProps> = ({ figure, gender, direction, animation, style }) => {
+export const HotelViewAvatar: FC<HotelViewAvatarProps> = ({ figure, gender, direction, animation, className = 'hotelview-avatar', style }) => {
     const [loop, setLoop] = useState<string[]>(null);
     const [frame, setFrame] = useState(0);
     const requestIdRef = useRef(0);
@@ -97,11 +98,11 @@ export const HotelViewAvatar: FC<HotelViewAvatarProps> = ({ figure, gender, dire
         return () => window.clearInterval(timer);
     }, [loop]);
 
-    if (!loop) return <LayoutAvatarImageView classNames={['hotelview-avatar']} figure={figure} gender={gender} direction={direction} style={style} />;
+    if (!loop) return <LayoutAvatarImageView classNames={[className]} figure={figure} gender={gender} direction={direction} style={style} />;
 
     return (
         <div
-            className="avatar-image hotelview-avatar w-[90px] h-[130px] bg-no-repeat pointer-events-none"
+            className={`avatar-image ${className} w-[90px] h-[130px] bg-no-repeat pointer-events-none`}
             style={{ ...style, backgroundImage: `url('${loop[frame % loop.length]}')` }}
         />
     );

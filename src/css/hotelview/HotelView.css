@@ -139,21 +139,19 @@
     cursor: grabbing;
 }
 
-.hotelview-avatar {
-    position: absolute;
-    top: 84%;
-    left: 35%;
-    width: 90px;
-    height: 130px;
-    z-index: 2;
-    transform: translate(-50%, -50%);
-}
-
-.hotelview-avatar-fallback {
+/* The viewer's own avatar is a layer of its own, painted after the left artwork, so
+   moving or scaling that artwork no longer carries the avatar away with it. The
+   default spot is where the fallback avatar always stood; staff drag it like the images. */
+.hotelview-edge-avatar {
     bottom: 37px;
     left: 109px;
-    top: auto;
-    transform: none;
+}
+
+.hotelview-avatar {
+    display: block;
+    width: 90px;
+    height: 130px;
+    left: 0;
 }
 
 .hotelview-slots {
@@ -892,6 +890,20 @@
 .hotelview-layout-editor .hotelview-angle-input > span:first-child {
     min-width: 72px;
     text-align: left;
+}
+
+.hotelview-layout-editor__avatar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.hotelview-layout-editor__avatar > label {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    font-size: 12px;
+    font-weight: 600;
 }
 
 .hotelview-layout-editor__actions {

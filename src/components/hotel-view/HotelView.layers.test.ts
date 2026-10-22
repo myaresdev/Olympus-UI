@@ -26,6 +26,22 @@ describe('hotel view layers', () => {
         expect(rule('.hotelview-edge-left')).not.toContain('z-index');
     });
 
+    it('draws the own avatar as its own layer, over the left artwork and under the stage', () => {
+        const stage = zIndex('.hotelview-stage');
+
+        // Nested in .hotelview-edge-left it moved and scaled with the artwork, and left
+        // the view entirely once the artwork was dragged low enough.
+        expect(view).toContain('<div className="hotelview-edge hotelview-edge-avatar" style={getScenePositionStyle(\'avatar\')}>');
+        expect(view).toContain('<HotelViewAvatar figure={GetSessionDataManager().figure}');
+        expect(view).not.toContain('hotelview-avatar-fallback');
+        expect(view).not.toMatch(/hotelview-edge-left[^\n]*LayoutAvatarImageView/);
+        expect(rule('.hotelview-edge-avatar')).not.toContain('z-index');
+        expect(view.indexOf('className="hotelview-edge hotelview-edge-avatar"')).toBeGreaterThan(view.indexOf('className="hotelview-edge hotelview-edge-left"'));
+        expect(zIndex('.hotelview-edge')).toBeLessThan(stage);
+        expect(view).toContain("{ image: 'avatar', label: 'Your avatar' }");
+        expect(view).toContain('<label>Animation<select value={editingScene.avatarAnimation}');
+    });
+
     it('opens the slot and scene editors as flat draggable cards', () => {
         expect(view).toContain('uniqueKey="hotel-view-slot-editor"');
         expect(view).toContain('uniqueKey="hotel-view-scene-editor"');
@@ -43,7 +59,7 @@ describe('hotel view layers', () => {
         // content instead and shows the sliders of one image at a time.
         expect(view.match(/className="hotelview-layout-editor"/g)).toHaveLength(1);
         expect(view).toContain('<div className="hotelview-layout-editor__images" role="tablist">');
-        expect(view).toContain("useState<HotelViewSceneImage>('right')");
+        expect(view).toContain("useState<HotelViewSceneLayer>('right')");
         expect(rule('.hotel-view-editor .nitro-card-content-shell')).toMatch(/max-height:\s*min\(80vh, 760px\)/);
     });
 });

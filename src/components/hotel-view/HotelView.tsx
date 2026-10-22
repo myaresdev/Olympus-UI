@@ -14,6 +14,8 @@ import { BrandText, GetConfigurationValue, GetHotelName, SendMessageComposer } f
 import { LayoutAvatarImageView, NitroCardContentView, NitroCardHeaderView, NitroCardView } from '../../common';
 import { useMessageEvent } from '../../hooks';
 import { loadReceptionImages, receptionImageName, receptionImageTemplate, SCENE_IMAGE_FIELDS, type SceneImageField } from './receptionImages';
+import { AVATAR_ANIMATIONS, AVATAR_DIRECTIONS } from './avatarAnimation';
+import { HotelViewAvatar } from './HotelViewAvatar';
 import { defaultSceneBackground, GRADIENT_PRESETS, parseSceneBackground, type SceneBackground, type SceneBackgroundKind, sceneBackgroundImage, serializeSceneBackground, SOLID_PRESETS } from './sceneBackground';
 
 interface HotelViewLandingData {
@@ -60,16 +62,24 @@ interface HotelViewSlotDrag {
     height: number;
 }
 
-// Left and right edge artwork is permanently pinned to the bottom corners via CSS and
-// cannot be moved, so only the drape and Hall of Fame are draggable scene targets.
-type HotelViewSceneDragTarget = 'left' | 'right' | 'drape' | 'hallOfFame';
-type HotelViewSceneImage = Exclude<HotelViewSceneDragTarget, 'hallOfFame'>;
+// Edge artwork and the own avatar are anchored to the viewport-sized container; the
+// Hall of Fame lives in the scaled stage. All of them are draggable scene targets.
+type HotelViewSceneDragTarget = 'left' | 'right' | 'drape' | 'avatar' | 'hallOfFame';
+type HotelViewSceneLayer = Exclude<HotelViewSceneDragTarget, 'hallOfFame'>;
+type HotelViewSceneImage = Exclude<HotelViewSceneLayer, 'avatar'>;
 
 const SCENE_IMAGES: Array<{ image: HotelViewSceneImage; label: string }> = [
     { image: 'left', label: 'Left image' },
     { image: 'right', label: 'Right image' },
     { image: 'drape', label: 'Drape' }
 ];
+const SCENE_LAYER_DEFAULTS: Record<HotelViewSceneLayer, { x: number; y: number }> = {
+    left: { x: 0, y: 1000 },
+    right: { x: 1000, y: 1000 },
+    drape: { x: 0, y: 0 },
+    // Matches .hotelview-edge-avatar: 109px in, 37px up, on a 1920x1080 view.
+    avatar: { x: 60, y: 960 }
+};
 const SCENE_SCALE_MIN = 10;
 const SCENE_SCALE_MAX = 400;
 
@@ -85,7 +95,7 @@ interface HotelViewSceneDrag {
 
 const HOTEL_VIEW_WIDTH = 1172;
 const HOTEL_VIEW_HEIGHT = 822;
-const EMPTY_SCENE: IHotelViewLandingScene = { backgroundUrl: '', leftUrl: '', rightUrl: '', drapeUrl: '', leftX: -1, leftY: -1, rightX: -1, rightY: -1, drapeX: -1, drapeY: -1, hallOfFameX: -1, hallOfFameY: -1, hallOfFameEnabled: false, hallOfFameMode: 'latest_registered', hallOfFameCurrencyType: 0, hallOfFameUsers: [], leftScale: 100, rightScale: 100, drapeScale: 100 };
+const EMPTY_SCENE: IHotelViewLandingScene = { backgroundUrl: '', leftUrl: '', rightUrl: '', drapeUrl: '', leftX: -1, leftY: -1, rightX: -1, rightY: -1, drapeX: -1, drapeY: -1, hallOfFameX: -1, hallOfFameY: -1, hallOfFameEnabled: false, hallOfFameMode: 'latest_registered', hallOfFameCurrencyType: 0, hallOfFameUsers: [], leftScale: 100, rightScale: 100, drapeScale: 100, avatarX: -1, avatarY: -1, avatarScale: 100, avatarDirection: 2, avatarAnimation: '' };
 const HOTEL_VIEW_ACTIONS = [
     { value: 'catalog/open', label: 'Open catalogue' },
     { value: 'catalog/open/credits', label: 'Open credits catalogue' },
@@ -229,7 +239,7 @@ export const HotelView: FC = () => {
     const [countdownInput, setCountdownInput] = useState('');
     const [editingScene, setEditingScene] = useState<IHotelViewLandingScene | null>(null);
     const [scenePick, setScenePick] = useState<SceneImageField | null>(null);
-    const [layoutImage, setLayoutImage] = useState<HotelViewSceneImage>('right');
+    const [layoutImage, setLayoutImage] = useState<HotelViewSceneLayer>('right');
     const [receptionImages, setReceptionImages] = useState<string[]>([]);
     const [editingGoal, setEditingGoal] = useState<IHotelViewLandingSlot | null>(null);
     const [goalEndsInput, setGoalEndsInput] = useState('');
@@ -559,7 +569,7 @@ export const HotelView: FC = () => {
         return { left: `${percentX}%`, top: `${percentY}%`, right: 'auto', bottom: 'auto', transform: `translate(-${percentX}%, -${percentY}%)` } as CSSProperties;
     };
 
-    const getSceneImageStyle = (image: HotelViewSceneImage) => {
+    const getSceneImageStyle = (image: HotelViewSceneLayer) => {
         const percent = scene[`${image}Scale`];
 
         // `zoom` scales the layout box too, so the free-space maths of the drag and of
@@ -567,7 +577,7 @@ export const HotelView: FC = () => {
         return percent > 0 && percent !== 100 ? ({ zoom: percent / 100 } as CSSProperties) : undefined;
     };
 
-    const sceneDragHandle = (image: HotelViewSceneImage, title: string) => landingData.canEdit && <button type="button" className="hotelview-scene-drag-handle" onPointerDown={(event) => startSceneDrag(event, image)} onPointerMove={moveSceneDrag} onPointerUp={finishSceneDrag} onPointerCancel={finishSceneDrag} title={title}>↕</button>;
+    const sceneDragHandle = (image: HotelViewSceneLayer, title: string) => landingData.canEdit && <button type="button" className="hotelview-scene-drag-handle" onPointerDown={(event) => startSceneDrag(event, image)} onPointerMove={moveSceneDrag} onPointerUp={finishSceneDrag} onPointerCancel={finishSceneDrag} title={title}>↕</button>;
 
     const startSceneDrag = (event: PointerEvent<HTMLButtonElement>, target: HotelViewSceneDragTarget) => {
         const isScaled = target === 'hallOfFame';
@@ -649,9 +659,8 @@ export const HotelView: FC = () => {
 
     return (
         <div ref={containerRef} className="nitro-hotel-view block fixed w-full h-full" style={containerStyle}>
-            {scene.leftUrl
-                ? <div className="hotelview-edge hotelview-edge-left" style={getScenePositionStyle('left')}><img src={resolveImageUrl(scene.leftUrl, imageLibraryUrl, assetUrl)} alt="" style={getSceneImageStyle('left')} /><LayoutAvatarImageView classNames={['hotelview-avatar']} figure={GetSessionDataManager().figure} gender={GetSessionDataManager().gender} direction={2} />{sceneDragHandle('left', 'Drag left image')}</div>
-                : <LayoutAvatarImageView classNames={['hotelview-avatar hotelview-avatar-fallback']} figure={GetSessionDataManager().figure} gender={GetSessionDataManager().gender} direction={2} />}
+            {scene.leftUrl && <div className="hotelview-edge hotelview-edge-left" style={getScenePositionStyle('left')}><img src={resolveImageUrl(scene.leftUrl, imageLibraryUrl, assetUrl)} alt="" style={getSceneImageStyle('left')} />{sceneDragHandle('left', 'Drag left image')}</div>}
+            <div className="hotelview-edge hotelview-edge-avatar" style={getScenePositionStyle('avatar')}><HotelViewAvatar figure={GetSessionDataManager().figure} gender={GetSessionDataManager().gender} direction={scene.avatarDirection} animation={scene.avatarAnimation} style={getSceneImageStyle('avatar')} />{sceneDragHandle('avatar', 'Drag your avatar')}</div>
             {scene.rightUrl && <div className="hotelview-edge hotelview-edge-right" style={getScenePositionStyle('right')}><img src={resolveImageUrl(scene.rightUrl, imageLibraryUrl, assetUrl)} alt="" style={getSceneImageStyle('right')} />{sceneDragHandle('right', 'Drag right image')}</div>}
             {scene.drapeUrl && <div className="hotelview-edge hotelview-edge-drape" style={getScenePositionStyle('drape')}><img src={resolveImageUrl(scene.drapeUrl, imageLibraryUrl, assetUrl)} alt="" style={getSceneImageStyle('drape')} />{sceneDragHandle('drape', 'Drag drape')}</div>}
             <div className="hotelview-stage" style={stageStyle}>
@@ -824,18 +833,14 @@ export const HotelView: FC = () => {
                                 </label>
                             ))}
                             {(() => {
-                                const images = SCENE_IMAGES.filter(({ image }) => editingScene[`${image}Url`]);
+                                const images: Array<{ image: HotelViewSceneLayer; label: string }> = [...SCENE_IMAGES.filter(({ image }) => editingScene[`${image}Url`]), { image: 'avatar', label: 'Your avatar' }];
                                 const active = images.find((entry) => entry.image === layoutImage) ?? images[0];
-
-                                if (!active) return null;
-
                                 const { image } = active;
                                 const x = editingScene[`${image}X`];
                                 const y = editingScene[`${image}Y`];
                                 const scalePercent = editingScene[`${image}Scale`] > 0 ? editingScene[`${image}Scale`] : 100;
                                 const placed = x >= 0 && y >= 0;
-                                const defaults = image === 'right' ? { x: 1000, y: 1000 } : image === 'left' ? { x: 0, y: 1000 } : { x: 0, y: 0 };
-                                const position = placed ? { x, y } : defaults;
+                                const position = placed ? { x, y } : SCENE_LAYER_DEFAULTS[image];
                                 const setPosition = (next: Partial<{ x: number; y: number }>) => setEditingScene({ ...editingScene, [`${image}X`]: next.x ?? position.x, [`${image}Y`]: next.y ?? position.y });
 
                                 return (
@@ -849,9 +854,15 @@ export const HotelView: FC = () => {
                                         <label className="hotelview-angle-input"><span>Scale</span><input type="range" min={SCENE_SCALE_MIN} max={SCENE_SCALE_MAX} step="5" value={scalePercent} onChange={(event) => setEditingScene({ ...editingScene, [`${image}Scale`]: Number(event.target.value) })} /><span>{scalePercent}%</span></label>
                                         <label className="hotelview-angle-input"><span>Horizontal</span><input type="range" min="0" max="1000" step="5" value={position.x} onChange={(event) => setPosition({ x: Number(event.target.value) })} /><span>{Math.round(position.x / 10)}%</span></label>
                                         <label className="hotelview-angle-input"><span>Vertical</span><input type="range" min="0" max="1000" step="5" value={position.y} onChange={(event) => setPosition({ y: Number(event.target.value) })} /><span>{Math.round(position.y / 10)}%</span></label>
+                                        {image === 'avatar' && (
+                                            <div className="hotelview-layout-editor__avatar">
+                                                <label>Facing<select value={editingScene.avatarDirection} onChange={(event) => setEditingScene({ ...editingScene, avatarDirection: Number(event.target.value) })}>{AVATAR_DIRECTIONS.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}</select></label>
+                                                <label>Animation<select value={editingScene.avatarAnimation} onChange={(event) => setEditingScene({ ...editingScene, avatarAnimation: event.target.value })}>{AVATAR_ANIMATIONS.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}</select></label>
+                                            </div>
+                                        )}
                                         <div className="hotelview-layout-editor__actions">
                                             <span>{placed ? 'Custom position · drag the ↕ handle on the hotel view to fine-tune' : 'Default position'}</span>
-                                            <button type="button" className="ui-pill ui-pill--sm" disabled={!placed && scalePercent === 100} onClick={() => setEditingScene({ ...editingScene, [`${image}X`]: -1, [`${image}Y`]: -1, [`${image}Scale`]: 100 })}>Reset</button>
+                                            <button type="button" className="ui-pill ui-pill--sm" disabled={!placed && scalePercent === 100 && (image !== 'avatar' || (editingScene.avatarDirection === 2 && !editingScene.avatarAnimation))} onClick={() => setEditingScene({ ...editingScene, [`${image}X`]: -1, [`${image}Y`]: -1, [`${image}Scale`]: 100, ...(image === 'avatar' ? { avatarDirection: 2, avatarAnimation: '' } : {}) })}>Reset</button>
                                         </div>
                                     </fieldset>
                                 );

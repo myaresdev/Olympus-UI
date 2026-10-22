@@ -757,42 +757,20 @@
     align-self: center;
 }
 
-.hotel-view-editor__form .hotelview-asset-gallery {
-    display: grid;
-    grid-column: 1 / -1;
-    gap: 8px;
-    padding: 10px;
-    border-radius: var(--ui-radius-card, 16px);
-    background: var(--ui-pane, #d8e7e9);
-    box-shadow: var(--ui-pane-glow);
-}
-
-.hotelview-asset-gallery > header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    color: var(--ui-text-muted);
-    font-size: 12px;
-    font-weight: 700;
-}
-
-.hotelview-asset-gallery code {
-    font-weight: 400;
-}
-
 .hotelview-asset-gallery__empty {
     margin: 0;
     color: var(--ui-text-muted);
     font-size: 12px;
 }
 
+.hotel-view-asset-picker .nitro-card-content-shell {
+    max-height: min(70vh, 640px);
+}
+
 .hotelview-asset-gallery__grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
     gap: 8px;
-    max-height: 260px;
-    overflow-y: auto;
     padding: 2px;
 }
 

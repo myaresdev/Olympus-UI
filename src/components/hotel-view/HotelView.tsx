@@ -745,24 +745,6 @@ export const HotelView: FC = () => {
                                     </span>
                                 </label>
                             ))}
-                            {scenePick && (
-                                <section className="hotelview-asset-gallery" aria-label="Images in the asset folder">
-                                    <header>
-                                        <span>Asset folder <code>images/reception</code> · {SCENE_IMAGE_FIELDS.find((entry) => entry.field === scenePick)?.label}</span>
-                                        <button type="button" className="ui-pill ui-pill--sm" onClick={() => setScenePick(null)}>Close</button>
-                                    </header>
-                                    {!receptionImages.length && <p className="hotelview-asset-gallery__empty">Loading…</p>}
-                                    <div className="hotelview-asset-gallery__grid">
-                                        <button type="button" className={`hotelview-asset-tile hotelview-asset-tile--none${editingScene[scenePick] ? '' : ' is-selected'}`} onClick={() => pickSceneImage(null)}><span>None</span></button>
-                                        {receptionImages.map((name) => (
-                                            <button key={name} type="button" className={`hotelview-asset-tile${receptionImageName(editingScene[scenePick]) === name ? ' is-selected' : ''}`} title={name} onClick={() => pickSceneImage(name)}>
-                                                <img src={resolveImageUrl(receptionImageTemplate(name), imageLibraryUrl, assetUrl)} alt="" loading="lazy" />
-                                                <span>{name}</span>
-                                            </button>
-                                        ))}
-                                    </div>
-                                </section>
-                            )}
                             <label className="hotelview-editor-toggle"><input type="checkbox" checked={editingScene.hallOfFameEnabled} onChange={(event) => setEditingScene({ ...editingScene, hallOfFameEnabled: event.target.checked })} /><span>Hall of Fame: {editingScene.hallOfFameEnabled ? 'Enabled' : 'Disabled'}</span></label>
                             {editingScene.hallOfFameEnabled && <>
                                 <label>Hall of Fame ranking<select value={editingScene.hallOfFameMode} onChange={(event) => setEditingScene({ ...editingScene, hallOfFameMode: event.target.value })}><option value="latest_registered">Latest registered users</option><option value="online_time">Most online time</option><option value="achievement_score">Highest achievement score</option><option value="currency">Highest currency balance</option></select></label>
@@ -770,6 +752,23 @@ export const HotelView: FC = () => {
                             </>}
                             <footer className="ui-actions"><button type="button" className="ui-pill" onClick={() => setEditingScene(null)}>Cancel</button><button type="submit" className="ui-pill ui-pill--accent">Save</button></footer>
                         </form>
+                        </NitroCardContentView>
+                        </NitroCardView>
+                    )}
+                    {editingScene && scenePick && (
+                        <NitroCardView className="hotel-view-asset-picker ui-flat w-[520px] max-w-[95vw]" isResizable={false} theme="primary-slim" uniqueKey="hotel-view-asset-picker">
+                        <NitroCardHeaderView headerText={`${SCENE_IMAGE_FIELDS.find((entry) => entry.field === scenePick)?.label} · images/reception`} onCloseClick={() => setScenePick(null)} />
+                        <NitroCardContentView overflow="auto">
+                            {!receptionImages.length && <p className="hotelview-asset-gallery__empty">Loading…</p>}
+                            <div className="hotelview-asset-gallery__grid">
+                                <button type="button" className={`hotelview-asset-tile hotelview-asset-tile--none${editingScene[scenePick] ? '' : ' is-selected'}`} onClick={() => pickSceneImage(null)}><span>None</span></button>
+                                {receptionImages.map((name) => (
+                                    <button key={name} type="button" className={`hotelview-asset-tile${receptionImageName(editingScene[scenePick]) === name ? ' is-selected' : ''}`} title={name} onClick={() => pickSceneImage(name)}>
+                                        <img src={resolveImageUrl(receptionImageTemplate(name), imageLibraryUrl, assetUrl)} alt="" loading="lazy" />
+                                        <span>{name}</span>
+                                    </button>
+                                ))}
+                            </div>
                         </NitroCardContentView>
                         </NitroCardView>
                     )}

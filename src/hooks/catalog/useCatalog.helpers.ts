@@ -124,6 +124,18 @@ export const restoreCatalogActivePath = (rootNode: ICatalogNode, activePageId: n
 
 export const isCurrentCatalogPageResponse = (requestedPageId: number, responsePageId: number): boolean => requestedPageId === responsePageId;
 
+// Built from the gamedata directory, not from furnidata.url: that one names a file
+// with a cache-busting query, so appending to it re-fetched the whole FurnitureData.json
+// on every catalog open.
+export const getImportedFurnidataUrl = (gamedataUrl: string | null | undefined): string | null => {
+    if (!gamedataUrl) return null;
+
+    const base = gamedataUrl.trim().replace(/\/+$/, '');
+
+    return base.length ? `${base}/custom/imported.jsonc` : null;
+};
+
+
 export interface CatalogPageRequestCorrelation {
     request: (pageId: number, onTimeout?: (pageId: number) => void, timeoutMs?: number) => void;
     reset: () => void;

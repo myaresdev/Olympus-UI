@@ -7,6 +7,7 @@ import {
     createCatalogPageRequestCorrelation,
     findNodeById,
     findNodeByName,
+    getImportedFurnidataUrl,
     getNodesByOfferIdFromMap,
     getOfferProductKeys,
     isCurrentCatalogPageResponse,
@@ -526,5 +527,18 @@ describe('resolveBuilderFurniPlaceableStatus', () => {
         const input = { ...baseInput, secondsLeft: 0, visitorCount: 0 };
 
         expect(resolveBuilderFurniPlaceableStatus(input)).toBe(BuilderFurniPlaceableStatus.OKAY);
+    });
+});
+
+describe('getImportedFurnidataUrl', () => {
+    it('points at custom/imported.jsonc inside the gamedata directory', () => {
+        expect(getImportedFurnidataUrl('http://127.0.0.1:8081/nitro-assets/gamedata')).toBe('http://127.0.0.1:8081/nitro-assets/gamedata/custom/imported.jsonc');
+        expect(getImportedFurnidataUrl('https://cdn.example.com/gamedata//')).toBe('https://cdn.example.com/gamedata/custom/imported.jsonc');
+    });
+
+    it('returns null without a gamedata url', () => {
+        expect(getImportedFurnidataUrl(undefined)).toBeNull();
+        expect(getImportedFurnidataUrl('')).toBeNull();
+        expect(getImportedFurnidataUrl('/')).toBeNull();
     });
 });

@@ -81,6 +81,7 @@ import {
     createCatalogPageRequestCorrelation,
     findNodeById,
     findNodeByName,
+    getImportedFurnidataUrl,
     getNodesByOfferIdFromMap,
     getOfferProductKeys,
     normalizeCatalogType,
@@ -181,11 +182,9 @@ const useCatalogStore = () => {
         if (!force && importedFurnidataMerged.current) return;
 
         try {
-            const base = GetConfiguration().getValue<string>('furnidata.url');
+            const importedUrl = getImportedFurnidataUrl(GetConfiguration().getValue<string>('gamedata.url'));
 
-            if (!base || !base.length) return;
-
-            const importedUrl = base.replace(/\/+$/, '') + '/custom/imported.jsonc';
+            if (!importedUrl) return;
 
             GetSessionDataManager()
                 .mergeFurnitureDataFromUrl(importedUrl)

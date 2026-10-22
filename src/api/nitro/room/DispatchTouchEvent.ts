@@ -1,7 +1,9 @@
 import { GetRoomEngine, MouseEventType, RoomObjectOperationType, TouchEventType } from '@olympus/renderer';
 
 const DOUBLE_TAP_MS = 300;
-const PREVIEW_OPERATIONS = [ RoomObjectOperationType.OBJECT_MOVE, RoomObjectOperationType.OBJECT_PLACE ];
+// Read when first needed: this module is part of the api barrel, and at import time the
+// renderer enum can still be mid-initialisation when the two are loaded in a cycle.
+const isPreviewOperation = (operation: string): boolean => operation === RoomObjectOperationType.OBJECT_MOVE || operation === RoomObjectOperationType.OBJECT_PLACE;
 
 let didMouseMove = false;
 let isPreviewTap = false;
@@ -15,7 +17,7 @@ const ghostPosition = (): string => {
     const roomId = roomEngine.activeRoomId;
     const selectedData = roomEngine.getSelectedRoomObjectData(roomId);
 
-    if (!selectedData || !PREVIEW_OPERATIONS.includes(selectedData.operation)) return null;
+    if (!selectedData || !isPreviewOperation(selectedData.operation)) return null;
 
     const roomObject = roomEngine.getRoomObject(roomId, selectedData.id, selectedData.category);
 

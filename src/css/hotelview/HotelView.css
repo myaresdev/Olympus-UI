@@ -741,6 +741,116 @@
     transform: none;
 }
 
+.hotel-view-editor__form .hotelview-bg-editor {
+    display: grid;
+    grid-column: 1 / -1;
+    gap: 8px;
+    min-width: 0;
+    margin: 0;
+    padding: 10px;
+    border: 0;
+    border-radius: var(--ui-radius-card, 16px);
+    background: var(--ui-pane, #d8e7e9);
+    box-shadow: var(--ui-pane-glow);
+}
+
+.hotelview-bg-editor > legend {
+    float: left;
+    width: 100%;
+    margin-bottom: 4px;
+    padding: 0;
+    color: var(--ui-text-muted);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.hotelview-bg-editor__modes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.hotelview-bg-editor__clear {
+    margin-left: auto;
+}
+
+.hotelview-bg-editor__row {
+    display: grid;
+    gap: 8px;
+}
+
+.hotelview-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.hotelview-swatch {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 2px solid rgba(255, 255, 255, .85);
+    border-radius: 10px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .25);
+    cursor: pointer;
+}
+
+.hotelview-swatch.is-selected {
+    outline: 3px solid var(--ui-accent, #f2a93b);
+    outline-offset: 1px;
+}
+
+.hotelview-gradient-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.hotelview-color-input,
+.hotelview-angle-input {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ui-text);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.hotelview-color-input > input[type="color"] {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 2px solid rgba(255, 255, 255, .85);
+    border-radius: 10px;
+    background: transparent;
+    cursor: pointer;
+}
+
+.hotelview-color-input > input[type="color"]::-webkit-color-swatch-wrapper {
+    padding: 0;
+}
+
+.hotelview-color-input > input[type="color"]::-webkit-color-swatch {
+    border: 0;
+    border-radius: 7px;
+}
+
+.hotelview-angle-input {
+    flex: 1 1 140px;
+}
+
+.hotelview-angle-input > input[type="range"] {
+    flex: 1 1 auto;
+    min-width: 0;
+    accent-color: var(--ui-accent, #f2a93b);
+}
+
+.hotelview-angle-input > span {
+    min-width: 34px;
+    text-align: right;
+}
+
 .hotelview-url-field {
     display: flex;
     gap: 6px;

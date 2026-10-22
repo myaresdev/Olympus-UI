@@ -14,6 +14,7 @@ import { BrandText, GetConfigurationValue, GetHotelName, SendMessageComposer } f
 import { LayoutAvatarImageView, NitroCardContentView, NitroCardHeaderView, NitroCardView } from '../../common';
 import { useMessageEvent } from '../../hooks';
 import { loadReceptionImages, receptionImageName, receptionImageTemplate, SCENE_IMAGE_FIELDS, type SceneImageField } from './receptionImages';
+import { defaultSceneBackground, GRADIENT_PRESETS, parseSceneBackground, type SceneBackground, type SceneBackgroundKind, sceneBackgroundImage, serializeSceneBackground, SOLID_PRESETS } from './sceneBackground';
 
 interface HotelViewLandingData {
     canEdit: boolean;
@@ -270,7 +271,7 @@ export const HotelView: FC = () => {
     }, []);
 
     const scene = landingData.scene ?? EMPTY_SCENE;
-    const backgroundImage = scene.backgroundUrl ? `url("${resolveImageUrl(scene.backgroundUrl, imageLibraryUrl, assetUrl)}")` : 'none';
+    const backgroundImage = sceneBackgroundImage(scene.backgroundUrl, (url) => resolveImageUrl(url, imageLibraryUrl, assetUrl));
     const stageStyle = {
         '--hotel-view-scale': scale,
         '--hotel-view-scaled-height': `${HOTEL_VIEW_HEIGHT * scale}px`,
@@ -419,6 +420,20 @@ export const HotelView: FC = () => {
 
         return () => { cancelled = true; };
     }, [editingScene, receptionImages.length, imagesUrl]);
+
+    const sceneBackground = editingScene ? parseSceneBackground(editingScene.backgroundUrl) : null;
+
+    const setSceneBackground = (background: SceneBackground) => {
+        if (!editingScene) return;
+
+        if (background.kind !== 'image') setScenePick((current) => (current === 'backgroundUrl' ? null : current));
+
+        setEditingScene({ ...editingScene, backgroundUrl: serializeSceneBackground(background) });
+    };
+
+    const switchSceneBackground = (kind: SceneBackgroundKind) => {
+        if (sceneBackground) setSceneBackground(defaultSceneBackground(kind, sceneBackground));
+    };
 
     const pickSceneImage = (name: string | null) => {
         if (!editingScene || !scenePick) return;
@@ -731,13 +746,50 @@ export const HotelView: FC = () => {
                         <form className="hotel-view-editor__form" onSubmit={saveScene}>
                             <div className="hotelview-editor-preview hotelview-editor-scene-preview">
                                 <span className="hotelview-editor-preview-label">Background preview</span>
-                                <div className="hotelview-editor-scene-canvas" style={{ backgroundImage: editingScene.backgroundUrl ? `url(${resolveImageUrl(editingScene.backgroundUrl, imageLibraryUrl, assetUrl)})` : undefined }}>
+                                <div className="hotelview-editor-scene-canvas" style={{ backgroundImage: sceneBackgroundImage(editingScene.backgroundUrl, (url) => resolveImageUrl(url, imageLibraryUrl, assetUrl)) }}>
                                     {editingScene.leftUrl && <img className="hotelview-editor-scene-left" src={resolveImageUrl(editingScene.leftUrl, imageLibraryUrl, assetUrl)} alt="" />}
                                     {editingScene.drapeUrl && <img className="hotelview-editor-scene-drape" src={resolveImageUrl(editingScene.drapeUrl, imageLibraryUrl, assetUrl)} alt="" />}
                                     {editingScene.rightUrl && <img className="hotelview-editor-scene-right" src={resolveImageUrl(editingScene.rightUrl, imageLibraryUrl, assetUrl)} alt="" />}
                                 </div>
                             </div>
-                            {SCENE_IMAGE_FIELDS.map(({ field, label }) => (
+                            {sceneBackground && (
+                                <fieldset className="hotelview-bg-editor">
+                                    <legend>Background</legend>
+                                    <div className="hotelview-bg-editor__modes" role="tablist">
+                                        {([['image', 'Image'], ['solid', 'Colour'], ['gradient', 'Gradient']] as Array<[SceneBackgroundKind, string]>).map(([kind, label]) => (
+                                            <button key={kind} type="button" role="tab" aria-selected={sceneBackground.kind === kind} className={`ui-pill ui-pill--sm${sceneBackground.kind === kind ? ' ui-pill--accent' : ''}`} onClick={() => switchSceneBackground(kind)}>{label}</button>
+                                        ))}
+                                        {sceneBackground.kind !== 'none' && <button type="button" className="ui-pill ui-pill--sm hotelview-bg-editor__clear" onClick={() => switchSceneBackground('none')}>Default</button>}
+                                    </div>
+                                    {(sceneBackground.kind === 'image' || sceneBackground.kind === 'none') && (
+                                        <span className="hotelview-url-field">
+                                            <input value={editingScene.backgroundUrl} placeholder="Image URL, or pick a colour above" onChange={(event) => setEditingScene({ ...editingScene, backgroundUrl: event.target.value })} />
+                                            <button type="button" className={`ui-pill ui-pill--sm${scenePick === 'backgroundUrl' ? ' ui-pill--accent' : ''}`} aria-pressed={scenePick === 'backgroundUrl'} onClick={() => setScenePick(scenePick === 'backgroundUrl' ? null : 'backgroundUrl')}>Browse</button>
+                                        </span>
+                                    )}
+                                    {sceneBackground.kind === 'solid' && (
+                                        <div className="hotelview-bg-editor__row">
+                                            <div className="hotelview-swatches">
+                                                {SOLID_PRESETS.map((color) => <button key={color} type="button" className={`hotelview-swatch${sceneBackground.color === color ? ' is-selected' : ''}`} style={{ background: color }} title={color} aria-label={color} onClick={() => setSceneBackground({ kind: 'solid', color })} />)}
+                                            </div>
+                                            <label className="hotelview-color-input"><input type="color" value={sceneBackground.color} onChange={(event) => setSceneBackground({ kind: 'solid', color: event.target.value })} /><span>{sceneBackground.color}</span></label>
+                                        </div>
+                                    )}
+                                    {sceneBackground.kind === 'gradient' && (
+                                        <div className="hotelview-bg-editor__row">
+                                            <div className="hotelview-swatches">
+                                                {GRADIENT_PRESETS.map((preset) => { const value = serializeSceneBackground({ kind: 'gradient', ...preset }); return <button key={value} type="button" className={`hotelview-swatch${editingScene.backgroundUrl === value ? ' is-selected' : ''}`} style={{ background: value }} title={value} aria-label={value} onClick={() => setSceneBackground({ kind: 'gradient', ...preset })} />; })}
+                                            </div>
+                                            <div className="hotelview-gradient-controls">
+                                                <label className="hotelview-color-input"><input type="color" value={sceneBackground.from} onChange={(event) => setSceneBackground({ ...sceneBackground, from: event.target.value })} /><span>From</span></label>
+                                                <label className="hotelview-color-input"><input type="color" value={sceneBackground.to} onChange={(event) => setSceneBackground({ ...sceneBackground, to: event.target.value })} /><span>To</span></label>
+                                                <label className="hotelview-angle-input"><input type="range" min="0" max="359" value={sceneBackground.angle} onChange={(event) => setSceneBackground({ ...sceneBackground, angle: Number(event.target.value) })} /><span>{sceneBackground.angle}°</span></label>
+                                            </div>
+                                        </div>
+                                    )}
+                                </fieldset>
+                            )}
+                            {SCENE_IMAGE_FIELDS.filter(({ field }) => field !== 'backgroundUrl').map(({ field, label }) => (
                                 <label key={field}>{label} URL
                                     <span className="hotelview-url-field">
                                         <input value={editingScene[field]} onChange={(event) => setEditingScene({ ...editingScene, [field]: event.target.value })} />

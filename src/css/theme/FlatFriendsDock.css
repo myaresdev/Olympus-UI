@@ -53,9 +53,13 @@
     box-shadow: 0 8px 20px color-mix(in srgb, var(--ui-shadow) 16%, transparent);
 }
 
+/* 96x68 bitmap drawn at half size: 1 art pixel = 1 CSS pixel at dock scale 1, and both
+   margins ((92-48)/2, (92-34)/2) land on whole pixels. The bubbles cluster in the upper
+   half of the drawing, so it sits a few pixels low to look centred. */
 .friends-dock__toggle-icon {
-    width: calc(var(--friends-dock-sphere-size) * .6);
+    width: calc(var(--friends-dock-sphere-size) * 48 / 92);
     height: auto;
+    transform: translateY(calc(var(--friends-dock-sphere-size) * 4 / 92));
     image-rendering: pixelated;
     pointer-events: none;
 }

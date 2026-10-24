@@ -70,6 +70,14 @@ describe('flat friends dock', () => {
         expect(rule('.friends-dock__toggle')).toContain('box-shadow: var(--ui-shadow-card);');
     });
 
+    it('draws the sphere face with the pixel-art chat-bubbles icon', () => {
+        expect(view).toContain("import friendSphereIcon from '../../../../assets/images/friends/friend-sphere.png';");
+        expect(view).toContain('<img className="friends-dock__toggle-icon" src={ friendSphereIcon } alt="" draggable={ false } />');
+        expect(view).not.toContain('<FaUsers className="friends-dock__toggle-icon" />');
+        expect(rule('.friends-dock__toggle-icon')).toContain('image-rendering: pixelated;');
+        expect(rule('.friends-dock__toggle-icon')).toContain('height: auto;');
+    });
+
     it('keeps the sphere outside the open drawer, linked by the footer tongue', () => {
         expect(view).toContain('className="friends-dock__toggle friends-dock__panel-sphere"');
         expect(view.match(/<SphereFace onlineCount=\{onlineCount\} alertCount=\{alertCount\} \/>/g)).toHaveLength(2);

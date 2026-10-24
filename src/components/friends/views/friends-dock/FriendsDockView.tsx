@@ -9,6 +9,7 @@ import { useFriendsActions, useFriendsState, useMessageEvent, useMessenger, useN
 import { FriendsRoomInviteView } from '../friends-list/FriendsListRoomInviteView';
 import { resolveAvatarFigure } from '../friends-list/resolveAvatarFigure';
 import { resolveAvatarGender } from '../friends-list/resolveAvatarGender';
+import friendSphereIcon from '../../../../assets/images/friends/friend-sphere.png';
 import { FriendsDockFriendRow } from './FriendsDockFriendRow';
 import { countPendingAlerts, dockText, filterFriendsByName, FriendRoomGroup, FriendsDockTab, groupFriendsByRoom, realFriends, splitFriendsByPresence } from './friendsDock.helpers';
 
@@ -19,7 +20,7 @@ const PANEL_TRANSITION = { type: 'spring', stiffness: 420, damping: 34, mass: 0.
 
 const SphereFace: FC<{ onlineCount: number; alertCount: number }> = ({ onlineCount, alertCount }) => (
     <>
-        <FaUsers className="friends-dock__toggle-icon" />
+        <img className="friends-dock__toggle-icon" src={ friendSphereIcon } alt="" draggable={ false } />
         {onlineCount > 0 && <span className="friends-dock__badge friends-dock__badge--online">{onlineCount}</span>}
         {alertCount > 0 && <span className="friends-dock__badge friends-dock__badge--alert">{alertCount}</span>}
     </>

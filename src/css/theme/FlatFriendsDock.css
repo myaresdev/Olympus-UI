@@ -54,8 +54,10 @@
 }
 
 .friends-dock__toggle-icon {
-    width: calc(var(--friends-dock-sphere-size) * .5);
-    height: calc(var(--friends-dock-sphere-size) * .5);
+    width: calc(var(--friends-dock-sphere-size) * .6);
+    height: auto;
+    image-rendering: pixelated;
+    pointer-events: none;
 }
 
 /* Hangs off the drawer at footer height, centred on the tongue reach; the

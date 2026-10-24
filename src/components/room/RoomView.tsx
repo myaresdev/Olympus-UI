@@ -1,7 +1,7 @@
 import { GetEventDispatcher, GetRenderer, RoomObjectMouseEvent, RoomObjectTileMouseEvent, RoomSession } from '@olympus/renderer';
 import { AnimatePresence, motion } from 'framer-motion';
-import { FC, useEffect, useRef } from 'react';
-import { DispatchMouseEvent, DispatchTouchEvent } from '../../api';
+import { FC, useCallback, useEffect, useRef, useSyncExternalStore } from 'react';
+import { clearRoomTransitionSnapshot, DispatchMouseEvent, DispatchTouchEvent, getRoomTransitionSnapshot, subscribeRoomTransitionSnapshot } from '../../api';
 import { useRoom, useRoomCameraMoveSpeed, useRoomKeyboardMovement } from '../../hooks';
 import { classNames } from '../../layout';
 import { RoomSpectatorView } from './spectator/RoomSpectatorView';
@@ -10,9 +10,25 @@ import { RoomWidgetsView } from './widgets/RoomWidgetsView';
 export const RoomView: FC<{}> = (props) => {
     const { roomSession = null } = useRoom();
     const elementRef = useRef<HTMLDivElement>(null);
+    const transitionSnapshot = useSyncExternalStore(subscribeRoomTransitionSnapshot, getRoomTransitionSnapshot);
 
     useRoomKeyboardMovement();
     useRoomCameraMoveSpeed();
+
+    const mountTransitionSnapshot = useCallback((element: HTMLDivElement | null) => {
+        if (!element || !transitionSnapshot) return;
+
+        element.replaceChildren(transitionSnapshot);
+    }, [transitionSnapshot]);
+
+    useEffect(() => {
+        if (!roomSession) return;
+
+        // Let the new room paint once before the previous frame starts dissolving over it.
+        const frame = window.requestAnimationFrame(() => clearRoomTransitionSnapshot());
+
+        return () => window.cancelAnimationFrame(frame);
+    }, [roomSession]);
 
     useEffect(() => {
         if (!roomSession) return;
@@ -109,6 +125,11 @@ export const RoomView: FC<{}> = (props) => {
             {
                 <motion.div className="w-full h-full" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
                     <div ref={elementRef} className="w-full h-full">
+                        <AnimatePresence>
+                            {transitionSnapshot && (
+                                <motion.div key="room-transition" ref={mountTransitionSnapshot} className="nitro-room-transition" initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }} />
+                            )}
+                        </AnimatePresence>
                         {roomSession instanceof RoomSession && (
                             <>
                                 <RoomWidgetsView />

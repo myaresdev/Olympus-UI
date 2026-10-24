@@ -112,6 +112,20 @@ body {
     }
 }
 
+/* Last frame of the room just left, dissolved over the live canvas by RoomView. */
+.nitro-room-transition {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: #000;
+}
+
+.nitro-room-transition > canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
 *,
 *:focus,
 *:hover {

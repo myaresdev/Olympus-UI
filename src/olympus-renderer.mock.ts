@@ -731,6 +731,7 @@ export const GetSessionDataManager = vi.fn(stubManager);
 export const GetTickerTime = vi.fn(() => 0);
 export const GetTicker = vi.fn(stubManager);
 export const GetRenderer = vi.fn(stubManager);
+export const GetStage = vi.fn(stubManager);
 export const GetDesiredResolution = vi.fn(() => 1);
 export const GetDesiredImageResolution = vi.fn(() => 1);
 export const GetDesiredScaleMode = vi.fn(() => 'nearest');

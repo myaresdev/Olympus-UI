@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const extractCanvas = vi.fn();
 
 vi.mock('@olympus/renderer', () => ({
-    GetRenderer: () => ({ extract: { canvas: extractCanvas } }),
+    GetRenderer: () => ({ extract: { canvas: extractCanvas }, screen: 'screen', resolution: 2 }),
     GetStage: () => 'stage'
 }));
 
@@ -28,7 +28,7 @@ describe('room transition snapshot', () => {
         subscribeRoomTransitionSnapshot(listener);
         captureRoomTransitionSnapshot();
 
-        expect(extractCanvas).toHaveBeenCalledWith('stage');
+        expect(extractCanvas).toHaveBeenCalledWith({ target: 'stage', frame: 'screen', resolution: 2 });
         expect(getRoomTransitionSnapshot()).toBe(canvas);
         expect(listener).toHaveBeenCalledTimes(1);
     });

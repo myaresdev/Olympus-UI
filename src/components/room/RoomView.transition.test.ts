@@ -16,7 +16,9 @@ describe('RoomView room-to-room transition', () => {
         expect(createRoomSession).toContain('captureRoomTransitionSnapshot();');
         expect(createRoomSession.indexOf('captureRoomTransitionSnapshot();')).toBeLessThan(createRoomSession.indexOf('.createSession(roomId, password)'));
         // No frame to keep when there is no room on screen, and no capture when re-entering the same room.
-        expect(createRoomSession).toContain('!GetRoomSessionManager().getSession(roomId) && GetRoomSessionManager().viewerSession');
+        // RoomSessionManager.getSession() returns the current session for any id, so it cannot be the guard.
+        expect(createRoomSession).not.toContain('getSession(roomId)');
+        expect(createRoomSession).toContain('if (current && current.roomId !== roomId) captureRoomTransitionSnapshot();');
     });
 
     it('dissolves the kept frame over the new room once it has painted', () => {

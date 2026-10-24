@@ -41,7 +41,9 @@ export const captureRoomTransitionSnapshot = (): void => {
     let next: HTMLCanvasElement | null = null;
 
     try {
-        const extracted = GetRenderer()?.extract?.canvas(GetStage());
+        const renderer = GetRenderer();
+        // The screen frame, not the stage bounds: a room wider than the viewport would otherwise be squeezed into it.
+        const extracted = renderer?.extract?.canvas({ target: GetStage(), frame: renderer.screen, resolution: renderer.resolution });
 
         if (extracted && extracted.width > 0 && extracted.height > 0) next = extracted as HTMLCanvasElement;
     } catch {

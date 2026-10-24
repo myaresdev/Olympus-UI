@@ -1,7 +1,7 @@
 import { RoomControllerLevel, RoomObjectOperationType } from '@olympus/renderer';
-import { FC } from 'react';
-import { FaArrowsAlt, FaSyncAlt, FaTrashRestore } from 'react-icons/fa';
-import { AvatarInfoFurni, ProcessRoomObjectOperation } from '../../../../../api';
+import { FC, useMemo } from 'react';
+import { FaArrowsAlt, FaSyncAlt, FaTools, FaTrashRestore } from 'react-icons/fa';
+import { AvatarInfoFurni, CreateLinkEvent, GetConfigurationValue, ProcessRoomObjectOperation } from '../../../../../api';
 import { ContextMenuHeaderView } from '../../context-menu/ContextMenuHeaderView';
 import { ContextMenuListItemView } from '../../context-menu/ContextMenuListItemView';
 import { ContextMenuView } from '../../context-menu/ContextMenuView';
@@ -13,6 +13,8 @@ interface AvatarInfoWidgetFurniViewProps {
 
 export const AvatarInfoWidgetFurniView: FC<AvatarInfoWidgetFurniViewProps> = (props) => {
     const { avatarInfo = null, onClose = null } = props;
+    /* Same switch as the toolbar button. */
+    const buildersToolEnabled = useMemo(() => GetConfigurationValue<boolean>('buildersclub.enabled', GetConfigurationValue<boolean>('toolbar.buildersclub.enabled', true)), []);
 
     const processAction = (name: string) => {
         let hideMenu = true;
@@ -30,6 +32,10 @@ export const AvatarInfoWidgetFurniView: FC<AvatarInfoWidgetFurniViewProps> = (pr
                     break;
                 case 'eject':
                     ProcessRoomObjectOperation(avatarInfo.id, avatarInfo.category, RoomObjectOperationType.OBJECT_EJECT);
+                    break;
+                case 'builders-tool':
+                    // The tool picks up the furni that is already selected, so no second click is needed.
+                    CreateLinkEvent('builders-tool/show');
                     break;
             }
         }
@@ -57,6 +63,11 @@ export const AvatarInfoWidgetFurniView: FC<AvatarInfoWidgetFurniViewProps> = (pr
                             <FaTrashRestore className="center fa-icon" />
                         </ContextMenuListItemView>
                     )}
+                {buildersToolEnabled && (
+                    <ContextMenuListItemView title="Builders Tool" onClick={(event) => processAction('builders-tool')}>
+                        <FaTools className="center fa-icon" />
+                    </ContextMenuListItemView>
+                )}
             </div>
         </ContextMenuView>
     );

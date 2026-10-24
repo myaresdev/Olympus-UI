@@ -76,12 +76,6 @@
   "login.refresh.endpoint": "${api.url}/api/auth/refresh",
   "login.health.method": "GET",
   "login.news.url": "${api.url}/api/auth/news",
-  // API endpoints for custom badge management.
-  "badges.custom.list.endpoint": "${api.url}/api/badges/custom",
-  "badges.custom.create.endpoint": "${api.url}/api/badges/custom",
-  "badges.custom.update.endpoint": "${api.url}/api/badges/custom/%badgeId%",
-  "badges.custom.delete.endpoint": "${api.url}/api/badges/custom/%badgeId%",
-  "badges.custom.texts.endpoint": "${api.url}/api/badges/custom/texts",
   // Cloudflare Turnstile protection for the login screen.
   "login.turnstile.enabled": false,
   "login.turnstile.sitekey": "1x00000000000000000000AA",

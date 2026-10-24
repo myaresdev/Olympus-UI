@@ -110,12 +110,7 @@ Valori minimi locali:
     "login.check-email.endpoint": "${api.url}/api/auth/check-email",
     "login.check-username.endpoint": "${api.url}/api/auth/check-username",
     "login.register.imaging.url": "${api.url}/api/avatar/imaging",
-    "login.news.url": "${api.url}/api/auth/news",
-    "badges.custom.list.endpoint": "${api.url}/api/badges/custom",
-    "badges.custom.create.endpoint": "${api.url}/api/badges/custom",
-    "badges.custom.update.endpoint": "${api.url}/api/badges/custom/%badgeId%",
-    "badges.custom.delete.endpoint": "${api.url}/api/badges/custom/%badgeId%",
-    "badges.custom.texts.endpoint": "${api.url}/api/badges/custom/texts"
+    "login.news.url": "${api.url}/api/auth/news"
 }
 ```
 

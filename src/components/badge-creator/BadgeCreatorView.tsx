@@ -12,7 +12,7 @@ import {
     updateCustomBadge
 } from '../../api/badges';
 import { NitroCardContentView, NitroCardHeaderView, NitroCardView } from '../../common';
-import { useNotification } from '../../hooks';
+import { useDevicePixelRatio, useNotification } from '../../hooks';
 
 const t = (key: string, fallback: string, params?: string[], replacements?: string[]): string => {
     try {
@@ -323,13 +323,19 @@ export const BadgeCreatorView: FC<{}> = () => {
     const mainCanvasRef = useRef<HTMLCanvasElement>(null);
     const previewCanvasRef = useRef<HTMLCanvasElement>(null);
 
+    const devicePixelRatio = useDevicePixelRatio();
+    /* One grid cell must cover a whole number of device pixels: at dpr 1.25 a 10 css px cell
+       is 12.5 device px and every other cell edge lands between two pixels and gets smeared. */
+    const cellDevicePx = Math.max(1, Math.round(PIXEL_DISPLAY_SIZE * devicePixelRatio));
+    const cellCssPx = cellDevicePx / devicePixelRatio;
+    const boardCssWidth = GRID_WIDTH * cellCssPx;
+    const boardCssHeight = GRID_HEIGHT * cellCssPx;
+
     useEffect(() => {
-        const targets = [mainCanvasRef.current, previewCanvasRef.current];
-        for (const canvas of targets) {
-            if (!canvas) continue;
-            const ctx = canvas.getContext('2d');
-            if (!ctx) continue;
-            const image = ctx.createImageData(GRID_WIDTH, GRID_HEIGHT);
+        const preview = previewCanvasRef.current;
+        const previewCtx = preview?.getContext('2d');
+        if (previewCtx) {
+            const image = previewCtx.createImageData(GRID_WIDTH, GRID_HEIGHT);
             const buffer = image.data;
             for (let i = 0; i < grid.length; i++) {
                 const v = grid[i];
@@ -339,9 +345,21 @@ export const BadgeCreatorView: FC<{}> = () => {
                 buffer[o + 2] = v & 0xff;
                 buffer[o + 3] = (v >>> 24) & 0xff;
             }
-            ctx.putImageData(image, 0, 0);
+            previewCtx.putImageData(image, 0, 0);
         }
-    }, [grid, isVisible]);
+
+        const main = mainCanvasRef.current;
+        const ctx = main?.getContext('2d');
+        if (!ctx) return;
+        ctx.clearRect(0, 0, main.width, main.height);
+        for (let i = 0; i < grid.length; i++) {
+            const v = grid[i];
+            const alpha = (v >>> 24) & 0xff;
+            if (!alpha) continue;
+            ctx.fillStyle = `rgba(${(v >>> 16) & 0xff}, ${(v >>> 8) & 0xff}, ${v & 0xff}, ${alpha / 255})`;
+            ctx.fillRect((i % GRID_WIDTH) * cellDevicePx, Math.floor(i / GRID_WIDTH) * cellDevicePx, cellDevicePx, cellDevicePx);
+        }
+    }, [grid, isVisible, cellDevicePx]);
 
     const openColorPicker = useCallback(() => {
         const input = colorInputRef.current;
@@ -489,9 +507,9 @@ export const BadgeCreatorView: FC<{}> = () => {
                             <div
                                 className={`nitro-badge-creator__canvas${showGrid ? ' is-gridded' : ''}`}
                                 style={{
-                                    width: GRID_WIDTH * PIXEL_DISPLAY_SIZE,
-                                    height: GRID_HEIGHT * PIXEL_DISPLAY_SIZE,
-                                    backgroundSize: `${PIXEL_DISPLAY_SIZE}px ${PIXEL_DISPLAY_SIZE}px`,
+                                    width: boardCssWidth,
+                                    height: boardCssHeight,
+                                    backgroundSize: `${cellCssPx}px ${cellCssPx}px`,
                                     cursor: tool === 'erase' ? 'cell' : 'crosshair'
                                 }}
                                 onMouseDown={handleMouseDown}
@@ -499,9 +517,9 @@ export const BadgeCreatorView: FC<{}> = () => {
                             >
                                 <canvas
                                     ref={mainCanvasRef}
-                                    width={GRID_WIDTH}
-                                    height={GRID_HEIGHT}
-                                    style={{ width: GRID_WIDTH * PIXEL_DISPLAY_SIZE, height: GRID_HEIGHT * PIXEL_DISPLAY_SIZE }}
+                                    width={GRID_WIDTH * cellDevicePx}
+                                    height={GRID_HEIGHT * cellDevicePx}
+                                    style={{ width: boardCssWidth, height: boardCssHeight }}
                                 />
                             </div>
                         </div>

@@ -325,6 +325,23 @@ export class GetOfficialRoomsMessageComposer extends StubClass {}
 export class ChangeQueueMessageComposer extends StubClass {}
 export class GetBadgeInfoComposer extends StubClass {}
 export class GetBadgeLeaderboardComposer extends StubClass {}
+export class CustomBadgesEvent extends MessageEvent {}
+export class CustomBadgeResultEvent extends MessageEvent {}
+export class CustomBadgeTextsEvent extends MessageEvent {}
+export const CUSTOM_BADGE_ACTION_SAVE = 0;
+export const CUSTOM_BADGE_ACTION_DELETE = 1;
+export class CustomBadgesRequestComposer extends StubClass {}
+export class CustomBadgeTextsRequestComposer extends StubClass {}
+export class CustomBadgeDeleteComposer extends StubClass {
+    constructor(public readonly badgeId: string) {
+        super();
+    }
+}
+export class CustomBadgeSaveComposer extends StubClass {
+    constructor(public readonly badgeId: string, public readonly name: string, public readonly description: string, public readonly png: Uint8Array) {
+        super();
+    }
+}
 export class HabboClubExtendConfirmMessageComposer extends StubClass {}
 export class RoomEnterErrorEvent extends MessageEvent {}
 export class RoomEntryInfoMessageEvent extends MessageEvent {}

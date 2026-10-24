@@ -1,5 +1,18 @@
-import { GetConfiguration, GetLocalizationManager } from '@olympus/renderer';
-import { clearAccessToken, getAccessToken } from '../auth';
+import {
+    CUSTOM_BADGE_ACTION_DELETE,
+    CUSTOM_BADGE_ACTION_SAVE,
+    CustomBadgeDeleteComposer,
+    CustomBadgeResultEvent,
+    CustomBadgeSaveComposer,
+    CustomBadgesEvent,
+    CustomBadgesRequestComposer,
+    CustomBadgeTextsEvent,
+    CustomBadgeTextsRequestComposer,
+    GetConfiguration,
+    GetLocalizationManager,
+    ICustomBadgeInfo
+} from '@olympus/renderer';
+import { awaitNitroResponse } from '../nitro-query/createNitroQuery';
 
 export interface CustomBadgeRecord {
     badgeId: string;
@@ -21,94 +34,109 @@ export interface CustomBadgeListResponse {
     currencyType?: number;
 }
 
-export interface CustomBadgeError {
-    error: string;
-    code?: string;
+export interface CustomBadgeSaveBody {
+    name: string;
+    description: string;
+    /* PNG 40x40, base64 without the data: prefix. */
+    image: string;
 }
 
-const interpolate = (value: string): string => {
+export const CUSTOM_BADGE_WIDTH = 40;
+export const CUSTOM_BADGE_HEIGHT = 40;
+
+const DEFAULT_BADGE_URL = '/album1584/%badgename%.gif';
+
+/* Custom badges are plain badge gifs written by the Olympus plugin into the
+   album folder, so they resolve through badge.asset.url like any other badge. */
+export const customBadgeUrl = (badgeId: string): string => {
+    let template: string = DEFAULT_BADGE_URL;
+
     try {
-        return GetConfiguration().interpolate(value);
-    } catch {
-        return value;
-    }
+        const config = GetConfiguration();
+        const raw = config.getValue<string>('badge.asset.url', DEFAULT_BADGE_URL);
+        const interpolated = (typeof raw === 'string') ? config.interpolate(raw) : null;
+
+        if (typeof interpolated === 'string' && interpolated.length) template = interpolated;
+    } catch {}
+
+    return template.replace(/%badgename%/g, encodeURIComponent(badgeId));
 };
 
-const getConfigUrl = (key: string, fallback: string): string => interpolate(GetConfiguration().getValue<string>(key, fallback));
+const toRecord = (badge: ICustomBadgeInfo): CustomBadgeRecord => ({
+    badgeId: badge.badgeId,
+    badgeCode: badge.badgeId,
+    name: badge.name,
+    description: badge.description,
+    dateCreated: badge.dateCreated,
+    dateEdit: badge.dateEdit,
+    url: customBadgeUrl(badge.badgeId)
+});
 
-const buildUrl = (key: string, fallback: string, badgeId?: string): string => {
-    const template = getConfigUrl(key, fallback);
-    if (!badgeId) return template;
-    if (template.includes('%badgeId%')) return template.replace(/%badgeId%/g, encodeURIComponent(badgeId));
-    return template + (template.endsWith('/') ? '' : '/') + encodeURIComponent(badgeId);
+const base64ToBytes = (base64: string): Uint8Array => {
+    const clean = base64.replace(/^data:[^,]*,/, '');
+    const binary = window.atob(clean);
+    const bytes = new Uint8Array(binary.length);
+
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+
+    return bytes;
 };
 
-const authHeaders = (): Record<string, string> => {
-    const headers: Record<string, string> = {
-        Accept: 'application/json',
-        'X-Requested-With': 'NitroCustomBadges'
-    };
-    const token = getAccessToken();
-    if (token) headers['Authorization'] = `Bearer ${token}`;
-    return headers;
-};
+export const fetchCustomBadges = (): Promise<CustomBadgeListResponse> =>
+    awaitNitroResponse<CustomBadgesEvent, CustomBadgeListResponse>({
+        request: () => new CustomBadgesRequestComposer(),
+        parser: CustomBadgesEvent,
+        select: (event) => {
+            const parser = event.getParser();
 
-const parseJson = async <T>(response: Response): Promise<T> => {
-    const text = await response.text();
-    if (!text) return {} as T;
-    try {
-        return JSON.parse(text) as T;
-    } catch {
-        throw new Error('Invalid response from server.');
-    }
-};
-
-const throwOnError = async (response: Response): Promise<void> => {
-    if (response.ok) return;
-    if (response.status === 401) clearAccessToken();
-    const payload = await parseJson<CustomBadgeError>(response);
-    const message = payload?.error || `Request failed (${response.status}).`;
-    const err = new Error(message) as Error & { status: number; code?: string };
-    err.status = response.status;
-    if (payload?.code) err.code = payload.code;
-    throw err;
-};
-
-export const fetchCustomBadges = async (): Promise<CustomBadgeListResponse> => {
-    const url = buildUrl('badges.custom.list.endpoint', '/api/badges/custom');
-    const response = await fetch(url, { method: 'GET', credentials: 'include', headers: authHeaders() });
-    await throwOnError(response);
-    return parseJson<CustomBadgeListResponse>(response);
-};
-
-export const createCustomBadge = async (body: { name: string; description: string; image: string }): Promise<CustomBadgeRecord> => {
-    const url = buildUrl('badges.custom.create.endpoint', '/api/badges/custom');
-    const response = await fetch(url, {
-        method: 'POST',
-        credentials: 'include',
-        headers: { ...authHeaders(), 'Content-Type': 'application/json' },
-        body: JSON.stringify(body)
+            return {
+                badges: parser.badges.map(toRecord),
+                max: parser.max,
+                badgeWidth: CUSTOM_BADGE_WIDTH,
+                badgeHeight: CUSTOM_BADGE_HEIGHT,
+                maxBadgeSizeBytes: parser.maxBadgeSizeBytes,
+                priceBadge: parser.price,
+                currencyType: parser.currencyType
+            };
+        }
     });
-    await throwOnError(response);
-    return parseJson<CustomBadgeRecord>(response);
+
+/* The plugin answers every save/delete with one result packet tagged by action;
+   a failure carries a stable code (too_large, limit_reached, not_enough_credits...)
+   and an already localized message. */
+const awaitResult = (action: number, request: () => CustomBadgeSaveComposer | CustomBadgeDeleteComposer): Promise<ICustomBadgeInfo> =>
+    awaitNitroResponse<CustomBadgeResultEvent, ICustomBadgeInfo>({
+        request,
+        parser: CustomBadgeResultEvent,
+        accept: (event) => event.getParser().action === action,
+        select: (event) => {
+            const parser = event.getParser();
+
+            if (!parser.success) {
+                const err = new Error(parser.errorMessage || 'Request failed.') as Error & { code?: string };
+
+                err.code = parser.errorCode || undefined;
+
+                throw err;
+            }
+
+            return parser.badge;
+        }
+    });
+
+const saveCustomBadge = async (badgeId: string, body: CustomBadgeSaveBody): Promise<CustomBadgeRecord> => {
+    const png = base64ToBytes(body.image);
+    const badge = await awaitResult(CUSTOM_BADGE_ACTION_SAVE, () => new CustomBadgeSaveComposer(badgeId, body.name, body.description, png));
+
+    return toRecord(badge);
 };
 
-export const updateCustomBadge = async (badgeId: string, body: { name: string; description: string; image: string }): Promise<CustomBadgeRecord> => {
-    const url = buildUrl('badges.custom.update.endpoint', '/api/badges/custom/%badgeId%', badgeId);
-    const response = await fetch(url, {
-        method: 'PUT',
-        credentials: 'include',
-        headers: { ...authHeaders(), 'Content-Type': 'application/json' },
-        body: JSON.stringify(body)
-    });
-    await throwOnError(response);
-    return parseJson<CustomBadgeRecord>(response);
-};
+export const createCustomBadge = (body: CustomBadgeSaveBody): Promise<CustomBadgeRecord> => saveCustomBadge('', body);
+
+export const updateCustomBadge = (badgeId: string, body: CustomBadgeSaveBody): Promise<CustomBadgeRecord> => saveCustomBadge(badgeId, body);
 
 export const deleteCustomBadge = async (badgeId: string): Promise<void> => {
-    const url = buildUrl('badges.custom.delete.endpoint', '/api/badges/custom/%badgeId%', badgeId);
-    const response = await fetch(url, { method: 'DELETE', credentials: 'include', headers: authHeaders() });
-    await throwOnError(response);
+    await awaitResult(CUSTOM_BADGE_ACTION_DELETE, () => new CustomBadgeDeleteComposer(badgeId));
 };
 
 export const isCustomBadgeCode = (code: string | null | undefined): boolean => {
@@ -137,11 +165,21 @@ export const ensureCustomBadgeTexts = (): Promise<void> => {
     if (customBadgeTextsLoadPromise) return customBadgeTextsLoadPromise;
     customBadgeTextsLoadPromise = (async () => {
         try {
-            const url = buildUrl('badges.custom.texts.endpoint', '/api/badges/custom/texts');
-            const response = await fetch(url, { method: 'GET', credentials: 'include', headers: { Accept: 'application/json' } });
-            if (!response.ok) return;
-            const payload = await parseJson<{ texts: Record<string, string> }>(response);
-            injectTextsIntoLocalization(payload.texts);
+            const texts = await awaitNitroResponse<CustomBadgeTextsEvent, Record<string, string>>({
+                request: () => new CustomBadgeTextsRequestComposer(),
+                parser: CustomBadgeTextsEvent,
+                select: (event) => {
+                    const out: Record<string, string> = {};
+
+                    for (const text of event.getParser().texts) {
+                        out[`badge_name_${text.badgeId}`] = text.name || text.badgeId;
+                        out[`badge_desc_${text.badgeId}`] = text.description || '';
+                    }
+
+                    return out;
+                }
+            });
+            injectTextsIntoLocalization(texts);
         } catch {}
     })();
     return customBadgeTextsLoadPromise;

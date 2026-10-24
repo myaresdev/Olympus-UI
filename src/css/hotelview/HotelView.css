@@ -21,13 +21,14 @@
     z-index: 0;
 }
 
+/* Both canvases are centred by offsets rounded to whole device pixels in HotelView.tsx:
+   a percentage centring lands on half pixels and blurs the 1x artwork. */
 .hotelview-stage {
     position: absolute;
-    top: 50%;
-    left: 50%;
+    top: var(--hotel-view-offset-y);
+    left: var(--hotel-view-offset-x);
     width: var(--hotel-view-scaled-width);
     height: var(--hotel-view-scaled-height);
-    transform: translate(-50%, -50%);
     z-index: 2;
 }
 
@@ -36,21 +37,25 @@
    edge spills into the side bands instead of being cut. */
 .hotelview-scene {
     position: absolute;
-    top: 50%;
-    left: 50%;
+    top: var(--hotel-view-offset-y);
+    left: var(--hotel-view-offset-x);
     width: var(--hotel-view-scaled-width);
     height: var(--hotel-view-scaled-height);
-    transform: translate(-50%, -50%);
     z-index: 1;
     pointer-events: none;
 }
 
+/* On an integer devicePixelRatio the app root turns on nearest-neighbour sampling for the
+   1x sprites. The stage scale is snapped to whole device pixels, but the per-image zoom
+   from the editor is any percentage, and there nearest neighbour breaks artwork and
+   avatars into uneven pixels. Smooth them instead: at the snapped scale it costs nothing. */
 .hotelview-scene-canvas {
     position: relative;
     width: 1172px;
     height: 822px;
     transform: scale(var(--hotel-view-scale));
     transform-origin: top left;
+    image-rendering: auto;
 }
 
 .hotelview {
@@ -62,6 +67,7 @@
     font-family: var(--hv-font);
     transform: scale(var(--hotel-view-scale));
     transform-origin: top left;
+    image-rendering: auto;
 }
 
 .hotelview-background {
@@ -1127,7 +1133,6 @@
     .hotelview-stage,
     .hotelview-scene {
         top: 0;
-        transform: translateX(-50%);
     }
 }
 

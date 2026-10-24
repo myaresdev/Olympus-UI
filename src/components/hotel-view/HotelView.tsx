@@ -19,6 +19,7 @@ import { HotelViewAvatar } from './HotelViewAvatar';
 import { defaultHallOfFameSlot, HALL_OF_FAME_SLOTS, type HallOfFameSlotLayout, parseHallOfFameLayout, serializeHallOfFameLayout } from './hallOfFameLayout';
 import { type HotelViewSceneLayer, isScenePositionPlaced, SCENE_HEIGHT, SCENE_LAYER_DEFAULTS, SCENE_POSITION_MAX_X, SCENE_POSITION_MAX_Y, SCENE_POSITION_MIN_X, SCENE_POSITION_MIN_Y, SCENE_WIDTH, scenePositionFromBox, scenePositionStyle } from './scenePosition';
 import { defaultSceneBackground, GRADIENT_PRESETS, parseSceneBackground, type SceneBackground, type SceneBackgroundKind, sceneBackgroundImage, serializeSceneBackground, SOLID_PRESETS } from './sceneBackground';
+import { sharpPixelScale, snapStageOffset, snapStageScale } from './stageScale';
 
 interface HotelViewLandingData {
     canEdit: boolean;
@@ -230,6 +231,8 @@ export const HotelView: FC = () => {
     const hotelViewRef = useRef<HTMLDivElement>(null);
     const sceneRef = useRef<HTMLDivElement>(null);
     const [scale, setScale] = useState(1);
+    const [stageOffset, setStageOffset] = useState({ x: 0, y: 0 });
+    const [pixelRatio, setPixelRatio] = useState(1);
     const [landingData, setLandingData] = useState<HotelViewLandingData>({ canEdit: false, scene: EMPTY_SCENE, slots: [] });
     const [editingSlot, setEditingSlot] = useState<IHotelViewLandingSlot | null>(null);
     const [countdownInput, setCountdownInput] = useState('');
@@ -276,7 +279,14 @@ export const HotelView: FC = () => {
 
             if (!width || !height) return;
 
-            setScale(Math.min(width / HOTEL_VIEW_WIDTH, height / HOTEL_VIEW_HEIGHT));
+            // Snapped to whole device pixels and centred on one: the only way 1x sprites
+            // stay sharp through a transform (see stageScale.ts).
+            const devicePixelRatio = window.devicePixelRatio || 1;
+            const nextScale = snapStageScale(Math.min(width / HOTEL_VIEW_WIDTH, height / HOTEL_VIEW_HEIGHT), devicePixelRatio);
+
+            setScale(nextScale);
+            setPixelRatio(devicePixelRatio);
+            setStageOffset({ x: snapStageOffset(width - (HOTEL_VIEW_WIDTH * nextScale), devicePixelRatio), y: snapStageOffset(height - (HOTEL_VIEW_HEIGHT * nextScale), devicePixelRatio) });
         };
 
         const observer = new ResizeObserver(updateScale);
@@ -306,6 +316,8 @@ export const HotelView: FC = () => {
         '--hotel-view-scale': scale,
         '--hotel-view-scaled-height': `${HOTEL_VIEW_HEIGHT * scale}px`,
         '--hotel-view-scaled-width': `${HOTEL_VIEW_WIDTH * scale}px`,
+        '--hotel-view-offset-x': `${stageOffset.x}px`,
+        '--hotel-view-offset-y': `${stageOffset.y}px`,
         overflow: 'hidden'
     } as CSSProperties;
 
@@ -582,6 +594,10 @@ export const HotelView: FC = () => {
         return percent > 0 && percent !== 100 ? ({ zoom: percent / 100 } as CSSProperties) : undefined;
     };
 
+    const avatarZoom = scene.avatarScale > 0 ? scene.avatarScale / 100 : 1;
+    // Hall of Fame figures are counter-scaled to stay 1 CSS pixel per sprite pixel, then grown by the rank scale.
+    const hallOfFamePixelScale = (rankScale: number) => sharpPixelScale(Math.min(1, 1 / scale) * (rankScale / 100) * scale * pixelRatio);
+
     const sceneDragHandle = (image: HotelViewSceneLayer, title: string) => landingData.canEdit && <button type="button" className="hotelview-scene-drag-handle" onPointerDown={(event) => startSceneDrag(event, image)} onPointerMove={moveSceneDrag} onPointerUp={finishSceneDrag} onPointerCancel={finishSceneDrag} title={title}>↕</button>;
 
     const startSceneDrag = (event: PointerEvent<HTMLButtonElement>, target: HotelViewSceneDragTarget) => {
@@ -680,7 +696,7 @@ export const HotelView: FC = () => {
         <div ref={containerRef} className="nitro-hotel-view block fixed w-full h-full" style={containerStyle}>
             <div className="hotelview-scene"><div ref={sceneRef} className="hotelview-scene-canvas">
             {scene.leftUrl && <div className="hotelview-edge hotelview-edge-left" style={getScenePositionStyle('left')}><img src={resolveImageUrl(scene.leftUrl, imageLibraryUrl, assetUrl)} alt="" style={getSceneImageStyle('left')} />{sceneDragHandle('left', 'Drag left image')}</div>}
-            <div className="hotelview-edge hotelview-edge-avatar" style={getScenePositionStyle('avatar')}><HotelViewAvatar figure={GetSessionDataManager().figure} gender={GetSessionDataManager().gender} direction={scene.avatarDirection} animation={scene.avatarAnimation} style={getSceneImageStyle('avatar')} />{sceneDragHandle('avatar', 'Drag your avatar')}</div>
+            <div className="hotelview-edge hotelview-edge-avatar" style={getScenePositionStyle('avatar')}><HotelViewAvatar figure={GetSessionDataManager().figure} gender={GetSessionDataManager().gender} direction={scene.avatarDirection} animation={scene.avatarAnimation} style={getSceneImageStyle('avatar')} pixelScale={sharpPixelScale(avatarZoom * scale * pixelRatio)} />{sceneDragHandle('avatar', 'Drag your avatar')}</div>
             {scene.rightUrl && <div className="hotelview-edge hotelview-edge-right" style={getScenePositionStyle('right')}><img src={resolveImageUrl(scene.rightUrl, imageLibraryUrl, assetUrl)} alt="" style={getSceneImageStyle('right')} />{sceneDragHandle('right', 'Drag right image')}</div>}
             {scene.drapeUrl && <div className="hotelview-edge hotelview-edge-drape" style={getScenePositionStyle('drape')}><img src={resolveImageUrl(scene.drapeUrl, imageLibraryUrl, assetUrl)} alt="" style={getSceneImageStyle('drape')} />{sceneDragHandle('drape', 'Drag drape')}</div>}
             </div></div>
@@ -746,7 +762,7 @@ export const HotelView: FC = () => {
 
                             return (
                                 <div key={user.id} className={`hotelview-hall-of-fame-user${placed ? ' hotelview-hall-of-fame-user--placed' : ''}`} style={{ ...style, '--hof-scale': slot.scale / 100 } as CSSProperties} title={user.username}>
-                                    <HotelViewAvatar className="hotelview-hall-of-fame-avatar" figure={user.figure} gender={user.gender} direction={slot.direction} animation={slot.animation} />
+                                    <HotelViewAvatar className="hotelview-hall-of-fame-avatar" figure={user.figure} gender={user.gender} direction={slot.direction} animation={slot.animation} pixelScale={hallOfFamePixelScale(slot.scale)} />
                                     <span>{user.username}</span>
                                     {landingData.canEdit && <button type="button" className="hotelview-scene-drag-handle hotelview-hall-of-fame-user-drag-handle" onPointerDown={(event) => startSceneDrag(event, `hof:${index}`)} title={`Drag ${user.username}`} aria-label={`Move ${user.username}`}>↕</button>}
                                 </div>

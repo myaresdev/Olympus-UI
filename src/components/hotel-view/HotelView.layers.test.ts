@@ -40,6 +40,33 @@ describe('hotel view layers', () => {
         expect(css).toMatch(/\.hotelview-stage,\n\s+\.hotelview-scene \{\n\s+top: 0;/);
     });
 
+    it('smooths the artwork and avatars on both scaled canvases', () => {
+        // With an integer devicePixelRatio (large monitor, browser at 100%) the app root
+        // inherits image-rendering: pixelated down to every image; the stage scale is
+        // fractional, so nearest-neighbour sampling broke the scaled artwork into uneven pixels.
+        expect(rule('.hotelview-scene-canvas')).toContain('image-rendering: auto');
+        expect(rule('.hotelview')).toContain('image-rendering: auto');
+    });
+
+    it('snaps the stage to whole device pixels and centres it on one', () => {
+        // A fit-to-viewport factor like 1.108 resamples every 1x sprite into a blur; the
+        // percentage centring added a half-pixel offset on top.
+        expect(view).toContain('snapStageScale(Math.min(width / HOTEL_VIEW_WIDTH, height / HOTEL_VIEW_HEIGHT), devicePixelRatio)');
+        expect(view).toContain("'--hotel-view-offset-x': `${stageOffset.x}px`,");
+        for (const selector of ['.hotelview-stage', '.hotelview-scene']) {
+            expect(rule(selector)).toContain('top: var(--hotel-view-offset-y)');
+            expect(rule(selector)).toContain('left: var(--hotel-view-offset-x)');
+            expect(rule(selector)).not.toContain('translate');
+        }
+    });
+
+    it('pre-scales the avatars to a whole factor of their final size', () => {
+        // The editor scales (145%, 130%...) are fractional: drawn straight they were blurred
+        // or uneven, whatever the image-rendering.
+        expect(view).toContain("pixelScale={sharpPixelScale(avatarZoom * scale * pixelRatio)}");
+        expect(view).toContain('pixelScale={hallOfFamePixelScale(slot.scale)}');
+    });
+
     it('draws the own avatar as its own layer, over the left artwork and under the stage', () => {
         const stage = zIndex('.hotelview-stage');
 

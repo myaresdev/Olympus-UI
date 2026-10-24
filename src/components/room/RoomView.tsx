@@ -127,7 +127,7 @@ export const RoomView: FC<{}> = (props) => {
                     <div ref={elementRef} className="w-full h-full">
                         <AnimatePresence>
                             {transitionSnapshot && (
-                                <motion.div key="room-transition" ref={mountTransitionSnapshot} className="nitro-room-transition" initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }} />
+                                <motion.div key="room-transition" ref={mountTransitionSnapshot} className="nitro-room-transition" initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2, ease: 'easeInOut' }} />
                             )}
                         </AnimatePresence>
                         {roomSession instanceof RoomSession && (

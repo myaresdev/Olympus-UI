@@ -118,6 +118,8 @@ body {
     inset: 0;
     pointer-events: none;
     background: #000;
+    /* Own compositor layer: the fade must not re-rasterise a full-screen canvas while the new room is still loading. */
+    will-change: opacity;
 }
 
 .nitro-room-transition > canvas {

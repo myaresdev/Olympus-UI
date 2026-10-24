@@ -27,7 +27,7 @@ describe('RoomView room-to-room transition', () => {
         expect(roomView).toContain('useSyncExternalStore(subscribeRoomTransitionSnapshot, getRoomTransitionSnapshot)');
         expect(roomView).toContain('window.requestAnimationFrame(() => clearRoomTransitionSnapshot())');
         expect(roomView).toContain('element.replaceChildren(transitionSnapshot);');
-        expect(roomView).toMatch(/<motion\.div key="room-transition" ref=\{mountTransitionSnapshot\} className="nitro-room-transition" initial=\{\{ opacity: 1 \}\} animate=\{\{ opacity: 1 \}\} exit=\{\{ opacity: 0 \}\}/);
+        expect(roomView).toMatch(/<motion\.div key="room-transition" ref=\{mountTransitionSnapshot\} className="nitro-room-transition" initial=\{\{ opacity: 1 \}\} animate=\{\{ opacity: 1 \}\} exit=\{\{ opacity: 0 \}\} transition=\{\{ duration: 0\.2, ease: 'easeInOut' \}\}/);
         // The overlay sits before the widgets so they stack above it without z-index juggling.
         expect(roomView.indexOf('key="room-transition"')).toBeLessThan(roomView.indexOf('<RoomWidgetsView />'));
     });
@@ -35,7 +35,7 @@ describe('RoomView room-to-room transition', () => {
     it('stretches the kept frame over the live canvas without catching pointer events', () => {
         const indexCss = readSource('src/css/index.css');
 
-        expect(indexCss).toMatch(/\.nitro-room-transition \{[^}]*position: absolute;[^}]*inset: 0;[^}]*pointer-events: none;/);
+        expect(indexCss).toMatch(/\.nitro-room-transition \{[^}]*position: absolute;[^}]*inset: 0;[^}]*pointer-events: none;[^}]*will-change: opacity;/);
         expect(indexCss).toMatch(/\.nitro-room-transition > canvas \{[^}]*width: 100%;[^}]*height: 100%;/);
     });
 });

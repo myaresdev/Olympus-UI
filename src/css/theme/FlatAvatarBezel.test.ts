@@ -16,6 +16,8 @@ describe('flat avatar bezel', () => {
     const entry = read('src/index.tsx');
     const view = read('src/components/room/widgets/avatar-info/menu/AvatarInfoWidgetOwnAvatarView.tsx');
     const icons = read('src/components/room/widgets/avatar-info/menu/AvatarBezelIcons.tsx');
+    /* The sign items moved out of the view into the hook that builds the menu. */
+    const ownMenu = read('src/components/room/widgets/avatar-info/menu/useAvatarOwnMenu.ts');
     const rule = (selector: string) => css.match(new RegExp(`(?:^|\\n\\n|\\*/\\n)${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\{([^}]+)\\}`))?.[1] ?? '';
     const body = css.replace(/\/\*[\s\S]*?\*\//g, '');
 
@@ -86,6 +88,20 @@ describe('flat avatar bezel', () => {
         expect(body).not.toMatch(/transition:[^;]*(transform|box-shadow)/);
     });
 
+    it('paints the stop-decorating button as the crown pill, with the sheet undressed', () => {
+        const decorateView = read('src/components/room/widgets/avatar-info/menu/AvatarInfoWidgetDecorateView.tsx');
+
+        expect(decorateView).toContain("classNames={['bezel-decorate']}");
+        expect(decorateView).toContain('<button type="button" className="bezel-decorate__pill"');
+        expect(decorateView).not.toContain('ContextMenuListItemView');
+        expect(rule('.nitro-context-menu.bezel-decorate')).toContain('background: transparent');
+        expect(rule('.nitro-context-menu.bezel-decorate')).toContain('width: max-content');
+        for (const declaration of ['height: 32px', 'border-radius: var(--ui-radius-pill)', 'background: var(--ui-pill-fill)', 'box-shadow: var(--ui-pill-glow), var(--ui-pill-lift)', 'font-size: 13px', 'font-weight: 600']) {
+            expect(rule('.bezel-decorate__pill')).toContain(declaration);
+        }
+        expect(rule('.bezel-decorate__pill:hover')).toContain('background: var(--ui-pill-fill-hover)');
+    });
+
     it('draws the crown as the friends dock pill, the name in the accent pill, and no second pill', () => {
         const pill = rule('.bezel-crown');
 
@@ -113,7 +129,7 @@ describe('flat avatar bezel', () => {
         for (const sign of ['heart', 'skull', 'exclamation', 'smile', 'soccer', 'yellow', 'red'])
         {
             expect(icons).toContain(`avatar-menu/air/sign-${sign}.png`);
-            expect(view).toContain(`'sign-${sign}'`);
+            expect(ownMenu).toContain(`'sign-${sign}'`);
         }
 
         expect(icons).toContain("imageRendering: 'pixelated'");

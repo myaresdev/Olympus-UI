@@ -215,3 +215,51 @@
 .bezel-crown__chevron {
     flex: 0 0 auto;
 }
+
+/* ---------- decorating: the crown alone, as the "stop decorating" button ---------- */
+
+.nitro-context-menu.bezel-decorate {
+    width: max-content;
+    min-width: 0;
+    max-width: none;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    text-shadow: none;
+    pointer-events: none;
+}
+
+.bezel-decorate__pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .12s ease;
+    pointer-events: auto;
+}
+
+.bezel-decorate__pill:hover {
+    background: var(--ui-pill-fill-hover);
+}
+
+.bezel-decorate__text {
+    overflow: hidden;
+    max-width: 160px;
+    text-overflow: ellipsis;
+}

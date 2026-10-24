@@ -1,9 +1,8 @@
 import { RoomObjectCategory } from '@olympus/renderer';
 import { Dispatch, FC, SetStateAction } from 'react';
 import { LocalizeText } from '../../../../../api';
-import { ContextMenuListItemView } from '../../context-menu/ContextMenuListItemView';
-import { ContextMenuListView } from '../../context-menu/ContextMenuListView';
 import { ContextMenuView } from '../../context-menu/ContextMenuView';
+import { BezelIcon } from './AvatarBezelIcons';
 
 interface AvatarInfoWidgetDecorateViewProps {
     userId: number;
@@ -12,14 +11,16 @@ interface AvatarInfoWidgetDecorateViewProps {
     setIsDecorating: Dispatch<SetStateAction<boolean>>;
 }
 
+/* Decorating hides the bezel; what is left over the head is one pill like its crown. */
 export const AvatarInfoWidgetDecorateView: FC<AvatarInfoWidgetDecorateViewProps> = (props) => {
     const { userId = -1, userName = '', roomIndex = -1, setIsDecorating = null } = props;
 
     return (
-        <ContextMenuView category={RoomObjectCategory.UNIT} objectId={roomIndex} onClose={null}>
-            <ContextMenuListView>
-                <ContextMenuListItemView onClick={(event) => setIsDecorating(false)}>{LocalizeText('widget.avatar.stop_decorating')}</ContextMenuListItemView>
-            </ContextMenuListView>
+        <ContextMenuView category={RoomObjectCategory.UNIT} classNames={['bezel-decorate']} objectId={roomIndex} showCaretIcon={false} onClose={null}>
+            <button type="button" className="bezel-decorate__pill" onClick={() => setIsDecorating(false)}>
+                <BezelIcon icon="armchair" size={14} />
+                <span className="bezel-decorate__text">{LocalizeText('widget.avatar.stop_decorating')}</span>
+            </button>
         </ContextMenuView>
     );
 };

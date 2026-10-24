@@ -117,4 +117,19 @@ describe('hotel view layers', () => {
         expect(view).toContain("useState<HotelViewSceneLayer>('right')");
         expect(rule('.hotel-view-editor .nitro-card-content-shell')).toMatch(/max-height:\s*min\(80vh, 760px\)/);
     });
+
+    it('runs the day/night background on the plugin clock and edits one window at a time', () => {
+        // The stage never consults the browser's wall clock: the packet time advances with performance.now().
+        expect(view).toContain("setClockSync({ seconds: parser.clock.seconds, timeZone: parser.clock.timeZone, receivedAt: performance.now() });");
+        expect(view).toContain('const hotelMinutes = hotelMinutesOfDay(clockSync, performance.now());');
+        expect(view).toContain(': resolveScheduledBackground(scene.backgroundUrl, schedule, hotelMinutes);');
+        expect(view).not.toMatch(/resolveScheduledBackground\([^)]*Date\.now/);
+        // The editor shows the window being edited on the real stage and routes URL, swatches and Browse to it.
+        expect(view).toContain('<fieldset className="hotelview-bg-editor hotelview-schedule-editor">');
+        expect(view).toContain('<input type="time" value={editingWindow.from}');
+        expect(view).toContain('<input value={targetBackground} placeholder="Image URL, or pick a colour above"');
+        expect(view).toContain("if (scenePick === 'backgroundUrl') setTargetBackground(value);");
+        expect(view).toContain('backgroundImage: sceneBackgroundImage(targetBackground,');
+        expect(rule('.hotelview-schedule-editor__bounds')).toContain('display: flex;');
+    });
 });

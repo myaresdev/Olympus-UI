@@ -19,6 +19,7 @@ import { HotelViewAvatar } from './HotelViewAvatar';
 import { defaultHallOfFameSlot, HALL_OF_FAME_SLOTS, type HallOfFameSlotLayout, parseHallOfFameLayout, serializeHallOfFameLayout } from './hallOfFameLayout';
 import { type HotelViewSceneLayer, isScenePositionPlaced, SCENE_HEIGHT, SCENE_LAYER_DEFAULTS, SCENE_POSITION_MAX_X, SCENE_POSITION_MAX_Y, SCENE_POSITION_MIN_X, SCENE_POSITION_MIN_Y, SCENE_WIDTH, scenePositionFromBox, scenePositionStyle } from './scenePosition';
 import { defaultSceneBackground, GRADIENT_PRESETS, parseSceneBackground, type SceneBackground, type SceneBackgroundKind, sceneBackgroundImage, serializeSceneBackground, SOLID_PRESETS } from './sceneBackground';
+import { formatClockTime, type HotelClockSync, hotelMinutesOfDay, nextScheduleWindow, parseSceneSchedule, resolveScheduledBackground, type SceneScheduleWindow, serializeSceneSchedule } from './sceneSchedule';
 import { sharpPixelScale, snapStageOffset, snapStageScale } from './stageScale';
 
 interface HotelViewLandingData {
@@ -91,7 +92,7 @@ interface HotelViewSceneDrag {
 
 const HOTEL_VIEW_WIDTH = SCENE_WIDTH;
 const HOTEL_VIEW_HEIGHT = SCENE_HEIGHT;
-const EMPTY_SCENE: IHotelViewLandingScene = { backgroundUrl: '', leftUrl: '', rightUrl: '', drapeUrl: '', leftX: -1, leftY: -1, rightX: -1, rightY: -1, drapeX: -1, drapeY: -1, hallOfFameX: -1, hallOfFameY: -1, hallOfFameEnabled: false, hallOfFameMode: 'latest_registered', hallOfFameCurrencyType: 0, hallOfFameUsers: [], leftScale: 100, rightScale: 100, drapeScale: 100, avatarX: -1, avatarY: -1, avatarScale: 100, avatarDirection: 2, avatarAnimation: '', hallOfFameLayout: '' };
+const EMPTY_SCENE: IHotelViewLandingScene = { backgroundUrl: '', leftUrl: '', rightUrl: '', drapeUrl: '', leftX: -1, leftY: -1, rightX: -1, rightY: -1, drapeX: -1, drapeY: -1, hallOfFameX: -1, hallOfFameY: -1, hallOfFameEnabled: false, hallOfFameMode: 'latest_registered', hallOfFameCurrencyType: 0, hallOfFameUsers: [], leftScale: 100, rightScale: 100, drapeScale: 100, avatarX: -1, avatarY: -1, avatarScale: 100, avatarDirection: 2, avatarAnimation: '', hallOfFameLayout: '', backgroundSchedule: '' };
 const HOTEL_VIEW_ACTIONS = [
     { value: 'catalog/open', label: 'Open catalogue' },
     { value: 'catalog/open/credits', label: 'Open credits catalogue' },
@@ -234,6 +235,9 @@ export const HotelView: FC = () => {
     const [stageOffset, setStageOffset] = useState({ x: 0, y: 0 });
     const [pixelRatio, setPixelRatio] = useState(1);
     const [landingData, setLandingData] = useState<HotelViewLandingData>({ canEdit: false, scene: EMPTY_SCENE, slots: [] });
+    const [clockSync, setClockSync] = useState<HotelClockSync | null>(null);
+    // Which background the editor is working on: the base one or a day/night window.
+    const [scheduleTarget, setScheduleTarget] = useState<'base' | number>('base');
     const [editingSlot, setEditingSlot] = useState<IHotelViewLandingSlot | null>(null);
     const [countdownInput, setCountdownInput] = useState('');
     const [editingScene, setEditingScene] = useState<IHotelViewLandingScene | null>(null);
@@ -257,6 +261,7 @@ export const HotelView: FC = () => {
         const parser = event.getParser();
 
         setLandingData({ canEdit: parser.canEdit, scene: parser.scene, slots: parser.slots });
+        setClockSync({ seconds: parser.clock.seconds, timeZone: parser.clock.timeZone, receivedAt: performance.now() });
     });
 
     useEffect(() => {
@@ -308,7 +313,16 @@ export const HotelView: FC = () => {
 
         return { ...source, hallOfFameLayout: serializeHallOfFameLayout(slots) };
     };
-    const backgroundImage = sceneBackgroundImage(scene.backgroundUrl, (url) => resolveImageUrl(url, imageLibraryUrl, assetUrl));
+    const schedule = parseSceneSchedule(scene.backgroundSchedule);
+    // `now` ticks every second, so the hotel minute is re-read on each render.
+    const hotelMinutes = hotelMinutesOfDay(clockSync, performance.now());
+    const scheduledWindow = scheduleTarget === 'base' ? undefined : schedule[scheduleTarget];
+    // Live: the window matching the hotel clock. Editing: the background being edited,
+    // judged on the real screen before Save.
+    const activeBackground = editingScene
+        ? (scheduledWindow ? scheduledWindow.background : scene.backgroundUrl)
+        : resolveScheduledBackground(scene.backgroundUrl, schedule, hotelMinutes);
+    const backgroundImage = sceneBackgroundImage(activeBackground, (url) => resolveImageUrl(url, imageLibraryUrl, assetUrl));
     // The scene (edge artwork, own avatar) and the stage (widgets, Hall of Fame) are two
     // sibling canvases scaled by the same factor, so they read the vars from the container.
     const containerStyle = {
@@ -460,14 +474,44 @@ export const HotelView: FC = () => {
         return () => { cancelled = true; };
     }, [editingScene, receptionImages.length, imagesUrl]);
 
-    const sceneBackground = editingScene ? parseSceneBackground(editingScene.backgroundUrl) : null;
+    const editingSchedule = editingScene ? parseSceneSchedule(editingScene.backgroundSchedule) : [];
+    const editingWindow = scheduleTarget === 'base' ? undefined : editingSchedule[scheduleTarget];
+    const targetBackground = editingScene ? (editingWindow ? editingWindow.background : editingScene.backgroundUrl) : '';
+    const sceneBackground = editingScene ? parseSceneBackground(targetBackground) : null;
+
+    const setEditingSchedule = (windows: SceneScheduleWindow[]) => {
+        if (editingScene) setEditingScene({ ...editingScene, backgroundSchedule: serializeSceneSchedule(windows) });
+    };
+
+    const setTargetBackground = (value: string) => {
+        if (!editingScene) return;
+
+        if (editingWindow) setEditingSchedule(editingSchedule.map((window, index) => (index === scheduleTarget ? { ...window, background: value } : window)));
+        else setEditingScene({ ...editingScene, backgroundUrl: value });
+    };
 
     const setSceneBackground = (background: SceneBackground) => {
         if (!editingScene) return;
 
         if (background.kind !== 'image') setScenePick((current) => (current === 'backgroundUrl' ? null : current));
 
-        setEditingScene({ ...editingScene, backgroundUrl: serializeSceneBackground(background) });
+        setTargetBackground(serializeSceneBackground(background));
+    };
+
+    const addScheduleWindow = () => {
+        if (!editingScene) return;
+
+        setEditingSchedule([...editingSchedule, nextScheduleWindow(editingSchedule, editingScene.backgroundUrl)]);
+        setScheduleTarget(editingSchedule.length);
+    };
+
+    const removeScheduleWindow = (index: number) => {
+        setEditingSchedule(editingSchedule.filter((_, position) => position !== index));
+        setScheduleTarget('base');
+    };
+
+    const setScheduleBound = (index: number, bound: 'from' | 'to', value: string) => {
+        if (value) setEditingSchedule(editingSchedule.map((window, position) => (position === index ? { ...window, [bound]: value } : window)));
     };
 
     const switchSceneBackground = (kind: SceneBackgroundKind) => {
@@ -477,8 +521,13 @@ export const HotelView: FC = () => {
     const pickSceneImage = (name: string | null) => {
         if (!editingScene || !scenePick) return;
 
-        setEditingScene({ ...editingScene, [scenePick]: name ? receptionImageTemplate(name) : '' });
+        const value = name ? receptionImageTemplate(name) : '';
+
+        if (scenePick === 'backgroundUrl') setTargetBackground(value);
+        else setEditingScene({ ...editingScene, [scenePick]: value });
     };
+
+    const pickedSceneImage = scenePick ? (scenePick === 'backgroundUrl' ? targetBackground : editingScene?.[scenePick] ?? '') : '';
 
     const saveScene = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -706,7 +755,7 @@ export const HotelView: FC = () => {
                     {landingData.canEdit && <button type="button" className="hotelview-scene-edit hotelview-scene-edit-left" onClick={() => setEditingScene(scene)} aria-label="Edit left image">✎</button>}
                     {landingData.canEdit && <button type="button" className="hotelview-scene-edit hotelview-scene-edit-right" onClick={() => setEditingScene(scene)} aria-label="Edit right image">✎</button>}
                     {landingData.canEdit && <button type="button" className="hotelview-scene-edit hotelview-scene-edit-drape" onClick={() => setEditingScene(scene)} aria-label="Edit drape image">✎</button>}
-                    {landingData.canEdit && <button type="button" className="hotelview-scene-edit hotelview-scene-edit-background" onClick={() => setEditingScene(scene)} aria-label="Edit HotelView background" title="Edit HotelView background">BG</button>}
+                    {landingData.canEdit && <button type="button" className="hotelview-scene-edit hotelview-scene-edit-background" onClick={() => { setScheduleTarget('base'); setEditingScene(scene); }} aria-label="Edit HotelView background" title="Edit HotelView background">BG</button>}
                     <main className="hotelview-slots">
                         {landingData.slots.filter((slot) => slot.enabled || landingData.canEdit).map((slot) => (
                             <section key={slot.id} className={`hotelview-slot hotelview-slot-${slot.id} hotelview-slot-${slot.type}${slot.enabled ? '' : ' hotelview-slot-disabled'}`} style={getSlotPositionStyle(slot)}>
@@ -836,15 +885,35 @@ export const HotelView: FC = () => {
                         <form className="hotel-view-editor__form" onSubmit={saveScene}>
                             <div className="hotelview-editor-preview hotelview-editor-scene-preview">
                                 <span className="hotelview-editor-preview-label">Background preview</span>
-                                <div className="hotelview-editor-scene-canvas" style={{ backgroundImage: sceneBackgroundImage(editingScene.backgroundUrl, (url) => resolveImageUrl(url, imageLibraryUrl, assetUrl)) }}>
+                                <div className="hotelview-editor-scene-canvas" style={{ backgroundImage: sceneBackgroundImage(targetBackground, (url) => resolveImageUrl(url, imageLibraryUrl, assetUrl)) }}>
                                     {editingScene.leftUrl && <img className="hotelview-editor-scene-left" src={resolveImageUrl(editingScene.leftUrl, imageLibraryUrl, assetUrl)} alt="" />}
                                     {editingScene.drapeUrl && <img className="hotelview-editor-scene-drape" src={resolveImageUrl(editingScene.drapeUrl, imageLibraryUrl, assetUrl)} alt="" />}
                                     {editingScene.rightUrl && <img className="hotelview-editor-scene-right" src={resolveImageUrl(editingScene.rightUrl, imageLibraryUrl, assetUrl)} alt="" />}
                                 </div>
                             </div>
+                            <fieldset className="hotelview-bg-editor hotelview-schedule-editor">
+                                <legend>Day/night schedule <span className="hotelview-schedule-editor__clock">{hotelMinutes === null ? 'hotel clock unavailable' : `hotel time ${formatClockTime(hotelMinutes)} · ${clockSync?.timeZone || 'browser zone'}`}</span></legend>
+                                <div className="hotelview-bg-editor__modes" role="tablist">
+                                    <button type="button" role="tab" aria-selected={scheduleTarget === 'base'} className={`ui-pill ui-pill--sm${scheduleTarget === 'base' ? ' ui-pill--accent' : ''}`} onClick={() => setScheduleTarget('base')}>Default</button>
+                                    {editingSchedule.map((window, index) => (
+                                        <span key={index} className="hotelview-schedule-editor__window">
+                                            <button type="button" role="tab" aria-selected={scheduleTarget === index} className={`ui-pill ui-pill--sm${scheduleTarget === index ? ' ui-pill--accent' : ''}`} onClick={() => setScheduleTarget(index)}>{window.from}–{window.to}</button>
+                                            <button type="button" className="hotelview-schedule-editor__remove" onClick={() => removeScheduleWindow(index)} aria-label={`Remove window ${window.from}–${window.to}`}>✕</button>
+                                        </span>
+                                    ))}
+                                    <button type="button" className="ui-pill ui-pill--sm hotelview-bg-editor__clear" onClick={addScheduleWindow}>+ Add window</button>
+                                </div>
+                                {editingWindow && (
+                                    <div className="hotelview-schedule-editor__bounds">
+                                        <label>From <input type="time" value={editingWindow.from} onChange={(event) => setScheduleBound(scheduleTarget as number, 'from', event.target.value)} /></label>
+                                        <label>To <input type="time" value={editingWindow.to} onChange={(event) => setScheduleBound(scheduleTarget as number, 'to', event.target.value)} /></label>
+                                        <small>Hotel time; a window may cross midnight. Outside every window the default background shows.</small>
+                                    </div>
+                                )}
+                            </fieldset>
                             {sceneBackground && (
                                 <fieldset className="hotelview-bg-editor">
-                                    <legend>Background</legend>
+                                    <legend>{editingWindow ? `Background ${editingWindow.from}–${editingWindow.to}` : 'Background'}</legend>
                                     <div className="hotelview-bg-editor__modes" role="tablist">
                                         {([['image', 'Image'], ['solid', 'Colour'], ['gradient', 'Gradient']] as Array<[SceneBackgroundKind, string]>).map(([kind, label]) => (
                                             <button key={kind} type="button" role="tab" aria-selected={sceneBackground.kind === kind} className={`ui-pill ui-pill--sm${sceneBackground.kind === kind ? ' ui-pill--accent' : ''}`} onClick={() => switchSceneBackground(kind)}>{label}</button>
@@ -853,7 +922,7 @@ export const HotelView: FC = () => {
                                     </div>
                                     {(sceneBackground.kind === 'image' || sceneBackground.kind === 'none') && (
                                         <span className="hotelview-url-field">
-                                            <input value={editingScene.backgroundUrl} placeholder="Image URL, or pick a colour above" onChange={(event) => setEditingScene({ ...editingScene, backgroundUrl: event.target.value })} />
+                                            <input value={targetBackground} placeholder="Image URL, or pick a colour above" onChange={(event) => setTargetBackground(event.target.value)} />
                                             <button type="button" className={`ui-pill ui-pill--sm${scenePick === 'backgroundUrl' ? ' ui-pill--accent' : ''}`} aria-pressed={scenePick === 'backgroundUrl'} onClick={() => setScenePick(scenePick === 'backgroundUrl' ? null : 'backgroundUrl')}>Browse</button>
                                         </span>
                                     )}
@@ -868,7 +937,7 @@ export const HotelView: FC = () => {
                                     {sceneBackground.kind === 'gradient' && (
                                         <div className="hotelview-bg-editor__row">
                                             <div className="hotelview-swatches">
-                                                {GRADIENT_PRESETS.map((preset) => { const value = serializeSceneBackground({ kind: 'gradient', ...preset }); return <button key={value} type="button" className={`hotelview-swatch${editingScene.backgroundUrl === value ? ' is-selected' : ''}`} style={{ background: value }} title={value} aria-label={value} onClick={() => setSceneBackground({ kind: 'gradient', ...preset })} />; })}
+                                                {GRADIENT_PRESETS.map((preset) => { const value = serializeSceneBackground({ kind: 'gradient', ...preset }); return <button key={value} type="button" className={`hotelview-swatch${targetBackground === value ? ' is-selected' : ''}`} style={{ background: value }} title={value} aria-label={value} onClick={() => setSceneBackground({ kind: 'gradient', ...preset })} />; })}
                                             </div>
                                             <div className="hotelview-gradient-controls">
                                                 <label className="hotelview-color-input"><input type="color" value={sceneBackground.from} onChange={(event) => setSceneBackground({ ...sceneBackground, from: event.target.value })} /><span>From</span></label>
@@ -970,9 +1039,9 @@ export const HotelView: FC = () => {
                         <NitroCardContentView overflow="auto">
                             {!receptionImages.length && <p className="hotelview-asset-gallery__empty">Loading…</p>}
                             <div className="hotelview-asset-gallery__grid">
-                                <button type="button" className={`hotelview-asset-tile hotelview-asset-tile--none${editingScene[scenePick] ? '' : ' is-selected'}`} onClick={() => pickSceneImage(null)}><span>None</span></button>
+                                <button type="button" className={`hotelview-asset-tile hotelview-asset-tile--none${pickedSceneImage ? '' : ' is-selected'}`} onClick={() => pickSceneImage(null)}><span>None</span></button>
                                 {receptionImages.map((name) => (
-                                    <button key={name} type="button" className={`hotelview-asset-tile${receptionImageName(editingScene[scenePick]) === name ? ' is-selected' : ''}`} title={name} onClick={() => pickSceneImage(name)}>
+                                    <button key={name} type="button" className={`hotelview-asset-tile${receptionImageName(pickedSceneImage) === name ? ' is-selected' : ''}`} title={name} onClick={() => pickSceneImage(name)}>
                                         <img src={resolveImageUrl(receptionImageTemplate(name), imageLibraryUrl, assetUrl)} alt="" loading="lazy" />
                                         <span>{name}</span>
                                     </button>

@@ -148,6 +148,7 @@ export const AvatarInfoWidgetRentableBotView: FC<AvatarInfoWidgetRentableBotView
     return (
         <ContextMenuView
             category={RoomObjectCategory.UNIT}
+            classNames={['flat-menu']}
             collapsable={true}
             objectId={avatarInfo.roomIndex}
             userType={RoomObjectType.RENTABLE_BOT}

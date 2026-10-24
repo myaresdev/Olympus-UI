@@ -36,7 +36,7 @@ export const AvatarInfoWidgetFurniView: FC<AvatarInfoWidgetFurniViewProps> = (pr
     };
 
     return (
-        <ContextMenuView category={avatarInfo.category} collapsable={true} objectId={avatarInfo.id} onClose={onClose}>
+        <ContextMenuView category={avatarInfo.category} classNames={['flat-menu']} collapsable={true} objectId={avatarInfo.id} onClose={onClose}>
             <ContextMenuHeaderView>{avatarInfo.name}</ContextMenuHeaderView>
             <div className="flex menu-list-split-3">
                 <ContextMenuListItemView onClick={(event) => processAction('move')}>

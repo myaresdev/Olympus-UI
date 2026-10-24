@@ -86,7 +86,7 @@ export const FurnitureContextMenuView: FC<{}> = (props) => {
             {confirmMode === MYSTERYTROPHY_OPEN_DIALOG && <FurnitureMysteryTrophyOpenDialogView objectId={confirmingObjectId} onClose={closeConfirm} />}
             <FurnitureMysteryBoxOpenDialogView ownerId={objectOwnerId} />
             {objectId >= 0 && mode && (
-                <ContextMenuView category={RoomObjectCategory.FLOOR} fades={true} objectId={objectId} onClose={onClose}>
+                <ContextMenuView category={RoomObjectCategory.FLOOR} classNames={['flat-menu']} fades={true} objectId={objectId} onClose={onClose}>
                     {mode === ContextMenuEnum.FRIEND_FURNITURE && (
                         <>
                             <ContextMenuHeaderView>{LocalizeText('friendfurni.context.title')}</ContextMenuHeaderView>

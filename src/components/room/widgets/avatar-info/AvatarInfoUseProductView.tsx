@@ -81,7 +81,7 @@ export const AvatarInfoUseProductView: FC<AvatarInfoUseProductViewProps> = (prop
     }, [roomSession, item]);
 
     return (
-        <ContextMenuView category={RoomObjectCategory.UNIT} collapsable={true} objectId={item.id} userType={RoomObjectType.PET} onClose={onClose}>
+        <ContextMenuView category={RoomObjectCategory.UNIT} classNames={['flat-menu']} collapsable={true} objectId={item.id} userType={RoomObjectType.PET} onClose={onClose}>
             <ContextMenuHeaderView>{item.name}</ContextMenuHeaderView>
             {mode === PRODUCT_PAGE_UKNOWN && (
                 <ContextMenuListItemView onClick={(event) => processAction('use_product')}>

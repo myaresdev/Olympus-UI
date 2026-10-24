@@ -1,0 +1,111 @@
+/**
+ * Flat UI - the AIR speech bubble of the context menus that are not a bezel
+ * (furniture, rentable bot, use product, friend furniture and the other floor
+ * item menus) as a small card: surface fill, hairline rim, the one shadow of the
+ * flat windows and rounded rows that answer hover like the pills. ContextMenuView
+ * still positions and fades it. Scoped under .flat-menu: the bezel (.bezel-menu),
+ * the name pill (.name-only) and the decorate pill (.bezel-decorate) keep their sheets.
+ */
+
+.nitro-context-menu.flat-menu {
+    width: 168px;
+    min-width: 168px;
+    padding: 6px;
+    overflow: hidden;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-md);
+    background: var(--ui-surface);
+    box-shadow: 0 8px 24px rgba(16, 24, 40, .14);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 12px;
+    line-height: 16px;
+    text-shadow: none;
+}
+
+.nitro-context-menu.flat-menu .nitro-context-menu-header {
+    height: auto;
+    min-height: 26px;
+    margin: 0 0 4px;
+    padding: 2px 6px 6px;
+    border-bottom: 1px solid var(--ui-border);
+    background: transparent;
+    color: var(--ui-text);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 16px;
+    text-shadow: none;
+}
+
+.nitro-context-menu.flat-menu .menu-list-split-3 {
+    gap: 2px;
+}
+
+.nitro-context-menu.flat-menu .nitro-context-menu-item {
+    height: 30px;
+    min-height: 30px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: var(--ui-radius-sm);
+    background: transparent;
+    color: var(--ui-text);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 30px;
+    text-shadow: none;
+    transition: background-color .12s ease, color .12s ease;
+}
+
+.nitro-context-menu.flat-menu .nitro-context-menu-item + .nitro-context-menu-item {
+    border-top: 0;
+}
+
+.nitro-context-menu.flat-menu .nitro-context-menu-item:hover {
+    background: var(--ui-pill-fill);
+}
+
+.nitro-context-menu.flat-menu .nitro-context-menu-item:active {
+    background: var(--ui-surface-hover);
+}
+
+.nitro-context-menu.flat-menu .nitro-context-menu-item.disabled,
+.nitro-context-menu.flat-menu .nitro-context-menu-item.disabled:hover {
+    background: transparent;
+    color: var(--ui-text-muted);
+    opacity: .5;
+}
+
+.nitro-context-menu.flat-menu .nitro-context-menu-item .fa-icon {
+    color: var(--ui-text-muted);
+    font-size: 13px;
+    text-shadow: none;
+}
+
+.nitro-context-menu.flat-menu .nitro-context-menu-item:hover .fa-icon {
+    color: var(--ui-text);
+}
+
+.nitro-context-menu.flat-menu .nitro-context-menu-item .right.fa-icon,
+.nitro-context-menu.flat-menu .nitro-context-menu-item .left.fa-icon {
+    top: 9px;
+}
+
+/* The collapse caret: a quiet strip under the rows, lit on hover. */
+.nitro-context-menu.flat-menu .nitro-context-menu-footer {
+    height: 18px;
+    margin: 2px 0 0;
+    border-radius: var(--ui-radius-sm);
+    background: transparent;
+    color: var(--ui-text-muted);
+    transition: background-color .12s ease, color .12s ease;
+}
+
+.nitro-context-menu.flat-menu .nitro-context-menu-footer:hover {
+    background: var(--ui-surface-muted);
+    color: var(--ui-text);
+}
+
+.nitro-context-menu.flat-menu .nitro-context-menu-footer .fa-icon {
+    font-size: 12px;
+    text-shadow: none;
+}

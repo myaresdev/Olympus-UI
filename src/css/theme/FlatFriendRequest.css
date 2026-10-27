@@ -1,0 +1,83 @@
+/**
+ * Flat UI - the in-room friend request: a .flat-menu card (FlatContextMenu.css)
+ * hung over the sender's head by ContextMenuView, with a tail pointing at the
+ * avatar. Loads after FlatContextMenu.css because it reopens its overflow.
+ */
+
+.nitro-context-menu.flat-menu.friend-request-bubble {
+    width: 220px;
+    min-width: 220px;
+    padding: 8px;
+    overflow: visible;
+}
+
+.friend-request-bubble::before,
+.friend-request-bubble::after {
+    position: absolute;
+    left: 50%;
+    width: 0;
+    height: 0;
+    content: '';
+    border-right: 8px solid transparent;
+    border-left: 8px solid transparent;
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+/* The rim first, one px taller, so the fill hides it except on the slanted sides. */
+.friend-request-bubble::before {
+    bottom: -8px;
+    border-top: 8px solid var(--ui-border);
+}
+
+.friend-request-bubble::after {
+    bottom: -7px;
+    border-top: 7px solid var(--ui-surface);
+}
+
+.friend-request-bubble__header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.friend-request-bubble__icon {
+    flex: 0 0 auto;
+    color: var(--ui-text-muted);
+    font-size: 12px;
+}
+
+.friend-request-bubble__title {
+    min-width: 0;
+    flex: 1 1 auto;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 15px;
+}
+
+.friend-request-bubble__close {
+    display: inline-flex;
+    width: 20px;
+    height: 20px;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: transparent;
+    color: var(--ui-text-muted);
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.friend-request-bubble__close:hover {
+    background: var(--ui-pane);
+    color: var(--ui-text);
+}
+
+.friend-request-bubble__actions {
+    display: flex;
+    gap: 6px;
+}

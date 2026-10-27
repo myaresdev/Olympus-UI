@@ -1,9 +1,14 @@
-import { RoomObjectCategory } from '@olympus/renderer';
+import { RoomObjectCategory, RoomObjectType } from '@olympus/renderer';
 import { FC } from 'react';
-import { FaTimes } from 'react-icons/fa';
+import { FaTimes, FaUserPlus } from 'react-icons/fa';
 import { LocalizeText, MessengerRequest } from '../../../../api';
-import { Button, Text } from '../../../../common';
-import { ObjectLocationView } from '../object-location/ObjectLocationView';
+import { Button } from '../../../../common';
+import { ContextMenuView } from '../context-menu/ContextMenuView';
+
+/* The tail drawn by .friend-request-bubble::after is this tall; the wrapper's
+   bottom edge stops above the head by the tail plus a little air. */
+export const FRIEND_REQUEST_TAIL_HEIGHT = 7;
+export const FRIEND_REQUEST_HEAD_GAP = FRIEND_REQUEST_TAIL_HEIGHT + 5;
 
 export const FriendRequestDialogView: FC<{
     roomIndex: number;
@@ -14,25 +19,29 @@ export const FriendRequestDialogView: FC<{
     const { roomIndex = -1, request = null, hideFriendRequest = null, requestResponse = null } = props;
 
     return (
-        <ObjectLocationView category={RoomObjectCategory.UNIT} objectId={roomIndex}>
-            <div className="nitro-friend-request-dialog nitro-context-menu p-2 bg-[#1C323F] border-2 border-white/50 rounded-[10px] max-w-[200px]">
-                <div className="flex flex-col">
-                    <div className="flex items-center gap-2 justify-between">
-                        <Text fontSize={6} variant="white">
-                            {LocalizeText('widget.friendrequest.from', ['username'], [request.name])}
-                        </Text>
-                        <FaTimes className="cursor-pointer fa-icon" onClick={(event) => hideFriendRequest(request.requesterUserId)} />
-                    </div>
-                    <div className="flex justify-end gap-1">
-                        <Button variant="danger" onClick={(event) => requestResponse(request.requesterUserId, false)}>
-                            {LocalizeText('widget.friendrequest.decline')}
-                        </Button>
-                        <Button variant="success" onClick={(event) => requestResponse(request.requesterUserId, true)}>
-                            {LocalizeText('widget.friendrequest.accept')}
-                        </Button>
-                    </div>
-                </div>
+        <ContextMenuView
+            category={RoomObjectCategory.UNIT}
+            classNames={['flat-menu', 'friend-request-bubble']}
+            headGap={FRIEND_REQUEST_HEAD_GAP}
+            objectId={roomIndex}
+            userType={RoomObjectType.USER}
+            onClose={() => hideFriendRequest(request.requesterUserId)}
+        >
+            <div className="friend-request-bubble__header">
+                <FaUserPlus className="friend-request-bubble__icon" />
+                <span className="friend-request-bubble__title">{LocalizeText('widget.friendrequest.from', ['username'], [request.name])}</span>
+                <button type="button" className="friend-request-bubble__close" title={LocalizeText('generic.close')} onClick={() => hideFriendRequest(request.requesterUserId)}>
+                    <FaTimes />
+                </button>
             </div>
-        </ObjectLocationView>
+            <div className="friend-request-bubble__actions">
+                <Button fullWidth variant="secondary" onClick={() => requestResponse(request.requesterUserId, false)}>
+                    {LocalizeText('widget.friendrequest.decline')}
+                </Button>
+                <Button fullWidth variant="primary" onClick={() => requestResponse(request.requesterUserId, true)}>
+                    {LocalizeText('widget.friendrequest.accept')}
+                </Button>
+            </div>
+        </ContextMenuView>
     );
 };

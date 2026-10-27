@@ -106,6 +106,7 @@ import './css/theme/FlatBuildersTool.css';
 import './css/theme/FlatAvatarBezel.css';
 import './css/theme/FlatNameBubble.css';
 import './css/theme/FlatContextMenu.css';
+import './css/theme/FlatFriendRequest.css';
 import './css/theme/FlatFriendsDock.css';
 import './css/theme/FlatProfile.css';
 import './css/theme/FlatGroupInfo.css';

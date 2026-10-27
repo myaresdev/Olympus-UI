@@ -1,5 +1,5 @@
 import { FC } from 'react';
-import { FaLocationArrow, FaPaperPlane, FaRegCommentDots } from 'react-icons/fa';
+import { FaLocationArrow, FaPaperPlane, FaRegCommentDots, FaUserMinus } from 'react-icons/fa';
 import { GetUserProfile, MessengerFriend, OpenMessengerChat } from '../../../../api';
 import { LayoutAvatarImageView } from '../../../../common';
 import { useFriendsActions } from '../../../../hooks';
@@ -9,9 +9,10 @@ import { dockText } from './friendsDock.helpers';
 interface FriendsDockFriendRowProps {
     friend: MessengerFriend;
     onInvite: (friend: MessengerFriend) => void;
+    onRemove: (friend: MessengerFriend) => void;
 }
 
-export const FriendsDockFriendRow: FC<FriendsDockFriendRowProps> = ({ friend, onInvite }) => {
+export const FriendsDockFriendRow: FC<FriendsDockFriendRowProps> = ({ friend, onInvite, onRemove }) => {
     const { followFriend } = useFriendsActions();
     const canFollow = friend.online && friend.followingAllowed;
 
@@ -37,6 +38,11 @@ export const FriendsDockFriendRow: FC<FriendsDockFriendRowProps> = ({ friend, on
                 {friend.online && (
                     <button type="button" className="friends-dock__action" title={dockText('friendlist.tip.invite', 'Invita')} onClick={() => onInvite(friend)}>
                         <FaPaperPlane />
+                    </button>
+                )}
+                {friend.id > 0 && (
+                    <button type="button" className="friends-dock__action friends-dock__action--danger" title={dockText('friendlist.tip.remove', 'Rimuovi amicizia')} onClick={() => onRemove(friend)}>
+                        <FaUserMinus />
                     </button>
                 )}
             </div>

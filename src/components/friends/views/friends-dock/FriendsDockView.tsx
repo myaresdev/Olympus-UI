@@ -1,4 +1,4 @@
-import { FindNewFriendsMessageComposer, HabboSearchComposer, HabboSearchResultData, HabboSearchResultEvent, RoomEngineObjectEvent, RoomObjectCategory, RoomSessionEvent, SendRoomInviteComposer } from '@olympus/renderer';
+import { FindNewFriendsMessageComposer, HabboSearchComposer, HabboSearchResultData, HabboSearchResultEvent, RemoveFriendComposer, RoomEngineObjectEvent, RoomObjectCategory, RoomSessionEvent, SendRoomInviteComposer } from '@olympus/renderer';
 import { AnimatePresence, motion } from 'framer-motion';
 import { FC, FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -6,6 +6,7 @@ import { FaChevronDown, FaChevronRight, FaChevronUp, FaCog, FaHome, FaPlus, FaRe
 import { CreateLinkEvent, GetRoomSession, GetSessionDataManager, GetUserProfile, MessengerFriend, OpenMessengerChat, SendMessageComposer } from '../../../../api';
 import { LayoutAvatarImageView, LayoutRoomThumbnailView } from '../../../../common';
 import { useFriendsActions, useFriendsState, useMessageEvent, useMessenger, useNavigatorData, useNitroEvent } from '../../../../hooks';
+import { FriendsRemoveConfirmationView } from '../friends-list/FriendsListRemoveConfirmationView';
 import { FriendsRoomInviteView } from '../friends-list/FriendsListRoomInviteView';
 import { resolveAvatarFigure } from '../friends-list/resolveAvatarFigure';
 import { resolveAvatarGender } from '../friends-list/resolveAvatarGender';
@@ -45,6 +46,7 @@ export const FriendsDockView: FC<{}> = () => {
     const [hotelResults, setHotelResults] = useState<HabboSearchResultData[]>(null);
     const [isOfflineExpanded, setIsOfflineExpanded] = useState(false);
     const [inviteFriend, setInviteFriend] = useState<MessengerFriend>(null);
+    const [removeFriend, setRemoveFriend] = useState<MessengerFriend>(null);
     const [roomTick, setRoomTick] = useState(0);
     const rootRef = useRef<HTMLDivElement>(null);
     const panelRef = useRef<HTMLDivElement>(null);
@@ -135,9 +137,16 @@ export const FriendsDockView: FC<{}> = () => {
         setInviteFriend(null);
     };
 
+    const confirmRemoveFriend = () => {
+        if (!removeFriend) return;
+
+        SendMessageComposer(new RemoveFriendComposer(removeFriend.id));
+        setRemoveFriend(null);
+    };
+
     const renderRows = (list: MessengerFriend[]) => (
         <ul className="friends-dock__list">
-            {list.map((friend) => <FriendsDockFriendRow key={friend.id} friend={friend} onInvite={setInviteFriend} />)}
+            {list.map((friend) => <FriendsDockFriendRow key={friend.id} friend={friend} onInvite={setInviteFriend} onRemove={setRemoveFriend} />)}
         </ul>
     );
 
@@ -306,12 +315,16 @@ export const FriendsDockView: FC<{}> = () => {
                             {tab === 'all' && (
                                 <>
                                     {renderRows(filteredOnline)}
-                                    <button type="button" className="friends-dock__offline-toggle" onClick={() => setIsOfflineExpanded((value) => !value)}>
-                                        <FaUsers />
-                                        <span>{`${dockText('friendlist.friends.offlinecaption', 'Offline')} (${filteredOffline.length})`}</span>
-                                        {isOfflineExpanded ? <FaChevronUp /> : <FaChevronDown />}
-                                    </button>
-                                    {isOfflineExpanded && renderRows(filteredOffline)}
+                                    <section className={`friends-dock__offline${isOfflineExpanded ? ' is-open' : ''}`}>
+                                        <button type="button" className="friends-dock__offline-toggle" aria-expanded={isOfflineExpanded} onClick={() => setIsOfflineExpanded((value) => !value)}>
+                                            <FaUsers />
+                                            <span>{`${dockText('friendlist.friends.offlinecaption', 'Offline')} (${filteredOffline.length})`}</span>
+                                            {isOfflineExpanded ? <FaChevronUp /> : <FaChevronDown />}
+                                        </button>
+                                        {isOfflineExpanded && (
+                                            filteredOffline.length ? renderRows(filteredOffline) : <p className="friends-dock__empty">{dockText('friendlist.dock.empty.offline', 'Nessun amico offline.')}</p>
+                                        )}
+                                    </section>
                                     {hotelResults && (
                                         <section className="friends-dock__section">
                                             <h4 className="friends-dock__section-title">{`${dockText('friendlist.dock.hotel', 'Nell\'hotel')} (${hotelResults.length})`}</h4>
@@ -369,6 +382,14 @@ export const FriendsDockView: FC<{}> = () => {
             </AnimatePresence>, document.body)}
 
             {inviteFriend && <FriendsRoomInviteView selectedFriendsIds={[inviteFriend.id]} sendRoomInvite={sendRoomInvite} onCloseClick={() => setInviteFriend(null)} />}
+            {removeFriend && (
+                <FriendsRemoveConfirmationView
+                    selectedFriendsIds={[removeFriend.id]}
+                    removeFriendsText={dockText('friendlist.removefriendconfirm.userlist', `Vuoi rimuovere dagli amici: ${removeFriend.name}`, ['user_names'], [removeFriend.name])}
+                    removeSelectedFriends={confirmRemoveFriend}
+                    onCloseClick={() => setRemoveFriend(null)}
+                />
+            )}
         </div>
     );
 };

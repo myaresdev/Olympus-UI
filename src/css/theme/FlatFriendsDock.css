@@ -686,16 +686,23 @@
     cursor: default;
 }
 
+/* Header and rows share one card, so the offline friends read as the toggle's content. */
+.friends-dock__offline {
+    margin-top: 8px;
+    border: 1px solid color-mix(in srgb, var(--ui-paper) 70%, transparent);
+    border-radius: var(--ui-radius-card);
+    background: var(--ui-pane);
+}
+
 .friends-dock__offline-toggle {
     display: flex;
     width: 100%;
     align-items: center;
     gap: 10px;
-    margin-top: 8px;
     padding: 12px 14px;
-    border: 1px solid color-mix(in srgb, var(--ui-paper) 70%, transparent);
+    border: 0;
     border-radius: var(--ui-radius-card);
-    background: var(--ui-pane);
+    background: transparent;
     color: var(--ui-text);
     font-family: var(--ui-font);
     font-size: 13px;
@@ -708,8 +715,25 @@
     text-align: left;
 }
 
-.friends-dock__offline-toggle + .friends-dock__list {
-    margin-top: 6px;
+.friends-dock__offline.is-open .friends-dock__offline-toggle {
+    padding-bottom: 8px;
+}
+
+.friends-dock__offline .friends-dock__list,
+.friends-dock__offline .friends-dock__empty {
+    margin: 0;
+    padding: 0 8px 8px;
+}
+
+.friends-dock__offline .friends-dock__row {
+    border-color: color-mix(in srgb, var(--ui-paper) 55%, transparent);
+    box-shadow: none;
+}
+
+.friends-dock__action--danger:hover:not(:disabled) {
+    border-color: var(--ui-danger);
+    background: color-mix(in srgb, var(--ui-danger) 14%, var(--ui-surface));
+    color: var(--ui-danger);
 }
 
 .friends-dock__empty,

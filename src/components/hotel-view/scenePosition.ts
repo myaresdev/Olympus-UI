@@ -19,11 +19,11 @@ interface SceneAnchor {
     vertical: 'top' | 'bottom';
 }
 
-// The whole hotel view is composed on one fixed 1172x822 canvas that is scaled uniformly
-// to the viewport (see .hotelview-scene / .hotelview-stage). Edge artwork and the viewer's
-// avatar are placed on that same canvas, so a composition judged once holds on every
-// screen size and browser zoom. Coordinates may run past the canvas: artwork pushed
-// beyond its edge spills into the side bands of wide screens.
+// The stage is one fixed 1172x822 canvas scaled uniformly and centred in the viewport. The
+// scene layers share its scale and height, but their canvas spans the full screen width:
+// a horizontal position is measured from the screen edge the layer hangs from, so a
+// composition judged once holds on every aspect ratio instead of sliding with the bands.
+// Right-anchored layers keep the SCENE_WIDTH reference: x = SCENE_WIDTH is flush right.
 export const SCENE_WIDTH = 1172;
 export const SCENE_HEIGHT = 822;
 
@@ -75,12 +75,13 @@ export const scenePositionStyle = (layer: HotelViewSceneLayer, position: ScenePo
     };
 };
 
-// Converts a dragged box (top-left corner in canvas pixels) into the stored anchor corner.
-export const scenePositionFromBox = (layer: HotelViewSceneLayer, box: SceneBox): ScenePosition => {
+// Converts a dragged box (top-left corner in scene pixels, on a scene canvas `sceneWidth`
+// wide) into the stored anchor corner.
+export const scenePositionFromBox = (layer: HotelViewSceneLayer, box: SceneBox, sceneWidth = SCENE_WIDTH): ScenePosition => {
     const anchor = SCENE_LAYER_ANCHORS[layer];
 
     return clampScenePosition({
-        x: anchor.horizontal === 'left' ? box.left : box.left + box.width,
+        x: anchor.horizontal === 'left' ? box.left : box.left + box.width - (sceneWidth - SCENE_WIDTH),
         y: anchor.vertical === 'top' ? box.top : box.top + box.height
     });
 };

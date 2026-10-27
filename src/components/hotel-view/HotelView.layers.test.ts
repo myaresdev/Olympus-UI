@@ -30,9 +30,9 @@ describe('hotel view layers', () => {
         // Anchored to the viewport in native pixels, the artwork drifted away from the
         // scaled widgets whenever the window or the browser zoom changed.
         expect(zIndex('.hotelview-scene')).toBeLessThan(zIndex('.hotelview-stage'));
-        expect(rule('.hotelview-scene')).toContain('width: var(--hotel-view-scaled-width)');
+        expect(rule('.hotelview-scene')).toContain('height: var(--hotel-view-scaled-height)');
         expect(rule('.hotelview-scene')).not.toContain('overflow');
-        expect(rule('.hotelview-scene-canvas')).toContain('transform: scale(var(--hotel-view-scale))');
+        expect(rule('.hotelview-scene-canvas')).toContain('zoom: var(--hotel-view-scale)');
         expect(view).toContain('<div className="hotelview-scene"><div ref={sceneRef} className="hotelview-scene-canvas">');
         expect(view.indexOf('className="hotelview-edge hotelview-edge-drape"')).toBeLessThan(view.indexOf('<div className="hotelview-stage">'));
         expect(view).toContain("'--hotel-view-scale': scale,");
@@ -48,23 +48,50 @@ describe('hotel view layers', () => {
         expect(rule('.hotelview')).toContain('image-rendering: auto');
     });
 
-    it('snaps the stage to whole device pixels and centres it on one', () => {
-        // A fit-to-viewport factor like 1.108 resamples every 1x sprite into a blur; the
-        // percentage centring added a half-pixel offset on top.
-        expect(view).toContain('snapStageScale(Math.min(width / HOTEL_VIEW_WIDTH, height / HOTEL_VIEW_HEIGHT), devicePixelRatio)');
+    it('scales both canvases and the Hall of Fame figures with zoom, never a scale transform', () => {
+        // On a fractional devicePixelRatio Chrome composites a scaled layer with bilinear
+        // filtering: the edges of the 1:1 avatar rasters came out blended.
+        for (const selector of ['.hotelview-scene-canvas', '.hotelview', '.hotelview-hall-of-fame-user', '.hotelview-hall-of-fame-figure']) {
+            expect(rule(selector)).not.toMatch(/transform:\s*scale/);
+        }
+        expect(rule('.hotelview')).toContain('zoom: var(--hotel-view-scale)');
+        expect(view).toContain('<div className="hotelview-hall-of-fame-figure" style={{ zoom: hallOfFameZoom(slot.scale) }}>');
+        expect(view).toContain('const hallOfFameDeviceScale = (rankScale: number) => hallOfFameZoom(rankScale) * scale * pixelRatio;');
+    });
+
+    it('fills the limiting side of the screen and centres the canvases on a device pixel', () => {
+        // Rounding the scale down left bands above and below the canvas on wide screens, so
+        // artwork anchored to its bottom or top edge floated off the screen edge.
+        expect(view).toContain('const nextScale = Math.min(width / HOTEL_VIEW_WIDTH, height / HOTEL_VIEW_HEIGHT);');
+        expect(view).not.toContain('snapStageScale');
         expect(view).toContain("'--hotel-view-offset-x': `${stageOffset.x}px`,");
         for (const selector of ['.hotelview-stage', '.hotelview-scene']) {
             expect(rule(selector)).toContain('top: var(--hotel-view-offset-y)');
-            expect(rule(selector)).toContain('left: var(--hotel-view-offset-x)');
             expect(rule(selector)).not.toContain('translate');
         }
+        expect(rule('.hotelview-stage')).toContain('left: var(--hotel-view-offset-x)');
     });
 
-    it('pre-scales the avatars to a whole factor of their final size', () => {
-        // The editor scales (145%, 130%...) are fractional: drawn straight they were blurred
-        // or uneven, whatever the image-rendering.
-        expect(view).toContain("pixelScale={sharpPixelScale(avatarZoom * scale * pixelRatio)}");
-        expect(view).toContain('pixelScale={hallOfFamePixelScale(slot.scale)}');
+    it('hangs the edge layers from the screen edges, not from the centred stage', () => {
+        // On the centred 1172-wide canvas a layer pushed past its edge landed in the side
+        // bands, whose width depends on the aspect ratio: the drape left the screen on a laptop.
+        expect(rule('.hotelview-scene')).toContain('left: 0;');
+        expect(rule('.hotelview-scene')).toContain('width: 100%;');
+        expect(rule('.hotelview-scene-canvas')).toContain('width: var(--hotel-view-scene-width, 1172px)');
+        expect(view).toContain('setSceneWidth(width / nextScale);');
+        expect(view).toContain("'--hotel-view-scene-width': `${sceneWidth}px`,");
+        expect(view).toContain('height: sceneDrag.height }, sceneWidth);');
+    });
+
+    it('rasterises artwork and avatars for their exact device size', () => {
+        // Stage and editor scales are fractional: left to the browser the sprites came out
+        // blurred (bilinear, mipmaps) or uneven (nearest neighbour).
+        for (const image of ['left', 'right', 'drape']) expect(view).toContain(`{sceneImage('${image}', scene.${image}Url)}`);
+        expect(view).not.toMatch(/<img src=\{resolveImageUrl\(scene\./);
+        expect(view).toContain('scale={avatarScale} deviceScale={avatarDeviceScale}');
+        expect(view).toContain('const avatarDeviceScale = spriteBase * sceneLayerScale(\'avatar\');');
+        expect(view).toContain('deviceScale={hallOfFameDeviceScale(slot.scale)}');
+        expect(view).not.toContain('zoom: percent / 100');
     });
 
     it('draws the own avatar as its own layer, over the left artwork and under the stage', () => {
@@ -90,7 +117,7 @@ describe('hotel view layers', () => {
         expect(view).not.toContain('Celebrating the hotel');
         expect(css).not.toMatch(/\n\.hotelview-hall-of-fame header \{/);
         expect(css).not.toMatch(/\n\.hotelview-hall-of-fame-user::before \{/);
-        expect(rule('.hotelview-hall-of-fame-user')).toContain('var(--hof-scale, 1)');
+        expect(rule('.hotelview-hall-of-fame-figure')).toContain('translate: -50% 0');
         expect(zIndex('.hotelview-hall-of-fame-free')).toBe(zIndex('.hotelview-hall-of-fame'));
         expect(view).toContain('<HotelViewAvatar className="hotelview-hall-of-fame-avatar"');
         expect(view).toContain('startSceneDrag(event, `hof:${index}`)');

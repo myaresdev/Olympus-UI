@@ -49,6 +49,15 @@ describe('scenePositionFromBox', () => {
         expect(scenePositionStyle('left', stored)).toMatchObject({ left: '-120px', bottom: `${SCENE_HEIGHT - (522 + 480)}px` });
     });
 
+    it('measures right-anchored layers from the right edge of a scene wider than the stage', () => {
+        const sceneWidth = SCENE_WIDTH + 552;
+        const flushRight = { left: sceneWidth - 500, top: 300, width: 500, height: 400 };
+
+        expect(scenePositionFromBox('right', flushRight, sceneWidth)).toEqual({ x: SCENE_WIDTH, y: 700 });
+        expect(scenePositionFromBox('right', { ...flushRight, left: flushRight.left + 100 }, sceneWidth)).toEqual({ x: SCENE_WIDTH + 100, y: 700 });
+        expect(scenePositionFromBox('drape', { left: -54, top: -4, width: 500, height: 400 }, sceneWidth)).toEqual({ x: -54, y: -4 });
+    });
+
     it('rounds to whole canvas pixels', () => {
         expect(scenePositionFromBox('drape', { left: 10.6, top: 3.2, width: 1, height: 1 })).toEqual({ x: 11, y: 3 });
     });

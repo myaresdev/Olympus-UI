@@ -32,29 +32,29 @@
     z-index: 2;
 }
 
-/* The edge artwork and the own avatar sit on a second 1172x822 canvas, scaled and
-   centred exactly like the stage but never clipped, so artwork pushed past the canvas
-   edge spills into the side bands instead of being cut. */
+/* The edge artwork and the own avatar sit on a second canvas with the stage's scale and
+   height but the full screen width, so each layer hangs from its own screen edge on every
+   aspect ratio instead of from the centred stage. */
 .hotelview-scene {
     position: absolute;
     top: var(--hotel-view-offset-y);
-    left: var(--hotel-view-offset-x);
-    width: var(--hotel-view-scaled-width);
+    left: 0;
+    width: 100%;
     height: var(--hotel-view-scaled-height);
     z-index: 1;
     pointer-events: none;
 }
 
 /* On an integer devicePixelRatio the app root turns on nearest-neighbour sampling for the
-   1x sprites. The stage scale is snapped to whole device pixels, but the per-image zoom
-   from the editor is any percentage, and there nearest neighbour breaks artwork and
-   avatars into uneven pixels. Smooth them instead: at the snapped scale it costs nothing. */
+   1x sprites; at the fractional stage scale that breaks artwork into uneven pixels. The
+   layers are pre-rasterised for the device size (sharpRaster.ts), the rest is smoothed.
+   Zoom, not transform: Chrome composites a scaled layer with bilinear filtering on a
+   fractional devicePixelRatio, which blurs the edges of the 1:1 avatar rasters. */
 .hotelview-scene-canvas {
     position: relative;
-    width: 1172px;
+    width: var(--hotel-view-scene-width, 1172px);
     height: 822px;
-    transform: scale(var(--hotel-view-scale));
-    transform-origin: top left;
+    zoom: var(--hotel-view-scale);
     image-rendering: auto;
 }
 
@@ -65,8 +65,7 @@
     overflow: hidden;
     color: #fff;
     font-family: var(--hv-font);
-    transform: scale(var(--hotel-view-scale));
-    transform-origin: top left;
+    zoom: var(--hotel-view-scale);
     image-rendering: auto;
 }
 
@@ -89,10 +88,8 @@
     pointer-events: none;
 }
 
-.hotelview-edge > img {
+.hotelview-edge > .hotelview-edge-image {
     display: block;
-    width: auto;
-    height: auto;
 }
 
 .hotelview-edge-left {
@@ -180,6 +177,9 @@
     width: 90px;
     height: 130px;
     left: 0;
+    translate: var(--hotelview-avatar-snap-x, 0px) var(--hotelview-avatar-snap-y, 0px);
+    scale: var(--hotelview-avatar-fit-x, 1) var(--hotelview-avatar-fit-y, 1);
+    transform-origin: top left;
 }
 
 .hotelview-slots {
@@ -1126,16 +1126,29 @@
     justify-content: center;
     min-width: 0;
     height: 148px;
-    /* Counter-scaled so the figures stay pixel-true when the stage grows, then the
-       per-rank scale from the editor on top. No plinth: the avatars stand on the artwork. */
-    transform: scale(calc(min(1, calc(1 / var(--hotel-view-scale, 1))) * var(--hof-scale, 1)));
-    transform-origin: bottom center;
+}
+
+/* The rank keeps its 64x148 slot in the strip while the figure grows from the slot's
+   bottom centre with the zoom set in HotelView.tsx. No plinth: the avatars stand on the artwork. */
+.hotelview-hall-of-fame-figure {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 64px;
+    height: 148px;
+    translate: -50% 0;
 }
 
 .hotelview-hall-of-fame-user--placed {
     position: absolute;
     width: 64px;
-    transform-origin: top left;
+}
+
+.hotelview-hall-of-fame-user--placed > .hotelview-hall-of-fame-figure {
+    top: 0;
+    bottom: auto;
+    left: 0;
+    translate: none;
 }
 
 .hotelview-hall-of-fame-user-drag-handle {
@@ -1151,7 +1164,8 @@
     z-index: 1;
     background-position: 50% 0 !important;
     transform-origin: bottom center;
-    translate: -50% 0;
+    translate: calc(-50% + var(--hotelview-avatar-snap-x, 0px)) var(--hotelview-avatar-snap-y, 0px);
+    scale: var(--hotelview-avatar-fit-x, 1) var(--hotelview-avatar-fit-y, 1);
 }
 
 .hotelview-hall-of-fame-user span {

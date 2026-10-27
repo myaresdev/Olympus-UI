@@ -1,8 +1,7 @@
 import { AvatarScaleType, AvatarSetType, GetAvatarRenderManager } from '@olympus/renderer';
-import { CSSProperties, FC, useEffect, useRef, useState } from 'react';
-import { LayoutAvatarImageView } from '../../common';
-import { upscaleImageUrlNearest } from '../../common/layout/avatarImageCrop';
+import { CSSProperties, FC, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { AVATAR_FRAME_MS, AVATAR_MAX_FRAMES, avatarAnimationActions, avatarFrameLoop } from './avatarAnimation';
+import { drawSharpRaster, pixelArtPlan, sharpRasterCssSize, type SharpRasterPlan } from './sharpRaster';
 
 interface HotelViewAvatarProps {
     figure: string;
@@ -11,56 +10,72 @@ interface HotelViewAvatarProps {
     animation: string;
     className?: string;
     style?: CSSProperties;
-    /** whole factor the bitmap is pre-scaled by with nearest neighbour; see sharpPixelScale */
-    pixelScale?: number;
+    // Size of the figure in its parent (the editor scale), and the same times every
+    // ancestor scale and devicePixelRatio: the raster is drawn for the latter.
+    scale?: number;
+    deviceScale?: number;
 }
 
 interface AvatarLoop {
-    frames: string[];
-    width: number;
-    height: number;
+    frames: HTMLImageElement[];
+    plan: SharpRasterPlan;
 }
 
 const LOOP_CACHE: Map<string, AvatarLoop> = new Map();
-const LOOP_CACHE_MAX = 32;
+const LOOP_CACHE_MAX = 64;
+const SNAP_VARS = ['--hotelview-avatar-snap-x', '--hotelview-avatar-snap-y', '--hotelview-avatar-fit-x', '--hotelview-avatar-fit-y'];
 
-/**
- * The viewer's own avatar on the hotel view. A still pose is the shared imager; an
- * animation is rendered frame by frame off one AvatarImage (the SnowWar arena does the
- * same) and played back as a CSS background, so nothing of the room engine is needed.
- */
-const imageSize = (url: string): Promise<{ width: number; height: number }> =>
+const loadImage = (url: string): Promise<HTMLImageElement> =>
     new Promise((resolve) => {
         const image = new Image();
 
-        image.onload = () => resolve({ width: image.naturalWidth, height: image.naturalHeight });
-        image.onerror = () => resolve({ width: 0, height: 0 });
+        image.onload = () => resolve(image);
+        image.onerror = () => resolve(null);
         image.src = url;
     });
 
-// The frames are shown at their native CSS size whatever the pre-scale, so the layout box
-// (and the editor drag that measures it) never changes with the screen.
-const scaleLoop = async (frames: string[], pixelScale: number): Promise<AvatarLoop> => {
-    const { width, height } = await imageSize(frames[0]);
+const rasteriseLoop = async (frames: string[], deviceScale: number): Promise<AvatarLoop> => {
+    const images = await Promise.all(frames.map(loadImage));
 
-    if (pixelScale <= 1) return { frames, width, height };
+    if (images.some((image) => !image)) return null;
 
-    return { frames: await Promise.all(frames.map((frame) => upscaleImageUrlNearest(frame, pixelScale))), width, height };
+    const plan = pixelArtPlan(images[0].naturalWidth, images[0].naturalHeight, deviceScale);
+
+    if (!plan) return null;
+
+    const rasterised = images.map((image) => {
+        const canvas = document.createElement('canvas');
+
+        return drawSharpRaster(image, plan, canvas) ? canvas.toDataURL('image/png') : null;
+    });
+
+    if (rasterised.some((url) => !url)) return null;
+
+    // Kept as encoded images rather than canvases: a 48-frame loop stays small in the cache.
+    const decoded = await Promise.all(rasterised.map(loadImage));
+
+    return decoded.some((image) => !image) ? null : { frames: decoded, plan };
 };
 
-export const HotelViewAvatar: FC<HotelViewAvatarProps> = ({ figure, gender, direction, animation, className = 'hotelview-avatar', style, pixelScale = 1 }) => {
+/**
+ * The viewer's own avatar and the Hall of Fame figures. Every pose, still or animated, is
+ * rendered frame by frame off one AvatarImage (the SnowWar arena does the same), enlarged
+ * with nearest neighbour to its device size and drawn on a canvas shown 1:1 with its corner
+ * on a device pixel: no device pixel is ever a blend of two sprite colours. A canvas, not a
+ * CSS background: next to the artwork canvases Chrome rasterised a background-image layer
+ * at the unscaled size and stretched it, and .avatar-image shifts backgrounds by 8px.
+ */
+export const HotelViewAvatar: FC<HotelViewAvatarProps> = ({ figure, gender, direction, animation, className = 'hotelview-avatar', style, scale = 1, deviceScale = 1 }) => {
     const [loop, setLoop] = useState<AvatarLoop>(null);
     const [frame, setFrame] = useState(0);
     const requestIdRef = useRef(0);
+    const elementRef = useRef<HTMLCanvasElement>(null);
+    // Rounded so float noise from the layout does not re-render every frame.
+    const rasterScale = Math.round(deviceScale * 1000) / 1000;
 
     useEffect(() => {
         const requestId = ++requestIdRef.current;
-
-        setLoop(null);
-
-        if (!animation) return;
-
-        const cacheKey = [figure, gender, direction, animation, pixelScale].join('|');
+        const cacheKey = [figure, gender, direction, animation, rasterScale].join('|');
         const cached = LOOP_CACHE.get(cacheKey);
 
         if (cached) {
@@ -88,7 +103,7 @@ export const HotelViewAvatar: FC<HotelViewAvatarProps> = ({ figure, gender, dire
             }
             avatarImage.endActionAppends();
 
-            const frames = Array.from({ length: AVATAR_MAX_FRAMES }, (_, index) => {
+            const frames = Array.from({ length: animation ? AVATAR_MAX_FRAMES : 1 }, (_, index) => {
                 avatarImage.resetAnimationFrameCounter();
                 avatarImage.updateAnimationByFrames(index);
                 return avatarImage.processAsImageUrl(AvatarSetType.FULL);
@@ -99,9 +114,9 @@ export const HotelViewAvatar: FC<HotelViewAvatarProps> = ({ figure, gender, dire
 
             if (requestIdRef.current !== requestId || frames.some((url) => !url)) return;
 
-            const rendered = await scaleLoop(avatarFrameLoop(frames), pixelScale);
+            const rendered = await rasteriseLoop(avatarFrameLoop(frames), rasterScale);
 
-            if (requestIdRef.current !== requestId) return;
+            if (requestIdRef.current !== requestId || !rendered) return;
 
             if (!isPlaceholder) {
                 if (LOOP_CACHE.size >= LOOP_CACHE_MAX) LOOP_CACHE.delete(LOOP_CACHE.keys().next().value);
@@ -116,7 +131,18 @@ export const HotelViewAvatar: FC<HotelViewAvatarProps> = ({ figure, gender, dire
         return () => {
             requestIdRef.current++;
         };
-    }, [figure, gender, direction, animation, pixelScale]);
+    }, [figure, gender, direction, animation, rasterScale]);
+
+    useLayoutEffect(() => {
+        const canvas = elementRef.current;
+        const image = loop?.frames[frame % loop.frames.length];
+        const context = canvas?.getContext('2d');
+
+        if (!image || !context) return;
+
+        context.clearRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(image, 0, 0);
+    }, [loop, frame]);
 
     useEffect(() => {
         setFrame(0);
@@ -128,16 +154,48 @@ export const HotelViewAvatar: FC<HotelViewAvatarProps> = ({ figure, gender, dire
         return () => window.clearInterval(timer);
     }, [loop]);
 
-    // A pre-scaled bitmap is only ever shrunk by the browser, which needs smoothing; a
-    // nearest-neighbour shrink would drop whole pixel rows.
-    const sharpStyle: CSSProperties = pixelScale > 1 ? { imageRendering: 'auto' } : {};
+    // A 1:1 raster is resampled unless it covers exactly its own size in device pixels and
+    // its corner sits on the pixel grid. Layout rounds sizes to 1/64 px and the stage offset
+    // and stored position are fractional, so both are measured and corrected after every
+    // render: a drag, a resize or a new frame can all move the figure.
+    useLayoutEffect(() => {
+        const element = elementRef.current;
 
-    if (!loop) return <LayoutAvatarImageView classNames={[className]} figure={figure} gender={gender} direction={direction} pixelScale={pixelScale} style={{ ...sharpStyle, ...style }} />;
+        if (!element) return;
+
+        for (const name of SNAP_VARS) element.style.removeProperty(name);
+
+        const devicePixelRatio = window.devicePixelRatio || 1;
+        const { left, top, width, height } = element.getBoundingClientRect();
+
+        if (!loop || !width || !height) return;
+
+        const localPerDevice = scale / deviceScale;
+        const shiftX = (Math.round(left * devicePixelRatio) - (left * devicePixelRatio)) * localPerDevice;
+        const shiftY = (Math.round(top * devicePixelRatio) - (top * devicePixelRatio)) * localPerDevice;
+
+        // Vars, not translate or scale themselves: the Hall of Fame figure is centred with its own translate.
+        element.style.setProperty('--hotelview-avatar-snap-x', `${shiftX}px`);
+        element.style.setProperty('--hotelview-avatar-snap-y', `${shiftY}px`);
+        element.style.setProperty('--hotelview-avatar-fit-x', String(loop.plan.width / (width * devicePixelRatio)));
+        element.style.setProperty('--hotelview-avatar-fit-y', String(loop.plan.height / (height * devicePixelRatio)));
+    });
+
+    // The previous raster stays up while a new size renders, stretched for a moment.
+    // Unrounded here: the CSS size must map to exactly one device pixel per raster pixel.
+    const size = loop ? sharpRasterCssSize(loop.plan, scale, deviceScale) : null;
 
     return (
-        <div
-            className={`avatar-image ${className} w-[90px] h-[130px] bg-no-repeat pointer-events-none`}
-            style={{ ...sharpStyle, ...style, backgroundImage: `url('${loop.frames[frame % loop.frames.length]}')`, ...(pixelScale > 1 && loop.width ? { backgroundSize: `${loop.width}px ${loop.height}px` } : {}) }}
+        <canvas
+            ref={elementRef}
+            className={`${className} pointer-events-none`}
+            width={loop?.plan.width ?? 0}
+            height={loop?.plan.height ?? 0}
+            style={{
+                ...style,
+                ...(size ? { width: `${size.width}px`, height: `${size.height}px` } : { width: `${90 * scale}px`, height: `${130 * scale}px` }),
+                imageRendering: 'pixelated'
+            }}
         />
     );
 };

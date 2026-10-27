@@ -334,33 +334,108 @@
 }
 
 .nitro-friends-remove-confirmation {
-    width: 270px;
-    height: 225px;
+    width: 300px;
+    height: auto;
     min-width: 0;
     min-height: 0;
     resize: none !important;
 }
 
+.nitro-friends-remove-confirmation-content {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
 .nitro-friends-remove-confirmation-text {
-    color: #111;
+    color: var(--ui-text);
     font-size: 13px;
     line-height: 1.35;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
 
-.nitro-friends-remove-confirmation-content {
-    height: 100%;
-}
-
 .nitro-friends-remove-confirmation-names {
     margin-top: 4px;
+    font-weight: 700;
+}
+
+.nitro-friends-remove-confirmation-friends {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.nitro-friends-remove-confirmation-friend {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px 6px 6px;
+    border: 1px solid color-mix(in srgb, var(--ui-paper) 70%, transparent);
+    border-radius: var(--ui-radius-card);
+    background: var(--ui-pane-strong);
+}
+
+.nitro-friends-remove-confirmation-avatar {
+    position: relative;
+    display: flex;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-surface);
+    box-shadow: inset 0 0 0 1.5px var(--ui-window-ring);
+}
+
+.nitro-friends-remove-confirmation-avatar .avatar-image {
+    position: relative;
+    inset: auto;
+    width: 40px;
+    height: 40px;
+}
+
+.nitro-friends-remove-confirmation-identity {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    color: var(--ui-text);
+}
+
+.nitro-friends-remove-confirmation-identity strong,
+.nitro-friends-remove-confirmation-identity small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nitro-friends-remove-confirmation-identity strong {
+    font-size: 13px;
+}
+
+.nitro-friends-remove-confirmation-identity small {
+    color: var(--ui-text-muted);
+    font-size: 11px;
+}
+
+.nitro-friends-remove-confirmation-note {
+    margin: 0;
+    color: var(--ui-text-muted);
+    font-size: 12px;
+    line-height: 1.4;
 }
 
 .nitro-friends-remove-confirmation-actions {
     display: flex;
     gap: 8px;
-    margin-top: auto;
+}
+
+.nitro-friends-remove-confirmation-actions .ui-pill {
+    gap: 6px;
 }
 
 .friend-bar {

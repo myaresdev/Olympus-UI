@@ -385,6 +385,7 @@ export const FriendsDockView: FC<{}> = () => {
             {removeFriend && (
                 <FriendsRemoveConfirmationView
                     selectedFriendsIds={[removeFriend.id]}
+                    friends={[removeFriend]}
                     removeFriendsText={dockText('friendlist.removefriendconfirm.userlist', `Vuoi rimuovere dagli amici: ${removeFriend.name}`, ['user_names'], [removeFriend.name])}
                     removeSelectedFriends={confirmRemoveFriend}
                     onCloseClick={() => setRemoveFriend(null)}

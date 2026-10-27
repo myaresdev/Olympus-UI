@@ -29,9 +29,16 @@ describe('command listing', () => {
     });
 
     it('categorises without the colon and case-insensitively', () => {
-        expect(categorizeCommand('sA')).toBe('moderation');
+        expect(categorizeCommand('sA')).toBe('announce');
         expect(categorizeCommand(':SIT')).toBe('me');
         expect(categorizeCommand(':copystack')).toBe('room');
+    });
+
+    it('files commands by who runs them and whom they act on', () => {
+        expect(['roommute', 'kickall', 'softkick', 'roomrestriction'].map(categorizeCommand)).toEqual(['moderation', 'moderation', 'moderation', 'moderation']);
+        expect(['danceall', 'hug', 'push', 'rps'].map(categorizeCommand)).toEqual(['social', 'social', 'social', 'social']);
+        expect(['ha', 'roomalert', 'sayall'].map(categorizeCommand)).toEqual(['announce', 'announce', 'announce']);
+        expect(['closeroom', 'ejectall', 'welcome'].map(categorizeCommand)).toEqual(['room', 'room', 'room']);
     });
 
     it('filters by tab and by text across name, arguments and description', () => {

@@ -16,7 +16,7 @@ export interface CommandListing {
     commands: CommandEntry[];
 }
 
-export type CommandCategoryId = 'all' | 'me' | 'room' | 'economy' | 'rewards' | 'moderation' | 'system' | 'other';
+export type CommandCategoryId = 'all' | 'me' | 'social' | 'room' | 'economy' | 'rewards' | 'announce' | 'moderation' | 'system' | 'other';
 
 export interface CommandCategory {
     id: CommandCategoryId;
@@ -27,16 +27,21 @@ export interface CommandCategory {
 export const COMMAND_CATEGORIES: CommandCategory[] = [
     { id: 'all', key: 'commands.category.all', fallback: 'Tutti i comandi' },
     { id: 'me', key: 'commands.category.me', fallback: 'Il mio avatar' },
+    { id: 'social', key: 'commands.category.social', fallback: 'Social e divertimento' },
     { id: 'room', key: 'commands.category.room', fallback: 'Stanza e arredi' },
     { id: 'economy', key: 'commands.category.economy', fallback: 'Banca e giochi' },
     { id: 'rewards', key: 'commands.category.rewards', fallback: 'Premi e valute' },
+    { id: 'announce', key: 'commands.category.announce', fallback: 'Annunci' },
     { id: 'moderation', key: 'commands.category.moderation', fallback: 'Moderazione' },
     { id: 'system', key: 'commands.category.system', fallback: 'Sistema' },
     { id: 'other', key: 'commands.category.other', fallback: 'Altro' }
 ];
 
 /* Arcturus ships the listing as flat text, so the grouping lives here, keyed by
-   the command name as typed. Unknown names fall back to "other". */
+   the command name as typed (aliases included). The split follows who runs the
+   command and whom it acts on: own avatar, other users for fun, the room and its
+   furni, money, staff hand-outs, broadcasts, enforcement, server maintenance.
+   Unknown names fall back to "other". */
 const CATEGORY_BY_COMMAND: Record<string, CommandCategoryId> = {};
 
 const register = (category: CommandCategoryId, names: string) => {
@@ -44,43 +49,52 @@ const register = (category: CommandCategoryId, names: string) => {
 };
 
 register('me', `
-    afk brb sit sitdown lay moonwalk fastwalk faceless hoverboard look looks savelook deletelook chat namecolor
-    prefix prefixcolor textcolor enable disableffects handitem mimic multi sex hug kiss slime tea shoot
-    blockalert blockfollow blockfriendrequests blocktrade disablementions disablemassmentions pl in off exit
-    invisible togglelevel changename discord about info help explain commands commandsc commandsa invite groupwhisper
-    addwhisper delwhisper
+    afk absent away brb sit sitdown lay moonwalk fastwalk faceless hoverboard look looks savelook deletelook chat
+    namecolor prefix prefixcolor textcolor enable effect disableffects handitem item hand mimic copy multi sex dance
+    blockalert blockfollow blockfriendrequests blocktrade disablementions disablemassmentions mutebots ignorebots
+    mutepets ignorepets empty pl in off exit invisible togglelevel changename flagme discord about info help explain
+    commands commandsc commandsa addwhisper delwhisper coords position
+`);
+
+register('social', `
+    hug kiss slime tea shoot push pull spull superpull danceall roomdance rps rig eggify transform becomepet
+    transformuser invite groupwhisper rr
 `);
 
 register('room', `
-    closeroom openroom roommute roomrestriction roomeffect ejectall emptybots emptypets setmax setspeed buildheight
-    maxfloor autofill autofloor diagonal hidewired noflooritem copystack movestack placestack pickupstack savestack
-    selectstack showstacks undostack unsavestack pickall pickup trash undo rolldice rollalldice closedice closealldice
-    setpublic roomitem roombadge roomgift roomcredits roompixels roompoints roomalert buyroom sellroom copiarsala
-    cogersala setroom_template reload_room teleport warpdoor coords kickall kkick softkick freezebots bots
-    roomforward roomforwardforce rot rotation ss set item furnifix searchfurni itemcount add_youtube catapage
-    connectcamera snowwarsave
+    closeroom openroom roomeffect ejectall ejectfurni emptybots emptypets setmax setspeed buildheight maxfloor
+    autofill autofloor diagonal hidewired noflooritem copystack movestack placestack pickupstack savestack selectstack
+    showstacks undostack unsavestack pickall pickup trash undo rolldice rollalldice closedice closealldice setpublic
+    roomitem roombadge roomgift roomcredits roompixels roompoints buyroom sellroom copiarsala cogersala
+    setroom_template reload_room teleport tele warpdoor freezebots freezebot bots roomforward roomforwardforce rot
+    rotation ss set furnifix searchfurni itemcount add_youtube catapage connectcamera snowwarsave bundle roombundle
+    petinfo pet welcome event roomevent
 `);
 
 register('economy', `
     bankbalance bankdeposit bankwithdraw deposit depositall withdraw withdrawall convert pay bet blackjack buylotto
-    lotto rig rps redeem redeemitems wealth casino happyhour
+    lotto redeem exchange redeemitems wealth casino happyhour
 `);
 
 register('rewards', `
     credits duckets points points1 currency1 currency2 masscredits massduckets masspoints badge massbadge takebadge
-    gift massgift givepack giveinventory win prize premio premiar rw calendar bundle
+    gift massgift givepack giveinventory win prize premio premiar rw calendar subscription sub promoteoffer
+`);
+
+register('announce', `
+    ha hotelalert hal halink eha eventalert sA sa staffalert roomalert room_alert ra bubblealert bubbleall say makesay
+    sayall makeshout shoutall talk
 `);
 
 register('moderation', `
-    alert ban ipban machineban superban unban shadowban unshadowban ipshadowban mute unmute freeze disconnect kill
-    nuke stalk userinfo privatelogs filter summon summonrank tptome control eggify transformuser transform forcename
-    staffonline sA ha hal eha eventalert event bubblealert bubbleall say sayall makeshout shoutall talk danceall
-    tradelock blocktrading disabletrade welcome giveprefix removeprefix listprefixes giverank giverole subscription
-    promoteoffer setpoll wordquiz empty petinfo push pull spull rr test
+    alert warning ban ipban machineban superban unban shadowban unshadowban ipshadowban mute shutup unmute roommute
+    room_mute roomrestriction kickall room_kick roomkick kick_all kkick softkick freeze disconnect dc kill nuke stalk
+    follow userinfo privatelogs filter summon summonrank tptome control forcename staffonline tradelock blocktrading
+    disabletrade giveprefix removeprefix listprefixes giverank setrank giverole setpoll wordquiz quiz
 `);
 
 register('system', `
-    plugins shutdown unload furnidata update_achievements update_bots update_calendar update_catalog
+    plugins shutdown unload furnidata test update_achievements update_bots update_calendar update_catalog
     update_categories update_chat_bubbles update_commands update_config update_emoji update_guild_parts
     update_hotel_view update_items update_limit update_name_colors update_prefixes update_rewards update_navigator
     update_packs update_permissions update_petdata update_plugins update_polls update_prize

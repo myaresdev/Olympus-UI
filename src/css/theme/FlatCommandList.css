@@ -1,11 +1,11 @@
 /**
  * Flat UI - the ":commands" listing (NotificationCommandListAlertView): a
- * browsing window rather than an alert. Search pill and category tabs drawn
- * like the friends dock, one card per command.
+ * browsing window rather than an alert. Category sidebar on the left (icon,
+ * label, count), search pill and one card per command on the right.
  */
 
 .nitro-alert.ui-flat.command-list {
-    width: 520px;
+    width: 680px;
     height: min(560px, 90vh);
     max-height: 90vh;
 }
@@ -13,20 +13,108 @@
 .nitro-alert.ui-flat.command-list .nitro-card-content-shell {
     display: flex;
     flex-direction: column;
-    gap: 10px;
     min-height: 0;
 }
 
-.command-list__toolbar {
+.command-list__layout {
     display: flex;
+    flex: 1 1 auto;
+    gap: 12px;
+    min-height: 0;
+}
+
+.command-list__nav {
+    display: flex;
+    width: 176px;
     flex: 0 0 auto;
     flex-direction: column;
+    gap: 2px;
+    padding: 6px;
+    border: 1px solid color-mix(in srgb, var(--ui-paper) 70%, transparent);
+    border-radius: var(--ui-radius-card);
+    background: var(--ui-pane-strong);
+    overflow-y: auto;
+}
+
+.command-list__nav-item {
+    display: flex;
+    height: 34px;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: var(--ui-radius-md);
+    background: transparent;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    text-align: left;
+    cursor: pointer;
+}
+
+.command-list__nav-item:hover {
+    background: var(--ui-accent-soft);
+}
+
+.command-list__nav-item.is-active {
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+    font-weight: 700;
+}
+
+.command-list__nav-icon {
+    width: 13px;
+    height: 13px;
+    flex: 0 0 auto;
+    color: var(--ui-text-muted);
+}
+
+.command-list__nav-item.is-active .command-list__nav-icon {
+    color: inherit;
+}
+
+.command-list__nav-label {
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.command-list__nav-count {
+    min-width: 20px;
+    padding: 3px 6px;
+    border-radius: var(--ui-radius-pill);
+    background: color-mix(in srgb, var(--ui-text) 10%, transparent);
+    color: var(--ui-text-muted);
+    font-size: 10px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.command-list__nav-item.is-active .command-list__nav-count {
+    background: color-mix(in srgb, var(--ui-accent-text) 16%, transparent);
+    color: inherit;
+}
+
+.command-list__main {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
     gap: 10px;
+    min-height: 0;
 }
 
 .command-list__search {
     position: relative;
     display: flex;
+    flex: 0 0 auto;
     align-items: center;
 }
 
@@ -55,54 +143,6 @@
 .command-list__search-input:focus {
     border-color: var(--ui-accent-border);
     box-shadow: 0 0 0 3px var(--ui-accent-soft);
-}
-
-.command-list__tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-}
-
-.command-list__tab {
-    display: inline-flex;
-    height: 30px;
-    align-items: center;
-    gap: 6px;
-    padding: 0 12px;
-    border: 0;
-    border-radius: var(--ui-radius-pill);
-    background: var(--ui-pill-fill);
-    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
-    color: var(--ui-text);
-    font-family: var(--ui-font);
-    font-size: 12px;
-    font-weight: 600;
-    line-height: 1;
-    cursor: pointer;
-}
-
-.command-list__tab:hover {
-    background: var(--ui-pill-fill-hover);
-}
-
-.command-list__tab.is-active {
-    background: var(--ui-accent);
-    background-image: var(--ui-pill-active-fill);
-    box-shadow: var(--ui-pill-active-glow);
-    color: var(--ui-accent-text);
-    font-weight: 700;
-}
-
-.command-list__tab-count {
-    padding: 2px 6px;
-    border-radius: var(--ui-radius-pill);
-    background: color-mix(in srgb, var(--ui-text) 10%, transparent);
-    font-size: 10px;
-    font-weight: 700;
-}
-
-.command-list__tab.is-active .command-list__tab-count {
-    background: color-mix(in srgb, var(--ui-accent-text) 14%, transparent);
 }
 
 .command-list__body {

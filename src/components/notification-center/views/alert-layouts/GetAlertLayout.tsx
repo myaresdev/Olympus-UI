@@ -1,6 +1,8 @@
 import { NotificationAlertItem, NotificationAlertType } from '../../../../api';
 import { NitroInfoAlertView } from './NitroInfoAlertView';
 import { NitroSystemAlertView } from './NitroSystemAlertView';
+import { isCommandListAlert } from './commandListing';
+import { NotificationCommandListAlertView } from './NotificationCommandListAlertView';
 import { NotificationDefaultAlertView } from './NotificationDefaultAlertView';
 import { EVENT_ALERT_TYPES, NotificationEventAlertView } from './NotificationEventAlertView';
 import { isFurniDataAlert, NotificationFurniDataAlertView } from './NotificationFurniDataAlertView';
@@ -22,6 +24,7 @@ export const GetAlertLayout = (item: NotificationAlertItem, onClose: () => void)
         case NotificationAlertType.SEARCH:
             return <NotificationSeachAlertView key={key} {...props} />;
         default:
+            if (isCommandListAlert(item)) return <NotificationCommandListAlertView key={key} {...props} />;
             if (isFurniDataAlert(item)) return <NotificationFurniDataAlertView key={key} {...props} />;
 
             return <NotificationDefaultAlertView key={key} {...props} />;

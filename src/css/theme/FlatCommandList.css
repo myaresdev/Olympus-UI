@@ -1,0 +1,198 @@
+/**
+ * Flat UI - the ":commands" listing (NotificationCommandListAlertView): a
+ * browsing window rather than an alert. Search pill and category tabs drawn
+ * like the friends dock, one card per command.
+ */
+
+.nitro-alert.ui-flat.command-list {
+    width: 520px;
+    height: min(560px, 90vh);
+    max-height: 90vh;
+}
+
+.nitro-alert.ui-flat.command-list .nitro-card-content-shell {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+}
+
+.command-list__toolbar {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.command-list__search {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.command-list__search-icon {
+    position: absolute;
+    left: 14px;
+    width: 14px;
+    height: 14px;
+    color: var(--ui-text-muted);
+    pointer-events: none;
+}
+
+.command-list__search-input {
+    width: 100%;
+    height: 38px;
+    padding: 0 14px 0 38px;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-surface);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 13px;
+    outline: none;
+}
+
+.command-list__search-input:focus {
+    border-color: var(--ui-accent-border);
+    box-shadow: 0 0 0 3px var(--ui-accent-soft);
+}
+
+.command-list__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.command-list__tab {
+    display: inline-flex;
+    height: 30px;
+    align-items: center;
+    gap: 6px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.command-list__tab:hover {
+    background: var(--ui-pill-fill-hover);
+}
+
+.command-list__tab.is-active {
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+    font-weight: 700;
+}
+
+.command-list__tab-count {
+    padding: 2px 6px;
+    border-radius: var(--ui-radius-pill);
+    background: color-mix(in srgb, var(--ui-text) 10%, transparent);
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.command-list__tab.is-active .command-list__tab-count {
+    background: color-mix(in srgb, var(--ui-accent-text) 14%, transparent);
+}
+
+.command-list__body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 0;
+    padding-right: 4px;
+    overflow-y: auto;
+}
+
+.command-list__intro,
+.command-list__empty {
+    margin: 0;
+    color: var(--ui-text-muted);
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.command-list__empty {
+    padding: 24px 0;
+    text-align: center;
+}
+
+.command-list__row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border: 1px solid color-mix(in srgb, var(--ui-paper) 70%, transparent);
+    border-radius: var(--ui-radius-card);
+    background: var(--ui-pane-strong);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    text-align: left;
+    cursor: pointer;
+}
+
+.command-list__row:hover {
+    border-color: var(--ui-accent-border);
+    background: var(--ui-accent-soft);
+}
+
+.command-list__row-icon {
+    display: inline-flex;
+    width: 28px;
+    height: 28px;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-surface);
+    box-shadow: inset 0 0 0 1.5px var(--ui-window-ring);
+    color: var(--ui-text-muted);
+    font-size: 11px;
+}
+
+.command-list__row:hover .command-list__row-icon {
+    color: var(--ui-text);
+}
+
+.command-list__row-body {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.command-list__name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.command-list__args {
+    color: var(--ui-text-muted);
+    font-family: Consolas, 'Courier New', monospace;
+    font-size: 11px;
+    font-weight: 400;
+}
+
+.command-list__description {
+    color: var(--ui-text-muted);
+    font-size: 11px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}

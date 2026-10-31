@@ -103,6 +103,24 @@
     text-align: center;
 }
 
+.nitro-olympus-about__author {
+    margin: 0;
+    color: var(--ui-text-muted);
+    font-size: 11px;
+    line-height: 15px;
+    text-align: center;
+}
+
+.nitro-olympus-about__author a {
+    color: var(--ui-accent);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.nitro-olympus-about__author a:hover {
+    text-decoration: underline;
+}
+
 .nitro-olympus-about__footer {
     width: 100%;
     margin: 0;

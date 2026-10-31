@@ -30,9 +30,11 @@ import {
     GetRememberLogin,
     GetUIVersion,
     persistAccessTokenFromPayload,
+    SendMessageComposer,
     SetRememberLogin,
     StoreRememberLoginFromPayload
 } from './api';
+import { useCreditsHandshake } from './api/credits/useCreditsHandshake';
 import { describeError, type EmulatorUnreachable } from './api/setup/emulatorUnreachable';
 import { Base } from './common';
 import { parseConfigBoolean, parseResolutionMode, parseScaleMode } from './common/rendererPerformanceConfig';
@@ -95,6 +97,8 @@ const hasRememberLogin = (): boolean => !!GetRememberLogin();
 
 export const App: FC<{}> = (props) => {
     const connectionState = useConnectionState();
+
+    useCreditsHandshake(SendMessageComposer);
     const devicePixelRatio = useDevicePixelRatio();
     const [isReady, setIsReady] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');

@@ -34,7 +34,10 @@ describe('flat olympus about window', () => {
 
     it('shows the Olympus logo and the feature list, with the base named once in the credits', () => {
         expect(view).toContain("title = 'Olympus'");
-        expect(view).toContain('Olympus UI by MyAres x HABBZ Hotel');
+        expect(view).toContain('{OLYMPUS_CREDITS.line}');
+        expect(view).toContain('{OLYMPUS_CREDITS.author}');
+        expect(view).toContain('href={OLYMPUS_CREDITS.url}');
+        expect(view).not.toContain('Olympus UI by MyAres x HABBZ Hotel');
         expect(view).toContain("olympus_logo.png");
         expect(view).toContain('nitro-olympus-about__logo');
         expect(view).toContain("LocalizeText(`olympus.about.feature.${key}`)");

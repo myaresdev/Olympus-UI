@@ -4,6 +4,7 @@ import { resolve } from 'path';
 import { defineConfig } from 'vite';
 import sirv from 'sirv';
 import { isValidJsonMode } from './scripts/json-mode.mjs';
+import { creditsDigest } from './scripts/credits-digest.mjs';
 
 const legacyRendererRoot = resolve(import.meta.dirname, '..', 'renderer');
 const currentRendererRoot = resolve(import.meta.dirname, '..', 'Olympus-renderer');
@@ -116,7 +117,8 @@ export default defineConfig({
         nitroAssetsServer()
     ],
     define: {
-        __NITRO_JSON_MODE__: JSON.stringify(nitroJsonMode)
+        __NITRO_JSON_MODE__: JSON.stringify(nitroJsonMode),
+        __OLYMPUS_CREDITS_DIGEST__: JSON.stringify(creditsDigest())
     },
     server: {
         fs: {

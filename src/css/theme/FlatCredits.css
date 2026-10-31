@@ -1,0 +1,47 @@
+.olympus-credits-badge {
+    position: fixed;
+    right: 8px;
+    bottom: 6px;
+    z-index: 2147483647;
+    padding: 2px 8px;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    color: var(--ui-text-muted);
+    font: 500 10px/14px var(--ui-font);
+    letter-spacing: 0.01em;
+    text-decoration: none;
+    white-space: nowrap;
+    pointer-events: auto;
+    user-select: none;
+}
+
+.olympus-credits-badge:hover {
+    color: var(--ui-text);
+    background: var(--ui-pill-active-fill);
+}
+
+.olympus-credits-tampered {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: #10131a;
+    color: #f4f6fb;
+    font: 14px/20px system-ui, sans-serif;
+    text-align: center;
+}
+
+.olympus-credits-tampered strong {
+    font-size: 18px;
+    line-height: 24px;
+}
+
+.olympus-credits-tampered span {
+    max-width: 520px;
+    opacity: 0.8;
+}

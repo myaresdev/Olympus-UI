@@ -1,5 +1,6 @@
 import { defineConfig } from 'vitest/config';
 import { resolve } from 'path';
+import { creditsDigest } from './scripts/credits-digest.mjs';
 
 /**
  * Test runner config — kept separate from vite.config.mjs because the
@@ -12,6 +13,9 @@ import { resolve } from 'path';
  * the full message parser/composer registry at import time.
  */
 export default defineConfig({
+    define: {
+        __OLYMPUS_CREDITS_DIGEST__: JSON.stringify(creditsDigest())
+    },
     test: {
         environment: 'jsdom',
         globals: false,

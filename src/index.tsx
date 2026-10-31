@@ -3,8 +3,11 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ErrorBoundary } from 'react-error-boundary';
 import { App } from './App';
+import { startCreditsGuard } from './api/credits/useCreditsGuard';
+import { renderCreditsTampered, verifyCredits } from './api/credits/verifyCredits';
 import { getBootEmulatorUnreachable } from './api/setup/emulatorUnreachable';
 import { bootUiTheme } from './api/ui-theme';
+import { CREDITS_BADGE_ID, CreditsBadge } from './components/credits/CreditsBadge';
 import { LoadingView } from './components/loading/LoadingView';
 import { EmulatorUnreachableView } from './components/setup/EmulatorUnreachableView';
 import { SetupView } from './components/setup/SetupView';
@@ -129,16 +132,36 @@ import './css/theme/FlatPearPhoneHome.css';
 import './css/theme/FlatChatAttachments.css';
 /* Last of the themes: on touch it overrides the per-window sizing above. */
 import './css/theme/FlatMobileSheet.css';
+import './css/theme/FlatCredits.css';
 
 import './css/common/ClassicScrollbar.css';
 import './css/theme/FlatScrollbar.css';
+
+// Attribution gate: a bundle whose credits were edited or stripped does not
+// mount at all, and one that loses the badge after boot is torn down.
+if(!verifyCredits())
+{
+    renderCreditsTampered();
+    throw new Error('Olympus UI: credits tampered');
+}
 
 document.documentElement.classList.add('has-classic-scrollbar');
 bootUiTheme();
 
 const bootProblem = getBootEmulatorUnreachable();
+const root = createRoot(document.getElementById('root'));
 
-createRoot(document.getElementById('root')).render(
+startCreditsGuard({
+    badgeId: CREDITS_BADGE_ID,
+    onViolation: reason =>
+    {
+        console.error(`Olympus UI: credits ${ reason }`);
+        root.unmount();
+        renderCreditsTampered();
+    }
+});
+
+root.render(
     <StrictMode>
         <QueryClientProvider client={queryClient}>
             <ErrorBoundary
@@ -153,5 +176,6 @@ createRoot(document.getElementById('root')).render(
                 {bootProblem ? <EmulatorUnreachableView problem={bootProblem} /> : (window as any).__olympusSetupPending ? <SetupView /> : <App />}
             </ErrorBoundary>
         </QueryClientProvider>
+        <CreditsBadge />
     </StrictMode>
 );

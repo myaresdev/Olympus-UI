@@ -343,6 +343,12 @@ export class CustomBadgeSaveComposer extends StubClass {
     }
 }
 export class HabboClubExtendConfirmMessageComposer extends StubClass {}
+export class CreditsChallengeEvent extends MessageEvent {}
+export class CreditsResponseComposer extends StubClass {
+    constructor(public readonly answer: string) {
+        super();
+    }
+}
 export class RoomEnterErrorEvent extends MessageEvent {}
 export class RoomEntryInfoMessageEvent extends MessageEvent {}
 export class RoomForwardEvent extends MessageEvent {}

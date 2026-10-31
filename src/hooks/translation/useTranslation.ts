@@ -131,30 +131,56 @@ const getBundledTextTranslationUrl = (file: string) =>
     return new URL(relativeUrl, document.baseURI).toString();
 };
 
-const loadTextTranslationData = async (file: string, configuredUrl: string): Promise<Record<string, string>> =>
+const fetchTranslationPack = async (url: string): Promise<Record<string, string>> =>
 {
-    const urls = Array.from(new Set([ configuredUrl, getBundledTextTranslationUrl(file) ].filter(Boolean)));
-    let lastError: unknown = null;
+    const response = await fetch(url);
 
-    for(const url of urls)
+    if(!response.ok) throw new Error(`Unable to load ${ url }`);
+
+    const data = parseJsonDocument<Record<string, unknown>>(await response.text(), 'jsonc', url);
+
+    if(!data || (typeof data !== 'object') || Array.isArray(data)) throw new Error(`Invalid translation data from ${ url }`);
+
+    return Object.fromEntries(Object.entries(data).filter((entry): entry is [string, string] => (typeof entry[1] === 'string')));
+};
+
+// Merges the pack the client ships (UI keys) with the one the hotel serves
+// (its ExternalTexts in that language), hotel values winning. Loading only the
+// first one that answers would leave either the stock texts or the Olympus
+// widgets untranslated, depending on which file the hotel happens to have.
+export const mergeTranslationPacks = (bundled: Record<string, string> | null, hotel: Record<string, string> | null): Record<string, string> | null =>
+{
+    if(!bundled && !hotel) return null;
+
+    return { ...(bundled || {}), ...(hotel || {}) };
+};
+
+export const loadTextTranslationData = async (file: string, configuredUrl: string, fetchPack: (url: string) => Promise<Record<string, string>> = fetchTranslationPack): Promise<Record<string, string>> =>
+{
+    const bundledUrl = getBundledTextTranslationUrl(file);
+    const errors: unknown[] = [];
+    const load = async (url: string) =>
     {
+        if(!url) return null;
+
         try
         {
-            const response = await fetch(url);
-
-            if(!response.ok) throw new Error(`Unable to load ${ url }`);
-
-            const data = parseJsonDocument<Record<string, unknown>>(await response.text(), 'jsonc', url);
-
-            if(!data || (typeof data !== 'object') || Array.isArray(data)) throw new Error(`Invalid translation data from ${ url }`);
-
-            return Object.fromEntries(Object.entries(data).filter((entry): entry is [string, string] => (typeof entry[1] === 'string')));
+            return await fetchPack(url);
         }
         catch(error)
         {
-            lastError = error;
+            errors.push(error);
+
+            return null;
         }
-    }
+    };
+
+    const [ bundled, hotel ] = await Promise.all([ load(bundledUrl), load((configuredUrl && configuredUrl !== bundledUrl) ? configuredUrl : '') ]);
+    const merged = mergeTranslationPacks(bundled, hotel);
+
+    if(merged) return merged;
+
+    const lastError = errors[errors.length - 1];
 
     throw lastError instanceof Error ? lastError : new Error(`Unable to load translations for ${ file }`);
 };

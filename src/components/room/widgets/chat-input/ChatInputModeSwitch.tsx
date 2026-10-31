@@ -1,4 +1,5 @@
 import { FC } from 'react';
+import { localizeWithFallback } from '../../../../api';
 import { IconType } from 'react-icons';
 import { FaBullhorn, FaRegCommentDots, FaVolumeDown } from 'react-icons/fa';
 import { CHAT_MODE_LABELS, CHAT_MODES, ChatMode } from './chatMode.helpers';
@@ -21,9 +22,10 @@ export const ChatInputModeSwitch: FC<ChatInputModeSwitchProps> = (props) => {
     const { mode, onChange } = props;
 
     return (
-        <div className="swf-chat-mode" role="radiogroup" aria-label="Modo della chat">
+        <div className="swf-chat-mode" role="radiogroup" aria-label={localizeWithFallback('chat.input.mode.aria', 'Modo della chat')}>
             {CHAT_MODES.map((candidate) => {
                 const Icon = CHAT_MODE_ICONS[candidate];
+                const label = localizeWithFallback(`chat.input.mode.${candidate}`, CHAT_MODE_LABELS[candidate]);
 
                 return (
                     <button
@@ -31,14 +33,14 @@ export const ChatInputModeSwitch: FC<ChatInputModeSwitchProps> = (props) => {
                         type="button"
                         role="radio"
                         aria-checked={mode === candidate}
-                        aria-label={CHAT_MODE_LABELS[candidate]}
-                        title={CHAT_MODE_LABELS[candidate]}
+                        aria-label={label}
+                        title={label}
                         className={`swf-chat-mode-option ${mode === candidate ? 'is-active' : ''}`}
                         onMouseDown={(event) => event.preventDefault()}
                         onClick={() => onChange(candidate)}
                     >
                         <Icon className="swf-chat-mode-icon" aria-hidden />
-                        <span className="swf-chat-mode-label">{CHAT_MODE_LABELS[candidate]}</span>
+                        <span className="swf-chat-mode-label">{label}</span>
                     </button>
                 );
             })}

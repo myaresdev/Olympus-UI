@@ -636,7 +636,7 @@ export const UserAccountSettingsView: FC<{}> = () => {
                                     value={newEmail}
                                     onChange={(event) => setNewEmail(event.target.value)}
                                     disabled={submitting}
-                                    placeholder="nome@esempio.it"
+                                    placeholder={localizeWithFallback('usersettings.email.placeholder', 'name@example.com')}
                                 />
                                 {newEmail.length > 0 && !emailInvalid && <FaCheckCircle className="ui-input-wrap__icon ui-input-wrap__icon--ok" size={12} />}
                             </div>

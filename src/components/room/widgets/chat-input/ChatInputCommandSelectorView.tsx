@@ -1,5 +1,5 @@
 import { FC, useEffect, useRef } from 'react';
-import { CommandDefinition } from '../../../../api';
+import { CommandDefinition, localizeWithFallback } from '../../../../api';
 
 interface ChatInputCommandSelectorViewProps {
     commands: CommandDefinition[];
@@ -30,7 +30,7 @@ export const ChatInputCommandSelectorView: FC<ChatInputCommandSelectorViewProps>
             <div className="chat-input-command-popover-header">
                 <span className="chat-input-command-popover-header-dot" aria-hidden />
                 <span>Comandi</span>
-                <span className="chat-input-command-popover-header-hint">Scrivi per filtrare</span>
+                <span className="chat-input-command-popover-header-hint">{localizeWithFallback('chat.input.commands.filter_hint', 'Scrivi per filtrare')}</span>
             </div>
             <div ref={listRef} className="chat-input-command-popover-list chat-input-command-grid">
                 {commands.map((cmd, index) => {

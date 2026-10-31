@@ -3,6 +3,7 @@ import * as Popover from '@radix-ui/react-popover';
 import { FC, useEffect, useMemo, useRef, useState } from 'react';
 import { FaSearch } from 'react-icons/fa';
 import { LayoutAvatarImageView } from '../../../../common';
+import { localizeWithFallback } from '../../../../api';
 import { inscribedHeadPadding } from '../../../../common/layout/avatarImageCrop';
 import { useRoomUserListSnapshot } from '../../../../hooks/session/useSessionSnapshots';
 import { ChatInputBubbleTail } from './ChatInputBubbleTail';
@@ -90,7 +91,7 @@ export const ChatInputWhisperTargetView: FC<ChatInputWhisperTargetViewProps> = (
                             </span>
                         </>
                     ) : (
-                        <span className="swf-chat-whisper-chip-name">a chi?</span>
+                        <span className="swf-chat-whisper-chip-name">{localizeWithFallback('chat.input.whisper.to_whom', 'a chi?')}</span>
                     )}
                 </button>
             </Popover.Trigger>
@@ -110,7 +111,7 @@ export const ChatInputWhisperTargetView: FC<ChatInputWhisperTargetViewProps> = (
                             className="swf-chat-whisper-search-input"
                             type="text"
                             size={8}
-                            placeholder="Cerca…"
+                            placeholder={localizeWithFallback('chat.input.whisper.search', 'Cerca…')}
                             maxLength={24}
                             value={query}
                             onChange={(event) => setQuery(event.target.value)}
@@ -134,7 +135,7 @@ export const ChatInputWhisperTargetView: FC<ChatInputWhisperTargetViewProps> = (
                                 <span className="swf-chat-whisper-row-name">{candidate.name}</span>
                             </button>
                         ))}
-                        {!candidates.length && <div className="swf-chat-whisper-empty">Nessun altro in stanza</div>}
+                        {!candidates.length && <div className="swf-chat-whisper-empty">{localizeWithFallback('chat.input.whisper.nobody', 'Nessun altro in stanza')}</div>}
                     </div>
                     <ChatInputBubbleTail />
                 </Popover.Content>

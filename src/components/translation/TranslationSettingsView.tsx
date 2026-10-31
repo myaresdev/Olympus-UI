@@ -1,5 +1,6 @@
 import { AddLinkEventTracker, ILinkEventTracker, RemoveLinkEventTracker } from '@olympus/renderer';
 import { FC, useEffect, useState } from 'react';
+import { localizeWithFallback } from '../../api';
 import { NitroCardContentView, NitroCardHeaderView, NitroCardView } from '../../common';
 import { useTranslation } from '../../hooks';
 
@@ -83,14 +84,14 @@ export const TranslationSettingsView: FC<{}> = () => {
                 <div className="ui-pane">
                     <div className="ui-pane__title">Testi dell'interfaccia</div>
                     <label className="ui-field">
-                        <span className="ui-field__label">Pacchetto di testi</span>
+                        <span className="ui-field__label">{localizeWithFallback('translation.settings.text_pack', 'Pacchetto di testi')}</span>
                         <select
                             className="ui-select"
                             disabled={localizationTextsLoading}
                             value={settings.uiTextLanguage || ''}
                             onChange={(event) => updateSettings({ uiTextLanguage: event.target.value })}
                         >
-                            <option value="">Predefinito (gamedata)</option>
+                            <option value="">{localizeWithFallback('translation.settings.text_pack.default', 'Predefinito (gamedata)')}</option>
                             {availableTextLocales.map((locale) => (
                                 <option key={locale.code} value={locale.code}>
                                     {locale.name}
@@ -100,18 +101,18 @@ export const TranslationSettingsView: FC<{}> = () => {
                     </label>
                 </div>
                 <div className="ui-pane">
-                    <div className="ui-pane__title">Messaggi in arrivo</div>
+                    <div className="ui-pane__title">{localizeWithFallback('translation.settings.incoming', 'Messaggi in arrivo')}</div>
                     <p className="ui-note">Lingua rilevata: {getLanguageName(lastIncomingLanguage)}</p>
                     <label className="ui-field">
-                        <span className="ui-field__label">Traduci in</span>
+                        <span className="ui-field__label">{localizeWithFallback('translation.settings.incoming.language', 'Traduci in')}</span>
                         {languageSelect(settings.incomingTargetLanguage, (code) => updateSettings({ incomingTargetLanguage: code }))}
                     </label>
                 </div>
                 <div className="ui-pane">
-                    <div className="ui-pane__title">Messaggi in uscita</div>
+                    <div className="ui-pane__title">{localizeWithFallback('translation.settings.outgoing', 'Messaggi in uscita')}</div>
                     <p className="ui-note">Lingua di scrittura rilevata: {getLanguageName(lastOutgoingLanguage)}</p>
                     <label className="ui-field">
-                        <span className="ui-field__label">Invia il testo in</span>
+                        <span className="ui-field__label">{localizeWithFallback('translation.settings.outgoing.language', 'Invia il testo in')}</span>
                         {languageSelect(settings.outgoingTargetLanguage, (code) => updateSettings({ outgoingTargetLanguage: code }))}
                     </label>
                 </div>

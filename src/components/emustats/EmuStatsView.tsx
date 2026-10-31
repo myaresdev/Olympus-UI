@@ -8,9 +8,12 @@ import {
     EmuStatsWiredRow,
     EmuStatsWiredTopRoomRow,
     fetchEmuStats,
-    getCachedEmuStats
+    getCachedEmuStats,
+    localizeWithFallback
 } from '../../api';
 import { NitroCardContentView, NitroCardHeaderView, NitroCardView } from '../../common';
+
+const t = (key: string, fallback: string) => localizeWithFallback(key, fallback);
 
 type EmuStatsSection = 'overview' | 'system' | 'wiredInsights' | 'users' | 'rooms' | 'wired';
 
@@ -110,8 +113,8 @@ const MemoryChart: FC<{ history: EmuStatsMemoryPoint[] }> = ({ history }) => {
         <div className="nitro-emustats__chart-card">
             <div className="nitro-emustats__section-header">
                 <div>
-                    <h3>Memoria in tempo reale</h3>
-                    <p>Storico recente del processo dell'emulatore.</p>
+                    <h3>{t('emustats.memoria_in_tempo_reale', 'Memoria in tempo reale')}</h3>
+                    <p>{t('emustats.storico_recente_del_processo_dell', "Storico recente del processo dell'emulatore.")}</p>
                 </div>
                 <div className="nitro-emustats__chart-meta">
                     <span>Picco {chart.peak} MB</span>
@@ -245,67 +248,67 @@ const SystemSection: FC<{ snapshot: EmuStatsSnapshot }> = ({ snapshot }) => {
 
     return (
         <div className="nitro-emustats__detail-layout">
-            <DetailPanel title="Pool database" description="Pressione attuale del pool Hikari e connessioni disponibili.">
+            <DetailPanel title={t('emustats.pool_database', 'Pool database')} description={t('emustats.pressione_attuale_del_pool_hikari', 'Pressione attuale del pool Hikari e connessioni disponibili.')}>
                 <KeyValueGrid
                     items={[
-                        { label: 'Attive', value: formatCompactNumber(databasePool.activeConnections) },
-                        { label: 'Inattive', value: formatCompactNumber(databasePool.idleConnections) },
-                        { label: 'Totali', value: formatCompactNumber(databasePool.totalConnections) },
-                        { label: 'Massimo', value: formatCompactNumber(databasePool.maxConnections) },
+                        { label: t('emustats.attive', 'Attive'), value: formatCompactNumber(databasePool.activeConnections) },
+                        { label: t('emustats.inattive', 'Inattive'), value: formatCompactNumber(databasePool.idleConnections) },
+                        { label: t('emustats.totali', 'Totali'), value: formatCompactNumber(databasePool.totalConnections) },
+                        { label: t('emustats.massimo', 'Massimo'), value: formatCompactNumber(databasePool.maxConnections) },
                         {
-                            label: 'Thread in attesa',
+                            label: t('emustats.thread_in_attesa', 'Thread in attesa'),
                             value: formatCompactNumber(databasePool.waitingThreads),
                             tone: databasePool.waitingThreads > 0 ? 'warn' : 'good'
                         }
                     ]}
                 />
             </DetailPanel>
-            <DetailPanel title="Traffico di rete" description="Velocità in tempo reale dei pacchetti in entrata e in uscita.">
+            <DetailPanel title={t('emustats.traffico_di_rete', 'Traffico di rete')} description={t('emustats.velocita_in_tempo_reale_dei', 'Velocità in tempo reale dei pacchetti in entrata e in uscita.')}>
                 <KeyValueGrid
                     items={[
-                        { label: 'Pacchetti in entrata/s', value: formatThroughput(network.incomingPacketsPerSecond, 'pkt') },
-                        { label: 'Pacchetti in uscita/s', value: formatThroughput(network.outgoingPacketsPerSecond, 'pkt') },
-                        { label: 'KB in entrata/s', value: formatThroughput(network.incomingKilobytesPerSecond, 'KB') },
-                        { label: 'KB in uscita/s', value: formatThroughput(network.outgoingKilobytesPerSecond, 'KB') },
-                        { label: 'Totale in entrata', value: formatCompactNumber(network.totalIncomingPackets) },
-                        { label: 'Totale in uscita', value: formatCompactNumber(network.totalOutgoingPackets) }
+                        { label: t('emustats.pacchetti_in_entrata_s', 'Pacchetti in entrata/s'), value: formatThroughput(network.incomingPacketsPerSecond, 'pkt') },
+                        { label: t('emustats.pacchetti_in_uscita_s', 'Pacchetti in uscita/s'), value: formatThroughput(network.outgoingPacketsPerSecond, 'pkt') },
+                        { label: t('emustats.kb_in_entrata_s', 'KB in entrata/s'), value: formatThroughput(network.incomingKilobytesPerSecond, 'KB') },
+                        { label: t('emustats.kb_in_uscita_s', 'KB in uscita/s'), value: formatThroughput(network.outgoingKilobytesPerSecond, 'KB') },
+                        { label: t('emustats.totale_in_entrata', 'Totale in entrata'), value: formatCompactNumber(network.totalIncomingPackets) },
+                        { label: t('emustats.totale_in_uscita', 'Totale in uscita'), value: formatCompactNumber(network.totalOutgoingPackets) }
                     ]}
                 />
             </DetailPanel>
-            <DetailPanel title="Scheduler" description="Carico dell'executor per attività ritardate e servizi interni.">
+            <DetailPanel title={t('emustats.scheduler', 'Scheduler')} description={t('emustats.carico_dell_executor_per_attivita', "Carico dell'executor per attività ritardate e servizi interni.")}>
                 <KeyValueGrid
                     items={[
-                        { label: 'Attività in coda', value: formatCompactNumber(scheduler.queuedTasks), tone: scheduler.queuedTasks > 0 ? 'warn' : 'good' },
-                        { label: 'Thread attivi', value: formatCompactNumber(scheduler.activeThreads) },
-                        { label: 'Dimensione pool', value: formatCompactNumber(scheduler.poolSize) },
-                        { label: 'Attività completate', value: formatCompactNumber(scheduler.completedTasks) },
-                        { label: 'In esecuzione', value: formatBoolean(scheduler.running), tone: scheduler.running ? 'good' : 'warn' }
+                        { label: t('emustats.attivita_in_coda', 'Attività in coda'), value: formatCompactNumber(scheduler.queuedTasks), tone: scheduler.queuedTasks > 0 ? 'warn' : 'good' },
+                        { label: t('emustats.thread_attivi', 'Thread attivi'), value: formatCompactNumber(scheduler.activeThreads) },
+                        { label: t('emustats.dimensione_pool', 'Dimensione pool'), value: formatCompactNumber(scheduler.poolSize) },
+                        { label: t('emustats.attivita_completate', 'Attività completate'), value: formatCompactNumber(scheduler.completedTasks) },
+                        { label: t('emustats.in_esecuzione', 'In esecuzione'), value: formatBoolean(scheduler.running), tone: scheduler.running ? 'good' : 'warn' }
                     ]}
                 />
             </DetailPanel>
-            <DetailPanel title="Garbage collection" description="Attività di raccolta della JVM dall'avvio dell'emulatore.">
+            <DetailPanel title={t('emustats.garbage_collection', 'Garbage collection')} description={t('emustats.attivita_di_raccolta_della_jvm', "Attività di raccolta della JVM dall'avvio dell'emulatore.")}>
                 <KeyValueGrid
                     items={[
-                        { label: 'Raccolte totali', value: formatCompactNumber(garbageCollector.totalCollections) },
-                        { label: 'Raccolte nel campione', value: formatCompactNumber(garbageCollector.collectionsSinceLastSample) },
-                        { label: 'Tempo totale di pausa', value: `${formatCompactNumber(garbageCollector.totalCollectionTimeMs)} ms` },
+                        { label: t('emustats.raccolte_totali', 'Raccolte totali'), value: formatCompactNumber(garbageCollector.totalCollections) },
+                        { label: t('emustats.raccolte_nel_campione', 'Raccolte nel campione'), value: formatCompactNumber(garbageCollector.collectionsSinceLastSample) },
+                        { label: t('emustats.tempo_totale_di_pausa', 'Tempo totale di pausa'), value: `${formatCompactNumber(garbageCollector.totalCollectionTimeMs)} ms` },
                         {
-                            label: 'Ultima pausa rilevata',
+                            label: t('emustats.ultima_pausa_rilevata', 'Ultima pausa rilevata'),
                             value: `${formatCompactNumber(garbageCollector.lastObservedPauseMs)} ms`,
                             tone: garbageCollector.lastObservedPauseMs > 250 ? 'warn' : 'default'
                         },
-                        { label: 'Campionato alle', value: formatDateTime(garbageCollector.sampledAtEpochMs) }
+                        { label: t('emustats.campionato_alle', 'Campionato alle'), value: formatDateTime(garbageCollector.sampledAtEpochMs) }
                     ]}
                 />
             </DetailPanel>
-            <DetailPanel title="Ciclo stanze" description="Tempi aggregati del ciclo di aggiornamento delle stanze attive.">
+            <DetailPanel title={t('emustats.ciclo_stanze', 'Ciclo stanze')} description={t('emustats.tempi_aggregati_del_ciclo_di', 'Tempi aggregati del ciclo di aggiornamento delle stanze attive.')}>
                 <KeyValueGrid
                     items={[
-                        { label: 'Ciclo medio', value: formatMs(overview.averageRoomCycleMs) },
-                        { label: 'Ciclo peggiore', value: formatMs(overview.worstRoomCycleMs), tone: overview.worstRoomCycleMs > 20 ? 'warn' : 'default' },
-                        { label: 'Stanza peggiore', value: formatRoomLabel(overview.worstRoomCycleRoomId, overview.worstRoomCycleRoomName) },
+                        { label: t('emustats.ciclo_medio', 'Ciclo medio'), value: formatMs(overview.averageRoomCycleMs) },
+                        { label: t('emustats.ciclo_peggiore', 'Ciclo peggiore'), value: formatMs(overview.worstRoomCycleMs), tone: overview.worstRoomCycleMs > 20 ? 'warn' : 'default' },
+                        { label: t('emustats.stanza_peggiore', 'Stanza peggiore'), value: formatRoomLabel(overview.worstRoomCycleRoomId, overview.worstRoomCycleRoomName) },
                         {
-                            label: 'Sessioni WebSocket',
+                            label: t('emustats.sessioni_websocket', 'Sessioni WebSocket'),
                             value: `${formatCompactNumber(overview.activeWebSocketSessions)} / ${formatCompactNumber(overview.peakWebSocketSessions)} picco`
                         }
                     ]}
@@ -321,36 +324,36 @@ const WiredInsightsSection: FC<{ snapshot: EmuStatsSnapshot }> = ({ snapshot }) 
 
     return (
         <div className="nitro-emustats__detail-layout">
-            <DetailPanel title="Carico Wired" description="Sintesi in tempo reale di tick, azioni ritardate e stanze pesanti.">
+            <DetailPanel title={t('emustats.carico_wired', 'Carico Wired')} description={t('emustats.sintesi_in_tempo_reale_di', 'Sintesi in tempo reale di tick, azioni ritardate e stanze pesanti.')}>
                 <KeyValueGrid
                     items={[
-                        { label: 'Tickables', value: formatCompactNumber(overview.wiredTickables) },
+                        { label: t('emustats.tickables', 'Tickables'), value: formatCompactNumber(overview.wiredTickables) },
                         {
-                            label: 'Eventi ritardati',
+                            label: t('emustats.eventi_ritardati', 'Eventi ritardati'),
                             value: formatCompactNumber(overview.delayedEventsPending),
                             tone: overview.delayedEventsPending > 0 ? 'warn' : 'good'
                         },
-                        { label: 'Stanze pesanti', value: formatCompactNumber(overview.heavyWiredRooms), tone: overview.heavyWiredRooms > 0 ? 'warn' : 'good' },
+                        { label: t('emustats.stanze_pesanti', 'Stanze pesanti'), value: formatCompactNumber(overview.heavyWiredRooms), tone: overview.heavyWiredRooms > 0 ? 'warn' : 'good' },
                         {
-                            label: 'Stanze sovraccariche',
+                            label: t('emustats.stanze_sovraccariche', 'Stanze sovraccariche'),
                             value: formatCompactNumber(overview.overloadedWiredRooms),
                             tone: overview.overloadedWiredRooms > 0 ? 'warn' : 'good'
                         },
-                        { label: 'Attività al secondo', value: formatThroughput(overview.wiredActivityPerSecond, 'ops') }
+                        { label: t('emustats.attivita_al_secondo', 'Attività al secondo'), value: formatThroughput(overview.wiredActivityPerSecond, 'ops') }
                     ]}
                 />
             </DetailPanel>
-            <DetailPanel title="Stanze Wired principali" description="Stanze con l'uso più alto nella finestra di diagnostica corrente.">
+            <DetailPanel title={t('emustats.stanze_wired_principali', 'Stanze Wired principali')} description={t('emustats.stanze_con_l_uso_piu', "Stanze con l'uso più alto nella finestra di diagnostica corrente.")}>
                 <StatsTable<EmuStatsWiredTopRoomRow>
                     columns={[
-                        { key: 'roomId', label: 'Stanza', className: 'is-xs' },
-                        { key: 'name', label: 'Nome' },
-                        { key: 'usagePercent', label: 'Uso', className: 'is-xs', render: (row) => `${row.usagePercent}%` },
-                        { key: 'averageTickMs', label: 'Tick medio', className: 'is-sm', render: (row) => `${row.averageTickMs} ms` },
-                        { key: 'peakTickMs', label: 'Tick picco', className: 'is-sm', render: (row) => `${row.peakTickMs} ms` },
-                        { key: 'delayedEventsPending', label: 'Ritardati', className: 'is-xs' },
+                        { key: 'roomId', label: t('emustats.stanza', 'Stanza'), className: 'is-xs' },
+                        { key: 'name', label: t('emustats.nome', 'Nome') },
+                        { key: 'usagePercent', label: t('emustats.uso', 'Uso'), className: 'is-xs', render: (row) => `${row.usagePercent}%` },
+                        { key: 'averageTickMs', label: t('emustats.tick_medio', 'Tick medio'), className: 'is-sm', render: (row) => `${row.averageTickMs} ms` },
+                        { key: 'peakTickMs', label: t('emustats.tick_picco', 'Tick picco'), className: 'is-sm', render: (row) => `${row.peakTickMs} ms` },
+                        { key: 'delayedEventsPending', label: t('emustats.ritardati', 'Ritardati'), className: 'is-xs' },
                         { key: 'activityPerSecond', label: 'Op/s', className: 'is-sm', render: (row) => row.activityPerSecond.toFixed(1) },
-                        { key: 'heavy', label: 'Pesante', className: 'is-sm', render: (row) => formatBoolean(row.heavy) }
+                        { key: 'heavy', label: t('emustats.pesante', 'Pesante'), className: 'is-sm', render: (row) => formatBoolean(row.heavy) }
                     ]}
                     rowKey={(row) => `wired-top-${row.roomId}`}
                     rows={snapshot.wiredTopRooms}
@@ -444,12 +447,12 @@ export const EmuStatsView: FC<{}> = () => {
     const session = GetSessionDataManager();
 
     const navItems: { key: EmuStatsSection; label: string; count?: number }[] = [
-        { key: 'overview', label: 'Panoramica' },
-        { key: 'system', label: 'Stato sistema' },
-        { key: 'wiredInsights', label: 'Analisi Wired', count: snapshot?.wiredTopRooms?.length || 0 },
-        { key: 'wired', label: 'Diagnostica Wired', count: snapshot?.wired?.length || 0 },
-        { key: 'users', label: 'Utenti online', count: snapshot?.users?.length || 0 },
-        { key: 'rooms', label: 'Stanze attive', count: snapshot?.rooms?.length || 0 }
+        { key: 'overview', label: t('emustats.panoramica', 'Panoramica') },
+        { key: 'system', label: t('emustats.stato_sistema', 'Stato sistema') },
+        { key: 'wiredInsights', label: t('emustats.analisi_wired', 'Analisi Wired'), count: snapshot?.wiredTopRooms?.length || 0 },
+        { key: 'wired', label: t('emustats.diagnostica_wired', 'Diagnostica Wired'), count: snapshot?.wired?.length || 0 },
+        { key: 'users', label: t('emustats.utenti_online', 'Utenti online'), count: snapshot?.users?.length || 0 },
+        { key: 'rooms', label: t('emustats.stanze_attive', 'Stanze attive'), count: snapshot?.rooms?.length || 0 }
     ];
 
     const content = useMemo(() => {
@@ -465,10 +468,10 @@ export const EmuStatsView: FC<{}> = () => {
                     <StatsTable<EmuStatsUserRow>
                         columns={[
                             { key: 'id', label: 'ID', className: 'is-xs' },
-                            { key: 'username', label: 'Nome utente' },
-                            { key: 'rank', label: 'Rango' },
-                            { key: 'credits', label: 'Crediti', className: 'is-sm' },
-                            { key: 'roomId', label: 'ID stanza', className: 'is-sm' }
+                            { key: 'username', label: t('emustats.nome_utente', 'Nome utente') },
+                            { key: 'rank', label: t('emustats.rango', 'Rango') },
+                            { key: 'credits', label: t('emustats.crediti', 'Crediti'), className: 'is-sm' },
+                            { key: 'roomId', label: t('emustats.id_stanza', 'ID stanza'), className: 'is-sm' }
                         ]}
                         rowKey={(row) => `user-${row.id}`}
                         rows={snapshot.users}
@@ -478,14 +481,14 @@ export const EmuStatsView: FC<{}> = () => {
                 return (
                     <StatsTable<EmuStatsRoomRow>
                         columns={[
-                            { key: 'roomId', label: 'Stanza', className: 'is-xs' },
-                            { key: 'name', label: 'Nome' },
-                            { key: 'players', label: 'Giocatori', className: 'is-xs' },
-                            { key: 'items', label: 'Oggetti', className: 'is-xs' },
-                            { key: 'tickables', label: 'Tickables', className: 'is-xs' },
-                            { key: 'cpuMs', label: 'CPU (ms)', className: 'is-sm', render: (row) => row.cpuMs.toFixed(2) },
-                            { key: 'estimatedRamKb', label: 'RAM (KB)', className: 'is-sm' },
-                            { key: 'thread', label: 'Thread', className: 'is-md' }
+                            { key: 'roomId', label: t('emustats.stanza', 'Stanza'), className: 'is-xs' },
+                            { key: 'name', label: t('emustats.nome', 'Nome') },
+                            { key: 'players', label: t('emustats.giocatori', 'Giocatori'), className: 'is-xs' },
+                            { key: 'items', label: t('emustats.oggetti', 'Oggetti'), className: 'is-xs' },
+                            { key: 'tickables', label: t('emustats.tickables', 'Tickables'), className: 'is-xs' },
+                            { key: 'cpuMs', label: t('emustats.cpu_ms', 'CPU (ms)'), className: 'is-sm', render: (row) => row.cpuMs.toFixed(2) },
+                            { key: 'estimatedRamKb', label: t('emustats.ram_kb', 'RAM (KB)'), className: 'is-sm' },
+                            { key: 'thread', label: t('emustats.thread', 'Thread'), className: 'is-md' }
                         ]}
                         rowKey={(row) => `room-${row.roomId}`}
                         rows={snapshot.rooms}
@@ -495,13 +498,13 @@ export const EmuStatsView: FC<{}> = () => {
                 return (
                     <StatsTable<EmuStatsWiredRow>
                         columns={[
-                            { key: 'roomId', label: 'Stanza', className: 'is-xs' },
-                            { key: 'averageTickMs', label: 'Tick medio', className: 'is-sm', render: (row) => `${row.averageTickMs} ms` },
-                            { key: 'peakTickMs', label: 'Tick picco', className: 'is-sm', render: (row) => `${row.peakTickMs} ms` },
-                            { key: 'usagePercent', label: 'Uso', className: 'is-xs', render: (row) => `${row.usagePercent}%` },
-                            { key: 'delayedEventsPending', label: 'Ritardati', className: 'is-xs' },
-                            { key: 'overloaded', label: 'Sovraccarica', className: 'is-sm', render: (row) => formatBoolean(row.overloaded) },
-                            { key: 'heavy', label: 'Pesante', className: 'is-sm', render: (row) => formatBoolean(row.heavy) }
+                            { key: 'roomId', label: t('emustats.stanza', 'Stanza'), className: 'is-xs' },
+                            { key: 'averageTickMs', label: t('emustats.tick_medio', 'Tick medio'), className: 'is-sm', render: (row) => `${row.averageTickMs} ms` },
+                            { key: 'peakTickMs', label: t('emustats.tick_picco', 'Tick picco'), className: 'is-sm', render: (row) => `${row.peakTickMs} ms` },
+                            { key: 'usagePercent', label: t('emustats.uso', 'Uso'), className: 'is-xs', render: (row) => `${row.usagePercent}%` },
+                            { key: 'delayedEventsPending', label: t('emustats.ritardati', 'Ritardati'), className: 'is-xs' },
+                            { key: 'overloaded', label: t('emustats.sovraccarica', 'Sovraccarica'), className: 'is-sm', render: (row) => formatBoolean(row.overloaded) },
+                            { key: 'heavy', label: t('emustats.pesante', 'Pesante'), className: 'is-sm', render: (row) => formatBoolean(row.heavy) }
                         ]}
                         rowKey={(row) => `wired-${row.roomId}`}
                         rows={snapshot.wired}
@@ -512,26 +515,26 @@ export const EmuStatsView: FC<{}> = () => {
                 return (
                     <div className="nitro-emustats__overview">
                         <div className="nitro-emustats__overview-cards">
-                            <MetricCard title="Tempo di attività" accent="var(--ui-primary)" value={formatUptime(overview.uptimeSeconds)} />
-                            <MetricCard title="Ultimo aggiornamento" accent="var(--ui-success)" value={formatDateTime(overview.lastRefreshEpochMs)} />
-                            <MetricCard title="Stato GUI" accent="var(--ui-accent-strong)" value={overview.guiStatus} />
+                            <MetricCard title={t('emustats.tempo_di_attivita', 'Tempo di attività')} accent="var(--ui-primary)" value={formatUptime(overview.uptimeSeconds)} />
+                            <MetricCard title={t('emustats.ultimo_aggiornamento', 'Ultimo aggiornamento')} accent="var(--ui-success)" value={formatDateTime(overview.lastRefreshEpochMs)} />
+                            <MetricCard title={t('emustats.stato_gui', 'Stato GUI')} accent="var(--ui-accent-strong)" value={overview.guiStatus} />
                             <MetricCard
-                                title="Memoria"
+                                title={t('emustats.memoria', 'Memoria')}
                                 value={formatMemory(overview.memoryUsedMb, overview.memoryMaxMb)}
                                 subtitle={`${overview.memoryAllocatedMb} MB allocati`}
                             />
-                            <MetricCard title="Carico CPU" value={formatCpu(overview.cpuLoadPercent)} />
-                            <MetricCard title="Thread di sistema attivi" value={String(overview.activeOsThreads)} />
-                            <MetricCard title="Giocatori connessi" value={String(overview.connectedPlayers)} />
-                            <MetricCard title="Picco giocatori" value={String(overview.peakPlayers)} />
-                            <MetricCard title="Stanze caricate" value={String(overview.loadedRooms)} />
-                            <MetricCard title="Tickable Wired" value={String(overview.wiredTickables)} />
+                            <MetricCard title={t('emustats.carico_cpu', 'Carico CPU')} value={formatCpu(overview.cpuLoadPercent)} />
+                            <MetricCard title={t('emustats.thread_di_sistema_attivi', 'Thread di sistema attivi')} value={String(overview.activeOsThreads)} />
+                            <MetricCard title={t('emustats.giocatori_connessi', 'Giocatori connessi')} value={String(overview.connectedPlayers)} />
+                            <MetricCard title={t('emustats.picco_giocatori', 'Picco giocatori')} value={String(overview.peakPlayers)} />
+                            <MetricCard title={t('emustats.stanze_caricate', 'Stanze caricate')} value={String(overview.loadedRooms)} />
+                            <MetricCard title={t('emustats.tickable_wired', 'Tickable Wired')} value={String(overview.wiredTickables)} />
                             <MetricCard
-                                title="Sessioni WS"
+                                title={t('emustats.sessioni_ws', 'Sessioni WS')}
                                 value={`${overview.activeWebSocketSessions} / ${overview.peakWebSocketSessions}`}
                                 subtitle="attuali / picco"
                             />
-                            <MetricCard title="Ciclo medio stanze" value={formatMs(overview.averageRoomCycleMs)} />
+                            <MetricCard title={t('emustats.ciclo_medio_stanze', 'Ciclo medio stanze')} value={formatMs(overview.averageRoomCycleMs)} />
                         </div>
                         <MemoryChart history={snapshot.memoryHistory} />
                     </div>
@@ -543,7 +546,7 @@ export const EmuStatsView: FC<{}> = () => {
 
     return (
         <NitroCardView className="nitro-emustats-window ui-flat w-[980px] h-[640px]" isResizable={false} theme="primary-slim" uniqueKey="emu-stats">
-            <NitroCardHeaderView headerText="Statistiche emulatore" onCloseClick={() => setIsVisible(false)} />
+            <NitroCardHeaderView headerText={t('emustats.statistiche_emulatore', 'Statistiche emulatore')} onCloseClick={() => setIsVisible(false)} />
             <NitroCardContentView classNames={['nitro-emustats-window__content']}>
                 <div className="nitro-emustats">
                     <aside className="nitro-emustats__sidebar">
@@ -575,7 +578,7 @@ export const EmuStatsView: FC<{}> = () => {
                         <div className="nitro-emustats__header">
                             <div>
                                 <h1>{navItems.find((item) => item.key === section)?.label || 'Panoramica'}</h1>
-                                <p>Vista in tempo reale su salute, attività e prestazioni Wired dell'emulatore.</p>
+                                <p>{t('emustats.vista_in_tempo_reale_su', "Vista in tempo reale su salute, attività e prestazioni Wired dell'emulatore.")}</p>
                             </div>
                             {overview && (
                                 <div className="nitro-emustats__status-pill" data-status={overview.guiStatus.toLowerCase().replace(/\s+/g, '-')}>
@@ -584,8 +587,8 @@ export const EmuStatsView: FC<{}> = () => {
                             )}
                         </div>
                         {error && <div className="ui-alert ui-alert--error">{error}</div>}
-                        {isLoading && !snapshot && <div className="nitro-emustats__empty">Caricamento statistiche…</div>}
-                        {!isLoading && !snapshot && !error && <div className="nitro-emustats__empty">Nessuna statistica disponibile al momento.</div>}
+                        {isLoading && !snapshot && <div className="nitro-emustats__empty">{t('emustats.caricamento_statistiche', 'Caricamento statistiche…')}</div>}
+                        {!isLoading && !snapshot && !error && <div className="nitro-emustats__empty">{t('emustats.nessuna_statistica_disponibile_al_momento', 'Nessuna statistica disponibile al momento.')}</div>}
                         {snapshot && (
                             <div className="nitro-emustats__body" style={{ '--emustats-section': `"${section}"` } as CSSProperties}>
                                 {content}

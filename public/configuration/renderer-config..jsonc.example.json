@@ -15,6 +15,7 @@
     "${gamedata.url}/ExternalTexts.json",
     "${gamedata.url}/UITexts.jsonc"
   ],
+    // Language your ExternalTexts.json / UITexts.json are written in (it, en, …).
     "base.locale": "en",
   // Leave this blank if you’re not using a CMS. If you are, enter the URL of your logout page.
   "logout.redirect.url": "", 

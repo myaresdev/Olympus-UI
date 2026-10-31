@@ -7,7 +7,9 @@ declare const __OLYMPUS_CREDITS_DIGEST__: string | undefined;
 export const OLYMPUS_CREDITS = Object.freeze({
     product: 'Olympus UI',
     author: 'MyAres',
+    authorUrl: 'https://github.com/myaresdev',
     org: 'OION Labs',
+    orgUrl: 'https://discord.gg/KfvrjXYbah',
     url: 'https://github.com/myaresdev/Olympus-UI',
     line: 'Olympus UI by MyAres x HABBZ Hotel'
 });

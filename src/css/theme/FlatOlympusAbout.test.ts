@@ -36,7 +36,8 @@ describe('flat olympus about window', () => {
         expect(view).toContain("title = 'Olympus'");
         expect(view).toContain('{OLYMPUS_CREDITS.line}');
         expect(view).toContain('{OLYMPUS_CREDITS.author}');
-        expect(view).toContain('href={OLYMPUS_CREDITS.url}');
+        expect(view).toContain('href={OLYMPUS_CREDITS.authorUrl}');
+        expect(view).toContain('href={OLYMPUS_CREDITS.orgUrl}');
         expect(view).not.toContain('Olympus UI by MyAres x HABBZ Hotel');
         expect(view).toContain("olympus_logo.png");
         expect(view).toContain('nitro-olympus-about__logo');

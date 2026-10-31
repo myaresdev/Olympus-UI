@@ -31,7 +31,7 @@ export const NitroSystemAlertView: FC<NotificationDefaultAlertViewProps> = (prop
             </ul>
             <p className="nitro-olympus-about__credits">{LocalizeText('olympus.about.credits')}</p>
             <p className="nitro-olympus-about__author">
-                {OLYMPUS_CREDITS.product} &copy; <a href={OLYMPUS_CREDITS.url} rel="noreferrer" target="_blank">{OLYMPUS_CREDITS.author}</a> &middot; {OLYMPUS_CREDITS.org}
+                {OLYMPUS_CREDITS.product} &copy; <a href={OLYMPUS_CREDITS.authorUrl} rel="noreferrer" target="_blank">{OLYMPUS_CREDITS.author}</a> &middot; <a href={OLYMPUS_CREDITS.orgUrl} rel="noreferrer" target="_blank">{OLYMPUS_CREDITS.org}</a>
             </p>
             <p className="nitro-olympus-about__footer">{LocalizeText('olympus.about.footer')}</p>
         </LayoutNotificationAlertView>

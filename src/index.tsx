@@ -3,11 +3,9 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ErrorBoundary } from 'react-error-boundary';
 import { App } from './App';
-import { startCreditsGuard } from './api/credits/useCreditsGuard';
 import { renderCreditsTampered, verifyCredits } from './api/credits/verifyCredits';
 import { getBootEmulatorUnreachable } from './api/setup/emulatorUnreachable';
 import { bootUiTheme } from './api/ui-theme';
-import { CREDITS_BADGE_ID, CreditsBadge } from './components/credits/CreditsBadge';
 import { LoadingView } from './components/loading/LoadingView';
 import { EmulatorUnreachableView } from './components/setup/EmulatorUnreachableView';
 import { SetupView } from './components/setup/SetupView';
@@ -137,8 +135,7 @@ import './css/theme/FlatCredits.css';
 import './css/common/ClassicScrollbar.css';
 import './css/theme/FlatScrollbar.css';
 
-// Attribution gate: a bundle whose credits were edited or stripped does not
-// mount at all, and one that loses the badge after boot is torn down.
+// Attribution gate: a bundle whose credits were edited or stripped does not mount.
 if(!verifyCredits())
 {
     renderCreditsTampered();
@@ -149,19 +146,7 @@ document.documentElement.classList.add('has-classic-scrollbar');
 bootUiTheme();
 
 const bootProblem = getBootEmulatorUnreachable();
-const root = createRoot(document.getElementById('root'));
-
-startCreditsGuard({
-    badgeId: CREDITS_BADGE_ID,
-    onViolation: reason =>
-    {
-        console.error(`Olympus UI: credits ${ reason }`);
-        root.unmount();
-        renderCreditsTampered();
-    }
-});
-
-root.render(
+createRoot(document.getElementById('root')).render(
     <StrictMode>
         <QueryClientProvider client={queryClient}>
             <ErrorBoundary
@@ -176,6 +161,5 @@ root.render(
                 {bootProblem ? <EmulatorUnreachableView problem={bootProblem} /> : (window as any).__olympusSetupPending ? <SetupView /> : <App />}
             </ErrorBoundary>
         </QueryClientProvider>
-        <CreditsBadge />
     </StrictMode>
 );

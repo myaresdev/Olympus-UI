@@ -11,6 +11,8 @@ describe('credits', () =>
         expect(OLYMPUS_CREDITS.author).toBe('MyAres');
         expect(OLYMPUS_CREDITS.line).toContain('MyAres');
         expect(OLYMPUS_CREDITS.url).toBe('https://github.com/myaresdev/Olympus-UI');
+        expect(OLYMPUS_CREDITS.authorUrl).toBe('https://github.com/myaresdev');
+        expect(OLYMPUS_CREDITS.orgUrl).toMatch(/^https:\/\/discord\.gg\/[A-Za-z0-9]+$/);
     });
 
     it('matches the build-time mirror field by field', () =>

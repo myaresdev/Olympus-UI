@@ -8,7 +8,9 @@ import { resolve } from 'node:path';
 export const CREDITS = {
     product: 'Olympus UI',
     author: 'MyAres',
+    authorUrl: 'https://github.com/myaresdev',
     org: 'OION Labs',
+    orgUrl: 'https://discord.gg/KfvrjXYbah',
     url: 'https://github.com/myaresdev/Olympus-UI',
     line: 'Olympus UI by MyAres x HABBZ Hotel'
 };

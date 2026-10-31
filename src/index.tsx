@@ -112,6 +112,7 @@ import './css/theme/FlatFriendsDock.css';
 import './css/theme/FlatProfile.css';
 import './css/theme/FlatGroupInfo.css';
 import './css/theme/FlatGroupManager.css';
+import './css/theme/FlatGroupMembers.css';
 import './css/theme/FlatGroupForum.css';
 import './css/theme/FlatAvatarEditor.css';
 import './css/theme/FlatOlympusAbout.css';

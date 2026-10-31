@@ -1,0 +1,442 @@
+/* Flat skin: the group members window ("<group> Members"), drawn like the
+   group manager: the 76px brand header with the member count over the group
+   name, a toolbar with the badge tile and the search pill, the filter pills,
+   one glass row per member with the head, the name, the join date and the
+   admin actions on the right, then the pager. Every rule is scoped under
+   .nitro-group-members; the file loads after FlatGroupManager.css. */
+
+.nitro-card-shell.nitro-group-members {
+    --group-members-header-h: 76px;
+    --group-members-pad: 14px;
+    --group-members-gap: 10px;
+    --group-members-field-h: 36px;
+    --group-members-rim: inset 0 0 0 1px color-mix(in srgb, var(--ui-paper) 85%, transparent), inset 0 1.5px 0 var(--ui-paper), inset 0 -1px 0 color-mix(in srgb, var(--ui-ink) 7%, transparent);
+    --group-members-lift: 0 6px 14px color-mix(in srgb, var(--ui-shadow) 12%, transparent);
+    width: 440px;
+    min-width: 440px;
+    height: min(560px, 90vh);
+    max-height: 90vh;
+    overflow: hidden !important;
+    resize: none !important;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+}
+
+/* ---------- header ---------- */
+
+.nitro-group-members .nitro-card-header-shell {
+    min-height: var(--group-members-header-h) !important;
+    max-height: var(--group-members-header-h) !important;
+    padding: 0 60px 0 var(--group-members-pad);
+}
+
+.nitro-group-members .nitro-card-header-shell > div {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.nitro-group-members .nitro-card-header-shell .nitro-card-title:empty {
+    display: none;
+}
+
+.nitro-group-members .nitro-card-header-shell .nitro-card-close-button {
+    top: 16px !important;
+    transform: none !important;
+}
+
+.nitro-group-members__brand {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+.nitro-group-members__brand-title {
+    color: var(--ui-text);
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 24px;
+    letter-spacing: -.2px;
+    white-space: nowrap;
+}
+
+.nitro-group-members__brand-subtitle {
+    overflow: hidden;
+    color: var(--ui-text-muted);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ---------- content ---------- */
+
+.nitro-group-members .nitro-group-members__content {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--group-members-gap);
+    min-height: 0;
+    padding: 2px var(--group-members-pad) var(--group-members-pad) !important;
+    overflow: hidden !important;
+    background: transparent !important;
+}
+
+/* ---------- toolbar: badge tile + search ---------- */
+
+.nitro-group-members__toolbar {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: var(--group-members-gap);
+}
+
+.nitro-group-members__badge {
+    display: flex;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--ui-radius-md);
+    background: var(--ui-surface);
+    box-shadow: var(--group-members-rim);
+}
+
+.nitro-group-members__badge .group-badge {
+    width: 40px !important;
+    height: 40px !important;
+    transform: none !important;
+    background-size: contain !important;
+    image-rendering: auto;
+}
+
+.nitro-group-members__search {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    flex: 1 1 auto;
+    align-items: center;
+}
+
+.nitro-group-members__search-icon {
+    position: absolute;
+    left: 14px;
+    width: 14px;
+    height: 14px;
+    color: var(--ui-text-muted);
+    pointer-events: none;
+}
+
+.nitro-group-members .nitro-group-members__search-input {
+    width: 100%;
+    height: var(--group-members-field-h);
+    min-height: var(--group-members-field-h);
+    padding: 0 14px 0 38px !important;
+    border: 0 !important;
+    border-radius: var(--ui-radius-pill) !important;
+    background: var(--ui-field-fill) !important;
+    box-shadow: var(--group-members-rim), var(--group-members-lift) !important;
+    color: var(--ui-text) !important;
+    font-family: var(--ui-font) !important;
+    font-size: 13px !important;
+    font-weight: 600;
+    outline: none !important;
+}
+
+.nitro-group-members .nitro-group-members__search-input:focus {
+    box-shadow: var(--group-members-rim), var(--group-members-lift), 0 0 0 2px color-mix(in srgb, var(--ui-accent) 60%, transparent) !important;
+}
+
+/* ---------- filter pills ---------- */
+
+.nitro-group-members__tabs {
+    display: grid;
+    flex: 0 0 auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.nitro-group-members__tab {
+    display: inline-flex;
+    min-width: 0;
+    height: 32px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 10px;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.nitro-group-members__tab:hover {
+    background: var(--ui-pill-fill-hover);
+    color: var(--ui-text);
+}
+
+.nitro-group-members__tab.is-active {
+    background: var(--ui-accent);
+    background-image: var(--ui-pill-active-fill);
+    box-shadow: var(--ui-pill-active-glow);
+    color: var(--ui-accent-text);
+}
+
+/* ---------- member rows ---------- */
+
+.nitro-group-members__list {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 0;
+    padding-right: 4px;
+    overflow-y: auto;
+}
+
+.nitro-group-members__empty {
+    margin: 0;
+    padding: 24px 0;
+    color: var(--ui-text-muted);
+    font-size: 12px;
+    text-align: center;
+}
+
+.nitro-group-members__row {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px 6px 6px;
+    border: 1px solid color-mix(in srgb, var(--ui-paper) 70%, transparent);
+    border-radius: var(--ui-radius-card);
+    background: var(--ui-pane-strong);
+}
+
+.nitro-group-members__row:hover {
+    border-color: var(--ui-accent-border);
+}
+
+.nitro-group-members__row.is-pending {
+    border-style: dashed;
+}
+
+.nitro-group-members__avatar {
+    position: relative;
+    display: flex;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-surface);
+    box-shadow: inset 0 0 0 1.5px var(--ui-window-ring), 0 2px 6px color-mix(in srgb, var(--ui-shadow) 10%, transparent);
+    cursor: pointer;
+}
+
+.nitro-group-members__avatar .avatar-image {
+    position: relative;
+    inset: auto;
+    width: 40px;
+    height: 40px;
+}
+
+.nitro-group-members__row-body {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+}
+
+.nitro-group-members__name {
+    max-width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.nitro-group-members__name:hover {
+    color: var(--ui-accent);
+}
+
+.nitro-group-members__since {
+    color: var(--ui-text-muted);
+    font-size: 11px;
+    line-height: 1.2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ---------- rank badge + admin actions ---------- */
+
+.nitro-group-members__actions {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 6px;
+}
+
+.nitro-group-members__rank {
+    display: inline-flex;
+    width: 30px;
+    height: 30px;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--ui-radius-pill);
+    font-size: 13px;
+}
+
+.nitro-group-members__rank--owner {
+    background: color-mix(in srgb, #f5b301 18%, var(--ui-surface));
+    color: #c98a00;
+}
+
+.nitro-group-members__rank--admin {
+    background: var(--ui-accent-soft);
+    color: var(--ui-accent);
+}
+
+.nitro-group-members__action {
+    display: inline-flex;
+    width: 30px;
+    height: 30px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-surface);
+    color: var(--ui-text-muted);
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.nitro-group-members__action:hover {
+    border-color: var(--ui-accent-border);
+    background: var(--ui-accent-soft);
+    color: var(--ui-text);
+}
+
+.nitro-group-members__action.is-on {
+    border-color: var(--ui-accent-border);
+    background: linear-gradient(180deg, var(--ui-accent-light) 0%, var(--ui-accent) 100%);
+    color: var(--ui-accent-text);
+}
+
+.nitro-group-members__action--accept {
+    border-color: color-mix(in srgb, var(--ui-success) 50%, transparent);
+    color: var(--ui-success);
+}
+
+.nitro-group-members__action--accept:hover {
+    border-color: var(--ui-success);
+    background: color-mix(in srgb, var(--ui-success) 14%, var(--ui-surface));
+    color: var(--ui-success);
+}
+
+.nitro-group-members__action--danger:hover {
+    border-color: var(--ui-danger);
+    background: color-mix(in srgb, var(--ui-danger) 14%, var(--ui-surface));
+    color: var(--ui-danger);
+}
+
+/* ---------- footer: count + pager ---------- */
+
+.nitro-group-members__footer {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--group-members-gap);
+}
+
+.nitro-group-members__count {
+    color: var(--ui-text-muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.nitro-group-members__pager {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.nitro-group-members__page-button {
+    display: inline-flex;
+    width: 30px;
+    height: 30px;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-pill-fill);
+    box-shadow: var(--ui-pill-glow), var(--ui-pill-lift);
+    color: var(--ui-text);
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.nitro-group-members__page-button:hover:not(:disabled) {
+    background: var(--ui-pill-fill-hover);
+}
+
+.nitro-group-members__page-button:disabled {
+    opacity: .35;
+    cursor: default;
+}
+
+.nitro-group-members .nitro-group-members__page-input {
+    width: 40px;
+    height: 30px;
+    min-height: 30px;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: var(--ui-radius-md) !important;
+    background: var(--ui-field-fill) !important;
+    box-shadow: var(--group-members-rim) !important;
+    color: var(--ui-text) !important;
+    font-family: var(--ui-font) !important;
+    font-size: 12px !important;
+    font-weight: 700;
+    text-align: center;
+    outline: none !important;
+    appearance: textfield;
+}
+
+.nitro-group-members__page-input::-webkit-outer-spin-button,
+.nitro-group-members__page-input::-webkit-inner-spin-button {
+    margin: 0;
+    appearance: none;
+}
+
+.nitro-group-members__page-total {
+    color: var(--ui-text-muted);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}

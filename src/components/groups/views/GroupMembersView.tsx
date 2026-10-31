@@ -17,22 +17,22 @@ import {
     RemoveLinkEventTracker
 } from '@olympus/renderer';
 import { FC, useCallback, useEffect, useRef, useState } from 'react';
-import { FaChevronLeft, FaChevronRight } from 'react-icons/fa';
-import { GetHotelName, GetUserProfile, LocalizeText, SendMessageComposer } from '../../../api';
-import {
-    Button,
-    Column,
-    Flex,
-    Grid,
-    LayoutAvatarImageView,
-    LayoutBadgeImageView,
-    NitroCardContentView,
-    NitroCardHeaderView,
-    NitroCardView,
-    Text
-} from '../../../common';
+import { FaCheck, FaChevronLeft, FaChevronRight, FaCrown, FaSearch, FaTimes, FaUserMinus, FaUserShield } from 'react-icons/fa';
+import { GetUserProfile, LocalizeText, SendMessageComposer } from '../../../api';
+import { LayoutAvatarImageView, LayoutBadgeImageView, NitroCardContentView, NitroCardHeaderView, NitroCardView } from '../../../common';
 import { useMessageEvent, useNotification } from '../../../hooks';
-import { classNames } from '../../../layout';
+
+const MEMBER_FILTERS: { level: number; key: string; fallback: string; titleKey: string }[] = [
+    { level: 0, key: 'group.members.tab.all', fallback: 'Tutti', titleKey: 'group.members.search.all' },
+    { level: 1, key: 'group.members.tab.admins', fallback: 'Admin', titleKey: 'group.members.search.admins' },
+    { level: 2, key: 'group.members.tab.pending', fallback: 'Richieste', titleKey: 'group.members.search.pending' }
+];
+
+const text = (key: string, fallback: string, parameters: string[] = [], replacements: string[] = []) => {
+    const value = LocalizeText(key, parameters, replacements);
+
+    return value && value !== key ? value : fallback;
+};
 
 export const GroupMembersView: FC<{}> = (props) => {
     const [groupId, setGroupId] = useState<number>(-1);
@@ -44,18 +44,6 @@ export const GroupMembersView: FC<{}> = (props) => {
     const [removingMemberName, setRemovingMemberName] = useState<string>(null);
     const { showConfirm = null } = useNotification();
     const pendingActionsRef = useRef<Set<string>>(new Set());
-
-    const getRankDescription = (member: GroupMemberParser) => {
-        if (member.rank === GroupRank.OWNER) return 'group.members.owner';
-
-        if (membersData.admin) {
-            if (member.rank === GroupRank.ADMIN) return 'group.members.removerights';
-
-            if (member.rank === GroupRank.MEMBER) return 'group.members.giverights';
-        }
-
-        return '';
-    };
 
     const refreshMembers = useCallback(() => {
         if (groupId === -1 || levelId === -1 || pageId === -1) return;
@@ -181,134 +169,126 @@ export const GroupMembersView: FC<{}> = (props) => {
 
     if (groupId === -1 || !membersData) return null;
 
+    const isAdmin = membersData.admin;
+    const ownUserId = GetSessionDataManager().userId;
+    const pageCount = Math.max(1, totalPages);
+
+    const rankIcon = (member: GroupMemberParser) => {
+        if (member.rank === GroupRank.OWNER) {
+            return <span className="nitro-group-members__rank nitro-group-members__rank--owner" title={LocalizeText('group.members.owner')}><FaCrown /></span>;
+        }
+
+        if (member.rank === GroupRank.ADMIN && !isAdmin) {
+            return <span className="nitro-group-members__rank nitro-group-members__rank--admin"><FaUserShield /></span>;
+        }
+
+        return null;
+    };
+
     return (
-        <NitroCardView className="nitro-groups-window nitro-group-members" theme="primary-slim" isResizable={false}>
-            <NitroCardHeaderView
-                headerText={LocalizeText('group.members.title', ['groupName'], [membersData ? membersData.groupTitle : ''])}
-                onCloseClick={(event) => setGroupId(-1)}
-            />
-            <NitroCardContentView className="nitro-groups-content" overflow="hidden">
-                <div className="nitro-group-members-search flex gap-2">
-                    <Flex center className="group-badge nitro-group-members-search__badge">
-                        <LayoutBadgeImageView badgeCode={membersData.badge} className="mx-auto block" isGroup={true} />
-                    </Flex>
-                    <Column fullWidth gap={1} className="nitro-group-members-search__controls">
+        <NitroCardView className="nitro-group-members min-w-0 w-[440px]" isResizable={false}>
+            <NitroCardHeaderView headerText="" onCloseClick={(event) => setGroupId(-1)}>
+                <div className="nitro-group-members__brand">
+                    <span className="nitro-group-members__brand-title">{text('group.members.members', `Membri (${membersData.totalMembersCount})`, ['count'], [membersData.totalMembersCount.toString()])}</span>
+                    <span className="nitro-group-members__brand-subtitle" title={membersData.groupTitle}>{membersData.groupTitle}</span>
+                </div>
+            </NitroCardHeaderView>
+            <NitroCardContentView className="nitro-group-members__content" overflow="hidden">
+                <div className="nitro-group-members__toolbar">
+                    <div className="nitro-group-members__badge">
+                        <LayoutBadgeImageView badgeCode={membersData.badge} isGroup={true} />
+                    </div>
+                    <label className="nitro-group-members__search">
+                        <FaSearch className="nitro-group-members__search-icon" />
                         <input
-                            className="nitro-groups-input min-h-[calc(1.5em+.5rem+2px)] px-[.5rem] py-[.25rem] text-[.7875rem] rounded-[.2rem] w-full"
-                            placeholder={LocalizeText('group.members.searchinfo')}
+                            className="nitro-group-members__search-input"
                             type="text"
+                            spellCheck={false}
+                            placeholder={LocalizeText('group.members.searchinfo')}
                             value={searchQuery}
                             onChange={(event) => setSearchQuery(event.target.value)}
                         />
-                        <select
-                            className="nitro-groups-select form-select form-select-sm w-full"
-                            value={levelId}
-                            onChange={(event) => setLevelId(parseInt(event.target.value))}
-                        >
-                            <option value="0">{LocalizeText('group.members.search.all')}</option>
-                            <option value="1">{LocalizeText('group.members.search.admins')}</option>
-                            <option value="2">{LocalizeText('group.members.search.pending')}</option>
-                        </select>
-                    </Column>
+                    </label>
                 </div>
-                <Grid className="nitro-group-members-list-grid" columnCount={2} overflow="auto">
-                    {membersData.result.map((member, index) => {
-                        return (
-                            <Flex key={index} alignItems="center" className="nitro-group-member-row" gap={0} overflow="hidden">
-                                <div className="nitro-group-member-row__avatar cursor-pointer" onClick={() => GetUserProfile(member.id)}>
-                                    <LayoutAvatarImageView
-                                        className="nitro-group-member-row__head"
-                                        direction={2}
-                                        figure={member.figure}
-                                        headOnly={true}
-                                        compactHead
-                                        compactHeadSize={40}
-                                        compactHeadPadding={0}
-                                    />
-                                </div>
-                                <Column className="nitro-group-member-row__copy" grow gap={0}>
-                                    <Text bold pointer small className="nitro-group-member-row__name" onClick={(event) => GetUserProfile(member.id)}>
-                                        {member.name}
-                                    </Text>
-                                    {member.rank !== GroupRank.REQUESTED && (
-                                        <Text italics small variant="muted" className="nitro-group-member-row__since">
-                                            {LocalizeText('group.members.since', ['date'], [member.joinedAt])}
-                                        </Text>
-                                    )}
-                                </Column>
-                                <div className="nitro-group-member-row__actions">
-                                    {member.rank !== GroupRank.REQUESTED && (
-                                        <div className="flex items-center justify-center">
-                                            <div
-                                                className={classNames(
-                                                    `nitro-icon icon-group-small-${member.rank === GroupRank.OWNER ? 'owner' : member.rank === GroupRank.ADMIN ? 'admin' : membersData.admin && member.rank === GroupRank.MEMBER ? 'not-admin' : ''}`,
-                                                    membersData.admin && 'cursor-pointer'
-                                                )}
-                                                title={LocalizeText(getRankDescription(member))}
-                                                onClick={(event) => toggleAdmin(member)}
-                                            />
-                                        </div>
-                                    )}
-                                    {membersData.admin && member.rank === GroupRank.REQUESTED && (
-                                        <Flex alignItems="center">
-                                            <div
-                                                className="cursor-pointer nitro-friends-spritesheet icon-accept"
-                                                title={LocalizeText('group.members.accept')}
-                                                onClick={(event) => acceptMembership(member)}
-                                            />
-                                        </Flex>
-                                    )}
-                                    {membersData.admin && member.rank !== GroupRank.OWNER && member.id !== GetSessionDataManager().userId && (
-                                        <Flex alignItems="center">
-                                            <div
-                                                className="cursor-pointer nitro-friends-spritesheet icon-deny"
-                                                title={LocalizeText(member.rank === GroupRank.REQUESTED ? 'group.members.reject' : 'group.members.kick')}
-                                                onClick={(event) => removeMemberOrDeclineMembership(member)}
-                                            />
-                                        </Flex>
-                                    )}
-                                </div>
-                            </Flex>
-                        );
-                    })}
-                </Grid>
-                <Flex alignItems="center" gap={1} justifyContent="between" className="nitro-groups-footer nitro-group-members-footer">
-                    <Button
-                        skin="none"
-                        className="nitro-groups-button nitro-groups-button--pager"
-                        disabled={pageId <= 0}
-                        onClick={(event) => setPageId((prevValue) => Math.max(0, prevValue - 1))}
-                    >
-                        <FaChevronLeft className="fa-icon" />
-                    </Button>
-                    <div className="nitro-group-members-footer__page">
-                        <Text small className="nitro-group-members-footer__label">
-                            {membersData.totalMembersCount} {GetHotelName()} Membri. Pagina
-                        </Text>
+                <div className="nitro-group-members__tabs" role="tablist">
+                    {MEMBER_FILTERS.map((filter) => (
+                        <button
+                            key={filter.level}
+                            type="button"
+                            role="tab"
+                            aria-selected={levelId === filter.level}
+                            className={`nitro-group-members__tab${levelId === filter.level ? ' is-active' : ''}`}
+                            title={LocalizeText(filter.titleKey)}
+                            onClick={() => setLevelId(filter.level)}
+                        >
+                            {text(filter.key, filter.fallback)}
+                        </button>
+                    ))}
+                </div>
+                <div className="nitro-group-members__list">
+                    {!membersData.result.length && <p className="nitro-group-members__empty">{LocalizeText('generic.no_results_found')}</p>}
+                    {membersData.result.map((member) => (
+                        <div key={member.id} className={`nitro-group-members__row${member.rank === GroupRank.REQUESTED ? ' is-pending' : ''}`}>
+                            <button type="button" className="nitro-group-members__avatar" title={LocalizeText('group.members.showinfo')} onClick={() => GetUserProfile(member.id)}>
+                                <LayoutAvatarImageView figure={member.figure} headOnly direction={2} compactHead compactHeadSize={40} compactHeadPadding={0} />
+                            </button>
+                            <div className="nitro-group-members__row-body">
+                                <button type="button" className="nitro-group-members__name" onClick={() => GetUserProfile(member.id)}>{member.name}</button>
+                                <span className="nitro-group-members__since">
+                                    {member.rank === GroupRank.REQUESTED ? text('group.members.pending', 'Richiesta in attesa') : LocalizeText('group.members.since', ['date'], [member.joinedAt])}
+                                </span>
+                            </div>
+                            <div className="nitro-group-members__actions">
+                                {rankIcon(member)}
+                                {isAdmin && member.rank === GroupRank.ADMIN && (
+                                    <button type="button" className="nitro-group-members__action is-on" title={LocalizeText('group.members.removerights')} onClick={() => toggleAdmin(member)}>
+                                        <FaUserShield />
+                                    </button>
+                                )}
+                                {isAdmin && member.rank === GroupRank.MEMBER && (
+                                    <button type="button" className="nitro-group-members__action" title={LocalizeText('group.members.giverights')} onClick={() => toggleAdmin(member)}>
+                                        <FaUserShield />
+                                    </button>
+                                )}
+                                {isAdmin && member.rank === GroupRank.REQUESTED && (
+                                    <button type="button" className="nitro-group-members__action nitro-group-members__action--accept" title={LocalizeText('group.members.accept')} onClick={() => acceptMembership(member)}>
+                                        <FaCheck />
+                                    </button>
+                                )}
+                                {isAdmin && member.rank !== GroupRank.OWNER && member.id !== ownUserId && (
+                                    <button
+                                        type="button"
+                                        className="nitro-group-members__action nitro-group-members__action--danger"
+                                        title={LocalizeText(member.rank === GroupRank.REQUESTED ? 'group.members.reject' : 'group.members.kick')}
+                                        onClick={() => removeMemberOrDeclineMembership(member)}
+                                    >
+                                        {member.rank === GroupRank.REQUESTED ? <FaTimes /> : <FaUserMinus />}
+                                    </button>
+                                )}
+                            </div>
+                        </div>
+                    ))}
+                </div>
+                <div className="nitro-group-members__footer">
+                    <span className="nitro-group-members__count">{text('group.members.members', `Membri (${membersData.totalMembersCount})`, ['count'], [membersData.totalMembersCount.toString()])}</span>
+                    <div className="nitro-group-members__pager">
+                        <button type="button" className="nitro-group-members__page-button" disabled={pageId <= 0} onClick={() => setPageId((prevValue) => Math.max(0, prevValue - 1))}>
+                            <FaChevronLeft />
+                        </button>
                         <input
-                            className="nitro-group-members-footer__input"
+                            className="nitro-group-members__page-input"
                             type="number"
                             min={1}
-                            max={Math.max(1, totalPages)}
+                            max={pageCount}
                             value={membersData.pageIndex + 1}
-                            onChange={(event) => {
-                                const value = Math.min(Math.max(parseInt(event.target.value) || 1, 1), Math.max(1, totalPages));
-                                setPageId(value - 1);
-                            }}
+                            onChange={(event) => setPageId(Math.min(Math.max(parseInt(event.target.value) || 1, 1), pageCount) - 1)}
                         />
-                        <Text small className="nitro-group-members-footer__total">
-                            / {Math.max(1, totalPages)}
-                        </Text>
+                        <span className="nitro-group-members__page-total">/ {pageCount}</span>
+                        <button type="button" className="nitro-group-members__page-button" disabled={totalPages === 0 || pageId >= totalPages - 1} onClick={() => setPageId((prevValue) => Math.min(totalPages - 1, prevValue + 1))}>
+                            <FaChevronRight />
+                        </button>
                     </div>
-                    <Button
-                        skin="none"
-                        className="nitro-groups-button nitro-groups-button--pager"
-                        disabled={totalPages === 0 || pageId >= totalPages - 1}
-                        onClick={(event) => setPageId((prevValue) => Math.min(totalPages - 1, prevValue + 1))}
-                    >
-                        <FaChevronRight className="fa-icon" />
-                    </Button>
-                </Flex>
+                </div>
             </NitroCardContentView>
         </NitroCardView>
     );

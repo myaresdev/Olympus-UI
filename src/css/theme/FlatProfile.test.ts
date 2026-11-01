@@ -106,7 +106,7 @@ describe('flat profile', () => {
         expect(roomsView).toContain("SendMessageComposer(new NavigatorSearchComposer('hotel_view', query));");
         expect(roomsView).toContain('if (!result || result.data !== query) return;');
         expect(roomsView).toContain('<NavigatorSearchResultItemView key={room.roomId} roomData={room} thumbnail />');
-        expect(navigatorSearch).toContain("(result.data ?? '') !== (filter ?? '')");
+        expect(navigatorSearch).toContain('isReplyForSearch(result.code, result.data, tabCode, filter)');
         expect(rule('.nitro-extended-profile-rooms')).toContain('grid-template-columns: repeat(3, minmax(0, 1fr));');
         expect(rule('.nitro-extended-profile-rooms .nitro-navigator-tile')).toContain('box-shadow: var(--profile-rim), var(--profile-lift);');
     });

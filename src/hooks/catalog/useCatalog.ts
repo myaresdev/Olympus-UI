@@ -123,6 +123,8 @@ const useCatalogStore = () => {
     });
     const [giftReceiver, setGiftReceiver] = useState<string>(null);
     const [objectMoverRequested, setObjectMoverRequested] = useState(false);
+    const objectMoverRequestedRef = useRef(false);
+    objectMoverRequestedRef.current = objectMoverRequested;
     const [catalogPlaceMultipleObjects, setCatalogPlaceMultipleObjects] = useCatalogPlaceMultipleItems();
     const [catalogSkipPurchaseConfirmation, setCatalogSkipPurchaseConfirmation] = useCatalogSkipPurchaseConfirmation();
     const [purchasableOffer, setPurchaseableOffer] = useState<IPurchasableOffer>(null);
@@ -377,14 +379,14 @@ const useCatalogStore = () => {
         setPurchaseableOffer(null);
     }, [purchasableOffer]);
 
+    // Read from a ref, not inside a state updater: an updater may run twice (StrictMode) and reopened the catalog twice.
     const resetObjectMover = useCallback((flag: boolean = true) => {
-        setObjectMoverRequested((prevValue) => {
-            if (prevValue && flag) {
-                CreateLinkEvent('catalog/open');
-            }
+        const wasRequested = objectMoverRequestedRef.current;
 
-            return false;
-        });
+        objectMoverRequestedRef.current = false;
+        setObjectMoverRequested(false);
+
+        if (wasRequested && flag) CreateLinkEvent('catalog/open');
     }, []);
 
     const resetPlacedOfferData = useCallback(

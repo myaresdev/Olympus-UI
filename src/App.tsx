@@ -25,13 +25,13 @@ import {
 import { FC, useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import {
     ApplyHotelNameToTexts,
+    clearAccessToken,
     ClearRememberLogin,
     exchangeSsoTicketForAccessToken,
     GetRememberLogin,
     GetUIVersion,
     persistAccessTokenFromPayload,
     SendMessageComposer,
-    SetRememberLogin,
     StoreRememberLoginFromPayload
 } from './api';
 import { useCreditsHandshake } from './api/credits/useCreditsHandshake';
@@ -145,6 +145,7 @@ export const App: FC<{}> = (props) => {
     const clearStoredCredentials = useCallback(() => {
         ClearStoredChatHistory();
         ClearRememberLogin();
+        clearAccessToken();
         try {
             delete (window as any).NitroConfig?.['sso.ticket'];
         } catch {}
@@ -499,19 +500,6 @@ export const App: FC<{}> = (props) => {
 
                 let ssoTicket = window.NitroConfig['sso.ticket'];
                 if (ssoTicket) GetConfiguration().setValue('sso.ticket', ssoTicket);
-
-                try {
-                    const urlParams = new URLSearchParams(window.location.search);
-                    const tokenParam = urlParams.get('token');
-                    const tokenExpParam = urlParams.get('token_exp');
-                    if (tokenParam && !GetRememberLogin()) {
-                        const parsedExpiry = Number(tokenExpParam || 0);
-                        const expiresAt = Number.isFinite(parsedExpiry) && parsedExpiry > 0 ? parsedExpiry : Math.floor(Date.now() / 1000) + 30 * 24 * 60 * 60;
-                        SetRememberLogin({ token: tokenParam, expiresAt });
-                    }
-                } catch (e) {
-                    console.warn('[App] failed to persist remember token from URL', e);
-                }
 
                 bumpProgress(10, taskLabel('loading.task.session', 'Verifying session...'));
 

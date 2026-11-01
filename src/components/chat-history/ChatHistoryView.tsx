@@ -118,7 +118,7 @@ export const ChatHistoryView: FC<{}> = (props) => {
                                                 <ChatHistoryUserImage imageUrl={row.imageUrl} look={row.look} />
                                             </div>
                                             <div className="chat-content py-[5px] px-[6px] ml-[27px] leading-none min-h-[25px]">
-                                                <b className="mr-1 username" dangerouslySetInnerHTML={{ __html: SanitizeHtml(`${row.name}: `) }} />
+                                                <b className="mr-1 username">{`${row.name}: `}</b>
                                                 {(() => {
                                                     const attachment = parseChatAttachment(
                                                         `${row.message}`,

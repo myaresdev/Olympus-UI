@@ -1,6 +1,6 @@
 import { GetSessionDataManager, RoomObjectType } from '@olympus/renderer';
 import { FC, useMemo, useState } from 'react';
-import { ChatEntryType, IReportedUser, LocalizeText, ReportState, SanitizeHtml } from '../../../api';
+import { ChatEntryType, IReportedUser, LocalizeText, ReportState } from '../../../api';
 import { Text } from '../../../common';
 import { useChatHistory, useHelp, useRoomUserListSnapshot } from '../../../hooks';
 
@@ -67,7 +67,7 @@ export const SelectReportedUserView: FC<{}> = (props) => {
                         className={`ui-row ui-row--click${selectedUserId === user.id ? ' is-active' : ''}`}
                         onClick={() => selectUser(user.id)}
                     >
-                        <span className="ui-row__copy" dangerouslySetInnerHTML={{ __html: SanitizeHtml(user.username) }} />
+                        <span className="ui-row__copy">{user.username}</span>
                     </button>
                 ))}
             </div>

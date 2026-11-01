@@ -63,6 +63,7 @@ vi.mock('../../../../../hooks', () => ({
         setPurchaseOptions: mocks.setPurchaseOptions,
         setCatalogPlaceMultipleObjects: vi.fn()
     }),
+    useMessageEvent: () => undefined,
     useNotification: () => ({ showConfirm: vi.fn(), showSingleBubble: vi.fn(), simpleAlert: vi.fn() }),
     usePurse: () => ({ getCurrencyAmount: () => 1000 }),
     useUiEvent: (type: string, handler: (event: unknown) => void) => {

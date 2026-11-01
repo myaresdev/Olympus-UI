@@ -1,6 +1,7 @@
 import './pixiPatch';
 
 import { GetConfiguration } from '@olympus/renderer';
+import { adoptLoginTokenFromUrl } from './api/auth/urlToken';
 import { DerivedPetConfig, derivePetConfig, PetDefinition } from './api/nitro/PetData';
 import { detectConfigUnreachable, setBootEmulatorUnreachable } from './api/setup/emulatorUnreachable';
 import { parseJsonDocument, UiJsonMode } from './json/JsonDocumentParser';
@@ -106,12 +107,30 @@ const loadPetConfig = async (): Promise<DerivedPetConfig | null> => {
     }
 };
 
+// The login secrets in the address - the SSO ticket and the CMS login token - come out of it before the first fetch,
+// so none of them reaches the history, a bookmark or the Referer of a request.
+const search = new URLSearchParams(window.location.search);
+
+if (search.has('sso')) {
+    try {
+        const url = new URL(window.location.href);
+
+        url.searchParams.delete('sso');
+        window.history.replaceState(window.history.state, '', url.toString());
+    } catch {}
+}
+
+try {
+    adoptLoginTokenFromUrl();
+} catch (error) {
+    setBootDebug(`boot: login token from the address not kept ${error?.message || error}`);
+}
+
 await loadClientMode();
 
 installSecureFetch();
 setBootDebug('boot: secure fetch installed');
 
-const search = new URLSearchParams(window.location.search);
 const clientMode = getClientMode();
 const petConfig = await loadPetConfig();
 

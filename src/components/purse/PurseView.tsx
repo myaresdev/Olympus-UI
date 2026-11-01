@@ -1,6 +1,7 @@
 import { CreateLinkEvent, DisconnectMessageComposer, GetCommunication } from '@olympus/renderer';
 import { FC, useCallback, useMemo } from 'react';
 import {
+    clearAccessToken,
     ClearRememberLogin,
     DispatchUiEvent,
     FriendlyTime,
@@ -210,6 +211,7 @@ export const PurseView: FC<{}> = (props) => {
         }
 
         ClearRememberLogin();
+        clearAccessToken();
         ClearStoredChatHistory();
         if (window.NitroConfig) window.NitroConfig['sso.ticket'] = '';
 

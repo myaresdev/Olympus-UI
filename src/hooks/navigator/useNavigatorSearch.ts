@@ -5,6 +5,20 @@ import { useMessageEvent } from '../events';
 import { useNavigatorUiStore } from './navigatorUiStore';
 
 const NAVIGATOR_USER_COUNT_REFRESH_MS = 15000;
+/** The server keeps the first 64 characters of a search and echoes those back. */
+const SERVER_MAX_QUERY_LENGTH = 64;
+
+/**
+ * Whether a search reply answers the search on screen: same tab and same filter. Only the tab was compared, so while
+ * typing a reply for an older filter (or a poll sent before the change) could replace the newer results.
+ */
+export const isReplyForSearch = (code: string, data: string, tabCode: string, filter: string): boolean => {
+    if (!tabCode || code !== tabCode) return false;
+
+    const expected = (filter ?? '').slice(0, SERVER_MAX_QUERY_LENGTH);
+
+    return (data ?? '') === expected;
+};
 
 /**
  * Navigator search hook.
@@ -54,7 +68,7 @@ export const useNavigatorSearch = () => {
         // Otherwise only accept the reply to the search this hook asked for:
         // same tab code and same filter, so a search fired elsewhere (the
         // profile's rooms pane) never lands in the navigator's list.
-        if (!tabCode || result.code !== tabCode || (result.data ?? '') !== (filter ?? '')) return;
+        if (!isReplyForSearch(result.code, result.data, tabCode, filter)) return;
 
         setSearchResult(result);
         setIsFetching(false);

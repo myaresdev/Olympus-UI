@@ -24,9 +24,11 @@ describe('infostand figure scale', () => {
 
         // 125% desktop: 2 device pixels, 1.6 CSS, 208px canvas.
         expect(getInfostandFigure(1.25, 1)).toEqual({ pixels: 2, scale: 1.6 });
-        // 100% desktop: a 2x canvas (260px) does not fit the stage.
-        expect(getInfostandFigure(1, 1)).toEqual({ pixels: 1, scale: 1 });
-        // 150% desktop: 3 device pixels would be 260px; 2 fit.
-        expect(getInfostandFigure(1.5, 1).pixels).toBe(2);
+        // 100% desktop: 2 device pixels per sprite pixel, as in the room (260px canvas).
+        expect(getInfostandFigure(1, 1)).toEqual({ pixels: 2, scale: 2 });
+        // 150% desktop: 3 device pixels are 260px, the same canvas as at 100%.
+        expect(getInfostandFigure(1.5, 1)).toEqual({ pixels: 3, scale: 2 });
+        // 175% desktop: 4 would be 297px; 3 fit.
+        expect(getInfostandFigure(1.75, 1).pixels).toBe(3);
     });
 });

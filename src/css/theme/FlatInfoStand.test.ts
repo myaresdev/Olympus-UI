@@ -37,7 +37,8 @@ describe('flat user infostand', () => {
     it('draws the card as a two-column glass sheet', () => {
         expect(rule('.nitro-infostand.nitro-infostand--user')).toContain('grid-template-columns: var(--infostand-stage-w) minmax(0, 1fr)');
         expect(rule('.nitro-infostand.nitro-infostand--user')).toContain('border-image: none');
-        expect(rule('.nitro-infostand.nitro-infostand--user')).toContain('--infostand-w: 420px');
+        expect(rule('.nitro-infostand.nitro-infostand--user')).toContain('--infostand-stage-w: max(118px, calc(68px * var(--infostand-figure-scale) + 8px))');
+        expect(rule('.nitro-infostand.nitro-infostand--user')).toContain('--infostand-w: calc(302px + var(--infostand-stage-w))');
         expect(rule('.nitro-infostand.nitro-infostand--user')).toContain('backdrop-filter: var(--ui-window-blur)');
         expect(rule('.nitro-infostand.nitro-infostand--user')).toContain('--infostand-danger-fill: linear-gradient(180deg, #ff8e86 0%, #f5423a 60%, var(--ui-danger) 100%)');
         expect(rule('.nitro-infostand--user .nitro-infostand__stage')).toContain('background: var(--ui-pane)');

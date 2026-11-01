@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 const wheel = vi.hoisted(() => ({ finishSpin: vi.fn(), pendingPrizeId: -1 }));
 
-vi.mock('@octane/renderer', async (importOriginal) => ({
+vi.mock('@olympus/renderer', async (importOriginal) => ({
     ...(await importOriginal<object>()),
     AddLinkEventTracker: vi.fn(),
     RemoveLinkEventTracker: vi.fn()

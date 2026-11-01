@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const settings = vi.hoisted(() => ({ enabled: false }));
 
 vi.mock('../../api', () => ({ GetConfigurationValue: (key: string, fallback: unknown) => (key === 'show.google.ads' ? settings.enabled : fallback) }));
-vi.mock('../../common', () => ({ OctaneCardContentView: () => null, OctaneCardHeaderView: () => null, OctaneCardView: () => null }));
+vi.mock('../../common', () => ({ NitroCardContentView: () => null, NitroCardHeaderView: () => null, NitroCardView: () => null }));
 vi.mock('../../secure-assets', () => ({ configFileUrl: (name: string) => `/configuration/${name}` }));
 
 const { GoogleAdsView } = await import('./GoogleAdsView');

@@ -17,7 +17,7 @@ import {
     MessengerInitEvent,
     MoveFriendToCategoryComposer,
     NewFriendRequestEvent,
-    OctaneEventType,
+    NitroEventType,
     RemoveFriendCategoryComposer,
     RenameFriendCategoryComposer,
     RequestFriendComposer,
@@ -42,7 +42,7 @@ import {
     SendMessageComposer,
     withUpdatedFriendCategories
 } from '../../api';
-import { useMessageEvent, useOctaneEvent } from '../events';
+import { useMessageEvent, useNitroEvent } from '../events';
 import { useNotification } from '../notification';
 import { shouldNotifyFriendOnline, useFriendOnlineNotificationPreference } from './useFriendOnlineNotificationPreference';
 
@@ -295,7 +295,7 @@ const useFriendsStore = () => {
     // stored as offline messages and shown only at the next full login, and friends removed meanwhile stayed listed.
     // Start the messenger over, as at login: the init brings the requests, the friend list and then the offline
     // messages.
-    useOctaneEvent(OctaneEventType.SOCKET_REAUTHENTICATED, () => {
+    useNitroEvent(NitroEventType.SOCKET_REAUTHENTICATED, () => {
         friendsRef.current = [];
         setFriends([]);
         setRequests([]);

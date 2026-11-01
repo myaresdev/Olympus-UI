@@ -1,6 +1,14 @@
 import { GetTargetedOfferComposer, PurchaseTargetedOfferComposer, TargetedOfferData } from '@olympus/renderer';
 import { Dispatch, SetStateAction, useMemo, useState } from 'react';
-import { FriendlyTime, GetConfigurationValue, LocalizeText, SanitizeHtml, SendMessageComposer } from '../../../../api';
+import {
+    clampTargetedOfferQuantity,
+    FriendlyTime,
+    GetConfigurationValue,
+    getTargetedOfferPurchaseBlock,
+    LocalizeText,
+    SanitizeHtml,
+    SendMessageComposer
+} from '../../../../api';
 import { Button, Column, Flex, LayoutCurrencyIcon, NitroCardContentView, NitroCardHeaderView, NitroCardView, Text } from '../../../../common';
 import { usePurse } from '../../../../hooks';
 
@@ -11,22 +19,15 @@ export const OfferWindowView = (props: { offer: TargetedOfferData; setOpen: Disp
 
     const { getCurrencyAmount } = usePurse();
 
-    const [amount, setAmount] = useState<number>(1);
+    const [chosenAmount, setAmount] = useState<number>(1);
+    // Held inside 1..purchaseLimit: an emptied field (NaN) or a value past the limit was sent as typed.
+    const amount = clampTargetedOfferQuantity(chosenAmount, offer?.purchaseLimit ?? 1);
 
-    const canPurchase = useMemo(() => {
-        let credits = false;
-        let points = false;
-        let limit = false;
-
-        if (offer.priceInCredits > 0) credits = getCurrencyAmount(-1) >= offer.priceInCredits;
-
-        if (offer.priceInActivityPoints > 0) points = getCurrencyAmount(offer.activityPointType) >= offer.priceInActivityPoints;
-        else points = true;
-
-        if (offer.purchaseLimit > 0) limit = true;
-
-        return credits && points && limit;
-    }, [offer, getCurrencyAmount]);
+    // An offer priced only in activity points needs no credits; the price is per offer, so it scales with the amount.
+    const purchaseBlock = useMemo(
+        () => (offer ? getTargetedOfferPurchaseBlock(offer, getCurrencyAmount(-1), getCurrencyAmount(offer.activityPointType), amount) : 'limit'),
+        [offer, getCurrencyAmount, amount]
+    );
 
     const expirationTime = () => {
         let expirationTime = Math.max(0, (offer.expirationTime - Date.now()) / 1000);
@@ -35,7 +36,7 @@ export const OfferWindowView = (props: { offer: TargetedOfferData; setOpen: Disp
     };
 
     const buyOffer = () => {
-        if (isBuyingOffer) return;
+        if (isBuyingOffer || purchaseBlock !== null) return;
 
         isBuyingOffer = true;
 
@@ -73,7 +74,7 @@ export const OfferWindowView = (props: { offer: TargetedOfferData; setOpen: Disp
                                     />
                                 </div>
                             )}
-                            <Button disabled={!canPurchase} variant="primary" onClick={() => buyOffer()}>
+                            <Button disabled={purchaseBlock !== null} variant="primary" onClick={() => buyOffer()}>
                                 {LocalizeText('targeted.offer.button.buy')}
                             </Button>
                         </Flex>
@@ -87,14 +88,14 @@ export const OfferWindowView = (props: { offer: TargetedOfferData; setOpen: Disp
                     <Text>{LocalizeText('targeted.offer.price.label')}</Text>
                     {offer.priceInCredits > 0 && (
                         <div className="flex gap-1">
-                            <Text variant="light">{offer.priceInCredits}</Text>
+                            <Text variant="light">{offer.priceInCredits * amount}</Text>
                             <LayoutCurrencyIcon type={-1} />
                         </div>
                     )}
                     {offer.priceInActivityPoints > 0 && (
                         <div className="flex gap-1">
                             <Text className="ubuntu-bold" variant="light">
-                                +{offer.priceInActivityPoints}
+                                +{offer.priceInActivityPoints * amount}
                             </Text>{' '}
                             <LayoutCurrencyIcon type={offer.activityPointType} />
                         </div>

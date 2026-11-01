@@ -56,6 +56,7 @@ import { RoomView } from './room/RoomView';
 import { RoomQueueView } from './room-queue/RoomQueueView';
 import { SoundboardView } from './soundboard/SoundboardView';
 import { ToolbarView } from './toolbar/ToolbarView';
+import { WidgetErrorBoundary } from '../common/error-boundary/WidgetErrorBoundary';
 import { TranslationBootstrap } from './translation/TranslationBootstrap';
 import { TranslationSettingsView } from './translation/TranslationSettingsView';
 import { TraxEditorView } from './trax-editor/TraxEditorView';
@@ -171,63 +172,73 @@ export const MainView: FC<{}> = (props) => {
             <AnimatePresence>
                 {landingViewVisible && (
                     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                        <HotelView />
+                        <WidgetErrorBoundary name="HotelView">
+                            <HotelView />
+                        </WidgetErrorBoundary>
                     </motion.div>
                 )}
             </AnimatePresence>
-            <ToolbarView isInRoom={!landingViewVisible} />
-            <TranslationBootstrap />
-            <GoogleAdsView />
-            <ModToolsView />
-            <BuildersToolView />
-            <HousekeepingView />
-            <WiredCreatorToolsView />
-            <RoomView />
-            <ChatHistoryView />
-            <CustomizeNickIconView />
-            <WiredView />
-            <AvatarEditorView />
-            <BadgeCreatorView />
-            <BadgeLeaderboardView />
-            <EmuStatsView />
-            <AvatarEffectsView />
-            <HandItemsView />
-            <AchievementsView />
-            <NavigatorView />
-            <RoomQueueView />
-            <NitrobubbleHiddenView />
-            <InventoryView />
-            <CatalogView />
-            <FriendsView />
-            <RightSideView />
-            <ClientControlsView />
-            <UserSettingsView />
-            <WordFilterSettingsView />
-            <UserAccountSettingsView />
-            <DiscordSettingsView />
-            <BattlePassView />
-            <TranslationSettingsView />
-            <UserProfileView />
-            <GroupsView />
-            <GroupForumView />
-            <CameraWidgetView />
-            <PearPhoneHomeView />
-            <HelpView />
-            <NitropediaView />
-            <GuideToolView />
-            <HcCenterView />
-            <CampaignView />
-            <GameCenterView />
-            <SnowWarView />
-            <FloorplanEditorView />
-            <FurniEditorView />
-            <RareValuesView />
-            <FortuneWheelView />
-            <SoundboardView />
-            <TraxEditorView />
-            {GetConfigurationValue<boolean>('radio_ui.enabled', false) && !IsTouchDevice() && <RadioView />}
-            {GetConfigurationValue<boolean>('mentions_ui.enabled', true) && mentionsVisible && <MentionsView onClose={() => setMentionsVisible(false)} />}
-            <ExternalPluginLoader />
+            <WidgetErrorBoundary name="ToolbarView"><ToolbarView isInRoom={!landingViewVisible} /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="TranslationBootstrap"><TranslationBootstrap /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="GoogleAdsView"><GoogleAdsView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="ModToolsView"><ModToolsView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="BuildersToolView"><BuildersToolView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="HousekeepingView"><HousekeepingView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="WiredCreatorToolsView"><WiredCreatorToolsView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="RoomView"><RoomView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="ChatHistoryView"><ChatHistoryView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="CustomizeNickIconView"><CustomizeNickIconView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="WiredView"><WiredView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="AvatarEditorView"><AvatarEditorView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="BadgeCreatorView"><BadgeCreatorView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="BadgeLeaderboardView"><BadgeLeaderboardView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="EmuStatsView"><EmuStatsView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="AvatarEffectsView"><AvatarEffectsView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="HandItemsView"><HandItemsView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="AchievementsView"><AchievementsView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="NavigatorView"><NavigatorView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="RoomQueueView"><RoomQueueView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="NitrobubbleHiddenView"><NitrobubbleHiddenView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="InventoryView"><InventoryView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="CatalogView"><CatalogView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="FriendsView"><FriendsView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="RightSideView"><RightSideView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="ClientControlsView"><ClientControlsView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="UserSettingsView"><UserSettingsView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="WordFilterSettingsView"><WordFilterSettingsView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="UserAccountSettingsView"><UserAccountSettingsView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="DiscordSettingsView"><DiscordSettingsView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="BattlePassView"><BattlePassView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="TranslationSettingsView"><TranslationSettingsView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="UserProfileView"><UserProfileView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="GroupsView"><GroupsView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="GroupForumView"><GroupForumView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="CameraWidgetView"><CameraWidgetView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="PearPhoneHomeView"><PearPhoneHomeView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="HelpView"><HelpView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="NitropediaView"><NitropediaView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="GuideToolView"><GuideToolView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="HcCenterView"><HcCenterView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="CampaignView"><CampaignView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="GameCenterView"><GameCenterView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="SnowWarView"><SnowWarView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="FloorplanEditorView"><FloorplanEditorView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="FurniEditorView"><FurniEditorView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="RareValuesView"><RareValuesView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="FortuneWheelView"><FortuneWheelView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="SoundboardView"><SoundboardView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="TraxEditorView"><TraxEditorView /></WidgetErrorBoundary>
+            {GetConfigurationValue<boolean>('radio_ui.enabled', false) && !IsTouchDevice() && (
+                <WidgetErrorBoundary name="RadioView">
+                    <RadioView />
+                </WidgetErrorBoundary>
+            )}
+            {GetConfigurationValue<boolean>('mentions_ui.enabled', true) && mentionsVisible && (
+                <WidgetErrorBoundary name="MentionsView">
+                    <MentionsView onClose={() => setMentionsVisible(false)} />
+                </WidgetErrorBoundary>
+            )}
+            <WidgetErrorBoundary name="ExternalPluginLoader"><ExternalPluginLoader /></WidgetErrorBoundary>
         </>
     );
 };

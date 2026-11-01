@@ -267,73 +267,58 @@ Olympus-UI is an HTML5 client for Habbo retros derived from Nitro React (via Oct
     - If using NodeJS < 18 remove `--openssl-legacy-provider` from the package.json scripts
 -   [Yarn](https://yarnpkg.com/) `npm i yarn -g`
 
-## Quick install (recommended)
+## Installation
 
-The repository ships a cross-platform installer that performs the full setup
-in one go: prerequisites check, renderer clone & link, dependency install,
-config copy, JSON parsing mode selection, URL prompt with validation, and the
-production build.
+Olympus-UI and Olympus-renderer are two sibling folders; the client resolves `@olympus/renderer` from `../olympus-renderer` through the Vite, Vitest and tsconfig aliases.
 
-After cloning Olympus-UI, from its root run:
+1. Clone both repositories side by side:
 
-```
-# Windows
-install.bat
+   ```
+   git clone https://github.com/myaresdev/Olympus-UI.git olympus-ui
+   git clone https://github.com/myaresdev/Olympus-renderer.git olympus-renderer
+   ```
 
-# Linux / macOS
-./install.sh
-```
+2. Install the renderer dependencies and expose the package:
 
-Both wrappers just exec `node install.mjs`, so you can also invoke it directly:
+   ```
+   cd olympus-renderer
+   yarn install
+   yarn link
+   ```
 
-```
-node install.mjs
-```
+3. Install the client dependencies and link the renderer:
 
-The installer walks through these steps:
+   ```
+   cd ../olympus-ui
+   yarn install
+   yarn link "@olympus/renderer"
+   ```
 
-```
-[1/9] Check prerequisites (node >= 18, yarn, git)
-[2/9] Clone olympus-renderer
-[3/9] Setup renderer (yarn install + yarn link)
-[4/9] Setup client (yarn install + yarn link "@olympus/renderer")
-[5/9] Copy public/configuration/*.example -> *.json
-[6/9] Choose JSON parsing mode (jsonc recommended) -> writes .nitro-build.json
-[7/9] Configure URLs (interactive, validated)
-[8/9] Build (yarn build)
-[9/9] Summary
-```
+4. Create the configuration files from the templates in `public/configuration/`:
 
-### Headless / CI runs
+   | Template | Target |
+   | --- | --- |
+   | `renderer-config.json.example.json` (or `renderer-config..jsonc.example.json`) | `renderer-config.json` |
+   | `ui-config.example` | `ui-config.json` |
+   | `client-mode.example` | `client-mode.json` |
 
-Every step can be driven from flags so the installer can be used in pipelines:
+   The remaining `*.example` files (`news`, `hotlooks`, `radio-stations`, `soundboard-*`, `pets`, housekeeping and rare-value texts, `UITexts_<locale>.jsonc.example`) are optional; copy only the ones the hotel uses.
 
-```
-node install.mjs --non-interactive \
-    --json-mode=jsonc \
-    --socket-url=wss://example.com/ws \
-    --api-url=https://example.com \
-    --asset-url=https://example.com/nitro-assets/ \
-    --image-library-url=https://example.com/c_images \
-    --hof-furni-url=https://example.com/hof_furni \
-    --camera-url=https://example.com/camera \
-    --thumbnails-url=https://example.com/thumbnails \
-    --habbopages-url=/habbopages \
-    --api-base-url=https://example.com \
-    --plain-config-base-url=https://example.com/configuration \
-    --plain-gamedata-base-url=https://example.com/gamedata \
-    --skip-link
-```
+5. Set the URLs:
+   - `renderer-config.json`: `socket.url`, `asset.url`, `image.library.url`, `hof.furni.url`, `base.locale`
+   - `ui-config.json`: `camera.url`, `thumbnails.url`, `url.prefix`, `habbopages.url`
 
-Useful workflow flags:
+   Any key can also be overridden at runtime through `NitroConfig` in `index.html`.
 
--   `--non-interactive` / `--skip-prompts` — keep example defaults unless a URL override is passed
--   `--json-mode=<jsonc\|legacy\|auto>` — pick the parser without the JSON mode prompt
--   `--skip-build`, `--skip-clone`, `--skip-link` — re-runs without redoing those steps
--   `--help` — full flag reference and per-key URL flags
+6. Build:
 
-`install.mjs` is idempotent: re-running it keeps any `*.json` config files
-that already exist and only patches the URL keys you pass on the CLI.
+   ```
+   yarn build
+   ```
+
+   The first run asks for the JSON parsing mode (see below). `dist/` is the folder to serve from the CMS or any static webserver; building on one machine and uploading `dist/` is fine.
+
+With the [Olympus-UI-plugin](https://github.com/myaresdev/Olympus-UI-plugin) installed on Arcturus, steps 4-5 can be skipped: the plugin serves `dist/` on its own port and the setup wizard in the client writes `renderer-config.json` and `ui-config.json` from the emulator configuration.
 
 ## Splitting gamedata
 
@@ -422,29 +407,6 @@ detects split mode):
 ```
 
 Both styles work; you can migrate one gamedata file at a time.
-
-## Installation (manual)
-
--   First you should open terminal and navigate to the folder where you want to clone Olympus-UI and Olympus Renderer
--   Clone Olympus-UI (Expl. C:\Github\)
-  -   `git clone https://github.com/myaresdev/Olympus-UI.git` <== For now switch to Dev-RendererV2
-	-   `git clone https://github.com/myaresdev/Olympus-renderer.git`
-	-   Install the dependencies for the renderer : cd C:\Github\olympus-renderer
-    	-   `yarn install`
-	-	Now we will create a Link for the Olympus Renderer : `yarn link` This will give you a link address `yarn link "@olympus/renderer"`
-    -   Install the dependencies for Cool UI : cd C:\Github\olympus-ui
-	-   `yarn install`
- -  -   Rename a few files
-    -   Copy `public/configuration/renderer-config.example` to `public/configuration/renderer-config.json`
-    -   Copy `public/configuration/ui-config.example` to `public/configuration/ui-config.json`
-    -   Copy `public/configuration/client-mode.example` to `public/configuration/client-mode.json`
-    -   Set your links
-    -   Open `public/configuration/renderer-config.json`
-        -   Update `socket.url, asset.url, image.library.url, & hof.furni.url`
-    -   Open `public/configuration/ui-config.json`
-        -   Update `camera.url, thumbnails.url, url.prefix, habbopages.url`
-	-   `yarn build` <== the final step to build the DIST folder this is where your browser needs to point / or upload this to your /client if you do the compile on a other machine (preferd)
-    -   You can override any variable by passing it to `NitroConfig` in the index.html
 
 ## JSON / JSONC configuration mode
 

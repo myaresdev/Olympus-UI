@@ -11,7 +11,6 @@ const ACTIVE_TEXT_ROOTS = [
     join(PROJECT_ROOT, 'scripts')
 ];
 const ACTIVE_TEXT_FILES = [
-    join(PROJECT_ROOT, 'install.mjs'),
     join(PROJECT_ROOT, 'vite.config.mjs'),
     join(PROJECT_ROOT, 'package.json')
 ];

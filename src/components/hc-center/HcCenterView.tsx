@@ -11,7 +11,7 @@ import {
 } from '@olympus/renderer';
 import { FC, useEffect, useState } from 'react';
 import { FaArrowRight } from 'react-icons/fa';
-import { ClubStatus, FriendlyTime, GetClubBadge, GetConfigurationValue, GetHotelName, LocalizeText, SendMessageComposer } from '../../api';
+import { ClubStatus, FriendlyTime, GetClubBadge, GetConfigurationValue, GetHotelName, LocalizeText, SanitizeHtml, SendMessageComposer } from '../../api';
 import benefitsBg from '../../assets/images/hc-center/benefits.png';
 import clockIcon from '../../assets/images/hc-center/clock.png';
 import hcLogo from '../../assets/images/hc-center/hc_logo.gif';
@@ -130,7 +130,7 @@ export const HcCenterView: FC<{}> = (props) => {
                             <LayoutBadgeImageView badgeCode={badgeCode} className="shrink-0" />
                             <span className="ui-row__copy">
                                 <span className="ui-row__title">{LocalizeText('hccenter.status.' + clubStatus)}</span>
-                                <span className="ui-row__desc" dangerouslySetInnerHTML={{ __html: getInfoText() }} />
+                                <span className="ui-row__desc" dangerouslySetInnerHTML={{ __html: SanitizeHtml(getInfoText()) }} />
                             </span>
                         </div>
                         <button
@@ -183,10 +183,11 @@ export const HcCenterView: FC<{}> = (props) => {
                             <span
                                 className="ui-note"
                                 dangerouslySetInnerHTML={{
-                                    __html:
+                                    __html: SanitizeHtml(
                                         unclaimedGifts > 0
                                             ? LocalizeText('hccenter.unclaimedgifts', ['unclaimedgifts'], [unclaimedGifts.toString()])
                                             : LocalizeText('hccenter.gift.info')
+                                    )
                                 }}
                             />
                         </div>
@@ -203,7 +204,7 @@ export const HcCenterView: FC<{}> = (props) => {
                 {GetConfigurationValue('hc.center')['benefits.info'] && (
                     <div className="ui-pane nitro-hc-center__benefits" style={{ backgroundImage: `url(${benefitsBg})` }}>
                         <span className="ui-pane__title">{LocalizeText('hccenter.general.title')}</span>
-                        <span className="ui-note" dangerouslySetInnerHTML={{ __html: LocalizeText('hccenter.general.info') }} />
+                        <span className="ui-note" dangerouslySetInnerHTML={{ __html: SanitizeHtml(LocalizeText('hccenter.general.info')) }} />
                         <button
                             type="button"
                             className="ui-link"

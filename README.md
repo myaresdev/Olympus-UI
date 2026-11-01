@@ -1,135 +1,8 @@
 # Olympus-UI
 
-Olympus-UI is a fork of [Nitro React](https://github.com/billsonnn/nitro-react) and its companion [Nitro Renderer](https://github.com/billsonnn/nitro-renderer) and is completely independently developed and has no further ties to Billsonnn / Nitro.
+Olympus-UI started as a fork of [Nitro React](https://github.com/billsonnn/nitro-react) and its companion [Nitro Renderer](https://github.com/billsonnn/nitro-renderer), by way of [Octane](https://github.com/duckietm/Octane) by DuckieTM. It has since been largely rewritten and is a separate product: this version is developed independently by MyAres / OION Labs and is not produced, maintained or endorsed by Billsonnn / Nitro or by DuckieTM / Octane. Credit for the original code bases goes to their authors.
 
-Repository: <https://github.com/myaresdev/Olympus-UI> · Renderer: [Olympus-renderer](https://github.com/myaresdev/Olympus-renderer) · Lato server: [Olympus-UI-plugin](https://github.com/myaresdev/Olympus-UI-plugin) (Arcturus Morningstar 3.5.5)
-
----
-
-## 🇮🇹 Panoramica
-
-Olympus-UI è un client HTML5 per Habbo retro derivato da Nitro React (via Octane). Il rendering di stanze e avatar è delegato a [Olympus-renderer](https://github.com/myaresdev/Olympus-renderer); la parte server è in [Olympus-UI-plugin](https://github.com/myaresdev/Olympus-UI-plugin) per Arcturus Morningstar 3.5.5. Questa sezione elenca le differenze rispetto a Nitro React; la documentazione di installazione ereditata da Nitro è in fondo al file.
-
-### Rendering
-
-- Risoluzione del canvas configurabile: `renderer.resolution` (`device` default, `ceil`, `floor`, numero fisso). `renderer.scaleMode` (`nearest` default, `linear`, `auto`) decide l'ingrandimento delle texture.
-- Immagini generate dal renderer (teste, anteprime, spritesheet) a `ceil(dpr)`, risoluzione intera: il CSS le scala con `image-rendering: pixelated` senza interpolazione.
-- Infostand, palco dell'editor look, dock, menu radiale, logo del catalogo e teste nel telefono disegnati a multipli interi di pixel.
-- Anteprima furni nel catalogo al device pixel ratio reale.
-- Motivazione: con zoom di sistema 125-150 % Nitro disegnava il canvas a 2× e lasciava al browser il downscale; le icone pixel-art venivano ingrandite con `pixelated` e poi ridotte con interpolazione.
-
-### Prestazioni
-
-- Profilato con `stack/tools/nitro-perf-hud.js`: collo di bottiglia sulla GPU, non sul JavaScript. Da qui la riscrittura di gran parte della pipeline di rendering e della gestione delle impostazioni in [Olympus-renderer](https://github.com/myaresdev/Olympus-renderer): risoluzione, `scaleMode` e back buffer non sono più costanti compilate ma valori letti da `renderer-config.json` all'avvio e applicati a runtime.
-- `renderer.resolution: device` (default): canvas 1:1 con lo schermo, un solo ricampionamento invece del blit nearest 2× che il browser riduceva.
-- `renderer.scaleMode` applicato a ogni texture al momento del bind (`GlTextureSystem` patchato nel renderer); `auto` sceglie `nearest` a risoluzione intera e `linear` altrimenti. Al cambio di device pixel ratio il renderer ricalcola e forza un `resize`.
-- `renderer.useBackBuffer` (default `true`) passato al renderer PixiJS; `ui.effects.blur: false` disattiva tutti i `backdrop-filter` del tema; `system.fps.max` (default 24) limita il ticker.
-- Renderer WebGL creato con `roundPixels` e avviato in parallelo al caricamento della configurazione (warmup), prima della schermata di login.
-- Immagini del catalogo servite da un asset server dedicato: caricamento pagina ~100 ms (prima 0,5-1 s).
-- Nessun rebuild richiesto per nessuno di questi parametri.
-
-### Tema
-
-- Skin unica `ui-flat` basata su variabili CSS (`--ui-pane`, `--ui-pill-*`, `--ui-glass`, …), applicata a tutte le finestre: inventario, navigatore, catalogo, editor look, gruppi e forum, traguardi, impostazioni utente e stanza, mod tools, wired, effetti, oggetti in mano, hotel view, Battle Pass e finestre minori.
-- `Button` comune come pill piatta, varianti `accent` e `danger`. Rimosse le skin lucide di wired, slider, selettore colore e alert.
-- Tema Chiaro / Scuro / Personalizzato selezionabile dalla chat bar, transizione animata. Scelta persistita in `localStorage`.
-
-### Touch e mobile
-
-- Finestre ridimensionate per entrare nella viewport, misurate alla dimensione dichiarata dal CSS e non a quella di apertura. Finestre a dimensione viewport in fullscreen con controlli a misura di dito.
-- Chat bar sopra la tastiera virtuale: `--keyboard-inset` dalla VirtualKeyboard API, con correzione di 49 px per Android Chrome in fullscreen.
-- `touchend` → `mouseup` + `click` (prima solo `click`): la camera della stanza resta dove finisce il drag.
-- `touchstart` → `mousemove` + `mousedown`: il cursore della casella si posiziona sulla tile toccata. Durante «Sposta» o il piazzamento dall'inventario il primo tap mostra l'anteprima, il secondo sulla stessa casella conferma; il drag sposta il fantasma senza confermare.
-- Rimosso dal renderer `TileCursorLogic.isMobileTouchDevice()` (upstream), che nascondeva il cursore su ogni dispositivo touch.
-- Fullscreen richiesto al primo tocco utile; telefono trascinabile.
-- Menu a scorrimento dal basso al posto della barra Nitro: tab Navigatore, Social, Menzioni, Gestione avatar e card profilo. Chiusura solo con drag verticale; layout a due colonne in landscape.
-- Tap su un avatar: scheda contatto con azioni principali a disco e secondarie in lista; Modera a disco, Muto e Ban in rosso.
-- Profilo, traguardi e finestre simili a tutto schermo su touch; infostand sopra la chat.
-
-### Correzioni
-
-- Inventario aperto solo all'avvio effettivo dello scambio; «Annulla» interrompe lo scambio senza chiudere la finestra.
-- Notifica «amico online»: Arcturus invia due aggiornamenti a pochi ms di distanza, il secondo veniva scartato.
-- Logout dal purse → schermata «sessione scaduta» senza reload.
-- Catalogo: «Acquista» bloccato su «Acquistato» per 1,5 s (anti doppio acquisto), conferma sempre sopra la finestra, alert valuta senza `%currencyname%`, acquisto funzionante anche senza il campo `haveOffer` di Polaris.
-- Catalogo: chiavi React duplicate sulle pagine disabilitate mescolavano le sezioni tra le tab.
-- Avatar degli amici offline (bug emulatore, corretto nel plugin).
-- «Impostazioni stanza» non collassa a 200 px sugli schermi bassi; purse non esce dallo schermo a destra.
-- URL della scena hotel view con `&amp;` decodificati.
-- Editor look: layer elencati nell'ordine dello stack, frecce coerenti.
-- Wall item invisibili con Arcturus: il parser leggeva sette interi extra inviati solo da Polaris (corretto nel renderer).
-- Finestra del telefono responsive anche se aperta da un amico o dal launcher.
-- Menu avatar e bolla del nome ancorati alla testa; hover non resta attivo.
-
-### Avvio
-
-- Pagina di caricamento prerenderizzata in `#root` a build time: primo paint prima del download del bundle.
-- Corretti gli `href` di preload nel prerender; scambio `sso-token` saltato con endpoint vuoto; annunci caricati lazy.
-- `system.log.console` (default `false`) controlla tutta la diagnostica in console.
-- React 19.3; alias `@olympus/*` sui sorgenti del renderer; mock del renderer per Vitest; tipi condivisi con il renderer.
-
-### Funzionalità aggiunte
-
-**Profilo e identità**
-- Infostand utente come scheda profilo: palco con faro, nome e punteggio, motto, otto distintivi (4×2), gruppi con badge del gruppo preferito aggiornato in tempo reale.
-- Decorazione dell'infostand (sfondo, pedana, overlay, card, bordo) salvata sul server, pacchetto 1031.
-- Nick icon: acquisto, attivazione, ordinamento; ritrasmesse dal server con la stanza.
-- Blocco utenti con overlay sull'avatar, profilo nascosto, stato online e livello dal server, quarta opzione di privacy, preferenze chat e indicatore online salvati sul server.
-- Filtro parole personale con mascheramento dei messaggi in arrivo.
-- Collegamento Discord via OAuth2: popup, ritorno su `discord-callback.html`, codice inviato all'emulatore via pacchetto. Server dell'hotel in `ui-config.json` (`discord.servers`).
-- Impostazioni utente in una finestra unica aperta dall'ingranaggio del purse.
-
-**Social**
-- Cassetto amici: sfera con contatori (verde online, rosso richieste/non letti), tab In stanza (nome stanza da pacchetto 4910), In giro, Online, Tutti (ricerca hotel), Richieste. Azioni per riga: messaggio, segui, invita.
-- Menzioni `@nome`: notifica, elenco, segna come letto, elimina, preferenze.
-- Telefono unico con launcher, Habbzapp (chat privata con spunte di lettura, «sta scrivendo», ricerca, drag) e camera con rullino. Foto e miniature salvate su file dal plugin (Arcturus 3.5.5 le inoltra a un camera server esterno non più esistente).
-- Bolla «amico online» e card evento stanza nel nuovo stile.
-
-**Chat**
-- Chat bar: modalità Parla / Sussurra / Grida come pill (il sussurro mostra la testa del destinatario), selettore stile bolla con sprite originali, tasto tema, popover Comandi (dal plugin) e Menzioni.
-- Tasto «+»: messaggi vocali e GIF (Klipy), gestiti dal plugin con whitelist host.
-- Sotto 640 px: modalità a icone, campo di testo a tutta larghezza.
-- Schermata con il motivo della disconnessione (ban, kick, doppia sessione, …).
-
-**Stanza**
-- Menu ad arco intorno all'avatar (azioni in corona, descrizione sotto); stesso schema per altri avatar e pet (sella, monta, grattino, addestramento, prendi).
-- Pannello strumenti stanza (zoom, impostazioni, cronologia, link) a scomparsa, ancorato a metà altezza.
-- Info stanza, foto stanza e impostazioni stanza in flat; impostazioni e lista bannati accessibili ai rank abilitati.
-- Builders Tool a sette tab: Sposta (posizione/rotazione con pad), Altezza, Opacità, Misura (25-300 %), Casella (offset), Colore (tinta), Avatar (altezza di cammino). Stili salvati per item dal plugin e ritrasmessi; ambito «Tutta la stanza».
-- Wired Tools (impostazioni wired, monitor runtime, variabili utente, inspect, move) riservati al rank `olympus.wired.rank_name` (default `Founder`).
-- Mod Tools flat e responsive (undici finestre); tasti staff funzionanti anche senza la mappa permessi, che Arcturus 3.5.5 non invia.
-- Coda stanza con stato, stanze ufficiali nel navigatore, rimuovi sfondo / pittura, underpass, floorplan 2D/3D, velocità camera, elimina furni dall'inventario (il pacchetto del cestino non aveva handler su Arcturus).
-- Navigatore: sidebar Esplora / Le mie / categorie / ricerche salvate, tab a pill, risultati a tile, creatore stanza flat con layout a dimensione nativa.
-
-**Inventario, catalogo, marketplace**
-- Inventario a due pannelli (griglia + anteprima 2×), tab distintivi, otto distintivi indossabili (`user.badges.max.slots`), filtri, guardaroba senza limite di slot (il plugin sostituisce il pacchetto 800).
-- Catalogo: sidebar e ricerca nello stile del navigatore, tile uniformi nelle tre densità, ricerca senza prezzi, anteprima offerta nitida, header e tab tappabili, colonna singola in portrait.
-- Hot look nel catalogo abbigliamento (tabella `olympus_hot_looks`).
-- Marketplace: quantità nella vendita, Ritira tutto, Ritira scadute.
-- Conferma estensione HC; regalo HC disattivabile (`hc.gifts.enabled`).
-
-**Progressione e classifiche**
-- Battle Pass al posto di «Guadagni»: stagioni, tier con premi, progresso, riscatto; traccia scorrevole su telefono.
-- Traguardi in flat con immagini delle categorie, conteggi e barre.
-- Classifica Distintivi: otto classifiche, rarità `common → unique` dal numero di possessori con soglie configurabili, posizione del giocatore evidenziata. Pacchetto 9370, nessuna API web.
-- Badge display con proprietari e rarità; valori rari dal plugin.
-
-**Hotel view**
-- Landing modificabile dal client (rank Founder): scena di sfondo, cinque slot di contenuto, Hall of Fame spostabile, votazioni con reset, obiettivo di comunità (metrica, target, scadenza, premio) con progresso calcolato dal server.
-- Nome hotel da `ui-config.json` (`hotel.name`); finestra `:olympus` / `:about` / `:info` con versione e crediti; pagina di caricamento con logo e sfondo configurabili.
-
-**Controlli del client**
-- Ricarica, fullscreen e utenti online come pill in alto a sinistra, disegnate dal client. Nessun markup richiesto al CMS intorno all'iframe.
-
-### Architettura
-
-- La UI comunica solo con l'emulatore e con l'asset server. Chiamate HTTP (`login.*`, `account.*`, emustats, `nitro-sec/bootstrap`) su `api.url` (plugin Arcturus); asset da `asset.url`; gioco su WebSocket `socket.url`. Nessuna API lato CMS.
-- `housekeeping.externalUrl` è l'unico riferimento al CMS, un semplice link; se vuoto il bottone non compare.
-- Ticket di accesso come in Nitro: `?sso=` nell'URL, `NitroConfig['sso.ticket']` o schermata di login integrata (`login.screen.enabled`). `dist/` è servibile da AtomCMS, da altri CMS o da un webserver statico.
-- Funzioni server nel plugin per Arcturus Morningstar 3.5.5, WebSocket incluso (`NitroWebsockets` non necessario). Senza plugin il client si comporta come Nitro e le finestre aggiuntive restano vuote. Header dei pacchetti custom dichiarati in `OlympusMessages` (renderer) e nel plugin: vanno mantenuti allineati.
-- `@olympus/renderer` risolto dagli alias Vite/Vitest/tsconfig sui sorgenti di `../olympus-renderer`; il renderer non viene pubblicato.
-- Configurazione: `renderer-config.json` (URL, risoluzione, blur, log), `ui-config.json` (nome hotel, Discord, slot distintivi, regali HC), `client-mode.json`. JSON o JSONC.
-- Rebrand Octane → Olympus-UI (banner, prefissi log, nomi chunk, CI); URL repo su `myaresdev`; stringhe italiane per le nuove finestre; `:nitro` e `:billsonnn` sostituiti da `:olympus`; `CHANGELOG.md` con la modernizzazione React 19 ereditata da Octane.
+Repository: <https://github.com/myaresdev/Olympus-UI> · Renderer: [Olympus-renderer](https://github.com/myaresdev/Olympus-renderer) · Server side: [Olympus-UI-plugin](https://github.com/myaresdev/Olympus-UI-plugin) (Arcturus Morningstar 3.5.5)
 
 ---
 
@@ -257,6 +130,133 @@ Olympus-UI is an HTML5 client for Habbo retros derived from Nitro React (via Oct
 - `@olympus/renderer` resolved by the Vite/Vitest/tsconfig aliases to the `../olympus-renderer` sources; the renderer is not published.
 - Configuration: `renderer-config.json` (URLs, resolution, blur, logging), `ui-config.json` (hotel name, Discord, badge slots, HC gifts), `client-mode.json`. JSON or JSONC.
 - Octane → Olympus-UI rebrand (banner, log prefixes, chunk names, CI); repo URLs on `myaresdev`; Italian strings for the new windows; `:nitro` and `:billsonnn` replaced by `:olympus`; `CHANGELOG.md` covering the React 19 modernisation inherited from Octane.
+
+---
+
+## 🇮🇹 Panoramica
+
+Olympus-UI è un client HTML5 per Habbo retro derivato da Nitro React (via Octane). Il rendering di stanze e avatar è delegato a [Olympus-renderer](https://github.com/myaresdev/Olympus-renderer); la parte server è in [Olympus-UI-plugin](https://github.com/myaresdev/Olympus-UI-plugin) per Arcturus Morningstar 3.5.5. Questa sezione elenca le differenze rispetto a Nitro React; la documentazione di installazione ereditata da Nitro è in fondo al file.
+
+### Rendering
+
+- Risoluzione del canvas configurabile: `renderer.resolution` (`device` default, `ceil`, `floor`, numero fisso). `renderer.scaleMode` (`nearest` default, `linear`, `auto`) decide l'ingrandimento delle texture.
+- Immagini generate dal renderer (teste, anteprime, spritesheet) a `ceil(dpr)`, risoluzione intera: il CSS le scala con `image-rendering: pixelated` senza interpolazione.
+- Infostand, palco dell'editor look, dock, menu radiale, logo del catalogo e teste nel telefono disegnati a multipli interi di pixel.
+- Anteprima furni nel catalogo al device pixel ratio reale.
+- Motivazione: con zoom di sistema 125-150 % Nitro disegnava il canvas a 2× e lasciava al browser il downscale; le icone pixel-art venivano ingrandite con `pixelated` e poi ridotte con interpolazione.
+
+### Prestazioni
+
+- Profilato con `stack/tools/nitro-perf-hud.js`: collo di bottiglia sulla GPU, non sul JavaScript. Da qui la riscrittura di gran parte della pipeline di rendering e della gestione delle impostazioni in [Olympus-renderer](https://github.com/myaresdev/Olympus-renderer): risoluzione, `scaleMode` e back buffer non sono più costanti compilate ma valori letti da `renderer-config.json` all'avvio e applicati a runtime.
+- `renderer.resolution: device` (default): canvas 1:1 con lo schermo, un solo ricampionamento invece del blit nearest 2× che il browser riduceva.
+- `renderer.scaleMode` applicato a ogni texture al momento del bind (`GlTextureSystem` patchato nel renderer); `auto` sceglie `nearest` a risoluzione intera e `linear` altrimenti. Al cambio di device pixel ratio il renderer ricalcola e forza un `resize`.
+- `renderer.useBackBuffer` (default `true`) passato al renderer PixiJS; `ui.effects.blur: false` disattiva tutti i `backdrop-filter` del tema; `system.fps.max` (default 24) limita il ticker.
+- Renderer WebGL creato con `roundPixels` e avviato in parallelo al caricamento della configurazione (warmup), prima della schermata di login.
+- Immagini del catalogo servite da un asset server dedicato: caricamento pagina ~100 ms (prima 0,5-1 s).
+- Nessun rebuild richiesto per nessuno di questi parametri.
+
+### Tema
+
+- Skin unica `ui-flat` basata su variabili CSS (`--ui-pane`, `--ui-pill-*`, `--ui-glass`, …), applicata a tutte le finestre: inventario, navigatore, catalogo, editor look, gruppi e forum, traguardi, impostazioni utente e stanza, mod tools, wired, effetti, oggetti in mano, hotel view, Battle Pass e finestre minori.
+- `Button` comune come pill piatta, varianti `accent` e `danger`. Rimosse le skin lucide di wired, slider, selettore colore e alert.
+- Tema Chiaro / Scuro / Personalizzato selezionabile dalla chat bar, transizione animata. Scelta persistita in `localStorage`.
+
+### Touch e mobile
+
+- Finestre ridimensionate per entrare nella viewport, misurate alla dimensione dichiarata dal CSS e non a quella di apertura. Finestre a dimensione viewport in fullscreen con controlli a misura di dito.
+- Chat bar sopra la tastiera virtuale: `--keyboard-inset` dalla VirtualKeyboard API, con correzione di 49 px per Android Chrome in fullscreen.
+- `touchend` → `mouseup` + `click` (prima solo `click`): la camera della stanza resta dove finisce il drag.
+- `touchstart` → `mousemove` + `mousedown`: il cursore della casella si posiziona sulla tile toccata. Durante «Sposta» o il piazzamento dall'inventario il primo tap mostra l'anteprima, il secondo sulla stessa casella conferma; il drag sposta il fantasma senza confermare.
+- Rimosso dal renderer `TileCursorLogic.isMobileTouchDevice()` (upstream), che nascondeva il cursore su ogni dispositivo touch.
+- Fullscreen richiesto al primo tocco utile; telefono trascinabile.
+- Menu a scorrimento dal basso al posto della barra Nitro: tab Navigatore, Social, Menzioni, Gestione avatar e card profilo. Chiusura solo con drag verticale; layout a due colonne in landscape.
+- Tap su un avatar: scheda contatto con azioni principali a disco e secondarie in lista; Modera a disco, Muto e Ban in rosso.
+- Profilo, traguardi e finestre simili a tutto schermo su touch; infostand sopra la chat.
+
+### Correzioni
+
+- Inventario aperto solo all'avvio effettivo dello scambio; «Annulla» interrompe lo scambio senza chiudere la finestra.
+- Notifica «amico online»: Arcturus invia due aggiornamenti a pochi ms di distanza, il secondo veniva scartato.
+- Logout dal purse → schermata «sessione scaduta» senza reload.
+- Catalogo: «Acquista» bloccato su «Acquistato» per 1,5 s (anti doppio acquisto), conferma sempre sopra la finestra, alert valuta senza `%currencyname%`, acquisto funzionante anche senza il campo `haveOffer` di Polaris.
+- Catalogo: chiavi React duplicate sulle pagine disabilitate mescolavano le sezioni tra le tab.
+- Avatar degli amici offline (bug emulatore, corretto nel plugin).
+- «Impostazioni stanza» non collassa a 200 px sugli schermi bassi; purse non esce dallo schermo a destra.
+- URL della scena hotel view con `&amp;` decodificati.
+- Editor look: layer elencati nell'ordine dello stack, frecce coerenti.
+- Wall item invisibili con Arcturus: il parser leggeva sette interi extra inviati solo da Polaris (corretto nel renderer).
+- Finestra del telefono responsive anche se aperta da un amico o dal launcher.
+- Menu avatar e bolla del nome ancorati alla testa; hover non resta attivo.
+
+### Avvio
+
+- Pagina di caricamento prerenderizzata in `#root` a build time: primo paint prima del download del bundle.
+- Corretti gli `href` di preload nel prerender; scambio `sso-token` saltato con endpoint vuoto; annunci caricati lazy.
+- `system.log.console` (default `false`) controlla tutta la diagnostica in console.
+- React 19.3; alias `@olympus/*` sui sorgenti del renderer; mock del renderer per Vitest; tipi condivisi con il renderer.
+
+### Funzionalità aggiunte
+
+**Profilo e identità**
+- Infostand utente come scheda profilo: palco con faro, nome e punteggio, motto, otto distintivi (4×2), gruppi con badge del gruppo preferito aggiornato in tempo reale.
+- Decorazione dell'infostand (sfondo, pedana, overlay, card, bordo) salvata sul server, pacchetto 1031.
+- Nick icon: acquisto, attivazione, ordinamento; ritrasmesse dal server con la stanza.
+- Blocco utenti con overlay sull'avatar, profilo nascosto, stato online e livello dal server, quarta opzione di privacy, preferenze chat e indicatore online salvati sul server.
+- Filtro parole personale con mascheramento dei messaggi in arrivo.
+- Collegamento Discord via OAuth2: popup, ritorno su `discord-callback.html`, codice inviato all'emulatore via pacchetto. Server dell'hotel in `ui-config.json` (`discord.servers`).
+- Impostazioni utente in una finestra unica aperta dall'ingranaggio del purse.
+
+**Social**
+- Cassetto amici: sfera con contatori (verde online, rosso richieste/non letti), tab In stanza (nome stanza da pacchetto 4910), In giro, Online, Tutti (ricerca hotel), Richieste. Azioni per riga: messaggio, segui, invita.
+- Menzioni `@nome`: notifica, elenco, segna come letto, elimina, preferenze.
+- Telefono unico con launcher, Habbzapp (chat privata con spunte di lettura, «sta scrivendo», ricerca, drag) e camera con rullino. Foto e miniature salvate su file dal plugin (Arcturus 3.5.5 le inoltra a un camera server esterno non più esistente).
+- Bolla «amico online» e card evento stanza nel nuovo stile.
+
+**Chat**
+- Chat bar: modalità Parla / Sussurra / Grida come pill (il sussurro mostra la testa del destinatario), selettore stile bolla con sprite originali, tasto tema, popover Comandi (dal plugin) e Menzioni.
+- Tasto «+»: messaggi vocali e GIF (Klipy), gestiti dal plugin con whitelist host.
+- Sotto 640 px: modalità a icone, campo di testo a tutta larghezza.
+- Schermata con il motivo della disconnessione (ban, kick, doppia sessione, …).
+
+**Stanza**
+- Menu ad arco intorno all'avatar (azioni in corona, descrizione sotto); stesso schema per altri avatar e pet (sella, monta, grattino, addestramento, prendi).
+- Pannello strumenti stanza (zoom, impostazioni, cronologia, link) a scomparsa, ancorato a metà altezza.
+- Info stanza, foto stanza e impostazioni stanza in flat; impostazioni e lista bannati accessibili ai rank abilitati.
+- Builders Tool a sette tab: Sposta (posizione/rotazione con pad), Altezza, Opacità, Misura (25-300 %), Casella (offset), Colore (tinta), Avatar (altezza di cammino). Stili salvati per item dal plugin e ritrasmessi; ambito «Tutta la stanza».
+- Wired Tools (impostazioni wired, monitor runtime, variabili utente, inspect, move) riservati al rank `olympus.wired.rank_name` (default `Founder`).
+- Mod Tools flat e responsive (undici finestre); tasti staff funzionanti anche senza la mappa permessi, che Arcturus 3.5.5 non invia.
+- Coda stanza con stato, stanze ufficiali nel navigatore, rimuovi sfondo / pittura, underpass, floorplan 2D/3D, velocità camera, elimina furni dall'inventario (il pacchetto del cestino non aveva handler su Arcturus).
+- Navigatore: sidebar Esplora / Le mie / categorie / ricerche salvate, tab a pill, risultati a tile, creatore stanza flat con layout a dimensione nativa.
+
+**Inventario, catalogo, marketplace**
+- Inventario a due pannelli (griglia + anteprima 2×), tab distintivi, otto distintivi indossabili (`user.badges.max.slots`), filtri, guardaroba senza limite di slot (il plugin sostituisce il pacchetto 800).
+- Catalogo: sidebar e ricerca nello stile del navigatore, tile uniformi nelle tre densità, ricerca senza prezzi, anteprima offerta nitida, header e tab tappabili, colonna singola in portrait.
+- Hot look nel catalogo abbigliamento (tabella `olympus_hot_looks`).
+- Marketplace: quantità nella vendita, Ritira tutto, Ritira scadute.
+- Conferma estensione HC; regalo HC disattivabile (`hc.gifts.enabled`).
+
+**Progressione e classifiche**
+- Battle Pass al posto di «Guadagni»: stagioni, tier con premi, progresso, riscatto; traccia scorrevole su telefono.
+- Traguardi in flat con immagini delle categorie, conteggi e barre.
+- Classifica Distintivi: otto classifiche, rarità `common → unique` dal numero di possessori con soglie configurabili, posizione del giocatore evidenziata. Pacchetto 9370, nessuna API web.
+- Badge display con proprietari e rarità; valori rari dal plugin.
+
+**Hotel view**
+- Landing modificabile dal client (rank Founder): scena di sfondo, cinque slot di contenuto, Hall of Fame spostabile, votazioni con reset, obiettivo di comunità (metrica, target, scadenza, premio) con progresso calcolato dal server.
+- Nome hotel da `ui-config.json` (`hotel.name`); finestra `:olympus` / `:about` / `:info` con versione e crediti; pagina di caricamento con logo e sfondo configurabili.
+
+**Controlli del client**
+- Ricarica, fullscreen e utenti online come pill in alto a sinistra, disegnate dal client. Nessun markup richiesto al CMS intorno all'iframe.
+
+### Architettura
+
+- La UI comunica solo con l'emulatore e con l'asset server. Chiamate HTTP (`login.*`, `account.*`, emustats, `nitro-sec/bootstrap`) su `api.url` (plugin Arcturus); asset da `asset.url`; gioco su WebSocket `socket.url`. Nessuna API lato CMS.
+- `housekeeping.externalUrl` è l'unico riferimento al CMS, un semplice link; se vuoto il bottone non compare.
+- Ticket di accesso come in Nitro: `?sso=` nell'URL, `NitroConfig['sso.ticket']` o schermata di login integrata (`login.screen.enabled`). `dist/` è servibile da AtomCMS, da altri CMS o da un webserver statico.
+- Funzioni server nel plugin per Arcturus Morningstar 3.5.5, WebSocket incluso (`NitroWebsockets` non necessario). Senza plugin il client si comporta come Nitro e le finestre aggiuntive restano vuote. Header dei pacchetti custom dichiarati in `OlympusMessages` (renderer) e nel plugin: vanno mantenuti allineati.
+- `@olympus/renderer` risolto dagli alias Vite/Vitest/tsconfig sui sorgenti di `../olympus-renderer`; il renderer non viene pubblicato.
+- Configurazione: `renderer-config.json` (URL, risoluzione, blur, log), `ui-config.json` (nome hotel, Discord, slot distintivi, regali HC), `client-mode.json`. JSON o JSONC.
+- Rebrand Octane → Olympus-UI (banner, prefissi log, nomi chunk, CI); URL repo su `myaresdev`; stringhe italiane per le nuove finestre; `:nitro` e `:billsonnn` sostituiti da `:olympus`; `CHANGELOG.md` con la modernizzazione React 19 ereditata da Octane.
 
 ---
 

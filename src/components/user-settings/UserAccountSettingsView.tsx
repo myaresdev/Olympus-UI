@@ -14,7 +14,7 @@ import {
     FaShieldAlt,
     FaUserCog
 } from 'react-icons/fa';
-import { GetConfigurationValue, getAccessToken, LocalizeText, localizeWithFallback } from '../../api';
+import { clearAccessToken, GetConfigurationValue, getAccessToken, LocalizeText, localizeWithFallback } from '../../api';
 import { LayoutAvatarImageView, NitroCardContentView, NitroCardHeaderView, NitroCardView } from '../../common';
 
 const MIN_PASSWORD_LENGTH = 8;
@@ -368,12 +368,7 @@ export const UserAccountSettingsView: FC<{}> = () => {
 
             // The server has dropped our session — clear local credentials and bounce
             // the user back to the login screen so the whole client reloads cleanly.
-            try {
-                window.localStorage.removeItem('nitro.access.token');
-            } catch {}
-            try {
-                window.localStorage.removeItem('nitro.access.token.exp');
-            } catch {}
+            clearAccessToken();
             window.setTimeout(() => {
                 try {
                     window.location.reload();

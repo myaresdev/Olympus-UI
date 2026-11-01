@@ -10,7 +10,8 @@ vi.mock('@olympus/renderer', () => ({
 }));
 
 vi.mock('./accessToken', () => ({
-    getAccessToken: () => null,
+    isAccessTokenFor: () => false,
+    clearAccessToken: vi.fn(),
     getAccessTokenExpiresAt: () => null,
     persistAccessTokenFromPayload: vi.fn()
 }));

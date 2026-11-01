@@ -99,7 +99,7 @@ describe('room chat order', () => {
         await act(async () => h.images.get('cached-figure').resolve('cached.png'));
 
         expect(result.current.chatMessages.map((message) => message.text)).toEqual(['ciao', 'come va']);
-        expect(h.addChatEntry.mock.calls.map(([entry]) => (entry as { message: string }).message)).toEqual(['ciao', 'come va']);
+        expect(h.addChatEntry.mock.calls.map(([entry]) => (entry as unknown as { message: string }).message)).toEqual(['ciao', 'come va']);
 
         await act(async () => h.images.get('new-figure').resolve('new.png'));
 

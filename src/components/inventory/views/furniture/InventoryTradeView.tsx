@@ -14,6 +14,7 @@ import {
 import { AutoGrid, Button, Column, Flex, Grid, LayoutGridItem, Text } from '../../../../common';
 import { useInventoryTrade, useNotification } from '../../../../hooks';
 import { InventoryFurnitureSearchView } from './InventoryFurnitureSearchView';
+import { clampTradeQuantity } from '../../../../api/inventory/TradeQuantity';
 
 interface InventoryTradeViewProps {
     cancelTrade: () => void;
@@ -119,20 +120,14 @@ export const InventoryTradeView: FC<InventoryTradeViewProps> = (props) => {
         }
     };
 
-    const updateQuantity = (value: number, totalItemCount: number) => {
-        if (isNaN(Number(value)) || Number(value) < 0 || !value) value = 1;
-
-        value = Math.max(Number(value), 1);
-        value = Math.min(Number(value), totalItemCount);
-
-        if (value === quantity) return;
-
-        setQuantity(value);
-    };
-
     const changeCount = (totalItemCount: number) => {
-        updateQuantity(quantity, totalItemCount);
-        attemptItemOffer(quantity);
+        // Offer the amount once checked: the raw field could be NaN, which offered the whole stack.
+        const count = clampTradeQuantity(quantity, totalItemCount);
+
+        if (count <= 0) return;
+
+        setQuantity(count);
+        attemptItemOffer(count);
     };
 
     useEffect(() => {

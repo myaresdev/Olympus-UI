@@ -27,12 +27,14 @@ import {
     ApplyHotelNameToTexts,
     clearAccessToken,
     ClearRememberLogin,
+    ClearRememberLoginIfStill,
     exchangeSsoTicketForAccessToken,
     GetRememberLogin,
     GetUIVersion,
     persistAccessTokenFromPayload,
     SendMessageComposer,
-    StoreRememberLoginFromPayload
+    StoreRememberLoginFromPayload,
+    withRememberLock
 } from './api';
 import { useCreditsHandshake } from './api/credits/useCreditsHandshake';
 import { describeError, type EmulatorUnreachable } from './api/setup/emulatorUnreachable';
@@ -218,13 +220,12 @@ export const App: FC<{}> = (props) => {
         [applySsoTicket]
     );
 
-    const tryRememberLogin = useCallback(async (): Promise<string> => {
+    const tryRememberLoginUnlocked = useCallback(async (): Promise<string> => {
         const remembered = GetRememberLogin();
 
         console.warn('[App] tryRememberLogin start', {
             hasRemembered: !!remembered,
-            hasToken: !!remembered?.token?.length,
-            hasStoredSso: !!remembered?.ssoTicket?.length
+            hasToken: !!remembered?.token?.length
         });
 
         if (!remembered?.token?.length) {
@@ -262,20 +263,23 @@ export const App: FC<{}> = (props) => {
 
             if (response.ok && ssoTicket) {
                 persistAccessTokenFromPayload(payload, ssoTicket);
-                StoreRememberLoginFromPayload(payload, typeof payload.username === 'string' ? payload.username : remembered.username, ssoTicket);
+                StoreRememberLoginFromPayload(payload, typeof payload.username === 'string' ? payload.username : remembered.username);
                 return ssoTicket;
             }
         } catch (error) {
             console.warn('[App] tryRememberLogin → fetch threw', error);
         }
 
-        ClearRememberLogin();
+        ClearRememberLoginIfStill(remembered.token);
         console.warn('[App] tryRememberLogin → cleared remember, returning empty');
 
         return '';
     }, []);
 
-    const rotateRememberLogin = useCallback(async (): Promise<void> => {
+    // Remember and refresh rotate one shared token: every tab takes the same lock and reads the token inside it.
+    const tryRememberLogin = useCallback(() => withRememberLock(tryRememberLoginUnlocked), [tryRememberLoginUnlocked]);
+
+    const rotateRememberLoginUnlocked = useCallback(async (): Promise<void> => {
         const remembered = GetRememberLogin();
 
         if (!remembered?.token?.length) return;
@@ -301,15 +305,17 @@ export const App: FC<{}> = (props) => {
 
             if (response.ok) {
                 persistAccessTokenFromPayload(payload);
-                StoreRememberLoginFromPayload(payload, remembered.username, remembered.ssoTicket);
+                StoreRememberLoginFromPayload(payload, remembered.username);
                 return;
             }
 
-            if (response.status === 400 || response.status === 401 || response.status === 403) ClearRememberLogin();
+            if (response.status === 400 || response.status === 401 || response.status === 403) ClearRememberLoginIfStill(remembered.token);
         } catch (error) {
             NitroLogger.error('[LoginScreen] Remember rotation failed', error);
         }
     }, []);
+
+    const rotateRememberLogin = useCallback(() => withRememberLock(rotateRememberLoginUnlocked), [rotateRememberLoginUnlocked]);
 
     useEffect(() => {
         const previousPhase = previousConnectionPhaseRef.current;

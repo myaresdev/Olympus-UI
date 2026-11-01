@@ -7,6 +7,7 @@ export * from './FriendlyTime';
 export * from './GetLocalStorage';
 export * from './IsTouchDevice';
 export * from './isSafeExternalUrl';
+export * from './resolveGameFrame';
 export * from './LocalizeBadgeDescription';
 export * from './LocalizeBageName';
 export * from './LocalizeFormattedNumber';

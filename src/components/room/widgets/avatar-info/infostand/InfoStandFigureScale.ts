@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react';
 import { getStageFigureDevicePixels } from '../../../../avatar-editor/AvatarEditorStageScale';
 
 /* Tallest the 130px figure canvas may grow to, in CSS pixels of the card before its laptop
-   zoom: 2 device pixels per sprite pixel on a 125% screen (208px) fits, a 2x canvas on a
-   100% screen (260px) does not. */
-export const INFOSTAND_FIGURE_MAX_HEIGHT = 215;
+   zoom: the room draws the figure at 2 device pixels per sprite pixel, and so does the card
+   on any screen (260px at 100%, 208px at 125%); 3 per sprite pixel on a 150% screen (260px)
+   fits too. The stage widens with it (FlatInfoStand.css). A lower cap left a 100% screen
+   at 1x, with a figure half the size it has on a laptop at 125%. */
+export const INFOSTAND_FIGURE_MAX_HEIGHT = 260;
 
 /* The laptop breakpoints of FlatInfoStand.css; the test keeps the two in step. */
 export const INFOSTAND_LAPTOP_ZOOMS: ReadonlyArray<{ maxHeight: number; zoom: number }> = [

@@ -12,13 +12,15 @@
  */
 
 .nitro-infostand.nitro-infostand--user {
-    --infostand-w: 420px;
-    --infostand-stage-w: 118px;
     /* The 90x130 imager canvas and the 68x135 stand/overlay sprites grow together so a
        picked stand keeps sitting under the feet. The view sets the value inline: a whole
-       number of device pixels per sprite pixel (1.6 on a 125% screen), as the imager
-       bitmap is pre-scaled to it and anything else resamples it. The stage grows with it. */
+       number of device pixels per sprite pixel (2 on a 100% screen, 1.6 on a 125% one), as
+       the imager bitmap is pre-scaled to it and anything else resamples it. The stage grows
+       with it: 118px holds the sprites up to 1.6, past that it widens to keep them whole
+       (144px at 2x) and the card widens by the same amount, the right column keeps its width. */
     --infostand-figure-scale: 1;
+    --infostand-stage-w: max(118px, calc(68px * var(--infostand-figure-scale) + 8px));
+    --infostand-w: calc(302px + var(--infostand-stage-w));
     --infostand-gap: 10px;
     /* The badge sits at its native 40px inside a much wider disc, as the
        mockup draws it: no scaling, no clipping, air around the artwork. */

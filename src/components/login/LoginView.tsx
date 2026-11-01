@@ -23,6 +23,7 @@ import { NewsWindow } from './components/NewsWindow';
 import { RegistrationAvatarWardrobe } from './components/RegistrationAvatarWardrobe';
 import { TurnstileWidget } from './TurnstileWidget';
 import { t } from './utils/i18n';
+import { resolveNewsLink } from './utils/news';
 import { clearRegistrationDraft, loadRegistrationDraft, saveRegistrationDraft } from './utils/registrationDraft';
 
 type DialogMode = 'login' | 'register' | 'forgot';
@@ -676,7 +677,9 @@ export const LoginView: FC<LoginViewProps> = ({ onAuthenticated, isEntering = fa
                                             type="button"
                                             className="login-widget-button"
                                             onClick={() => {
-                                                if (btnLink) window.location.href = btnLink;
+                                                // The link comes from the CMS: only a web URL or a path on this site is followed.
+                                                const target = resolveNewsLink(btnLink);
+                                                if (target) window.location.href = target;
                                             }}
                                         >
                                             {btnText}

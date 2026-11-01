@@ -83,6 +83,7 @@ import {
     findNodeByName,
     getImportedFurnidataUrl,
     getNodesByOfferIdFromMap,
+    resolveOfferPageId,
     getOfferProductKeys,
     normalizeCatalogType,
     RoomControllerLevel,
@@ -999,7 +1000,8 @@ const useCatalogStore = () => {
                 if (roomObject) roomObject.model.setValue(RoomObjectVariable.FURNITURE_ALPHA_MULTIPLIER, 0.5);
 
                 if (catalogSkipPurchaseConfirmation && !(purchasableOffer.product && purchasableOffer.product.isUniqueLimitedItem)) {
-                    SendMessageComposer(new PurchaseFromCatalogComposer(pageId, purchasableOffer.offerId, product.extraParam, 1));
+                    // The offer's own page, not the page on screen: the server refuses an offer that is not on the page named.
+                    SendMessageComposer(new PurchaseFromCatalogComposer(resolveOfferPageId(purchasableOffer, offersToNodes), purchasableOffer.offerId, product.extraParam, 1));
 
                     if (catalogPlaceMultipleObjects) requestOfferToMover(purchasableOffer);
                 } else {

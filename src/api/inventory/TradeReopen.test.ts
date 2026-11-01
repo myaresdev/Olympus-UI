@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { reopenedTradeState } from './TradeReopen';
 import { TradeState } from './TradeState';
@@ -23,7 +24,7 @@ describe('reopenedTradeState', () => {
     });
 
     it('the trade hook reopens on a new offer and on a withdrawn acceptance', () => {
-        const hook = readFileSync(new URL('../../hooks/inventory/useInventoryTrade.ts', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+        const hook = readFileSync(resolve(__dirname, '../../hooks/inventory/useInventoryTrade.ts'), 'utf8').replace(/\r\n/g, '\n');
 
         expect(hook).toContain('if (!parser.userAccepts) setTradeState(reopenedTradeState);');
         expect(hook.match(/newValue\.accepts = false;/g)?.length).toBe(2);

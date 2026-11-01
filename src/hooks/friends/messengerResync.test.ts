@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
  */
 describe('messenger after a reconnection', () => {
     const source = readFileSync('src/hooks/friends/useFriends.ts', 'utf8');
-    const start = source.indexOf('useOctaneEvent(OctaneEventType.SOCKET_REAUTHENTICATED');
+    const start = source.indexOf('useNitroEvent(NitroEventType.SOCKET_REAUTHENTICATED');
     const handler = source.slice(start, source.indexOf('});', start));
 
     it('starts the messenger over when the socket re-authenticates', () => {

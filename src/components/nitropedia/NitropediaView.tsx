@@ -1,6 +1,6 @@
 import { AddLinkEventTracker, ILinkEventTracker, NitroLogger, RemoveLinkEventTracker } from '@olympus/renderer';
 import { FC, useEffect, useRef, useState } from 'react';
-import { GetConfigurationValue, OpenUrl } from '../../api';
+import { GetConfigurationValue, OpenUrl, SanitizePageHtml } from '../../api';
 import { NitroCardContentView, NitroCardHeaderView, NitroCardView } from '../../common';
 
 const NEW_LINE_REGEX = /\n\r|\n|\r/gm;
@@ -34,7 +34,7 @@ export const NitropediaView: FC<{}> = (props) => {
                     return null;
                 });
 
-                setContent(splitData.join(''));
+                setContent(SanitizePageHtml(splitData.join('')));
             } catch (error) {
                 NitroLogger.error(`Failed to fetch ${link}`);
             }

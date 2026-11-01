@@ -191,3 +191,14 @@ describe('useNavigatorSearch', () => {
         expect((result.current.searchResult as any).code).toBe('public');
     });
 });
+
+describe('isReplyForSearch', () => {
+    it('matches the tab and the filter, with the filter cut where the server cuts it', async () => {
+        const { isReplyForSearch } = await import('./useNavigatorSearch');
+
+        expect(isReplyForSearch('public', 'cocco', 'public', 'cocco')).toBe(true);
+        expect(isReplyForSearch('public', 'cocc', 'public', 'cocco')).toBe(false);
+        expect(isReplyForSearch('events', 'cocco', 'public', 'cocco')).toBe(false);
+        expect(isReplyForSearch('public', 'x'.repeat(64), 'public', 'x'.repeat(80))).toBe(true);
+    });
+});

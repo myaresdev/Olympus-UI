@@ -1,6 +1,5 @@
-import { CreateLinkEvent, NavigatorSearchComposer } from '@olympus/renderer';
+import { CreateLinkEvent } from '@olympus/renderer';
 import { FC } from 'react';
-import { SendMessageComposer } from '../../../../../api';
 import { Flex, Text } from '../../../../../common';
 
 interface InfoStandWidgetUserTagsViewProps {
@@ -8,8 +7,7 @@ interface InfoStandWidgetUserTagsViewProps {
 }
 
 const processAction = (tag: string) => {
-    CreateLinkEvent(`navigator/search/${tag}`);
-    SendMessageComposer(new NavigatorSearchComposer('hotel_view', `tag:${tag}`));
+    CreateLinkEvent(`navigator/tag/${tag}`);
 };
 
 export const InfoStandWidgetUserTagsView: FC<InfoStandWidgetUserTagsViewProps> = (props) => {

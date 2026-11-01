@@ -27,3 +27,4 @@ export * from './Product';
 export * from './ProductTypeEnum';
 export * from './RequestedPage';
 export * from './SearchResult';
+export * from './TargetedOfferUtilities';

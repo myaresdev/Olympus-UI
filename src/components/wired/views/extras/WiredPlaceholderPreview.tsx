@@ -1,4 +1,5 @@
 import { FC, useEffect, useState } from 'react';
+import { SanitizeHtml } from '../../../../api';
 import { Text } from '../../../../common';
 
 interface WiredPlaceholderPreviewProps {
@@ -58,7 +59,7 @@ export const WiredPlaceholderPreview: FC<WiredPlaceholderPreviewProps> = (props)
 
     return (
         <button type="button" className={`nitro-wired__placeholder-preview ${copied ? 'is-copied' : ''}`} onClick={handleCopy}>
-            <Text dangerouslySetInnerHTML={{ __html: previewHtml }} />
+            <Text dangerouslySetInnerHTML={{ __html: SanitizeHtml(previewHtml) }} />
         </button>
     );
 };

@@ -1,5 +1,5 @@
 import { GroupInformationComposer, GroupInformationEvent, GroupInformationParser, HabboGroupEntryData } from '@olympus/renderer';
-import { FC, useEffect, useMemo, useState } from 'react';
+import { FC, useEffect, useMemo, useRef, useState } from 'react';
 import { LocalizeText, SanitizeHtml, SendMessageComposer, ToggleFavoriteGroup } from '../../api';
 import { Column, GridProps, LayoutBadgeImageView, LayoutGridItem } from '../../common';
 import { useMessageEvent } from '../../hooks';
@@ -14,6 +14,8 @@ interface GroupsContainerViewProps extends GridProps {
 export const GroupsContainerView: FC<GroupsContainerViewProps> = (props) => {
     const { itsMe = null, groups = null, onLeaveGroup = null } = props;
     const [selectedGroupId, setSelectedGroupId] = useState<number>(null);
+    const selectedGroupIdRef = useRef<number>(null);
+    selectedGroupIdRef.current = selectedGroupId;
     const [groupInformation, setGroupInformation] = useState<GroupInformationParser>(null);
     const sortedGroups = useMemo(() => (groups ? [...groups].sort((a, b) => Number(b.favourite) - Number(a.favourite)) : []), [groups]);
 
@@ -35,13 +37,13 @@ export const GroupsContainerView: FC<GroupsContainerViewProps> = (props) => {
         setGroupInformation(null);
 
         if (sortedGroups.length > 0) {
-            setSelectedGroupId((prevValue) => {
-                if (prevValue === sortedGroups[0].groupId) {
-                    SendMessageComposer(new GroupInformationComposer(sortedGroups[0].groupId, false));
-                }
+            // The same group again does not change the state, so the effect above will not ask: ask here, outside the
+            // updater, which may run twice (StrictMode).
+            if (selectedGroupIdRef.current === sortedGroups[0].groupId) {
+                SendMessageComposer(new GroupInformationComposer(sortedGroups[0].groupId, false));
+            }
 
-                return sortedGroups[0].groupId;
-            });
+            setSelectedGroupId(sortedGroups[0].groupId);
         }
     }, [sortedGroups]);
 

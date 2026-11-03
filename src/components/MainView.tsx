@@ -46,6 +46,7 @@ import { ModToolsView } from './mod-tools/ModToolsView';
 import { NavigatorView } from './navigator/NavigatorView';
 import { NitrobubbleHiddenView } from './nitrobubblehidden/NitrobubbleHiddenView';
 import { NitropediaView } from './nitropedia/NitropediaView';
+import { GramView } from './phone/gram';
 import { PearPhoneHomeView } from './phone/PearPhoneHomeView';
 import { ExternalPluginLoader } from './plugins/ExternalPluginLoader';
 import { RadioView } from './radio/RadioView';
@@ -217,6 +218,7 @@ export const MainView: FC<{}> = (props) => {
             <WidgetErrorBoundary name="GroupForumView"><GroupForumView /></WidgetErrorBoundary>
             <WidgetErrorBoundary name="CameraWidgetView"><CameraWidgetView /></WidgetErrorBoundary>
             <WidgetErrorBoundary name="PearPhoneHomeView"><PearPhoneHomeView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="GramView"><GramView /></WidgetErrorBoundary>
             <WidgetErrorBoundary name="HelpView"><HelpView /></WidgetErrorBoundary>
             <WidgetErrorBoundary name="NitropediaView"><NitropediaView /></WidgetErrorBoundary>
             <WidgetErrorBoundary name="GuideToolView"><GuideToolView /></WidgetErrorBoundary>

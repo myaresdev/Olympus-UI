@@ -9,7 +9,7 @@ import { PearPhoneShell } from '../../common/phone/PearPhoneShell';
 
 /**
  * The phone launcher: the screen the home bar of every app goes back to, where the
- * next app is picked. The messenger always runs; the camera needs a room to shoot in.
+ * next app is picked. The messenger and the gram always run; the camera needs a room to shoot in.
  */
 export const PearPhoneHomeView: FC = () => {
     const isVisible = usePearPhoneStore((state) => state.app === 'home');
@@ -21,6 +21,7 @@ export const PearPhoneHomeView: FC = () => {
 
     const cameraTitle = localizeWithFallback('camera.phone.title', HotelAppName('camera'));
     const messengerTitle = localizeWithFallback('messenger.phone.title', HotelAppName('messenger'));
+    const gramTitle = localizeWithFallback('gram.phone.title', HotelAppName('gram'));
     const cameraHint = roomSession ? cameraTitle : localizeWithFallback('phone.home.camera_needs_room', 'Entra in una stanza per usare la fotocamera');
 
     return (
@@ -39,6 +40,12 @@ export const PearPhoneHomeView: FC = () => {
                             <PearPhoneIcons.Camera />
                         </span>
                         <span className="nitro-pear-phone-home__label">{cameraTitle}</span>
+                    </button>
+                    <button type="button" className="nitro-pear-phone-home__app nitro-pear-phone-home__app--gram" title={gramTitle} onClick={() => openPearPhoneApp('gram')}>
+                        <span className="nitro-pear-phone-home__icon">
+                            <PearPhoneIcons.Gram />
+                        </span>
+                        <span className="nitro-pear-phone-home__label">{gramTitle}</span>
                     </button>
                 </div>
                 <div className="nitro-pear-phone-home__bottom">

@@ -36,7 +36,7 @@
     left: 44px;
     display: flex;
     justify-content: center;
-    gap: 40px;
+    gap: 22px;
 }
 
 .nitro-pear-phone-home__app {
@@ -44,7 +44,7 @@
     flex-direction: column;
     align-items: center;
     gap: 10px;
-    width: 120px;
+    width: 106px;
     padding: 0;
     border: 0;
     background: transparent;
@@ -80,6 +80,10 @@
 
 .nitro-pear-phone-home__app--camera .nitro-pear-phone-home__icon {
     background: var(--ui-text, #101828);
+}
+
+.nitro-pear-phone-home__app--gram .nitro-pear-phone-home__icon {
+    background: linear-gradient(135deg, #f58529 0%, #dd2a7b 50%, #8134af 100%);
 }
 
 .nitro-pear-phone-home__app:not(:disabled):hover .nitro-pear-phone-home__icon {

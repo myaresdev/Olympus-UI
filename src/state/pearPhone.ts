@@ -1,7 +1,7 @@
 import { createNitroStore } from './createNitroStore';
 
 /** The one pear phone runs one app at a time; `home` is the launcher, `none` a phone put away. */
-export type PearPhoneApp = 'none' | 'home' | 'camera' | 'messenger';
+export type PearPhoneApp = 'none' | 'home' | 'camera' | 'messenger' | 'gram';
 
 interface PearPhoneState {
     app: PearPhoneApp;

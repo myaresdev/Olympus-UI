@@ -51,7 +51,7 @@ describe('hotel name', () => {
     it('fills %hotel% whatever the hotel is called, inside compounds too', () => {
         expect(BrandText('%hotel% Camera')).toBe('Habbo Camera');
         mocks.config.set('hotel.name', 'Bobba');
-        expect(BrandText('%hotel%app')).toBe('Bobbaapp');
+        expect(BrandText('%hotel%zapp')).toBe('Bobbazapp');
         mocks.texts.set('t', 'Fotocamera %hotel%');
         ApplyHotelNameToTexts();
         expect(mocks.texts.get('t')).toBe('Fotocamera Bobba');
@@ -61,7 +61,7 @@ describe('hotel name', () => {
     it('names the phone apps after the hotel', () => {
         mocks.config.set('hotel.name', 'Bobba');
         expect(HotelAppName('camera')).toBe('Bobba Camera');
-        expect(HotelAppName('messenger')).toBe('Bobbaapp');
+        expect(HotelAppName('messenger')).toBe('Bobbazapp');
         expect(HotelAppName('gram')).toBe('Bobbagram');
         expect(HotelAppName('camera', 'Habbo')).toBe('Habbo Camera');
     });

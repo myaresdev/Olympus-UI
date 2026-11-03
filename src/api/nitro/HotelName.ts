@@ -17,13 +17,13 @@ export function GetHotelName(): string {
 
 export type HotelApp = 'camera' | 'messenger' | 'gram';
 
-/** The phone apps carry the hotel name: "Bobba Camera", "Bobbaapp", "Bobbagram" for a hotel called Bobba. */
+/** The phone apps carry the hotel name: "Bobba Camera", "Bobbazapp", "Bobbagram" for a hotel called Bobba. */
 export function HotelAppName(app: HotelApp, hotelName: string = GetHotelName()): string {
     switch (app) {
         case 'camera':
             return `${hotelName} Camera`;
         case 'messenger':
-            return `${hotelName}app`;
+            return `${hotelName}zapp`;
         case 'gram':
             return `${hotelName}gram`;
     }

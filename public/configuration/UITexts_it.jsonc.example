@@ -1613,7 +1613,7 @@
     "mentions.action.refresh": "Aggiorna",
     "mentions.bubble.from_room": "%message% (da %room%)",
     "messenger.phone.empty": "Nessuna chat aperta: scegli un amico dalla lista per iniziare.",
-    "messenger.phone.title": "%hotel%app",
+    "messenger.phone.title": "%hotel%zapp",
     "messenger.search.no_messages": "Nessun messaggio trovato",
     "messenger.search.placeholder": "Cerca un amico o un messaggio",
     "mobile.sheet.builders_tool": "Builders tool",

@@ -1416,7 +1416,7 @@
     "mentions.action.refresh": "Refresh",
     "mentions.bubble.from_room": "%message% (from %room%)",
     "messenger.phone.empty": "No chat open: pick a friend from the list to start.",
-    "messenger.phone.title": "%hotel%app",
+    "messenger.phone.title": "%hotel%zapp",
     "messenger.search.no_messages": "No messages found",
     "messenger.search.placeholder": "Search a friend or a message",
     "mobile.sheet.builders_tool": "Builders tool",

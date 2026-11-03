@@ -1,13 +1,15 @@
 import { CreateLinkEvent, GramPostUpdateEvent } from '@olympus/renderer';
 import { FC, useCallback, useEffect, useRef, useState } from 'react';
-import { applyGramPostUpdate, fetchGramFeed, GramPost, GramPostUpdate, LocalizeText, sendGramLike } from '../../../api';
-import { DraggableWindow, DraggableWindowPosition } from '../../../common';
+import { applyGramPostUpdate, fetchGramFeed, GramFeedPage, GramPost, GramPostUpdate, LocalizeText, sendGramLike } from '../../../api';
+import { DraggableWindow, DraggableWindowPosition, LayoutAvatarImageView } from '../../../common';
 import { useWindowFitZoom } from '../../../common/card/useWindowFitZoom';
+import { inscribedHeadPadding } from '../../../common/layout/avatarImageCrop';
 import { PearPhoneIcons } from '../../../common/phone/PearPhoneIcons';
 import { PearPhoneShell } from '../../../common/phone/PearPhoneShell';
 import { useMessageEvent } from '../../../hooks';
 import { closePearPhone, openPearPhoneApp, PEAR_PHONE_WINDOW_KEY, usePearPhoneStore } from '../../../state/pearPhone';
 import { GramCommentsView } from './GramCommentsView';
+import { GramCreateStep, GramCreateView } from './GramCreateView';
 import { GramPostCard } from './GramPostCard';
 import { GramProfileView } from './GramProfileView';
 import { gramText } from './gramTexts';
@@ -15,11 +17,28 @@ import { gramText } from './gramTexts';
 type GramScreen =
     | { kind: 'feed' }
     | { kind: 'post'; post: GramPost; from: GramScreen }
-    | { kind: 'profile'; userId: number; username: string; figure: string };
+    | { kind: 'profile'; userId: number; username: string; figure: string }
+    | { kind: 'create'; step: GramCreateStep };
+
+const STORY_HEAD_SIZE = 40;
+const STORY_COUNT = 5;
+
+/** The authors of the loaded page, once each, newest first: the "stories" strip in the neck of the phone. */
+const storyAuthors = (posts: GramPost[]): GramPost[] => {
+    const seen = new Set<number>();
+
+    return posts.filter((post) => {
+        if (seen.has(post.userId)) return false;
+
+        seen.add(post.userId);
+
+        return true;
+    }).slice(0, STORY_COUNT);
+};
 
 /**
- * The "%hotel%gram" phone app: the photos published from the camera as a feed with likes
- * and comments, plus a per-user grid. Runs in the shared pear phone like the messenger.
+ * The "%hotel%gram" phone app: posts (camera photos or texts) as a feed with likes and comments,
+ * a per-user grid and the "+" screen to publish. Runs in the shared pear phone like the messenger.
  */
 export const GramView: FC = () => {
     const isVisible = usePearPhoneStore((state) => state.app === 'gram');
@@ -33,16 +52,20 @@ export const GramView: FC = () => {
     const phoneRef = useRef<HTMLDivElement>(null);
     const zoom = useWindowFitZoom(phoneRef, isVisible);
 
+    const showFeed = (feed: GramFeedPage) => {
+        setPosts(feed.posts);
+        setHasMore(feed.hasMore);
+        setPage(0);
+        setFailed(false);
+    };
+
     const loadFeed = useCallback(async () => {
         setPosts(null);
         setFailed(false);
         setPage(0);
 
         try {
-            const feed = await fetchGramFeed(0);
-
-            setPosts(feed.posts);
-            setHasMore(feed.hasMore);
+            showFeed(await fetchGramFeed(0));
         } catch {
             setFailed(true);
         }
@@ -60,7 +83,7 @@ export const GramView: FC = () => {
 
         setLastUpdate(update);
         setPosts((current) => (current ? applyGramPostUpdate(current, update) : current));
-        setScreen((current) => (current.kind === 'post' && current.post.photoId === update.photoId
+        setScreen((current) => (current.kind === 'post' && current.post.postId === update.postId
             ? { ...current, post: { ...current.post, likeCount: update.likeCount, commentCount: update.commentCount, likedByMe: update.likedByMe } }
             : current));
     });
@@ -87,39 +110,67 @@ export const GramView: FC = () => {
         }
     };
 
-    const toggleLike = (post: GramPost) => sendGramLike(post.photoId, !post.likedByMe);
+    const toggleLike = (post: GramPost) => sendGramLike(post.postId, !post.likedByMe);
     const openPost = (post: GramPost) => setScreen((current) => ({ kind: 'post', post, from: current.kind === 'post' ? current.from : current }));
     const openProfile = (post: GramPost) => setScreen({ kind: 'profile', userId: post.userId, username: post.username, figure: post.figure });
     const goToRoom = (post: GramPost) => CreateLinkEvent(`navigator/goto/${post.roomId}`);
-    const goBack = () => setScreen((current) => (current.kind === 'post' ? current.from : { kind: 'feed' }));
+    const goBack = () => setScreen((current) => {
+        if (current.kind === 'post') return current.from;
+        if (current.kind === 'create' && current.step !== 'pick') return { kind: 'create', step: 'pick' };
+
+        return { kind: 'feed' };
+    });
+    const onPublished = (feed: GramFeedPage) => {
+        showFeed(feed);
+        setScreen({ kind: 'feed' });
+    };
 
     const cardActions = { onToggleLike: toggleLike, onOpenComments: openPost, onOpenProfile: openProfile, onGoToRoom: goToRoom };
 
-    const heading = screen.kind === 'feed' ? gramText.title() : screen.kind === 'profile' ? screen.username : gramText.comments();
+    const heading = screen.kind === 'feed' ? gramText.title()
+        : screen.kind === 'profile' ? screen.username
+            : screen.kind === 'create' ? (screen.step === 'pick' ? gramText.create() : screen.step === 'photo' ? gramText.pickPhoto() : gramText.createText())
+                : gramText.comments();
+    const stories = screen.kind === 'feed' && posts ? storyAuthors(posts) : [];
 
     return (
         <DraggableWindow uniqueKey={PEAR_PHONE_WINDOW_KEY} windowPosition={DraggableWindowPosition.TOP_CENTER} offsetTop={8}>
             <PearPhoneShell phoneRef={phoneRef} zoom={zoom} variant="gram" className="nitro-gram" onHome={() => openPearPhoneApp('home')}>
                 <div className="nitro-camera-phone__header nitro-gram__header">
                     {screen.kind !== 'feed' && (
-                        <button type="button" className="nitro-gram__back" aria-label={gramText.back()} title={gramText.back()} onClick={goBack}>
+                        <button type="button" className="nitro-gram__icon-key" aria-label={gramText.back()} title={gramText.back()} onClick={goBack}>
                             <PearPhoneIcons.Chevron />
                         </button>
                     )}
-                    <span className="nitro-camera-phone__heading">{heading}</span>
+                    <span className="nitro-camera-phone__heading nitro-gram__heading">{heading}</span>
                     {screen.kind === 'feed' && (
-                        <button type="button" className="nitro-gram__refresh" aria-label={gramText.refresh()} title={gramText.refresh()} onClick={() => void loadFeed()}>
-                            {gramText.refresh()}
+                        <button type="button" className="nitro-gram__icon-key" aria-label={gramText.refresh()} title={gramText.refresh()} onClick={() => void loadFeed()}>
+                            <PearPhoneIcons.Refresh />
                         </button>
                     )}
                 </div>
+
+                {stories.length > 0 && (
+                    <div className="nitro-gram__stories">
+                        {stories.map((post) => (
+                            <button key={post.userId} type="button" className="nitro-gram__story" title={post.username} onClick={() => openProfile(post)}>
+                                <span className="nitro-gram__story-ring">
+                                    <span className="nitro-gram__head">
+                                        <LayoutAvatarImageView figure={post.figure} headOnly={true} compactHead={true} compactHeadSize={STORY_HEAD_SIZE} compactHeadPadding={inscribedHeadPadding(STORY_HEAD_SIZE)} direction={2} />
+                                    </span>
+                                </span>
+                                <span className="nitro-gram__story-name">{post.username}</span>
+                            </button>
+                        ))}
+                    </div>
+                )}
 
                 {screen.kind === 'feed' && (
                     <div className="nitro-gram__feed has-classic-scrollbar">
                         {failed && <div className="nitro-gram__notice">{gramText.error()}</div>}
                         {!failed && posts === null && <div className="nitro-gram__notice">{gramText.loading()}</div>}
                         {posts !== null && posts.length === 0 && <div className="nitro-gram__notice">{gramText.empty()}</div>}
-                        {posts?.map((post) => <GramPostCard key={post.photoId} post={post} {...cardActions} />)}
+                        {posts?.map((post) => <GramPostCard key={post.postId} post={post} {...cardActions} />)}
                         {hasMore && !failed && (
                             <button type="button" className="nitro-gram__more" disabled={loadingMore} onClick={() => void loadMore()}>{gramText.loadMore()}</button>
                         )}
@@ -134,10 +185,19 @@ export const GramView: FC = () => {
                     <GramProfileView userId={screen.userId} username={screen.username} figure={screen.figure} onOpenPost={openPost} lastUpdate={lastUpdate} />
                 )}
 
+                {screen.kind === 'create' && (
+                    <GramCreateView step={screen.step} onStep={(step) => setScreen({ kind: 'create', step })} onPublished={onPublished} />
+                )}
+
                 <div className="nitro-gram__bottom">
                     <button type="button" className="nitro-camera-phone__round nitro-gram__close" aria-label={LocalizeText('generic.close')} title={LocalizeText('generic.close')} onClick={() => closePearPhone()}>
                         <PearPhoneIcons.Close />
                     </button>
+                    {(screen.kind === 'feed' || screen.kind === 'profile') && (
+                        <button type="button" className="nitro-camera-phone__round nitro-gram__add" aria-label={gramText.create()} title={gramText.create()} onClick={() => setScreen({ kind: 'create', step: 'pick' })}>
+                            <PearPhoneIcons.Plus />
+                        </button>
+                    )}
                 </div>
             </PearPhoneShell>
         </DraggableWindow>

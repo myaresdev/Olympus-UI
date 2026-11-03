@@ -337,11 +337,15 @@ export class GetBadgeLeaderboardComposer extends StubClass {}
 export class GramFeedEvent extends MessageEvent {}
 export class GramCommentsEvent extends MessageEvent {}
 export class GramPostUpdateEvent extends MessageEvent {}
+export class GramPhotosEvent extends MessageEvent {}
 export class GetGramFeedComposer extends StubClass {}
 export class GramLikeComposer extends StubClass {}
 export class GetGramCommentsComposer extends StubClass {}
 export class GramCommentComposer extends StubClass {}
 export class GramDeleteCommentComposer extends StubClass {}
+export class GetGramPhotosComposer extends StubClass {}
+export class GramPublishPhotoComposer extends StubClass {}
+export class GramPublishTextComposer extends StubClass {}
 export class CustomBadgesEvent extends MessageEvent {}
 export class CustomBadgeResultEvent extends MessageEvent {}
 export class CustomBadgeTextsEvent extends MessageEvent {}

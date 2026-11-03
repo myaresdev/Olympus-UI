@@ -3,6 +3,7 @@ import { CSSProperties, FC, useRef } from 'react';
 import { LocalizeText } from '../../../../api';
 import { LayoutCurrencyIcon } from '../../../../common';
 import { PearPhoneIcons as CameraPhoneIcons } from '../../../../common/phone/PearPhoneIcons';
+import { gramText } from '../../../phone/gram/gramTexts';
 import { CameraPhonePhoto } from '../CameraPhonePhoto';
 import { CAMERA_POINT_ICON_TYPE, CameraCheckoutPrice, useCameraCheckout } from './useCameraCheckout';
 
@@ -123,7 +124,7 @@ export const CameraPhoneCheckoutScreen: FC<CameraPhoneCheckoutScreenProps> = (pr
                         disabled={!checkout.canPublish}
                         onClick={() => processAction('publish')}
                     >
-                        <span className="nitro-camera-phone__offer-label">{LocalizeText('camera.publish.button.text')}</span>
+                        <span className="nitro-camera-phone__offer-label">{gramText.cameraPublish()}</span>
                         <span className="nitro-camera-phone__offer-price">
                             <strong>{price.publishDucketPrice}</strong>
                             <LayoutCurrencyIcon type={CAMERA_POINT_ICON_TYPE} />

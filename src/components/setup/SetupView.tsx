@@ -1,6 +1,7 @@
 import { FC, useEffect, useMemo, useState } from 'react';
 import { FaArrowLeft, FaArrowRight, FaCheck } from 'react-icons/fa';
 import {
+    applyOverridesToConfiguration,
     buildSetupConfig,
     completeConfig,
     currentAnswers,
@@ -50,6 +51,7 @@ export const SetupView: FC<SetupViewProps> = ({ reopened = false, onClose }) => 
     const [tokenRefused, setTokenRefused] = useState(false);
     const [answers, setAnswers] = useState<SetupAnswers>({ socketUrl: '', assetsUrl: '', hotelName: '' });
     const [saving, setSaving] = useState(false);
+    const [saved, setSaved] = useState(false);
     const [saveError, setSaveError] = useState<string | null>(null);
 
     useEffect(() => {
@@ -73,7 +75,14 @@ export const SetupView: FC<SetupViewProps> = ({ reopened = false, onClose }) => 
 
         try {
             await saveSetup(overrides, token);
-            window.location.reload();
+
+            if (!reopened) {
+                window.location.reload();
+                return;
+            }
+            applyOverridesToConfiguration(overrides);
+            setSaving(false);
+            setSaved(true);
         } catch (error) {
             if (error instanceof SetupApiError && error.status === 403) setTokenRefused(true);
             setSaveError((error as Error).message);
@@ -146,6 +155,7 @@ export const SetupView: FC<SetupViewProps> = ({ reopened = false, onClose }) => 
                             </div>
                         </dl>
                         {!state.writable && <div className="setup-alert setup-alert--warning">{setupText('setup.summary.readonly')}</div>}
+                        {saved && <div className="setup-alert setup-alert--ok">{setupText('setup.reopen.saved')}</div>}
                         {saveError && (
                             <div className="setup-alert setup-alert--error">
                                 {setupText(tokenRefused ? 'setup.error.token' : 'setup.error.save', { error: saveError })}
@@ -229,26 +239,35 @@ export const SetupView: FC<SetupViewProps> = ({ reopened = false, onClose }) => 
                         )}
                     </section>
                 </div>
-                {state && !locked && (
+                {state && (!locked || onClose) && (
                     <footer className="setup-footer">
-                        {stepIndex > 0 ? (
+                        {!locked && stepIndex > 0 && !saved ? (
                             <button type="button" className="setup-btn setup-btn--ghost" onClick={() => setStep(STEPS[stepIndex - 1])} disabled={saving}>
                                 <FaArrowLeft /> {setupText('setup.back')}
+                            </button>
+                        ) : onClose && !saved ? (
+                            <button type="button" className="setup-btn setup-btn--ghost" onClick={onClose} disabled={saving}>
+                                {setupText('setup.reopen.cancel')}
                             </button>
                         ) : (
                             <span />
                         )}
-                        {step !== 'summary' && (
+                        {!locked && step !== 'summary' && (
                             <button type="button" className="setup-btn setup-btn--primary" onClick={() => setStep(STEPS[stepIndex + 1])}>
                                 {setupText('setup.next')} <FaArrowRight />
                             </button>
                         )}
-                        {step === 'summary' && state.writable && (
+                        {!locked && step === 'summary' && state.writable && !saved && (
                             <button type="button" className="setup-btn setup-btn--primary" onClick={() => void save()} disabled={saving}>
                                 {saving ? setupText('setup.saving') : setupText('setup.save')} <FaCheck />
                             </button>
                         )}
-                        {step === 'summary' && !state.writable && (
+                        {saved && onClose && (
+                            <button type="button" className="setup-btn setup-btn--primary" onClick={onClose}>
+                                {setupText('setup.reopen.close')} <FaCheck />
+                            </button>
+                        )}
+                        {!locked && step === 'summary' && !state.writable && (
                             <button type="button" className="setup-btn setup-btn--primary" onClick={() => void download()}>
                                 {setupText('setup.summary.download')}
                             </button>

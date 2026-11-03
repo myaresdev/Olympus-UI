@@ -1,5 +1,6 @@
 import { GetConfiguration } from '@olympus/renderer';
 import type { SetupAnswers } from './buildSetupConfig';
+import type { SetupOverrides } from './setupApi';
 
 const ASSET_BUNDLE_SUFFIX = /\/bundled\/?$/;
 
@@ -21,6 +22,15 @@ export const answersFromConfig = (read: (key: string) => unknown, detected: Setu
         assetsUrl: (ASSET_BUNDLE_SUFFIX.test(assetUrl) ? assetUrl.replace(ASSET_BUNDLE_SUFFIX, '') : '') || detected.assetsUrl,
         hotelName: text('hotel.name')
     };
+};
+
+/** A reopened setup does not reload the client: the saved keys go into the running configuration. */
+export const applyOverridesToConfiguration = (overrides: SetupOverrides): void => {
+    try {
+        const configuration = GetConfiguration();
+
+        for (const [key, value] of [...Object.entries(overrides.renderer), ...Object.entries(overrides.ui)]) configuration.setValue(key, value);
+    } catch {}
 };
 
 export const currentAnswers = (detected: SetupAnswers): SetupAnswers => {

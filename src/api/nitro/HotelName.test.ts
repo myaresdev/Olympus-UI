@@ -17,7 +17,7 @@ vi.mock('@olympus/renderer', () => ({
     })
 }));
 
-import { ApplyHotelNameToTexts, BrandText, BrandTextMap, GetHotelName } from './HotelName';
+import { ApplyHotelNameToTexts, BrandText, BrandTextMap, GetHotelName, HotelAppName } from './HotelName';
 
 describe('hotel name', () => {
     beforeEach(() => {
@@ -46,6 +46,24 @@ describe('hotel name', () => {
         mocks.texts.set('k', text);
         ApplyHotelNameToTexts();
         expect(mocks.texts.get('k')).toBe(text);
+    });
+
+    it('fills %hotel% whatever the hotel is called, inside compounds too', () => {
+        expect(BrandText('%hotel% Camera')).toBe('Habbo Camera');
+        mocks.config.set('hotel.name', 'Bobba');
+        expect(BrandText('%hotel%app')).toBe('Bobbaapp');
+        mocks.texts.set('t', 'Fotocamera %hotel%');
+        ApplyHotelNameToTexts();
+        expect(mocks.texts.get('t')).toBe('Fotocamera Bobba');
+        expect(BrandTextMap(new Map([['p', '%hotel%gram']])).get('p')).toBe('Bobbagram');
+    });
+
+    it('names the phone apps after the hotel', () => {
+        mocks.config.set('hotel.name', 'Bobba');
+        expect(HotelAppName('camera')).toBe('Bobba Camera');
+        expect(HotelAppName('messenger')).toBe('Bobbaapp');
+        expect(HotelAppName('gram')).toBe('Bobbagram');
+        expect(HotelAppName('camera', 'Habbo')).toBe('Habbo Camera');
     });
 
     it('rewrites loaded texts and translation packs in place', () => {

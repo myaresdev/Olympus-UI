@@ -66,9 +66,9 @@ describe('flat messenger phone', () => {
         expect(rule('.nitro-camera-phone__body--messenger .nitro-camera-phone__lens')).toContain('var(--ui-surface, #ffffff)');
     });
 
-    it('is called Habbzapp and has one close only, the round one of the camera, in the base', () => {
+    it('is named after the hotel and has one close only, the round one of the camera, in the base', () => {
         expect(view).toContain('className="nitro-camera-phone__header nitro-messenger-phone__header"');
-        expect(view).toContain("localizeWithFallback('messenger.phone.title', 'Habbzapp')");
+        expect(view).toContain("localizeWithFallback('messenger.phone.title', HotelAppName('messenger'))");
         expect(view).toContain('className="nitro-camera-phone__round nitro-messenger-phone__close"');
         expect(view).not.toContain('nitro-camera-phone__back');
         expect(view).not.toContain('closeThread');

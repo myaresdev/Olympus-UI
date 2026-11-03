@@ -48,7 +48,7 @@ describe('flat avatar picker chrome', () => {
         expect(window).not.toContain('bg-gradient-to-b');
     });
 
-    it('keeps the HABBZ sign in the frame and the picture sharp', () => {
+    it('keeps the hotel sign in the frame and the picture sharp', () => {
         expect(stage).toContain('backgroundImageFollowsZoom = false');
         expect(stage).toContain('const STAGE_FOCUS = { x: 1, y: 0.35 };');
         expect(stage).toContain('backgroundImageFocus = STAGE_FOCUS');

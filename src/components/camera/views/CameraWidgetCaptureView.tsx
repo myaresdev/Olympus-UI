@@ -1,6 +1,6 @@
 import { GetRoomEngine, IRoomCameraWidgetEffect, NitroTexture, TextureUtils } from '@olympus/renderer';
 import { FC, useEffect, useRef, useState } from 'react';
-import { CameraPicture, GetRoomSession, getViewfinderRoomFrame, localizeWithFallback, LocalizeText, PlaySound, SoundNames } from '../../../api';
+import { CameraPicture, GetRoomSession, getViewfinderRoomFrame, HotelAppName, localizeWithFallback, LocalizeText, PlaySound, SoundNames } from '../../../api';
 import { DraggableWindow, DraggableWindowPosition } from '../../../common';
 import { useWindowFitZoom } from '../../../common/card/useWindowFitZoom';
 import { useCamera, useDevicePixelRatio, useNotification } from '../../../hooks';
@@ -204,7 +204,7 @@ export const CameraWidgetCaptureView: FC<CameraWidgetCaptureViewProps> = (props)
                         <div className="nitro-camera-phone__scrim" aria-hidden="true" />
                         <div ref={frameRef} className="nitro-camera-phone__frame" aria-hidden="true" style={frameBox} />
                         <div ref={flashRef} className="nitro-camera-capture__flash" aria-hidden="true" />
-                        <div className="nitro-camera-phone__title">{localizeWithFallback('camera.phone.title', 'HABBZ Camera')}</div>
+                        <div className="nitro-camera-phone__title">{localizeWithFallback('camera.phone.title', HotelAppName('camera'))}</div>
                         <div className="nitro-camera-phone__counter">{counter(pictureCount)}</div>
                         <div className="nitro-camera-phone__controls">
                             {closeButton}

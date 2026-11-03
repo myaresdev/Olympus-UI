@@ -12,7 +12,7 @@ interface AvatarStagePreviewViewProps {
     height?: number;
 }
 
-// The HABBZ sign hangs on the right wall of the picture, the plant below it: a tall
+// The hotel sign hangs on the right wall of the picture, the plant below it: a tall
 // stage keeps that side in view and lets the wall lights breathe above the avatar.
 const STAGE_FOCUS = { x: 1, y: 0.35 };
 // Engine canvas offset at scale 1: the avatar stands on the floor left of the sign,

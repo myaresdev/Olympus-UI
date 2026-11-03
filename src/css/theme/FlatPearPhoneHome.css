@@ -1,4 +1,4 @@
-/* Pear phone launcher: the screen behind the home bar, where Habbzapp or the camera is picked.
+/* Pear phone launcher: the screen behind the home bar, where the messenger or the camera is picked.
    Scoped to .nitro-pear-phone-home / .nitro-camera-phone__body--home; geometry against the 480x671 body. */
 
 .nitro-camera-phone__body--home {
@@ -91,7 +91,7 @@
     font-weight: 600;
 }
 
-/* same base row as the camera controls and the Habbzapp compose row */
+/* same base row as the camera controls and the messenger compose row */
 .nitro-pear-phone-home__bottom {
     position: absolute;
     right: 106px;

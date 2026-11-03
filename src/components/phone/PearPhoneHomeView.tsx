@@ -1,5 +1,5 @@
 import { FC, useRef } from 'react';
-import { localizeWithFallback, LocalizeText } from '../../api';
+import { HotelAppName, localizeWithFallback, LocalizeText } from '../../api';
 import { useRoom } from '../../hooks';
 import { closePearPhone, openPearPhoneApp, PEAR_PHONE_WINDOW_KEY, usePearPhoneStore } from '../../state/pearPhone';
 import { DraggableWindow, DraggableWindowPosition } from '../../common';
@@ -9,7 +9,7 @@ import { PearPhoneShell } from '../../common/phone/PearPhoneShell';
 
 /**
  * The phone launcher: the screen the home bar of every app goes back to, where the
- * next app is picked. Habbzapp always runs; the camera needs a room to shoot in.
+ * next app is picked. The messenger always runs; the camera needs a room to shoot in.
  */
 export const PearPhoneHomeView: FC = () => {
     const isVisible = usePearPhoneStore((state) => state.app === 'home');
@@ -19,7 +19,8 @@ export const PearPhoneHomeView: FC = () => {
 
     if (!isVisible) return null;
 
-    const cameraTitle = localizeWithFallback('camera.phone.title', 'HABBZ Camera');
+    const cameraTitle = localizeWithFallback('camera.phone.title', HotelAppName('camera'));
+    const messengerTitle = localizeWithFallback('messenger.phone.title', HotelAppName('messenger'));
     const cameraHint = roomSession ? cameraTitle : localizeWithFallback('phone.home.camera_needs_room', 'Entra in una stanza per usare la fotocamera');
 
     return (
@@ -27,11 +28,11 @@ export const PearPhoneHomeView: FC = () => {
             <PearPhoneShell phoneRef={phoneRef} zoom={zoom} variant="home" className="nitro-pear-phone-home">
                 <div className="nitro-pear-phone-home__title">{localizeWithFallback('phone.home.pick_app', 'Scegli un\'app')}</div>
                 <div className="nitro-pear-phone-home__apps">
-                    <button type="button" className="nitro-pear-phone-home__app nitro-pear-phone-home__app--messenger" title={localizeWithFallback('messenger.phone.title', 'Habbzapp')} onClick={() => openPearPhoneApp('messenger')}>
+                    <button type="button" className="nitro-pear-phone-home__app nitro-pear-phone-home__app--messenger" title={messengerTitle} onClick={() => openPearPhoneApp('messenger')}>
                         <span className="nitro-pear-phone-home__icon">
                             <PearPhoneIcons.Chat />
                         </span>
-                        <span className="nitro-pear-phone-home__label">{localizeWithFallback('messenger.phone.title', 'Habbzapp')}</span>
+                        <span className="nitro-pear-phone-home__label">{messengerTitle}</span>
                     </button>
                     <button type="button" className="nitro-pear-phone-home__app nitro-pear-phone-home__app--camera" title={cameraHint} disabled={!roomSession} onClick={() => openPearPhoneApp('camera')}>
                         <span className="nitro-pear-phone-home__icon">

@@ -70,7 +70,7 @@ describe('useWindowFitZoom', () => {
         vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
         laptop();
 
-        // Habbzapp stays mounted and renders the phone only when visible: the ref is empty
+        // The messenger stays mounted and renders the phone only when visible: the ref is empty
         // on the first pass, so the effect must run again when the phone shows up.
         const ref = { current: null as HTMLElement | null };
         const { result, rerender } = renderHook(({ mounted }) => {

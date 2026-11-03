@@ -12,7 +12,7 @@ export const CREDITS = {
     org: 'OION Labs',
     orgUrl: 'https://discord.gg/KfvrjXYbah',
     url: 'https://github.com/myaresdev/Olympus-UI',
-    line: 'Olympus UI by MyAres x HABBZ Hotel'
+    line: 'Olympus UI by MyAres'
 };
 
 export function creditsPayload(credits = CREDITS)

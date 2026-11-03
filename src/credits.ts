@@ -11,7 +11,7 @@ export const OLYMPUS_CREDITS = Object.freeze({
     org: 'OION Labs',
     orgUrl: 'https://discord.gg/KfvrjXYbah',
     url: 'https://github.com/myaresdev/Olympus-UI',
-    line: 'Olympus UI by MyAres x HABBZ Hotel'
+    line: 'Olympus UI by MyAres'
 });
 
 export type OlympusCredits = typeof OLYMPUS_CREDITS;

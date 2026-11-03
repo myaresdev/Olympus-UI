@@ -1810,6 +1810,7 @@
     "trax.editor.song.name": "Nome della canzone",
     "usersettings.email.placeholder": "name@example.com",
     "usersettings.link.discord": "Discord",
+    "usersettings.link.setup": "Riconfigura hotel",
     "widget.buildheight.underpass": "Passaggio sotto il mobile",
     "widget.buildheight.underpass.min_height": "Disponibile da altezza %height%",
     "widget.memenu.customize_nick": "Nick personalizzato",

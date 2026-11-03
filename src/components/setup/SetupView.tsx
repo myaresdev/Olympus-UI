@@ -3,6 +3,7 @@ import { FaArrowLeft, FaArrowRight, FaCheck } from 'react-icons/fa';
 import {
     buildSetupConfig,
     completeConfig,
+    currentAnswers,
     defaultAnswers,
     getProposedConfig,
     getSetupState,
@@ -35,7 +36,13 @@ const downloadJson = (name: string, content: Record<string, unknown>) => {
     URL.revokeObjectURL(url);
 };
 
-export const SetupView: FC = () => {
+interface SetupViewProps {
+    /** Opened from Settings while the hotel runs: starts from the live values and can be left without saving. */
+    reopened?: boolean;
+    onClose?: () => void;
+}
+
+export const SetupView: FC<SetupViewProps> = ({ reopened = false, onClose }) => {
     const [state, setState] = useState<SetupState | null>(null);
     const [loadError, setLoadError] = useState<string | null>(null);
     const [step, setStep] = useState<Step>('emulator');
@@ -49,13 +56,13 @@ export const SetupView: FC = () => {
         getSetupState()
             .then((loaded) => {
                 setState(loaded);
-                setAnswers(defaultAnswers(loaded));
+                setAnswers(reopened ? currentAnswers(defaultAnswers(loaded)) : defaultAnswers(loaded));
             })
             .catch((error: Error) => setLoadError(error.message));
-    }, []);
+    }, [reopened]);
 
     const overrides = useMemo(() => (state ? buildSetupConfig(state, answers) : { renderer: {}, ui: {} }), [state, answers]);
-    const detected = useMemo(() => (state ? defaultAnswers(state) : null), [state]);
+    const detected = useMemo(() => (state ? (reopened ? currentAnswers(defaultAnswers(state)) : defaultAnswers(state)) : null), [state, reopened]);
     const stepIndex = STEPS.indexOf(step);
     const locked = !!state && state.auth.required && !token;
     const progress = locked || !state ? 0 : ((stepIndex + 1) / STEPS.length) * 100;
@@ -131,7 +138,7 @@ export const SetupView: FC = () => {
                             <div className="setup-fact">
                                 <dt>{setupText('setup.step.hotel')}</dt>
                                 <dd>{hotelName || <em>{setupText('setup.summary.unchanged')}</em>}</dd>
-                                {badge(!!hotelName)}
+                                {badge(hotelName !== detected.hotelName)}
                             </div>
                             <div className="setup-fact">
                                 <dt>{setupText('setup.summary.target')}</dt>
@@ -151,7 +158,7 @@ export const SetupView: FC = () => {
     };
 
     return (
-        <div className="setup-page">
+        <div className={classNames('setup-page', reopened && 'setup-page--reopened')}>
             <aside className="setup-side">
                 <div className="setup-side__scene nitro-loading" aria-hidden="true">
                     <LoadingScene />
@@ -159,11 +166,11 @@ export const SetupView: FC = () => {
                 <div className="setup-side__inner">
                     <header className="setup-side__brand">
                         <span className="setup-wordmark">Olympus</span>
-                        <span className="setup-wordmark__sub">{setupText('setup.side.sub')}</span>
+                        <span className="setup-wordmark__sub">{setupText(reopened ? 'setup.side.sub.reopen' : 'setup.side.sub')}</span>
                     </header>
                     <div className="setup-side__body">
-                        <h1 className="setup-side__title">{setupText('setup.title')}</h1>
-                        <p className="setup-side__lead">{setupText('setup.intro')}</p>
+                        <h1 className="setup-side__title">{setupText(reopened ? 'setup.title.reopen' : 'setup.title')}</h1>
+                        <p className="setup-side__lead">{setupText(reopened ? 'setup.intro.reopen' : 'setup.intro')}</p>
                         <ol className={classNames('setup-stepper', locked && 'is-locked')}>
                             {STEPS.map((name, index) => {
                                 const done = !locked && index < stepIndex;
@@ -182,6 +189,11 @@ export const SetupView: FC = () => {
                                 );
                             })}
                         </ol>
+                        {onClose && (
+                            <button type="button" className="setup-link setup-side__close" onClick={onClose} disabled={saving}>
+                                <FaArrowLeft /> {setupText('setup.reopen.close')}
+                            </button>
+                        )}
                     </div>
                     {state && (
                         <footer className="setup-side__meta">
@@ -199,7 +211,7 @@ export const SetupView: FC = () => {
                     <section className="setup-content" key={locked ? 'auth' : step}>
                         {loadError && <div className="setup-alert setup-alert--error">{setupText('setup.error.load', { error: loadError })}</div>}
                         {!state && !loadError && <p className="setup-lead">…</p>}
-                        {state && locked && <SetupAuthGate auth={state.auth} onUnlocked={setToken} />}
+                        {state && locked && <SetupAuthGate auth={state.auth} reopened={reopened} onUnlocked={setToken} />}
                         {state && !locked && (
                             <>
                                 <p className="setup-eyebrow">{setupText('setup.progress', { step: pad(stepIndex + 1), total: pad(STEPS.length) })}</p>

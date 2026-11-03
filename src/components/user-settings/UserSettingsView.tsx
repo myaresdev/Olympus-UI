@@ -23,7 +23,8 @@ import {
     useChatWindow,
     useKeyboardMovement,
     useMessageEvent,
-    useRoomCameraMoveSpeed
+    useRoomCameraMoveSpeed,
+    useSetupReopen
 } from '../../hooks';
 import { PurseArcIcon } from '../purse/views/PurseArcIcons';
 import { SoundboardVolumeControl } from './SoundboardVolumeControl';
@@ -210,6 +211,8 @@ export const UserSettingsView: FC<{}> = () => {
     useEffect(() => {
         if (userSettings) DispatchUiEvent(userSettings);
     }, [userSettings]);
+
+    const canReopenSetup = useSetupReopen(isVisible);
 
     if (!isVisible || !userSettings) return null;
 
@@ -434,6 +437,11 @@ export const UserSettingsView: FC<{}> = () => {
                 {GetConfigurationValue<boolean>('user.custom.filter.enabled', true) && (
                     <button className="nitro-user-settings__pill" type="button" onClick={() => openLink('word-filter/toggle')}>
                         {localizeWithFallback('word_filter.settings.title', 'Filtro parole')}
+                    </button>
+                )}
+                {canReopenSetup && (
+                    <button className="nitro-user-settings__pill" type="button" onClick={() => openLink('hotel-setup/show')}>
+                        {localizeWithFallback('usersettings.link.setup', 'Riconfigura hotel')}
                     </button>
                 )}
             </div>

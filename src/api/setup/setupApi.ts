@@ -66,8 +66,23 @@ const request = async <T>(path: string, token: string, init: RequestInit = {}): 
     return payload;
 };
 
-/** The sso ticket the CMS put in the client URL tells the plugin whose password to ask for. */
-export const getSsoTicket = (): string => new URLSearchParams(window.location.search).get('sso') ?? '';
+/**
+ * The sso ticket tells the plugin whose password to ask for. On the first start it is still in the
+ * client URL; once the client runs, bootstrap has moved it out of the address into the configuration.
+ */
+export const getSsoTicket = (): string => {
+    const fromUrl = new URLSearchParams(window.location.search).get('sso');
+
+    if (fromUrl) return fromUrl;
+
+    try {
+        const configuration = GetConfiguration();
+
+        return configuration.definitions.has('sso.ticket') ? (configuration.getValue<string>('sso.ticket', '') ?? '') : '';
+    } catch {
+        return '';
+    }
+};
 
 /** With a token the plugin also says whether it unlocks (`auth['token.accepted']`). */
 export const getSetupState = (token = ''): Promise<SetupState> => {

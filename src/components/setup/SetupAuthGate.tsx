@@ -3,6 +3,7 @@ import { authenticateSetup, getSetupState, SetupApiError, type SetupState, type 
 
 interface SetupAuthGateProps {
     auth: SetupState['auth'];
+    reopened?: boolean;
     onUnlocked: (token: string) => void;
 }
 
@@ -13,7 +14,7 @@ const FAILURE_KEYS: Record<string, SetupTextKey> = {
     password_hash_unsupported: 'setup.auth.failed.password_hash_unsupported'
 };
 
-export const SetupAuthGate: FC<SetupAuthGateProps> = ({ auth, onUnlocked }) => {
+export const SetupAuthGate: FC<SetupAuthGateProps> = ({ auth, reopened = false, onUnlocked }) => {
     const [password, setPassword] = useState('');
     const [checking, setChecking] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -64,7 +65,9 @@ export const SetupAuthGate: FC<SetupAuthGateProps> = ({ auth, onUnlocked }) => {
             <h2 className="setup-heading">{setupText('setup.auth.title')}</h2>
             {canUsePassword && !useToken && (
                 <form className="setup-form" onSubmit={(event) => void submitPassword(event)}>
-                    <p className="setup-lead">{setupText('setup.auth.confirm', { username: auth.account.username, rank: auth.account.rank })}</p>
+                    <p className="setup-lead">
+                        {setupText(reopened ? 'setup.auth.confirm.reopen' : 'setup.auth.confirm', { username: auth.account.username, rank: auth.account.rank })}
+                    </p>
                     <div className="setup-field">
                         <label htmlFor="setup-password">{setupText('setup.auth.password')}</label>
                         <input

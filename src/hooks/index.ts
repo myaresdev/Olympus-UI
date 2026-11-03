@@ -28,6 +28,7 @@ export * from './rooms/promotes';
 export * from './rooms/widgets';
 export * from './rooms/widgets/furniture';
 export * from './session';
+export * from './setup';
 export * from './soundboard/useSoundboard';
 export * from './soundboard/useSoundboardCatalog';
 export * from './soundboard/useSoundboardManifest';

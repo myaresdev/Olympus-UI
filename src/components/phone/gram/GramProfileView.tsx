@@ -1,10 +1,10 @@
 import { FC, useEffect, useState } from 'react';
-import { applyGramPostUpdate, fetchGramFeed, GramPost, GramPostUpdate } from '../../../api';
+import { applyGramPostUpdate, fetchGramFeed, GramPost, GramPostUpdate, isGramTextPost } from '../../../api';
 import { LayoutAvatarImageView } from '../../../common';
 import { inscribedHeadPadding } from '../../../common/layout/avatarImageCrop';
 import { gramText } from './gramTexts';
 
-const HEAD_SIZE = 56;
+const HEAD_SIZE = 48;
 
 export interface GramProfileViewProps {
     userId: number;
@@ -15,7 +15,7 @@ export interface GramProfileViewProps {
     lastUpdate: GramPostUpdate | null;
 }
 
-/** A user's published photos as a three-column grid; tapping one opens the post with its comments. */
+/** A user's posts as a three-column grid (texts as small cards); tapping one opens the post with its comments. */
 export const GramProfileView: FC<GramProfileViewProps> = ({ userId, username, figure, onOpenPost, lastUpdate }) => {
     const [posts, setPosts] = useState<GramPost[]>(null);
     const [hasMore, setHasMore] = useState(false);
@@ -68,7 +68,7 @@ export const GramProfileView: FC<GramProfileViewProps> = ({ userId, username, fi
                 </span>
                 <div className="nitro-gram__profile-meta">
                     <span className="nitro-gram__profile-name">{username}</span>
-                    {posts !== null && <span className="nitro-gram__profile-count">{gramText.photos(posts.length)}{hasMore ? '+' : ''}</span>}
+                    {posts !== null && <span className="nitro-gram__profile-count">{gramText.posts(posts.length)}{hasMore ? '+' : ''}</span>}
                 </div>
             </div>
             <div className="nitro-gram__grid has-classic-scrollbar">
@@ -76,8 +76,8 @@ export const GramProfileView: FC<GramProfileViewProps> = ({ userId, username, fi
                 {!failed && posts === null && <div className="nitro-gram__notice">{gramText.loading()}</div>}
                 {posts !== null && posts.length === 0 && <div className="nitro-gram__notice">{gramText.emptyProfile()}</div>}
                 {posts?.map((post) => (
-                    <button key={post.photoId} type="button" className="nitro-gram__thumb" data-photo-id={post.photoId} title={gramText.comments()} onClick={() => onOpenPost(post)}>
-                        <img src={post.url} alt="" loading="lazy" draggable={false} />
+                    <button key={post.postId} type="button" className={`nitro-gram__thumb${isGramTextPost(post) ? ' nitro-gram__thumb--text' : ''}`} data-post-id={post.postId} title={gramText.comments()} onClick={() => onOpenPost(post)}>
+                        {isGramTextPost(post) ? <span>{post.message}</span> : <img src={post.url} alt="" loading="lazy" draggable={false} />}
                     </button>
                 ))}
                 {hasMore && !failed && (

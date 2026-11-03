@@ -23,12 +23,12 @@ export const GramCommentsView: FC<GramCommentsViewProps> = ({ post, ...cardProps
 
         setComments(null);
         setFailed(false);
-        fetchGramComments(post.photoId)
+        fetchGramComments(post.postId)
             .then((page) => { if (!disposed) setComments(page.comments); })
             .catch(() => { if (!disposed) setFailed(true); });
 
         return () => { disposed = true; };
-    }, [post.photoId]);
+    }, [post.postId]);
 
     useEffect(() => {
         const list = listRef.current;
@@ -44,7 +44,7 @@ export const GramCommentsView: FC<GramCommentsViewProps> = ({ post, ...cardProps
         setSending(true);
 
         try {
-            const page = await postGramComment(post.photoId, message);
+            const page = await postGramComment(post.postId, message);
 
             setComments(page.comments);
             setText('');
@@ -57,7 +57,7 @@ export const GramCommentsView: FC<GramCommentsViewProps> = ({ post, ...cardProps
 
     const remove = async (comment: GramComment) => {
         try {
-            const page = await deleteGramComment(comment.id, post.photoId);
+            const page = await deleteGramComment(comment.id, post.postId);
 
             setComments(page.comments);
         } catch {

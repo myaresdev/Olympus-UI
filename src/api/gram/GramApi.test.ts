@@ -7,15 +7,16 @@ vi.mock('../nitro/SendMessageComposer', () => ({
     SendMessageComposer: vi.fn()
 }));
 
-const post = (photoId: number, likeCount = 0): GramPost => ({
-    photoId,
+const post = (postId: number, likeCount = 0): GramPost => ({
+    postId,
     userId: 1,
     username: 'Ares',
     figure: 'hr-100',
     roomId: 7,
     roomName: 'Lobby',
     timestamp: 1_700_000_000,
-    url: `https://img/${photoId}.png`,
+    url: `https://img/${postId}.png`,
+    message: '',
     likeCount,
     commentCount: 0,
     likedByMe: false
@@ -25,7 +26,7 @@ describe('applyGramPostUpdate', () => {
     it('refreshes only the counters of the updated post', () => {
         const posts = [post(1), post(2, 3)];
 
-        const next = applyGramPostUpdate(posts, { photoId: 2, likeCount: 4, commentCount: 1, likedByMe: true });
+        const next = applyGramPostUpdate(posts, { postId: 2, likeCount: 4, commentCount: 1, likedByMe: true });
 
         expect(next[0]).toBe(posts[0]);
         expect(next[1]).toEqual({ ...posts[1], likeCount: 4, commentCount: 1, likedByMe: true });
@@ -34,7 +35,7 @@ describe('applyGramPostUpdate', () => {
     it('returns the same list when the photo is not on screen', () => {
         const posts = [post(1)];
 
-        expect(applyGramPostUpdate(posts, { photoId: 9, likeCount: 1, commentCount: 0, likedByMe: false })).toBe(posts);
+        expect(applyGramPostUpdate(posts, { postId: 9, likeCount: 1, commentCount: 0, likedByMe: false })).toBe(posts);
     });
 });
 

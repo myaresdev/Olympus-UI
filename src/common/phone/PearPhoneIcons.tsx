@@ -148,6 +148,40 @@ const CommentIcon = () => (
     </svg>
 );
 
+const PlusIcon = () => (
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+    </svg>
+);
+
+const RefreshIcon = () => (
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <g fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" />
+            <path d="M19.5 4v4.5H15" />
+        </g>
+    </svg>
+);
+
+const PencilIcon = () => (
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <g fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4 20l4.5-1 10-10-3.5-3.5-10 10z" />
+            <path d="M13.5 7l3.5 3.5" />
+        </g>
+    </svg>
+);
+
+const PictureIcon = () => (
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <g fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="3.5" y="5" width="17" height="14" rx="2" />
+            <path d="M3.5 16l5-5 4 4 3-3 5 5" />
+            <circle cx="15.5" cy="9.5" r="1.3" fill="currentColor" stroke="none" />
+        </g>
+    </svg>
+);
+
 export const PearPhoneIcons = {
     Chat: ChatIcon,
     Camera: CameraIcon,
@@ -166,5 +200,9 @@ export const PearPhoneIcons = {
     Zoom: ZoomIcon,
     Gram: GramIcon,
     Heart: HeartIcon,
-    Comment: CommentIcon
+    Comment: CommentIcon,
+    Plus: PlusIcon,
+    Refresh: RefreshIcon,
+    Pencil: PencilIcon,
+    Picture: PictureIcon
 };

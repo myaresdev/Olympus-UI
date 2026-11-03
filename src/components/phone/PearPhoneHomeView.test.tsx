@@ -29,11 +29,12 @@ describe('PearPhoneHomeView', () => {
         expect(document.querySelector('button.nitro-camera-phone__home')).toBeNull();
     });
 
-    it('offers the messenger always and the camera only inside a room', () => {
+    it('offers the messenger and gram always and the camera only inside a room', () => {
         act(() => openPearPhoneApp('home'));
         const { rerender } = render(<PearPhoneHomeView />);
 
         expect(document.querySelector('.nitro-pear-phone-home__app--messenger')).not.toBeDisabled();
+        expect(document.querySelector('.nitro-pear-phone-home__app--gram')).not.toBeDisabled();
         expect(document.querySelector('.nitro-pear-phone-home__app--camera')).toBeDisabled();
 
         vi.mocked(useRoom).mockReturnValue({ roomSession: { roomId: 57 } } as unknown as ReturnType<typeof useRoom>);
@@ -50,6 +51,10 @@ describe('PearPhoneHomeView', () => {
 
         fireEvent.click(document.querySelector('.nitro-pear-phone-home__app--messenger'));
         expect(getPearPhoneApp()).toBe('messenger');
+
+        act(() => openPearPhoneApp('home'));
+        fireEvent.click(document.querySelector('.nitro-pear-phone-home__app--gram'));
+        expect(getPearPhoneApp()).toBe('gram');
 
         act(() => openPearPhoneApp('home'));
         fireEvent.click(document.querySelector('.nitro-pear-phone-home__close.nitro-camera-phone__round'));

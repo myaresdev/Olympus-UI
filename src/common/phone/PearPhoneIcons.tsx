@@ -128,6 +128,26 @@ const CameraIcon = () => (
     </svg>
 );
 
+const GramIcon = () => (
+    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" strokeWidth="2.2" />
+        <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" strokeWidth="2.2" />
+        <circle cx="17.2" cy="6.8" r="1.3" fill="currentColor" />
+    </svg>
+);
+
+const HeartIcon = ({ filled = false }: { filled?: boolean }) => (
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <path d="M12 20.5l-1.4-1.3C5.6 14.7 2.5 11.9 2.5 8.4 2.5 5.6 4.7 3.5 7.5 3.5c1.6 0 3.1.8 4.5 2.1 1.4-1.3 2.9-2.1 4.5-2.1 2.8 0 5 2.1 5 4.9 0 3.5-3.1 6.3-8.1 10.8z" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+    </svg>
+);
+
+const CommentIcon = () => (
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <path d="M4 5.5h16v10H9.5L5.5 19v-3.5H4z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+    </svg>
+);
+
 export const PearPhoneIcons = {
     Chat: ChatIcon,
     Camera: CameraIcon,
@@ -143,5 +163,8 @@ export const PearPhoneIcons = {
     Battery: BatteryIcon,
     Trash: TrashIcon,
     Download: DownloadIcon,
-    Zoom: ZoomIcon
+    Zoom: ZoomIcon,
+    Gram: GramIcon,
+    Heart: HeartIcon,
+    Comment: CommentIcon
 };

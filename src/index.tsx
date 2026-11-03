@@ -127,6 +127,7 @@ import './css/theme/FlatAchievements.css';
 import './css/theme/FlatAvatarPicker.css';
 import './css/theme/FlatMessengerPhone.css';
 import './css/theme/FlatPearPhoneHome.css';
+import './css/theme/FlatGramPhone.css';
 import './css/theme/FlatChatAttachments.css';
 /* Last of the themes: on touch it overrides the per-window sizing above. */
 import './css/theme/FlatMobileSheet.css';

@@ -9,6 +9,7 @@ export * from './chat-history';
 export * from './emustats';
 export * from './events';
 export * from './friends';
+export * from './gram';
 export * from './GetRendererVersion';
 export * from './GetUIVersion';
 export * from './groups';

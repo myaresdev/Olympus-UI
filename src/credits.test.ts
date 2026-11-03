@@ -23,7 +23,7 @@ describe('credits', () =>
 
     it('hashes exactly like node:crypto', () =>
     {
-        for(const text of [ '', 'abc', 'Olympus UI by MyAres x HABBZ Hotel', 'x'.repeat(55), 'y'.repeat(56), 'z'.repeat(64), 'w'.repeat(1000), 'àèìòù 🙂' ])
+        for(const text of [ '', 'abc', 'Olympus UI by MyAres', 'x'.repeat(55), 'y'.repeat(56), 'z'.repeat(64), 'w'.repeat(1000), 'àèìòù 🙂' ])
         {
             expect(sha256Hex(text)).toBe(createHash('sha256').update(text, 'utf8').digest('hex'));
         }

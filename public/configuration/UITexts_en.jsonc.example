@@ -1621,6 +1621,7 @@
     "trax.editor.song.name": "Song name",
     "usersettings.email.placeholder": "name@example.com",
     "usersettings.link.discord": "Discord",
+    "usersettings.link.setup": "Hotel setup",
     "widget.buildheight.underpass": "Walk under the furni",
     "widget.buildheight.underpass.min_height": "Available from height %height%",
     "widget.memenu.customize_nick": "Custom nickname",

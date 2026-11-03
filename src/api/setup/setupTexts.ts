@@ -95,6 +95,12 @@ const EN = {
     'setup.summary.changed': 'edited',
     'setup.summary.detected': 'detected',
     'setup.side.sub': 'First start',
+    'setup.side.sub.reopen': 'Reconfigure',
+    'setup.title.reopen': 'Reconfigure your hotel',
+    'setup.intro.reopen':
+        'The values below are the ones the hotel runs with. Saving rewrites the two configuration files and restarts the client for everyone who reloads it.',
+    'setup.auth.confirm.reopen': 'Confirm the password of %username% (rank %rank%) to change the configuration.',
+    'setup.reopen.close': 'Back to the hotel',
     'setup.preview.caption': 'Preview',
     'setup.summary.target': 'Configuration folder',
     'setup.fact.port': 'port %port%'
@@ -198,6 +204,12 @@ const IT: Record<SetupTextKey, string> = {
     'setup.summary.changed': 'modificato',
     'setup.summary.detected': 'rilevato',
     'setup.side.sub': 'Primo avvio',
+    'setup.side.sub.reopen': 'Riconfigura',
+    'setup.title.reopen': 'Riconfigura il tuo hotel',
+    'setup.intro.reopen':
+        "I valori qui sotto sono quelli con cui l'hotel sta girando. Salvando riscrivi i due file di configurazione e il client riparte per chi lo ricarica.",
+    'setup.auth.confirm.reopen': 'Conferma la password di %username% (rank %rank%) per modificare la configurazione.',
+    'setup.reopen.close': "Torna all'hotel",
     'setup.preview.caption': 'Anteprima',
     'setup.summary.target': 'Cartella di configurazione',
     'setup.fact.port': 'porta %port%'

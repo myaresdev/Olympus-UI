@@ -558,6 +558,22 @@
     color: var(--s-ink);
 }
 
+/* Reopened from Settings the page covers the running client, windows and dock included. */
+.setup-page--reopened {
+    z-index: 20000;
+}
+
+.setup-side__close {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--s-side-muted);
+}
+
+.setup-side__close:hover {
+    color: var(--s-side-fg);
+}
+
 /* ---------- preview ---------- */
 
 /* The caption sits in the corner as a label so the headline alone is what

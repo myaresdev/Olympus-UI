@@ -62,6 +62,7 @@ import { TranslationSettingsView } from './translation/TranslationSettingsView';
 import { TraxEditorView } from './trax-editor/TraxEditorView';
 import { UserProfileView } from './user-profile/UserProfileView';
 import { UserAccountSettingsView } from './user-settings/UserAccountSettingsView';
+import { SetupReopenView } from './setup/SetupReopenView';
 import { UserSettingsView } from './user-settings/UserSettingsView';
 import { WordFilterSettingsView } from './user-settings/wordfilter/WordFilterSettingsView';
 import { WiredView } from './wired/WiredView';
@@ -206,6 +207,7 @@ export const MainView: FC<{}> = (props) => {
             <WidgetErrorBoundary name="ClientControlsView"><ClientControlsView /></WidgetErrorBoundary>
             <WidgetErrorBoundary name="UserSettingsView"><UserSettingsView /></WidgetErrorBoundary>
             <WidgetErrorBoundary name="WordFilterSettingsView"><WordFilterSettingsView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="SetupReopenView"><SetupReopenView /></WidgetErrorBoundary>
             <WidgetErrorBoundary name="UserAccountSettingsView"><UserAccountSettingsView /></WidgetErrorBoundary>
             <WidgetErrorBoundary name="DiscordSettingsView"><DiscordSettingsView /></WidgetErrorBoundary>
             <WidgetErrorBoundary name="BattlePassView"><BattlePassView /></WidgetErrorBoundary>

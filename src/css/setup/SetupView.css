@@ -520,6 +520,11 @@
     color: #991b1b;
 }
 
+.setup-alert--ok {
+    background: rgba(22, 163, 74, .1);
+    color: #15803d;
+}
+
 .setup-alert--warning {
     background: rgba(255, 198, 56, .22);
     color: #6b4b00;

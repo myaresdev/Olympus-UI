@@ -1,6 +1,6 @@
 import { AddLinkEventTracker, FollowFriendMessageComposer, GetSessionDataManager, ILinkEventTracker, RemoveLinkEventTracker } from '@olympus/renderer';
 import { FC, KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react';
-import { GetUserProfile, localizeWithFallback, LocalizeText, ReportType, SendMessageComposer, useHabbiconCatalog } from '../../../../api';
+import { GetUserProfile, HotelAppName, localizeWithFallback, LocalizeText, ReportType, SendMessageComposer, useHabbiconCatalog } from '../../../../api';
 import { HabbiconsDmIcon } from '../../../../assets/images/habbicons';
 import { DraggableWindow, DraggableWindowPosition, LayoutAvatarImageView } from '../../../../common';
 import { useWindowFitZoom } from '../../../../common/card/useWindowFitZoom';
@@ -253,7 +253,7 @@ export const FriendsMessengerView: FC<{}> = (props) => {
             <DraggableWindow uniqueKey={PEAR_PHONE_WINDOW_KEY} windowPosition={DraggableWindowPosition.TOP_CENTER} offsetTop={8}>
                 <PearPhoneShell phoneRef={phoneRef} zoom={zoom} variant="messenger" className="nitro-messenger-phone" onHome={() => openPearPhoneApp('home')}>
                     <div className="nitro-camera-phone__header nitro-messenger-phone__header">
-                        <span className="nitro-camera-phone__heading">{localizeWithFallback('messenger.phone.title', 'Habbzapp')}</span>
+                        <span className="nitro-camera-phone__heading">{localizeWithFallback('messenger.phone.title', HotelAppName('messenger'))}</span>
                         <span className="nitro-camera-phone__subheading">({visibleThreads.length})</span>
                     </div>
                     <div className="nitro-messenger-phone__search">

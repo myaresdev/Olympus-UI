@@ -2,7 +2,7 @@
  * Flat UI - the loading screen: a dusk sky drawn in CSS (royal blue at the
  * top, peach at the skyline) with pixel-art sprites on it, the
  * three-part pixel city pinned to the bottom edge with the side panels tucked
- * behind the centre one, dark foreground blocks in the bottom corners, the Habbz
+ * behind the centre one, dark foreground blocks in the bottom corners, the hotel
  * logo above the skyline and the glass progress bar over the street. Every
  * rule is scoped under .nitro-loading; the file loads after FlatTheme.css.
  */

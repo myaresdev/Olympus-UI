@@ -15,9 +15,9 @@ describe('LoadingView branding', () => {
     const scene = read('src/components/loading/LoadingScene.tsx');
     const css = read('src/css/theme/FlatLoading.css');
 
-    it('shows the Habbz logo and not the Octane or Nitro marks', () => {
-        expect(scene).toContain('habbz-logo.webp');
-        expect(scene).toContain('alt="Habbz"');
+    it('shows the hotel logo, a decorative image with no brand text, and not the Octane or Nitro marks', () => {
+        expect(scene).toContain('src = habbzLogo');
+        expect(scene).toContain('<img src={src} alt="" draggable={false} />');
         expect(source).toContain("import { LoadingLogo, LoadingScene } from './LoadingScene';");
         expect(source).toContain('<LoadingLogo src={customLogoUrl || undefined} message={message} />');
         for (const text of [source, scene]) {

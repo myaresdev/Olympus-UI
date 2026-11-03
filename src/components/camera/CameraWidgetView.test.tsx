@@ -56,7 +56,7 @@ describe('CameraWidgetView on the shared pear phone', () => {
         closePearPhone();
     });
 
-    it('takes the phone when opened from the toolbar and lets Habbzapp take it away', () => {
+    it('takes the phone when opened from the toolbar and lets the messenger take it away', () => {
         render(<CameraWidgetView />);
         expect(document.querySelector('.camera-stub')).toBeNull();
 

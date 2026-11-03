@@ -103,7 +103,7 @@ interface LoadingLogoProps {
 
 export const LoadingLogo: FC<LoadingLogoProps> = ({ src = habbzLogo, message = '' }) => (
     <div className="nitro-loading__logo">
-        <img src={src} alt="Habbz" draggable={false} />
+        <img src={src} alt="" draggable={false} />
         {message.length ? <div className="nitro-loading__message">{message}</div> : null}
     </div>
 );

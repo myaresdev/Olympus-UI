@@ -29,7 +29,7 @@ describe('PearPhoneHomeView', () => {
         expect(document.querySelector('button.nitro-camera-phone__home')).toBeNull();
     });
 
-    it('offers Habbzapp always and the camera only inside a room', () => {
+    it('offers the messenger always and the camera only inside a room', () => {
         act(() => openPearPhoneApp('home'));
         const { rerender } = render(<PearPhoneHomeView />);
 
@@ -44,7 +44,7 @@ describe('PearPhoneHomeView', () => {
         expect(getPearPhoneApp()).toBe('camera');
     });
 
-    it('launches Habbzapp and puts the phone away with the round close', () => {
+    it('launches the messenger and puts the phone away with the round close', () => {
         act(() => openPearPhoneApp('home'));
         render(<PearPhoneHomeView />);
 

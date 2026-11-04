@@ -76,7 +76,7 @@ export const GramCreateView: FC<GramCreateViewProps> = ({ step, onStep, onPublis
                 {!failed && photos === null && <div className="nitro-gram__notice">{gramText.loading()}</div>}
                 {photos !== null && photos.length === 0 && <div className="nitro-gram__notice">{gramText.noPhotos()}</div>}
                 {photos !== null && photos.length > 0 && (
-                    <div className="nitro-gram__grid has-classic-scrollbar">
+                    <div className="nitro-gram__grid">
                         {photos.map((photo) => (
                             <button key={photo.itemId} type="button" className="nitro-gram__thumb" data-item-id={photo.itemId} title={formatGramAge(photo.timestamp)} disabled={busy} onClick={() => void publish(() => publishGramPhoto(photo.itemId))}>
                                 <img src={photo.url} alt="" loading="lazy" draggable={false} />

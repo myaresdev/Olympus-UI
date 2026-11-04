@@ -71,7 +71,7 @@ export const GramProfileView: FC<GramProfileViewProps> = ({ userId, username, fi
                     {posts !== null && <span className="nitro-gram__profile-count">{gramText.posts(posts.length)}{hasMore ? '+' : ''}</span>}
                 </div>
             </div>
-            <div className="nitro-gram__grid has-classic-scrollbar">
+            <div className="nitro-gram__grid">
                 {failed && <div className="nitro-gram__notice">{gramText.error()}</div>}
                 {!failed && posts === null && <div className="nitro-gram__notice">{gramText.loading()}</div>}
                 {posts !== null && posts.length === 0 && <div className="nitro-gram__notice">{gramText.emptyProfile()}</div>}

@@ -6,7 +6,7 @@ import { PearPhoneIcons } from '../../../common/phone/PearPhoneIcons';
 import { GramPostCard, GramPostCardProps } from './GramPostCard';
 import { formatGramAge, gramText } from './gramTexts';
 
-const HEAD_SIZE = 28;
+const HEAD_SIZE = 24;
 
 export type GramCommentsViewProps = Omit<GramPostCardProps, 'detail' | 'onOpenComments'>;
 

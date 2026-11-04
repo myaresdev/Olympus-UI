@@ -20,7 +20,7 @@ type GramScreen =
     | { kind: 'profile'; userId: number; username: string; figure: string }
     | { kind: 'create'; step: GramCreateStep };
 
-const STORY_HEAD_SIZE = 40;
+const STORY_HEAD_SIZE = 34;
 const STORY_COUNT = 5;
 
 /** The authors of the loaded page, once each, newest first: the "stories" strip in the neck of the phone. */
@@ -165,17 +165,18 @@ export const GramView: FC = () => {
                     </div>
                 )}
 
-                {screen.kind === 'feed' && (
-                    <div className="nitro-gram__feed has-classic-scrollbar">
-                        {failed && <div className="nitro-gram__notice">{gramText.error()}</div>}
-                        {!failed && posts === null && <div className="nitro-gram__notice">{gramText.loading()}</div>}
-                        {posts !== null && posts.length === 0 && <div className="nitro-gram__notice">{gramText.empty()}</div>}
-                        {posts?.map((post) => <GramPostCard key={post.postId} post={post} {...cardActions} />)}
-                        {hasMore && !failed && (
+                {/* The feed stays mounted behind the other screens: coming back keeps the scroll position and the pictures. */}
+                <div className="nitro-gram__feed" hidden={screen.kind !== 'feed'}>
+                    {failed && <div className="nitro-gram__notice">{gramText.error()}</div>}
+                    {!failed && posts === null && <div className="nitro-gram__notice">{gramText.loading()}</div>}
+                    {posts !== null && posts.length === 0 && <div className="nitro-gram__notice">{gramText.empty()}</div>}
+                    {posts?.map((post) => <GramPostCard key={post.postId} post={post} {...cardActions} />)}
+                    {hasMore && !failed && (
+                        <div className="nitro-gram__more-slot">
                             <button type="button" className="nitro-gram__more" disabled={loadingMore} onClick={() => void loadMore()}>{gramText.loadMore()}</button>
-                        )}
-                    </div>
-                )}
+                        </div>
+                    )}
+                </div>
 
                 {screen.kind === 'post' && (
                     <GramCommentsView post={screen.post} onToggleLike={toggleLike} onOpenProfile={openProfile} onGoToRoom={goToRoom} />

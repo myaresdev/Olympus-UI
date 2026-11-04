@@ -276,6 +276,77 @@ button.nitro-gram__place:hover {
     height: 48px;
 }
 
+.nitro-gram__head--tab {
+    width: 22px;
+    height: 22px;
+    box-shadow: 0 0 0 2px transparent;
+    transition: box-shadow 0.15s ease;
+}
+
+/* the scroll track lives in the gutter between the belly and the right edge of the pear, centred on
+   the widest part; the hint sits on the bottom edge of the belly until the first flip */
+.nitro-gram__scroll {
+    position: absolute;
+    top: 300px;
+    right: 78px;
+    bottom: 180px;
+    z-index: 6;
+    width: 4px;
+    border-radius: 2px;
+    background: var(--ui-surface-hover, rgba(16, 24, 40, 0.08));
+}
+
+.nitro-gram__scroll-thumb {
+    position: absolute;
+    right: 0;
+    left: 0;
+    min-height: 18px;
+    border-radius: 2px;
+    background: var(--ui-text, #101828);
+    transition: top 0.12s ease-out;
+}
+
+.nitro-gram__hint {
+    position: absolute;
+    bottom: 120px;
+    left: 50%;
+    z-index: 6;
+    display: flex;
+    width: 26px;
+    height: 26px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    margin-left: -13px;
+    color: var(--ui-text, #101828);
+    background: var(--ui-surface, #ffffff);
+    box-shadow: 0 2px 6px rgba(16, 24, 40, 0.22);
+    opacity: 0.92;
+    pointer-events: none;
+    animation: nitro-gram-hint 1.6s ease-in-out infinite;
+    transition: opacity 0.25s ease;
+}
+
+.nitro-gram__hint svg {
+    transform: rotate(-90deg);
+}
+
+.nitro-gram__hint--seen {
+    opacity: 0;
+    animation: none;
+}
+
+@keyframes nitro-gram-hint {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(5px);
+    }
+}
+
 .nitro-gram__media {
     position: relative;
     grid-area: media;
@@ -527,23 +598,82 @@ button.nitro-gram__place:hover {
     background: var(--ui-surface-hover, rgba(16, 24, 40, 0.08));
 }
 
-/* the base: round close at the left like every app, the round "+" at the right; on the post
-   screen the compose pill takes the right side instead */
+/* the base: round close at the left like every app, the three Instagram tabs (hotel, friends, me)
+   in the middle, the round "+" at the right; on the post screen the compose pill takes the right
+   side instead and the tabs keep their place thanks to the fixed side columns */
 .nitro-gram__bottom {
     position: absolute;
     right: 106px;
     bottom: 50px;
     left: 106px;
     z-index: 6;
-    display: flex;
+    display: grid;
     height: 44px;
     align-items: center;
-    justify-content: space-between;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
 }
 
-.nitro-gram__close,
+.nitro-gram__close {
+    grid-column: 1;
+}
+
 .nitro-gram__add {
-    flex: 0 0 auto;
+    grid-column: 3;
+}
+
+.nitro-gram__tabs {
+    display: flex;
+    grid-column: 2;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.nitro-gram__tab {
+    position: relative;
+    display: flex;
+    width: 36px;
+    height: 36px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: var(--ui-text-muted, #667085);
+    background: transparent;
+    cursor: pointer;
+    transition: color 0.15s ease;
+}
+
+.nitro-gram__tab:hover {
+    color: var(--ui-text, #101828);
+    background: var(--ui-surface-hover, rgba(16, 24, 40, 0.08));
+}
+
+.nitro-gram__tab::after {
+    position: absolute;
+    bottom: 1px;
+    left: 50%;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    margin-left: -2px;
+    background: currentcolor;
+    content: "";
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+
+.nitro-gram__tab--active {
+    color: var(--ui-text, #101828);
+}
+
+.nitro-gram__tab--active::after {
+    opacity: 1;
+}
+
+.nitro-gram__tab--active .nitro-gram__head--tab {
+    box-shadow: 0 0 0 2px var(--ui-text, #101828);
 }
 
 .nitro-camera-phone__body--gram .nitro-gram__add {

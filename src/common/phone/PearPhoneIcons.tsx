@@ -86,6 +86,24 @@ const UserIcon = () => (
     </svg>
 );
 
+const HomeIcon = () => (
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <g fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4 10.5L12 4l8 6.5V20h-5.5v-5.5h-5V20H4z" />
+        </g>
+    </svg>
+);
+
+const FriendsIcon = () => (
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <g fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="9" cy="8.5" r="3.5" />
+            <path d="M2.5 20c1-3.3 3.4-5 6.5-5s5.5 1.7 6.5 5" />
+            <path d="M15.5 5.3a3.5 3.5 0 0 1 0 6.4M17.5 15.2c2.1.6 3.4 2.2 4 4.8" />
+        </g>
+    </svg>
+);
+
 const FollowIcon = () => (
     <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
         <g fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -187,6 +205,8 @@ export const PearPhoneIcons = {
     Camera: CameraIcon,
     Chevron: ChevronIcon,
     User: UserIcon,
+    Home: HomeIcon,
+    Friends: FriendsIcon,
     Follow: FollowIcon,
     Flag: FlagIcon,
     Send: SendIcon,

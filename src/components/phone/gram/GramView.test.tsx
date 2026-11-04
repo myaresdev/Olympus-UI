@@ -1,5 +1,6 @@
 /* @vitest-environment jsdom */
 
+import { GetSessionDataManager } from '@olympus/renderer';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchGramComments, fetchGramFeed, GramPost, publishGramText } from '../../../api';
@@ -40,6 +41,7 @@ const post = (postId: number, overrides: Partial<GramPost> = {}): GramPost => ({
 
 describe('GramView', () => {
     beforeEach(() => {
+        vi.mocked(GetSessionDataManager).mockReturnValue({ userId: 1, userName: 'Ares', figure: 'hr-100' } as never);
         vi.mocked(fetchGramFeed).mockResolvedValue({ page: 0, userId: 0, hasMore: false, posts: [ post(2), post(1, { userId: 5, username: 'Beta', url: '', message: 'solo testo', commentCount: 0 }) ] });
     });
 
@@ -84,6 +86,58 @@ describe('GramView', () => {
         fireEvent.click(screen.getByTitle('Indietro'));
         expect(document.querySelector<HTMLElement>('.nitro-gram__feed').hidden).toBe(false);
         expect(document.querySelector('.nitro-gram__detail')).toBeNull();
+    });
+
+    it('switches between the hotel feed, the friends feed and my profile from the tab bar', async () => {
+        render(<GramView />);
+        act(() => openPearPhoneApp('gram'));
+        await waitFor(() => expect(document.querySelectorAll('.nitro-gram__post')).toHaveLength(2));
+        expect(fetchGramFeed).toHaveBeenLastCalledWith(0, 0);
+        expect(screen.getByTitle('Tutto l\'hotel')).toHaveClass('nitro-gram__tab--active');
+
+        vi.mocked(fetchGramFeed).mockResolvedValue({ page: 0, userId: -1, hasMore: false, posts: [] });
+        fireEvent.click(screen.getByTitle('Amici'));
+
+        await waitFor(() => expect(document.querySelector('.nitro-gram__notice')).toHaveTextContent('I tuoi amici non hanno ancora pubblicato nulla.'));
+        expect(fetchGramFeed).toHaveBeenLastCalledWith(0, -1);
+        expect(document.querySelector('.nitro-gram__heading')).toHaveTextContent('Amici');
+        expect(screen.getByTitle('Amici')).toHaveClass('nitro-gram__tab--active');
+
+        vi.mocked(fetchGramFeed).mockResolvedValue({ page: 0, userId: 1, hasMore: false, posts: [ post(2) ] });
+        fireEvent.click(screen.getByTitle('Il mio profilo'));
+
+        await waitFor(() => expect(document.querySelectorAll('.nitro-gram__profile .nitro-gram__thumb')).toHaveLength(1));
+        expect(fetchGramFeed).toHaveBeenLastCalledWith(0, 1);
+        expect(document.querySelector('.nitro-gram__profile-name')).toHaveTextContent('Ares');
+        expect(screen.getByTitle('Il mio profilo')).toHaveClass('nitro-gram__tab--active');
+        expect(document.querySelector<HTMLElement>('.nitro-gram__feed').hidden).toBe(true);
+
+        vi.mocked(fetchGramFeed).mockResolvedValue({ page: 0, userId: 0, hasMore: false, posts: [ post(2), post(1) ] });
+        fireEvent.click(screen.getByTitle('Tutto l\'hotel'));
+
+        await waitFor(() => expect(document.querySelectorAll('.nitro-gram__feed .nitro-gram__post')).toHaveLength(2));
+        expect(fetchGramFeed).toHaveBeenLastCalledWith(0, 0);
+        expect(document.querySelector('.nitro-gram__profile')).toBeNull();
+    });
+
+    it('shows a scroll track and a "more below" hint that goes away after the first flip', async () => {
+        render(<GramView />);
+        act(() => openPearPhoneApp('gram'));
+        await waitFor(() => expect(document.querySelectorAll('.nitro-gram__post')).toHaveLength(2));
+
+        const feed = document.querySelector<HTMLElement>('.nitro-gram__feed');
+        const hint = document.querySelector('.nitro-gram__hint');
+        expect(document.querySelector('.nitro-gram__scroll-thumb')).not.toBeNull();
+        expect(hint).not.toHaveClass('nitro-gram__hint--seen');
+
+        Object.defineProperty(feed, 'clientHeight', { value: 300, configurable: true });
+        Object.defineProperty(feed, 'scrollHeight', { value: 600, configurable: true });
+        feed.scrollTop = 300;
+        fireEvent.scroll(feed);
+
+        expect(hint).toHaveClass('nitro-gram__hint--seen');
+        expect(document.querySelector<HTMLElement>('.nitro-gram__scroll-thumb').style.top).toBe('50%');
+        expect(document.querySelector<HTMLElement>('.nitro-gram__scroll-thumb').style.height).toBe('50%');
     });
 
     it('publishes a text post from the round "+" and comes back to the fresh feed', async () => {

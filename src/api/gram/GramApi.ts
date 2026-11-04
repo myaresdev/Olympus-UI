@@ -15,9 +15,18 @@ export const GRAM_TEXT_MAX_LENGTH = 280;
 /** A post without a picture is a text post; the card renders the message in place of the photo. */
 export const isGramTextPost = (post: GramPost): boolean => !post.url.length;
 
+export type GramFeedScope = 'hotel' | 'friends';
+
+/* The author filter of a feed request, mirrored by Gram.java in the plugin: 0 is the whole hotel,
+   -1 the player plus the messenger friends, a positive id one user's posts. */
+export const GRAM_HOTEL_FEED = 0;
+export const GRAM_FRIENDS_FEED = -1;
+
+export const gramFeedFilter = (scope: GramFeedScope): number => (scope === 'friends' ? GRAM_FRIENDS_FEED : GRAM_HOTEL_FEED);
+
 /* The feed is served by the Olympus plugin over the game socket (headers 4850-4861): posts are
    camera photos (published from the checkout or picked from the furni the player owns) or texts. */
-export const fetchGramFeed = (page: number, userId = 0): Promise<GramFeedPage> =>
+export const fetchGramFeed = (page: number, userId = GRAM_HOTEL_FEED): Promise<GramFeedPage> =>
     awaitNitroResponse<GramFeedEvent, GramFeedPage>({
         request: () => new GetGramFeedComposer(page, userId),
         parser: GramFeedEvent,

@@ -70,12 +70,6 @@
     image-rendering: pixelated;
 }
 
-.tb-open-shell.tb-radial > .tb-slot .icon-camera {
-    background-image: url('@/assets/images/toolbar-2x/air/camera.png');
-    background-size: 38px 45px;
-    image-rendering: pixelated;
-}
-
 .tb-open-shell.tb-radial > .tb-slot .icon-soundboard {
     background-image: url('@/assets/images/toolbar-2x/icons/soundboard.png');
     background-size: 32px 38px;

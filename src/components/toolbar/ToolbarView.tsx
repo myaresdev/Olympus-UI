@@ -568,7 +568,7 @@ export const ToolbarView: FC<{ isInRoom: boolean }> = (props) => {
                     )}
                     {isInRoom && (
                         <motion.div variants={itemVariants} className="tb-slot tb-slot-tall">
-                            <ToolbarItemView icon="camera" onClick={() => CreateLinkEvent('camera/toggle')} className="tb-icon" />
+                            <ToolbarItemView icon="pearphone" onClick={() => CreateLinkEvent('camera/toggle')} className="tb-icon" />
                         </motion.div>
                     )}
                     <img src={dividerImg} alt="" className="tb-divider" />

@@ -24,7 +24,7 @@ export const RADIAL_SEAT_ORDER: string[] = [
     'rooms',
     'catalog',
     'inventory',
-    'camera',
+    'pearphone',
     'fortune-wheel',
     'buildersclub',
     'me-profile',
@@ -51,9 +51,9 @@ export const RADIAL_HUB_SIZE = 92;
 export const RADIAL_SLOT_SIZE = 44;
 
 /* Six sprites are too big for a 44px circle (rooms/progression/inventory are 44 wide,
-   game 43, camera and wired-tools 45 tall). Their circle grows instead of the sprite shrinking. */
+   game 43, pearphone and wired-tools 45 tall). Their circle grows instead of the sprite shrinking. */
 export const RADIAL_WIDE_SLOT_SIZE = 52;
-export const RADIAL_WIDE_SEATS: string[] = ['rooms', 'progression', 'game', 'inventory', 'camera', 'wired-tools'];
+export const RADIAL_WIDE_SEATS: string[] = ['rooms', 'progression', 'game', 'inventory', 'pearphone', 'wired-tools'];
 
 /* The fan sweeps from above the hub down to the dock line, so the room stays uncovered on the left. */
 export const RADIAL_SPAN_TOP = 125;

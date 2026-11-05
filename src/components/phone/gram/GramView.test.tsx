@@ -1,9 +1,10 @@
 /* @vitest-environment jsdom */
 
-import { GetSessionDataManager } from '@olympus/renderer';
+import { GetSessionDataManager, GramNewPostEvent } from '@olympus/renderer';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fetchGramComments, fetchGramFeed, GramPost, publishGramText } from '../../../api';
+import { fetchGramComments, fetchGramFeed, fetchGramProfile, GramNewPost, GramPost, publishGramText } from '../../../api';
+import { useMessageEvent } from '../../../hooks';
 import { closePearPhone, openPearPhoneApp } from '../../../state/pearPhone';
 import { GramView } from './GramView';
 
@@ -19,6 +20,9 @@ vi.mock('../../../api/gram/GramApi', async (importOriginal) => ({
     fetchGramComments: vi.fn(),
     fetchGramFeed: vi.fn(),
     fetchGramPhotos: vi.fn(),
+    fetchGramProfile: vi.fn(),
+    followGramUser: vi.fn(),
+    searchGramUsers: vi.fn(),
     publishGramText: vi.fn(),
     sendGramLike: vi.fn()
 }));
@@ -42,7 +46,7 @@ const post = (postId: number, overrides: Partial<GramPost> = {}): GramPost => ({
 describe('GramView', () => {
     beforeEach(() => {
         vi.mocked(GetSessionDataManager).mockReturnValue({ userId: 1, userName: 'Ares', figure: 'hr-100' } as never);
-        vi.mocked(fetchGramFeed).mockResolvedValue({ page: 0, userId: 0, hasMore: false, posts: [ post(2), post(1, { userId: 5, username: 'Beta', url: '', message: 'solo testo', commentCount: 0 }) ] });
+        vi.mocked(fetchGramFeed).mockResolvedValue({ page: 0, userId: -1, hasMore: false, posts: [ post(2), post(1, { userId: 5, username: 'Beta', url: '', message: 'solo testo', commentCount: 0 }) ] });
     });
 
     afterEach(() => {
@@ -51,7 +55,7 @@ describe('GramView', () => {
         vi.clearAllMocks();
     });
 
-    it('shows the feed as Instagram cards: picture or text, likes line, comments link, stories for the authors', async () => {
+    it('shows the feed as Instagram cards: picture or text, heart and bubble row, likes line, comments link, stories', async () => {
         render(<GramView />);
         act(() => openPearPhoneApp('gram'));
 
@@ -60,6 +64,7 @@ describe('GramView', () => {
         const [photo, text] = Array.from(document.querySelectorAll('.nitro-gram__post'));
         expect(photo.querySelector('.nitro-gram__photo img')).toHaveAttribute('src', 'https://img/2.png');
         expect(photo.querySelector('.nitro-gram__likes')).toHaveTextContent('3 mi piace');
+        expect(photo.querySelectorAll('.nitro-gram__actions .nitro-gram__action')).toHaveLength(2);
         expect(photo.querySelector('.nitro-gram__link')).toHaveTextContent('Vedi tutti i 2 commenti');
         expect(text.classList.contains('nitro-gram__post--text')).toBe(true);
         expect(text.querySelector('.nitro-gram__text')).toHaveTextContent('solo testo');
@@ -88,36 +93,90 @@ describe('GramView', () => {
         expect(document.querySelector('.nitro-gram__detail')).toBeNull();
     });
 
-    it('switches between the hotel feed, the friends feed and my profile from the tab bar', async () => {
+    const tabButton = (label: string) => document.querySelector<HTMLButtonElement>(`.nitro-gram__tab[title="${label}"]`) as HTMLButtonElement;
+
+    it('moves between the home feed, the lens and my profile from the tab bar', async () => {
+        vi.mocked(fetchGramProfile).mockResolvedValue({ userId: 1, username: 'Ares', figure: 'hr-100', motto: 'ciao hotel', postCount: 1, followerCount: 12, followingCount: 7, followedByMe: false });
+
         render(<GramView />);
         act(() => openPearPhoneApp('gram'));
         await waitFor(() => expect(document.querySelectorAll('.nitro-gram__post')).toHaveLength(2));
-        expect(fetchGramFeed).toHaveBeenLastCalledWith(0, 0);
-        expect(screen.getByTitle('Tutto l\'hotel')).toHaveClass('nitro-gram__tab--active');
-
-        vi.mocked(fetchGramFeed).mockResolvedValue({ page: 0, userId: -1, hasMore: false, posts: [] });
-        fireEvent.click(screen.getByTitle('Amici'));
-
-        await waitFor(() => expect(document.querySelector('.nitro-gram__notice')).toHaveTextContent('I tuoi amici non hanno ancora pubblicato nulla.'));
         expect(fetchGramFeed).toHaveBeenLastCalledWith(0, -1);
-        expect(document.querySelector('.nitro-gram__heading')).toHaveTextContent('Amici');
-        expect(screen.getByTitle('Amici')).toHaveClass('nitro-gram__tab--active');
+        expect(tabButton('Home')).toHaveClass('nitro-gram__tab--active');
+        expect(screen.queryByTitle('Aggiorna')).toBeNull();
+
+        vi.mocked(fetchGramFeed).mockResolvedValue({ page: 0, userId: -2, hasMore: false, posts: [ post(2), post(1, { userId: 5, username: 'Beta' }) ] });
+        fireEvent.click(screen.getByTitle('Cerca'));
+
+        await waitFor(() => expect(document.querySelectorAll('.nitro-gram__explore .nitro-gram__thumb')).toHaveLength(2));
+        expect(fetchGramFeed).toHaveBeenLastCalledWith(0, -2);
+        expect(screen.getByTitle('Cerca')).toHaveClass('nitro-gram__tab--active');
+        expect(screen.getByPlaceholderText('Cerca utenti')).not.toBeNull();
 
         vi.mocked(fetchGramFeed).mockResolvedValue({ page: 0, userId: 1, hasMore: false, posts: [ post(2) ] });
         fireEvent.click(screen.getByTitle('Il mio profilo'));
 
         await waitFor(() => expect(document.querySelectorAll('.nitro-gram__profile .nitro-gram__thumb')).toHaveLength(1));
         expect(fetchGramFeed).toHaveBeenLastCalledWith(0, 1);
-        expect(document.querySelector('.nitro-gram__profile-name')).toHaveTextContent('Ares');
+        expect(fetchGramProfile).toHaveBeenCalledWith(1);
+        await waitFor(() => expect(document.querySelector('.nitro-gram__profile-motto')).toHaveTextContent('ciao hotel'));
+        expect(document.querySelector('.nitro-gram__profile-stats')).toHaveTextContent('1 post12 follower7 seguiti');
+        expect(document.querySelector('.nitro-gram__follow')).toBeNull();
         expect(screen.getByTitle('Il mio profilo')).toHaveClass('nitro-gram__tab--active');
         expect(document.querySelector<HTMLElement>('.nitro-gram__feed').hidden).toBe(true);
 
-        vi.mocked(fetchGramFeed).mockResolvedValue({ page: 0, userId: 0, hasMore: false, posts: [ post(2), post(1) ] });
-        fireEvent.click(screen.getByTitle('Tutto l\'hotel'));
-
-        await waitFor(() => expect(document.querySelectorAll('.nitro-gram__feed .nitro-gram__post')).toHaveLength(2));
-        expect(fetchGramFeed).toHaveBeenLastCalledWith(0, 0);
+        fireEvent.click(tabButton('Home'));
+        expect(document.querySelector<HTMLElement>('.nitro-gram__feed').hidden).toBe(false);
         expect(document.querySelector('.nitro-gram__profile')).toBeNull();
+        expect(fetchGramFeed).toHaveBeenCalledTimes(3);
+    });
+
+    it('opens a grid post as a single card and reaches the comments from its bubble', async () => {
+        vi.mocked(fetchGramProfile).mockResolvedValue({ userId: 1, username: 'Ares', figure: 'hr-100', motto: '', postCount: 1, followerCount: 0, followingCount: 0, followedByMe: false });
+        vi.mocked(fetchGramComments).mockResolvedValue({ postId: 2, comments: [] });
+
+        render(<GramView />);
+        act(() => openPearPhoneApp('gram'));
+        await waitFor(() => expect(document.querySelectorAll('.nitro-gram__post')).toHaveLength(2));
+
+        vi.mocked(fetchGramFeed).mockResolvedValue({ page: 0, userId: 1, hasMore: false, posts: [ post(2) ] });
+        fireEvent.click(screen.getByTitle('Il mio profilo'));
+        await waitFor(() => expect(document.querySelectorAll('.nitro-gram__thumb')).toHaveLength(1));
+
+        fireEvent.click(document.querySelector('.nitro-gram__thumb'));
+        expect(document.querySelector('.nitro-gram__single .nitro-gram__post .nitro-gram__photo img')).toHaveAttribute('src', 'https://img/2.png');
+        expect(document.querySelector('.nitro-gram__detail')).toBeNull();
+        expect(document.querySelector('.nitro-gram__heading')).toHaveTextContent('Post');
+
+        fireEvent.click(document.querySelector('.nitro-gram__single [title="Commenti"]'));
+        await waitFor(() => expect(document.querySelector('.nitro-gram__detail')).not.toBeNull());
+        expect(fetchGramComments).toHaveBeenCalledWith(2);
+
+        fireEvent.click(screen.getByTitle('Indietro'));
+        expect(document.querySelector('.nitro-gram__single')).not.toBeNull();
+        fireEvent.click(screen.getByTitle('Indietro'));
+        expect(document.querySelector('.nitro-gram__profile')).not.toBeNull();
+    });
+
+    it('queues a freshly published post on top of the home feed without reloading it', async () => {
+        render(<GramView />);
+        act(() => openPearPhoneApp('gram'));
+        await waitFor(() => expect(document.querySelectorAll('.nitro-gram__post')).toHaveLength(2));
+
+        const onNewPost = vi.mocked(useMessageEvent).mock.calls.find((call) => call[0] === GramNewPostEvent)[1];
+        const push = (data: GramNewPost) => act(() => onNewPost({ getParser: () => ({ data }) } as never));
+
+        push({ post: post(9, { userId: 8, username: 'Gamma' }), inHome: false });
+        expect(document.querySelectorAll('.nitro-gram__post')).toHaveLength(2);
+
+        push({ post: post(7, { userId: 5, username: 'Beta', message: 'nuovo', url: '' }), inHome: true });
+        const cards = Array.from(document.querySelectorAll('.nitro-gram__feed .nitro-gram__post'));
+        expect(cards).toHaveLength(3);
+        expect(cards[0].getAttribute('data-post-id')).toBe('7');
+        expect(fetchGramFeed).toHaveBeenCalledTimes(1);
+
+        push({ post: post(7, { userId: 5, username: 'Beta', message: 'nuovo', url: '' }), inHome: true });
+        expect(document.querySelectorAll('.nitro-gram__feed .nitro-gram__post')).toHaveLength(3);
     });
 
     it('shows a scroll track and a "more below" hint that goes away after the first flip', async () => {
@@ -141,7 +200,7 @@ describe('GramView', () => {
     });
 
     it('publishes a text post from the round "+" and comes back to the fresh feed', async () => {
-        vi.mocked(publishGramText).mockResolvedValue({ page: 0, userId: 0, hasMore: false, posts: [ post(3, { url: '', message: 'ciao hotel', commentCount: 0 }) ] });
+        vi.mocked(publishGramText).mockResolvedValue({ page: 0, userId: -1, hasMore: false, posts: [ post(3, { url: '', message: 'ciao hotel', commentCount: 0 }) ] });
 
         render(<GramView />);
         act(() => openPearPhoneApp('gram'));

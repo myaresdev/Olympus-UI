@@ -111,6 +111,8 @@
 .nitro-gram__feed,
 .nitro-gram__detail,
 .nitro-gram__profile,
+.nitro-gram__explore,
+.nitro-gram__single,
 .nitro-gram__create {
     position: absolute;
     top: 236px;
@@ -147,6 +149,7 @@
 
 .nitro-gram__detail,
 .nitro-gram__profile,
+.nitro-gram__explore,
 .nitro-gram__create {
     gap: 10px;
 }
@@ -165,24 +168,28 @@
     text-align: center;
 }
 
-/* post card: four grid areas. In the feed the picture takes the middle with the action rail at
-   its side, the caption line closes the screen; the detail folds it into a thumbnail strip */
+/* post card, the Instagram mobile order: author row, the picture edge to edge, the action row
+   (heart, comment, age), the likes line with the comments link. One card fills the belly
+   (321 px: 26 + 4 + 226 + 4 + 28 + 2 + 31); the comments screen folds it into a thumbnail strip */
 .nitro-gram__post {
-    --gram-media: 260px;
+    --gram-media: 226px;
     display: grid;
     flex: 0 0 100%;
     grid-template-areas:
-        'head head'
-        'media rail'
-        'caption caption';
-    grid-template-columns: var(--gram-media) 40px;
-    grid-template-rows: 28px var(--gram-media) minmax(0, 1fr);
+        'head'
+        'media'
+        'actions'
+        'caption';
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 26px var(--gram-media) 28px minmax(0, 1fr);
     align-content: start;
-    justify-content: center;
-    column-gap: 6px;
-    row-gap: 6px;
+    row-gap: 2px;
     height: 100%;
     scroll-snap-align: start;
+}
+
+.nitro-gram__post .nitro-gram__post-head {
+    margin-bottom: 2px;
 }
 
 .nitro-gram__post-head {
@@ -350,9 +357,9 @@ button.nitro-gram__place:hover {
 .nitro-gram__media {
     position: relative;
     grid-area: media;
-    width: var(--gram-media);
+    width: 100%;
     height: var(--gram-media);
-    border-radius: 6px;
+    border-radius: 4px;
     background: var(--ui-pane-strong, #eef2f7);
     overflow: hidden;
 }
@@ -361,7 +368,7 @@ button.nitro-gram__place:hover {
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: contain;
+    object-fit: cover;
     image-rendering: pixelated;
 }
 
@@ -389,31 +396,35 @@ button.nitro-gram__place:hover {
     white-space: pre-wrap;
 }
 
-.nitro-gram__rail {
+.nitro-gram__actions {
     display: flex;
-    grid-area: rail;
-    flex-direction: column;
+    grid-area: actions;
     align-items: center;
-    justify-content: flex-end;
-    gap: 4px;
+    gap: 6px;
+    margin-left: -4px;
 }
 
 .nitro-gram__action {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 36px;
-    height: 36px;
+    width: 32px;
+    height: 28px;
     padding: 0;
     border: 0;
-    border-radius: 50%;
+    border-radius: 6px;
     color: var(--ui-text, #101828);
     background: transparent;
     cursor: pointer;
+    transition: transform 0.12s ease;
 }
 
 .nitro-gram__action:hover {
-    background: var(--ui-surface-hover, rgba(16, 24, 40, 0.08));
+    color: var(--ui-text-muted, #667085);
+}
+
+.nitro-gram__action:active {
+    transform: scale(0.85);
 }
 
 .nitro-gram__action--liked,
@@ -424,8 +435,9 @@ button.nitro-gram__place:hover {
 .nitro-gram__caption {
     display: flex;
     grid-area: caption;
-    align-items: baseline;
-    gap: 10px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
     min-width: 0;
 }
 
@@ -433,11 +445,12 @@ button.nitro-gram__place:hover {
     flex: 0 0 auto;
     font-size: 12px;
     font-weight: 700;
+    line-height: 15px;
 }
 
 .nitro-gram__link {
-    flex: 1 1 auto;
-    min-width: 0;
+    flex: 0 1 auto;
+    max-width: 100%;
     overflow: hidden;
     padding: 0;
     border: 0;
@@ -457,6 +470,7 @@ button.nitro-gram__place:hover {
 
 .nitro-gram__age {
     flex: 0 0 auto;
+    margin-right: 4px;
     margin-left: auto;
     color: var(--ui-text-muted, #667085);
     font-size: 10px;
@@ -494,7 +508,7 @@ button.nitro-gram__place:hover {
     grid-template-areas:
         'media head'
         'media caption'
-        'media rail';
+        'media actions';
     grid-template-columns: var(--gram-media) minmax(0, 1fr);
     grid-template-rows: 24px auto minmax(0, 1fr);
     justify-content: stretch;
@@ -516,25 +530,22 @@ button.nitro-gram__place:hover {
     -webkit-line-clamp: 6;
 }
 
-.nitro-gram__post--detail .nitro-gram__rail {
-    flex-direction: row;
-    justify-content: flex-start;
-    margin-left: -8px;
+.nitro-gram__post--detail .nitro-gram__media {
+    width: var(--gram-media);
 }
 
-.nitro-gram__post--detail .nitro-gram__action {
-    width: 32px;
-    height: 32px;
-}
-
-.nitro-gram__post--detail .nitro-gram__caption {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 2px;
+.nitro-gram__post--detail .nitro-gram__actions {
+    align-items: flex-end;
 }
 
 .nitro-gram__post--detail .nitro-gram__age {
-    margin-left: 0;
+    margin-right: 0;
+    margin-bottom: 6px;
+}
+
+/* a post opened from a grid: the same card alone in the belly */
+.nitro-gram__single .nitro-gram__post {
+    flex: 1 1 auto;
 }
 
 .nitro-gram__comments {
@@ -598,7 +609,7 @@ button.nitro-gram__place:hover {
     background: var(--ui-surface-hover, rgba(16, 24, 40, 0.08));
 }
 
-/* the base: round close at the left like every app, the three Instagram tabs (hotel, friends, me)
+/* the base: round close at the left like every app, the three Instagram tabs (home, lens, me)
    in the middle, the round "+" at the right; on the post screen the compose pill takes the right
    side instead and the tabs keep their place thanks to the fixed side columns */
 .nitro-gram__bottom {
@@ -696,18 +707,19 @@ button.nitro-gram__place:hover {
     align-items: center;
 }
 
-/* profile: head + counter, then the three-column grid */
+/* profile: head, name, motto, the three counters and the follow key, then the three-column grid */
 .nitro-gram__profile-head {
     display: flex;
     flex: 0 0 auto;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     padding: 0 2px 8px;
     border-bottom: 1px solid var(--ui-border, #e4e7ec);
 }
 
 .nitro-gram__profile-meta {
     display: flex;
+    flex: 1 1 auto;
     min-width: 0;
     flex-direction: column;
     gap: 2px;
@@ -717,13 +729,166 @@ button.nitro-gram__place:hover {
     overflow: hidden;
     font-size: 14px;
     font-weight: 700;
+    line-height: 17px;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
-.nitro-gram__profile-count {
+.nitro-gram__profile-motto {
+    overflow: hidden;
     color: var(--ui-text-muted, #667085);
+    font-size: 11px;
+    line-height: 14px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nitro-gram__profile-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+}
+
+.nitro-gram__profile-count {
+    color: var(--ui-text, #101828);
+    font-size: 11px;
+    line-height: 14px;
+    white-space: nowrap;
+}
+
+.nitro-gram__follow {
+    flex: 0 0 auto;
+    height: 28px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 8px;
+    color: var(--ui-surface, #ffffff);
+    background: var(--ui-primary, #2f6feb);
+    font: inherit;
     font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.nitro-gram__follow:hover {
+    filter: brightness(1.08);
+}
+
+.nitro-gram__follow:disabled {
+    cursor: default;
+    opacity: 0.6;
+}
+
+.nitro-gram__follow--on {
+    color: var(--ui-text, #101828);
+    background: var(--ui-pane-strong, #eef2f7);
+}
+
+/* the lens: search pill, then the result rows or the popularity grid */
+.nitro-gram__explore {
+    padding-top: 2px;
+}
+
+.nitro-gram__search {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 10px;
+    color: var(--ui-text-muted, #667085);
+    background: var(--ui-pane-strong, #eef2f7);
+}
+
+.nitro-gram__search svg {
+    flex: 0 0 auto;
+}
+
+.nitro-gram__search-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    color: var(--ui-text, #101828);
+    background: transparent;
+    font: inherit;
+    font-size: 13px;
+    outline: 0;
+}
+
+.nitro-gram__search-input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+}
+
+.nitro-gram__explore-title {
+    flex: 0 0 auto;
+    color: var(--ui-text-muted, #667085);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+}
+
+.nitro-gram__results {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+    flex-direction: column;
+    gap: 4px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+.nitro-gram__results::-webkit-scrollbar {
+    display: none;
+}
+
+.nitro-gram__result {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 6px;
+    border: 0;
+    border-radius: 8px;
+    color: inherit;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+    text-align: left;
+}
+
+.nitro-gram__result:hover {
+    background: var(--ui-surface-hover, rgba(16, 24, 40, 0.08));
+}
+
+.nitro-gram__head--result {
+    width: 32px;
+    height: 32px;
+}
+
+.nitro-gram__result-meta {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+}
+
+.nitro-gram__result-name {
+    overflow: hidden;
+    font-size: 12px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.nitro-gram__result-motto {
+    overflow: hidden;
+    color: var(--ui-text-muted, #667085);
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .nitro-gram__grid {

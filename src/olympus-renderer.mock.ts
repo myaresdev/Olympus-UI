@@ -338,6 +338,9 @@ export class GramFeedEvent extends MessageEvent {}
 export class GramCommentsEvent extends MessageEvent {}
 export class GramPostUpdateEvent extends MessageEvent {}
 export class GramPhotosEvent extends MessageEvent {}
+export class GramNewPostEvent extends MessageEvent {}
+export class GramProfileEvent extends MessageEvent {}
+export class HabboSearchResultEvent extends MessageEvent {}
 export class GetGramFeedComposer extends StubClass {}
 export class GramLikeComposer extends StubClass {}
 export class GetGramCommentsComposer extends StubClass {}
@@ -346,6 +349,9 @@ export class GramDeleteCommentComposer extends StubClass {}
 export class GetGramPhotosComposer extends StubClass {}
 export class GramPublishPhotoComposer extends StubClass {}
 export class GramPublishTextComposer extends StubClass {}
+export class GetGramProfileComposer extends StubClass {}
+export class GramFollowComposer extends StubClass {}
+export class HabboSearchComposer extends StubClass {}
 export class CustomBadgesEvent extends MessageEvent {}
 export class CustomBadgeResultEvent extends MessageEvent {}
 export class CustomBadgeTextsEvent extends MessageEvent {}

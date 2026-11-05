@@ -14,19 +14,20 @@ export interface GramPostCardProps {
     onOpenComments: (post: GramPost) => void;
     onOpenProfile: (post: GramPost) => void;
     onGoToRoom?: (post: GramPost) => void;
-    /** The detail screen shows the card as a strip (thumbnail + meta) so the thread below keeps the room. */
+    /** The comments screen shows the card as a strip (thumbnail + meta) so the thread below keeps the room. */
     detail?: boolean;
 }
 
 /**
- * One post as a grid of four areas: author row, media (square picture or the text), the action
- * rail and the caption line. The feed fills a screen per post with the rail beside the picture,
- * the detail folds the same areas into a thumbnail strip.
+ * One post laid out like the Instagram mobile card: author row, media (picture or the text on the
+ * gradient), the action row with the heart and the comment bubble, then the likes line and the
+ * comments link. The feed fills a screen per post, the comments screen folds it into a thumbnail strip.
  */
 export const GramPostCard: FC<GramPostCardProps> = ({ post, onToggleLike, onOpenComments, onOpenProfile, onGoToRoom = null, detail = false }) => {
     const textPost = isGramTextPost(post);
     const canGoToRoom = !!onGoToRoom && post.roomId > 0 && post.roomName.length > 0;
     const headSize = detail ? DETAIL_HEAD_SIZE : HEAD_SIZE;
+    const likeLabel = post.likedByMe ? gramText.unlike() : gramText.like();
 
     return (
         <article className={`nitro-gram__post${detail ? ' nitro-gram__post--detail' : ''}${textPost ? ' nitro-gram__post--text' : ''}`} data-post-id={post.postId}>
@@ -50,15 +51,8 @@ export const GramPostCard: FC<GramPostCardProps> = ({ post, onToggleLike, onOpen
                     <img src={post.url} alt="" loading={detail ? 'eager' : 'lazy'} draggable={false} />
                 </div>
             )}
-            <div className="nitro-gram__rail">
-                <button
-                    type="button"
-                    className={`nitro-gram__action${post.likedByMe ? ' nitro-gram__action--liked' : ''}`}
-                    aria-pressed={post.likedByMe}
-                    aria-label={post.likedByMe ? gramText.unlike() : gramText.like()}
-                    title={post.likedByMe ? gramText.unlike() : gramText.like()}
-                    onClick={() => onToggleLike(post)}
-                >
+            <div className="nitro-gram__actions">
+                <button type="button" className={`nitro-gram__action${post.likedByMe ? ' nitro-gram__action--liked' : ''}`} aria-pressed={post.likedByMe} aria-label={likeLabel} title={likeLabel} onClick={() => onToggleLike(post)}>
                     <PearPhoneIcons.Heart filled={post.likedByMe} />
                 </button>
                 {!detail && (
@@ -66,6 +60,7 @@ export const GramPostCard: FC<GramPostCardProps> = ({ post, onToggleLike, onOpen
                         <PearPhoneIcons.Comment />
                     </button>
                 )}
+                <time className="nitro-gram__age" dateTime={new Date(post.timestamp * 1000).toISOString()}>{formatGramAge(post.timestamp)}</time>
             </div>
             <div className="nitro-gram__caption">
                 <span className="nitro-gram__likes">{gramText.likes(post.likeCount)}</span>
@@ -74,7 +69,6 @@ export const GramPostCard: FC<GramPostCardProps> = ({ post, onToggleLike, onOpen
                         {post.commentCount > 0 ? gramText.allComments(post.commentCount) : gramText.addComment()}
                     </button>
                 )}
-                <time className="nitro-gram__age" dateTime={new Date(post.timestamp * 1000).toISOString()}>{formatGramAge(post.timestamp)}</time>
             </div>
         </article>
     );

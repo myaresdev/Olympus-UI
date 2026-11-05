@@ -1,6 +1,6 @@
-import { CreateLinkEvent, GetSessionDataManager, GramPostUpdateEvent } from '@olympus/renderer';
-import { FC, ReactNode, useCallback, useEffect, useRef, useState } from 'react';
-import { applyGramPostUpdate, fetchGramFeed, gramFeedFilter, GramFeedPage, GramFeedScope, GramPost, GramPostUpdate, LocalizeText, sendGramLike } from '../../../api';
+import { CreateLinkEvent, GetSessionDataManager, GramNewPostEvent, GramPostUpdateEvent } from '@olympus/renderer';
+import { FC, ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { applyGramPostUpdate, fetchGramFeed, GRAM_FRIENDS_FEED, GramFeedPage, GramPost, GramPostUpdate, LocalizeText, sendGramLike } from '../../../api';
 import { DraggableWindow, DraggableWindowPosition, LayoutAvatarImageView } from '../../../common';
 import { useWindowFitZoom } from '../../../common/card/useWindowFitZoom';
 import { inscribedHeadPadding } from '../../../common/layout/avatarImageCrop';
@@ -10,17 +10,20 @@ import { useMessageEvent } from '../../../hooks';
 import { closePearPhone, openPearPhoneApp, PEAR_PHONE_WINDOW_KEY, usePearPhoneStore } from '../../../state/pearPhone';
 import { GramCommentsView } from './GramCommentsView';
 import { GramCreateStep, GramCreateView } from './GramCreateView';
+import { GramExploreView } from './GramExploreView';
 import { GramPostCard } from './GramPostCard';
 import { GramProfileView } from './GramProfileView';
 import { gramText } from './gramTexts';
 
 type GramScreen =
     | { kind: 'feed' }
+    | { kind: 'explore' }
+    | { kind: 'view'; post: GramPost; from: GramScreen }
     | { kind: 'post'; post: GramPost; from: GramScreen }
     | { kind: 'profile'; userId: number; username: string; figure: string }
     | { kind: 'create'; step: GramCreateStep };
 
-type GramTab = GramFeedScope | 'me';
+type GramTab = 'home' | 'search' | 'me';
 
 interface FeedScroll {
     /** Index of the post filling the belly (one post per screen). */
@@ -60,14 +63,17 @@ const storyAuthors = (posts: GramPost[]): GramPost[] => {
     }).slice(0, STORY_COUNT);
 };
 
+const withCounters = (post: GramPost, update: GramPostUpdate): GramPost =>
+    (post.postId === update.postId ? { ...post, likeCount: update.likeCount, commentCount: update.commentCount, likedByMe: update.likedByMe } : post);
+
 /**
- * The "%hotel%gram" phone app: posts (camera photos or texts) as a feed with likes and comments,
- * a per-user grid and the "+" screen to publish. Runs in the shared pear phone like the messenger.
+ * The "%hotel%gram" phone app: the home feed (the player, the friends and the followed users) one
+ * post per screen, the lens (user search + the hotel's posts by popularity), profiles with follows,
+ * and the "+" screen to publish. Runs in the shared pear phone like the messenger.
  */
 export const GramView: FC = () => {
     const isVisible = usePearPhoneStore((state) => state.app === 'gram');
     const [screen, setScreen] = useState<GramScreen>({ kind: 'feed' });
-    const [scope, setScope] = useState<GramFeedScope>('hotel');
     const [posts, setPosts] = useState<GramPost[]>(null);
     const [hasMore, setHasMore] = useState(false);
     const [page, setPage] = useState(0);
@@ -77,6 +83,7 @@ export const GramView: FC = () => {
     const [scroll, setScroll] = useState<FeedScroll>(INITIAL_SCROLL);
     const phoneRef = useRef<HTMLDivElement>(null);
     const feedRef = useRef<HTMLDivElement>(null);
+    const keepPlace = useRef(false);
     const zoom = useWindowFitZoom(phoneRef, isVisible);
 
     const showFeed = (feed: GramFeedPage) => {
@@ -86,14 +93,13 @@ export const GramView: FC = () => {
         setFailed(false);
     };
 
-    const loadFeed = useCallback(async (nextScope: GramFeedScope) => {
-        setScope(nextScope);
+    const loadFeed = useCallback(async () => {
         setPosts(null);
         setFailed(false);
         setPage(0);
 
         try {
-            showFeed(await fetchGramFeed(0, gramFeedFilter(nextScope)));
+            showFeed(await fetchGramFeed(0, GRAM_FRIENDS_FEED));
         } catch {
             setFailed(true);
         }
@@ -103,11 +109,21 @@ export const GramView: FC = () => {
         if (!isVisible) return;
 
         setScreen({ kind: 'feed' });
-        void loadFeed('hotel');
+        void loadFeed();
     }, [isVisible, loadFeed]);
 
-    useEffect(() => {
-        if (feedRef.current) setScroll(measureFeed(feedRef.current));
+    /* a post queued on top while the reader is further down must not shove the screen they are on */
+    useLayoutEffect(() => {
+        const feed = feedRef.current;
+
+        if (!feed) return;
+
+        if (keepPlace.current) {
+            keepPlace.current = false;
+            feed.scrollTop += feed.clientHeight;
+        }
+
+        setScroll(measureFeed(feed));
     }, [posts, hasMore]);
 
     useMessageEvent<GramPostUpdateEvent>(GramPostUpdateEvent, (event) => {
@@ -115,9 +131,21 @@ export const GramView: FC = () => {
 
         setLastUpdate(update);
         setPosts((current) => (current ? applyGramPostUpdate(current, update) : current));
-        setScreen((current) => (current.kind === 'post' && current.post.postId === update.postId
-            ? { ...current, post: { ...current.post, likeCount: update.likeCount, commentCount: update.commentCount, likedByMe: update.likedByMe } }
-            : current));
+        setScreen((current) => ((current.kind === 'post' || current.kind === 'view') ? { ...current, post: withCounters(current.post, update) } : current));
+    });
+
+    useMessageEvent<GramNewPostEvent>(GramNewPostEvent, (event) => {
+        const { post, inHome } = event.getParser().data;
+
+        if (!inHome) return;
+
+        setPosts((current) => {
+            if (!current || current.some((item) => item.postId === post.postId)) return current;
+
+            keepPlace.current = !!feedRef.current && feedRef.current.scrollTop > 0;
+
+            return [post, ...current];
+        });
     });
 
     if (!isVisible) return null;
@@ -130,7 +158,7 @@ export const GramView: FC = () => {
         setLoadingMore(true);
 
         try {
-            const feed = await fetchGramFeed(next, gramFeedFilter(scope));
+            const feed = await fetchGramFeed(next, GRAM_FRIENDS_FEED);
 
             setPosts((current) => [...(current ?? []), ...feed.posts]);
             setHasMore(feed.hasMore);
@@ -142,24 +170,26 @@ export const GramView: FC = () => {
         }
     };
 
+    const me = GetSessionDataManager();
     const toggleLike = (post: GramPost) => sendGramLike(post.postId, !post.likedByMe);
-    const openPost = (post: GramPost) => setScreen((current) => ({ kind: 'post', post, from: current.kind === 'post' ? current.from : current }));
-    const openProfile = (post: GramPost) => setScreen({ kind: 'profile', userId: post.userId, username: post.username, figure: post.figure });
+    const openComments = (post: GramPost) => setScreen((current) => ({ kind: 'post', post, from: current.kind === 'post' ? current.from : current }));
+    const openPost = (post: GramPost) => setScreen((current) => ({ kind: 'view', post, from: current.kind === 'view' ? current.from : current }));
+    const openProfile = (user: { userId: number; username: string; figure: string }) => setScreen({ kind: 'profile', userId: user.userId, username: user.username, figure: user.figure });
     const goToRoom = (post: GramPost) => CreateLinkEvent(`navigator/goto/${post.roomId}`);
     const goBack = () => setScreen((current) => {
-        if (current.kind === 'post') return current.from;
+        if (current.kind === 'post' || current.kind === 'view') return current.from;
         if (current.kind === 'create' && current.step !== 'pick') return { kind: 'create', step: 'pick' };
 
         return { kind: 'feed' };
     });
     const onPublished = (feed: GramFeedPage) => {
-        /* the plugin answers with the first page of the hotel feed */
-        setScope('hotel');
         showFeed(feed);
         setScreen({ kind: 'feed' });
     };
-    const me = GetSessionDataManager();
-    const tab: GramTab = screen.kind === 'feed' ? scope : (screen.kind === 'profile' && screen.userId === me.userId) ? 'me' : null;
+    const tab: GramTab = screen.kind === 'feed' ? 'home'
+        : screen.kind === 'explore' ? 'search'
+            : (screen.kind === 'profile' && screen.userId === me.userId) ? 'me'
+                : null;
     const showTab = (next: GramTab) => {
         if (next === 'me') {
             setScreen({ kind: 'profile', userId: me.userId, username: me.userName, figure: me.figure });
@@ -167,23 +197,31 @@ export const GramView: FC = () => {
             return;
         }
 
+        if (next === 'search') {
+            setScreen({ kind: 'explore' });
+
+            return;
+        }
+
         setScreen({ kind: 'feed' });
 
-        if (next !== scope || failed) void loadFeed(next);
+        if (failed) void loadFeed();
     };
 
-    const cardActions = { onToggleLike: toggleLike, onOpenComments: openPost, onOpenProfile: openProfile, onGoToRoom: goToRoom };
+    const cardActions = { onToggleLike: toggleLike, onOpenComments: openComments, onOpenProfile: openProfile, onGoToRoom: goToRoom };
 
-    const heading = screen.kind === 'feed' ? (scope === 'friends' ? gramText.tabFriends() : gramText.title())
-        : screen.kind === 'profile' ? screen.username
-            : screen.kind === 'create' ? (screen.step === 'pick' ? gramText.create() : screen.step === 'photo' ? gramText.pickPhoto() : gramText.createText())
-                : gramText.comments();
+    const heading = screen.kind === 'feed' ? gramText.title()
+        : screen.kind === 'explore' ? gramText.tabSearch()
+            : screen.kind === 'profile' ? screen.username
+                : screen.kind === 'create' ? (screen.step === 'pick' ? gramText.create() : screen.step === 'photo' ? gramText.pickPhoto() : gramText.createText())
+                    : screen.kind === 'view' ? gramText.post()
+                        : gramText.comments();
     const stories = screen.kind === 'feed' && posts ? storyAuthors(posts) : [];
     const screens = (posts?.length ?? 0) + ((hasMore && !failed) ? 1 : 0);
     const thumbPercent = Math.max(MIN_THUMB_PERCENT, Math.round(scroll.visible * 100));
     const tabs: { key: GramTab; label: string; icon: ReactNode }[] = [
-        { key: 'hotel', label: gramText.tabHotel(), icon: <PearPhoneIcons.Home /> },
-        { key: 'friends', label: gramText.tabFriends(), icon: <PearPhoneIcons.Friends /> },
+        { key: 'home', label: gramText.tabHome(), icon: <PearPhoneIcons.Home /> },
+        { key: 'search', label: gramText.tabSearch(), icon: <PearPhoneIcons.Search /> },
         {
             key: 'me',
             label: gramText.tabMe(),
@@ -199,17 +237,12 @@ export const GramView: FC = () => {
         <DraggableWindow uniqueKey={PEAR_PHONE_WINDOW_KEY} windowPosition={DraggableWindowPosition.TOP_CENTER} offsetTop={8}>
             <PearPhoneShell phoneRef={phoneRef} zoom={zoom} variant="gram" className="nitro-gram" onHome={() => openPearPhoneApp('home')}>
                 <div className="nitro-camera-phone__header nitro-gram__header">
-                    {screen.kind !== 'feed' && (
+                    {screen.kind !== 'feed' && screen.kind !== 'explore' && (
                         <button type="button" className="nitro-gram__icon-key" aria-label={gramText.back()} title={gramText.back()} onClick={goBack}>
                             <PearPhoneIcons.Chevron />
                         </button>
                     )}
                     <span className="nitro-camera-phone__heading nitro-gram__heading">{heading}</span>
-                    {screen.kind === 'feed' && (
-                        <button type="button" className="nitro-gram__icon-key" aria-label={gramText.refresh()} title={gramText.refresh()} onClick={() => void loadFeed(scope)}>
-                            <PearPhoneIcons.Refresh />
-                        </button>
-                    )}
                 </div>
 
                 {stories.length > 0 && (
@@ -231,7 +264,7 @@ export const GramView: FC = () => {
                 <div ref={feedRef} className="nitro-gram__feed" hidden={screen.kind !== 'feed'} onScroll={(event) => setScroll(measureFeed(event.currentTarget))}>
                     {failed && <div className="nitro-gram__notice">{gramText.error()}</div>}
                     {!failed && posts === null && <div className="nitro-gram__notice">{gramText.loading()}</div>}
-                    {posts !== null && posts.length === 0 && <div className="nitro-gram__notice">{scope === 'friends' ? gramText.emptyFriends() : gramText.empty()}</div>}
+                    {posts !== null && posts.length === 0 && <div className="nitro-gram__notice">{gramText.emptyHome()}</div>}
                     {posts?.map((post) => <GramPostCard key={post.postId} post={post} {...cardActions} />)}
                     {hasMore && !failed && (
                         <div className="nitro-gram__more-slot">
@@ -252,12 +285,22 @@ export const GramView: FC = () => {
                     </>
                 )}
 
+                {screen.kind === 'explore' && (
+                    <GramExploreView onOpenPost={openPost} onOpenUser={openProfile} lastUpdate={lastUpdate} />
+                )}
+
+                {screen.kind === 'view' && (
+                    <div className="nitro-gram__single">
+                        <GramPostCard post={screen.post} {...cardActions} />
+                    </div>
+                )}
+
                 {screen.kind === 'post' && (
                     <GramCommentsView post={screen.post} onToggleLike={toggleLike} onOpenProfile={openProfile} onGoToRoom={goToRoom} />
                 )}
 
                 {screen.kind === 'profile' && (
-                    <GramProfileView userId={screen.userId} username={screen.username} figure={screen.figure} onOpenPost={openPost} lastUpdate={lastUpdate} />
+                    <GramProfileView userId={screen.userId} username={screen.username} figure={screen.figure} isMe={screen.userId === me.userId} onOpenPost={openPost} lastUpdate={lastUpdate} />
                 )}
 
                 {screen.kind === 'create' && (
@@ -275,7 +318,7 @@ export const GramView: FC = () => {
                             </button>
                         ))}
                     </nav>
-                    {(screen.kind === 'feed' || screen.kind === 'profile') && (
+                    {(screen.kind === 'feed' || screen.kind === 'explore' || screen.kind === 'profile') && (
                         <button type="button" className="nitro-camera-phone__round nitro-gram__add" aria-label={gramText.create()} title={gramText.create()} onClick={() => setScreen({ kind: 'create', step: 'pick' })}>
                             <PearPhoneIcons.Plus />
                         </button>

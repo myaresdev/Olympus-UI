@@ -364,12 +364,13 @@ button.nitro-gram__place:hover {
     overflow: hidden;
 }
 
+/* camera shots are 320 px and always shrink here: nearest-neighbour would drop rows unevenly */
 .nitro-gram__photo img {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    image-rendering: pixelated;
+    image-rendering: auto;
 }
 
 /* text post: the message on the gram gradient takes the place of the picture */
@@ -928,7 +929,7 @@ button.nitro-gram__place:hover {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    image-rendering: pixelated;
+    image-rendering: auto;
 }
 
 .nitro-gram__thumb:hover img {

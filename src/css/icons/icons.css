@@ -231,6 +231,13 @@
     height: 45px;
 }
 
+.nitro-icon.icon-pearphone {
+    background-image: url("@/assets/images/toolbar/icons/pearphone.svg");
+    background-size: contain;
+    width: 32px;
+    height: 45px;
+}
+
 .nitro-icon.icon-youtube {
     background-image: url("@/assets/images/toolbar/icons/youtube.svg");
     background-size: contain;

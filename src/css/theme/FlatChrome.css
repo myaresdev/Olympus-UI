@@ -1443,7 +1443,7 @@ em-emoji-picker {
 .tb-open-shell.tb-radial > .tb-slot:has(.icon-progression),
 .tb-open-shell.tb-radial > .tb-slot:has(.icon-game),
 .tb-open-shell.tb-radial > .tb-slot:has(.icon-inventory),
-.tb-open-shell.tb-radial > .tb-slot:has(.icon-camera),
+.tb-open-shell.tb-radial > .tb-slot:has(.icon-pearphone),
 .tb-open-shell.tb-radial > .tb-slot:has(.icon-wired-tools) {
     --tb-size: 52px;
 }

@@ -26,7 +26,7 @@ const MOD_IN_ROOM = [
     'rooms',
     'catalog',
     'inventory',
-    'camera',
+    'pearphone',
     'fortune-wheel',
     'buildersclub',
     'me-profile',
@@ -112,7 +112,7 @@ describe('radial dock layout', () => {
             'rooms@1',
             'catalog@1',
             'inventory@1',
-            'camera@2',
+            'pearphone@2',
             'fortune-wheel@2',
             'buildersclub@2',
             'me-profile@2',
@@ -150,7 +150,7 @@ describe('radial dock layout', () => {
 
         const inRoom = MOD_IN_ROOM.slice(0, 9);
 
-        for (const base of [inRoom, inRoom.filter((name) => name !== 'camera'), inRoom.slice(0, 4)]) {
+        for (const base of [inRoom, inRoom.filter((name) => name !== 'pearphone'), inRoom.slice(0, 4)]) {
             const user = resolveRadialDockLayout(base.map(seatSize));
             const mod = resolveRadialDockLayout([...base, ...RADIAL_OUTER_SEATS].map(seatSize), RADIAL_OUTER_SEATS.length);
             const baseRadius = Math.max(...user.slots.map((slot) => slot.radius));

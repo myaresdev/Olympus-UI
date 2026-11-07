@@ -28,6 +28,8 @@ import dividerImg from '../../assets/images/toolbar/air/divider.png';
 import memenuBgImg from '../../assets/images/toolbar/air/memenu-bg.png';
 import memenuCircleImg from '../../assets/images/toolbar/air/memenu-circle.png';
 import { Flex, LayoutAvatarImageView, LayoutItemCountView } from '../../common';
+import { PearPhoneIcons } from '../../common/phone/PearPhoneIcons';
+import { closePearPhone, getPearPhoneApp, openPearPhoneApp } from '../../state/pearPhone';
 import { SoundboardRoomMessageEvent } from '../../events';
 import {
     useAchievements,
@@ -348,6 +350,7 @@ export const ToolbarView: FC<{ isInRoom: boolean }> = (props) => {
     ]);
 
     const openYouTubePlayer = () => window.dispatchEvent(new CustomEvent('youtube:toggle'));
+    const togglePearPhone = () => (getPearPhoneApp() === 'none' ? openPearPhoneApp('home') : closePearPhone());
 
     const mobileSheetGroups = useMemo(
         () =>
@@ -568,7 +571,9 @@ export const ToolbarView: FC<{ isInRoom: boolean }> = (props) => {
                     )}
                     {isInRoom && (
                         <motion.div variants={itemVariants} className="tb-slot tb-slot-tall">
-                            <ToolbarItemView icon="pearphone" onClick={() => CreateLinkEvent('camera/toggle')} className="tb-icon" />
+                            <ToolbarItemView icon="pearphone" onClick={togglePearPhone} className="tb-icon">
+                                <PearPhoneIcons.Phone />
+                            </ToolbarItemView>
                         </motion.div>
                     )}
                     <img src={dividerImg} alt="" className="tb-divider" />

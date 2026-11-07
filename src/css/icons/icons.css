@@ -232,10 +232,15 @@
 }
 
 .nitro-icon.icon-pearphone {
-    background-image: url("@/assets/images/toolbar/icons/pearphone.svg");
-    background-size: contain;
     width: 32px;
     height: 45px;
+    color: var(--ui-ink, #101828);
+}
+
+.nitro-icon.icon-pearphone svg {
+    display: block;
+    width: 100%;
+    height: 100%;
 }
 
 .nitro-icon.icon-youtube {

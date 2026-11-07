@@ -4,15 +4,16 @@ import { AddLinkEventTracker, GetAvatarRenderManager, GetSessionDataManager } fr
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MessengerFriend, MessengerThread, MessengerThreadChat } from '../../../../api';
-import { useFriends, useHelp, useMessenger, useTranslation } from '../../../../hooks';
+import { useFriends, useHelp, useMessenger, useNotification, useTranslation } from '../../../../hooks';
 import { closePearPhone, getPearPhoneApp, openPearPhoneApp } from '../../../../state/pearPhone';
 import { FriendsMessengerView } from './FriendsMessengerView';
-import { FriendsMessengerThreadGroup } from './messenger-thread/FriendsMessengerThreadGroup';
+import { canDeleteChat, DELETE_WINDOW_MS, FriendsMessengerThreadGroup } from './messenger-thread/FriendsMessengerThreadGroup';
 
 vi.mock('../../../../hooks', () => ({
     useFriends: vi.fn(),
     useHelp: vi.fn(),
     useMessenger: vi.fn(),
+    useNotification: vi.fn(),
     useTranslation: vi.fn()
 }));
 
@@ -69,6 +70,7 @@ describe('Messenger avatar heads', () => {
         } as ReturnType<typeof GetSessionDataManager>);
         vi.mocked(useFriends).mockReturnValue({ getFriend: () => friend } as unknown as ReturnType<typeof useFriends>);
         vi.mocked(useHelp).mockReturnValue({ report: vi.fn() } as unknown as ReturnType<typeof useHelp>);
+        vi.mocked(useNotification).mockReturnValue({ showConfirm: vi.fn() } as unknown as ReturnType<typeof useNotification>);
         vi.mocked(useTranslation).mockReturnValue({
             settings: { enabled: false },
             translateOutgoing: vi.fn()
@@ -297,5 +299,44 @@ describe('Messenger avatar heads', () => {
         act(() => vi.mocked(AddLinkEventTracker).mock.calls[0][0].linkReceived('friends-messenger/open'));
         fireEvent.click(document.querySelector('.nitro-messenger-phone__close'));
         expect(getPearPhoneApp()).toBe('none');
+    });
+});
+
+describe('Messenger message deletion window', () => {
+    const friend = makeFriend();
+
+    beforeEach(() => {
+        vi.mocked(GetSessionDataManager).mockReturnValue({ userId: 7, userName: 'Simoleo', figure } as ReturnType<typeof GetSessionDataManager>);
+        vi.mocked(useFriends).mockReturnValue({ getFriend: () => friend } as unknown as ReturnType<typeof useFriends>);
+    });
+
+    afterEach(() => cleanup());
+
+    it('offers the bin only on own stored messages younger than two minutes', () => {
+        const thread = new MessengerThread(friend);
+        const fresh = thread.addMessage(7, 'appena inviato');
+        const stale = thread.addMessage(7, 'vecchio');
+        const pending = thread.addMessage(7, 'in volo');
+        fresh.setServerId(900);
+        stale.setServerId(901);
+        vi.spyOn(stale.date, 'getTime').mockReturnValue(Date.now() - DELETE_WINDOW_MS - 1000);
+        const onDeleteMessage = vi.fn();
+
+        const { container } = render(<FriendsMessengerThreadGroup thread={thread} group={thread.groups[0]} onDeleteMessage={onDeleteMessage} />);
+        const buttons = container.querySelectorAll<HTMLButtonElement>('.messenger-message-delete');
+
+        expect(buttons).toHaveLength(1);
+        expect(canDeleteChat(pending, Date.now())).toBe(false);
+        fireEvent.click(buttons[0]);
+        expect(onDeleteMessage).toHaveBeenCalledWith(fresh);
+    });
+
+    it('never offers the bin on incoming messages', () => {
+        const thread = new MessengerThread(friend);
+        thread.addMessage(friend.id, 'ciao').setServerId(902);
+
+        const { container } = render(<FriendsMessengerThreadGroup thread={thread} group={thread.groups[0]} onDeleteMessage={vi.fn()} />);
+
+        expect(container.querySelector('.messenger-message-delete')).toBeNull();
     });
 });

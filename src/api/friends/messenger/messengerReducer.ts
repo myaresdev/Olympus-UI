@@ -25,7 +25,9 @@ export type MessengerAction =
     | { type: 'messageAcknowledged'; clientId: string; messageId: number; conversationId: number; createdAt: number }
     | { type: 'messageFailed'; clientId: string; errorCode: number }
     | { type: 'messageReceived'; message: MessengerMessage }
-    | { type: 'readCursorAdvanced'; conversationId: number; readerId: number; messageId: number; ownUserId: number };
+    | { type: 'readCursorAdvanced'; conversationId: number; readerId: number; messageId: number; ownUserId: number }
+    | { type: 'messageDeleted'; conversationId: number; messageId: number }
+    | { type: 'conversationCleared'; conversationId: number };
 
 const keyFor = (message: MessengerMessage) => message.id > 0 ? `server:${ message.id }` : `client:${ message.clientId }`;
 const isStaffChat = (conversation: MessengerConversation) => conversation.name.trim().toLocaleLowerCase() === 'staff chat';
@@ -174,13 +176,36 @@ export const messengerReducer = (state: MessengerState, action: MessengerAction)
             (state.messageKeysByConversation[action.conversationId] || []).forEach(key =>
             {
                 const message = messagesByKey[key];
-                if(message.senderId === action.ownUserId && message.id > 0 && message.id <= action.messageId) messagesByKey[key] = { ...message, status: 'read' };
+                if(action.readerId !== action.ownUserId && message.senderId === action.ownUserId && message.id > 0 && message.id <= action.messageId) messagesByKey[key] = { ...message, status: 'read' };
             });
             const conversation = state.conversationsById[action.conversationId];
             const conversationsById = action.readerId === action.ownUserId && conversation
                 ? { ...state.conversationsById, [conversation.id]: { ...conversation, unreadCount: 0 } }
                 : state.conversationsById;
             return { ...state, messagesByKey, conversationsById };
+        }
+        case 'messageDeleted':
+        {
+            const key = `server:${ action.messageId }`;
+            if(!state.messagesByKey[key]) return state;
+            const messagesByKey = { ...state.messagesByKey };
+            delete messagesByKey[key];
+            const keys = (state.messageKeysByConversation[action.conversationId] || []).filter(existing => existing !== key);
+            return { ...state, messagesByKey, messageKeysByConversation: { ...state.messageKeysByConversation, [action.conversationId]: keys } };
+        }
+        case 'conversationCleared':
+        {
+            const keys = state.messageKeysByConversation[action.conversationId] || [];
+            if(!keys.length) return state;
+            const messagesByKey = { ...state.messagesByKey };
+            keys.forEach(key => { delete messagesByKey[key]; });
+            const conversation = state.conversationsById[action.conversationId];
+            return {
+                ...state,
+                messagesByKey,
+                messageKeysByConversation: { ...state.messageKeysByConversation, [action.conversationId]: [] },
+                conversationsById: conversation ? { ...state.conversationsById, [conversation.id]: { ...conversation, unreadCount: 0 } } : state.conversationsById
+            };
         }
         default:
             return state;

@@ -55,6 +55,31 @@ export class MessengerThread {
         return null;
     }
 
+    public removeChatByServerId(serverId: number): boolean {
+        if (serverId <= 0) return false;
+
+        for (let index = 0; index < this._groups.length; index++) {
+            const group = this._groups[index];
+            const chatIndex = group.chats.findIndex((chat) => chat.serverId === serverId);
+
+            if (chatIndex === -1) continue;
+
+            group.chats.splice(chatIndex, 1);
+
+            if (!group.chats.length) this._groups.splice(index, 1);
+
+            return true;
+        }
+
+        return false;
+    }
+
+    public clearChats(): void {
+        this._groups = [];
+        this._unreadCount = 0;
+        this._lastUpdated = new Date();
+    }
+
     private pruneChats(): void {
         let totalChats = this._groups.reduce((total, current) => total + current.chats.length, 0);
 

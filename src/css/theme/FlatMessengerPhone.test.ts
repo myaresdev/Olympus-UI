@@ -103,7 +103,7 @@ describe('flat messenger phone', () => {
         expect(view).toContain('className="nitro-messenger-phone__search"');
         expect(view).toContain('<PearPhoneIcons.Search />');
         expect(view).toContain("localizeWithFallback('messenger.search.placeholder', 'Cerca un amico o un messaggio')");
-        expect(view).toContain('<FriendsMessengerThreadView thread={activeThread} filter={searchQuery} />');
+        expect(view).toContain('<FriendsMessengerThreadView thread={activeThread} filter={searchQuery} onDeleteMessage={deleteMessage} />');
         expect(view).toContain('thread.participant.name.toLowerCase().includes(searchQuery)');
         expect(view).toContain('groupMatchesSearch(group, searchQuery)');
 

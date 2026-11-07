@@ -13,6 +13,33 @@ describe('messengerReducer', () =>
         expect(selectMessages(twice, 7).map(item => item.id)).toEqual([ 41 ]);
     });
 
+    it('drops a deleted message and empties a cleared conversation', () =>
+    {
+        const first = { id: 41, clientId: null, conversationId: 7, senderId: 9, type: 0, message: 'hi', metadata: '', createdAt: 100, status: 'sent' as const };
+        const second = { ...first, id: 42, createdAt: 101 };
+        const loaded = messengerReducer(initialMessengerState, { type: 'historyLoaded', conversationId: 7, messages: [ first, second ], hasMore: false });
+        const deleted = messengerReducer(loaded, { type: 'messageDeleted', conversationId: 7, messageId: 41 });
+
+        expect(selectMessages(deleted, 7).map(item => item.id)).toEqual([ 42 ]);
+        expect(messengerReducer(deleted, { type: 'messageDeleted', conversationId: 7, messageId: 41 })).toBe(deleted);
+
+        const withSummary = messengerReducer(deleted, { type: 'summariesLoaded', conversations: [ { id: 7, type: 0, participantId: 9, name: 'Lorenzo', lastMessageId: 42, unreadCount: 1, updatedAt: 101 } ] });
+        const cleared = messengerReducer(withSummary, { type: 'conversationCleared', conversationId: 7 });
+
+        expect(selectMessages(cleared, 7)).toEqual([]);
+        expect(cleared.conversationsById[7].unreadCount).toBe(0);
+        expect(cleared.historyByConversation[7].loaded).toBe(true);
+    });
+
+    it('does not mark own messages read when the reader is the owner', () =>
+    {
+        const mine = { id: 41, clientId: null, conversationId: 7, senderId: 1, type: 0, message: 'hi', metadata: '', createdAt: 100, status: 'sent' as const };
+        const loaded = messengerReducer(initialMessengerState, { type: 'historyLoaded', conversationId: 7, messages: [ mine ], hasMore: false });
+
+        expect(selectMessages(messengerReducer(loaded, { type: 'readCursorAdvanced', conversationId: 7, readerId: 1, messageId: 41, ownUserId: 1 }), 7)[0].status).toBe('sent');
+        expect(selectMessages(messengerReducer(loaded, { type: 'readCursorAdvanced', conversationId: 7, readerId: 9, messageId: 41, ownUserId: 1 }), 7)[0].status).toBe('read');
+    });
+
     it('replaces optimistic identity on acknowledgement', () =>
     {
         const optimistic = { id: 0, clientId: 'c-9', conversationId: 7, senderId: 1, type: 0, message: 'hello', metadata: '', createdAt: 100, status: 'sending' as const };

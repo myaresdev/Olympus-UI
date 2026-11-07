@@ -891,6 +891,11 @@
     // ------------------------------------------------------------------------
     "messenger.offline.delivered": "Inviato mentre eri offline",
     "messenger.typing": "%FRIEND_NAME% sta scrivendo...",
+    "messenger.delete_message": "Elimina messaggio",
+    "messenger.clear_conversation": "Elimina conversazione",
+    "messenger.clear_conversation.confirm": "Vuoi eliminare tutta la conversazione con %FRIEND_NAME%? Sparirà solo da parte tua.",
+    "messenger.notification.habbicon": "Ti ha inviato un habbicon",
+    "messenger.notification.send_failed": "Messaggio non inviato: potete scrivervi solo se siete amici e non in mute.",
 
     // ------------------------------------------------------------------------
     // Earnings / Guadagni (vault window)

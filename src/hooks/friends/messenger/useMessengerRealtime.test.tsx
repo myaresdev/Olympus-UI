@@ -24,6 +24,7 @@ vi.mock('@olympus/renderer', () => ({
     MessengerConversationsEvent: class {},
     MessengerHistoryEvent: class {},
     MessengerMessageAckEvent: class {},
+    MessengerMessageDeletedEvent: class {},
     MessengerMessageEvent: class {},
     MessengerMessageFailedEvent: class {},
     MessengerReadCursorEvent: class {},

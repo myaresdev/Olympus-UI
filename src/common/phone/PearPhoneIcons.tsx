@@ -1,3 +1,43 @@
+import { PHONE_HEIGHT, PHONE_WIDTH, pearPath, pearSideButtons } from './pearPhoneShape';
+
+/* The dock glyph is the real shell at 1/15: one outline (bezel), the screen a shade off
+   the surface, notch, home bar and the three side keys from pearSideButtons. Everything is
+   currentColor so the ink follows the theme; the inset leaves room for the keys. */
+const GLYPH_INSET_X = 52;
+const GLYPH_INSET_Y = 36;
+const GLYPH_BODY_WIDTH = PHONE_WIDTH - GLYPH_INSET_X * 2;
+const GLYPH_BODY_HEIGHT = PHONE_HEIGHT - GLYPH_INSET_Y * 2;
+const GLYPH_BEZEL = 34;
+const GLYPH_KEY = 14;
+const GLYPH_BODY = pearPath(GLYPH_BODY_WIDTH, GLYPH_BODY_HEIGHT);
+const GLYPH_KEYS = pearSideButtons(GLYPH_BODY_WIDTH, GLYPH_BODY_HEIGHT).map(({ x, y, angle, length }) => {
+    const tangent = (angle * Math.PI) / 180;
+    const outward = x < GLYPH_BODY_WIDTH / 2 ? -1 : 1;
+    const normalX = -Math.sin(tangent);
+    const normalY = Math.cos(tangent);
+    const sign = Math.sign(normalX) === outward ? 1 : -1;
+    const push = GLYPH_BEZEL / 2 + GLYPH_KEY / 2 - 2;
+    const cx = x + normalX * sign * push;
+    const cy = y + normalY * sign * push;
+    const dx = (Math.cos(tangent) * length) / 2;
+    const dy = (Math.sin(tangent) * length) / 2;
+
+    return { x1: cx - dx, y1: cy - dy, x2: cx + dx, y2: cy + dy };
+});
+
+const PhoneIcon = () => (
+    <svg viewBox={`0 0 ${PHONE_WIDTH} ${PHONE_HEIGHT}`} width="32" height="45" aria-hidden="true">
+        <g transform={`translate(${GLYPH_INSET_X} ${GLYPH_INSET_Y})`}>
+            <g stroke="currentColor" strokeWidth={GLYPH_KEY} strokeLinecap="round">
+                {GLYPH_KEYS.map((key) => <line key={`${key.x1}-${key.y1}`} {...key} />)}
+            </g>
+            <path d={GLYPH_BODY} fill="color-mix(in srgb, currentColor 10%, var(--ui-surface, #ffffff))" stroke="currentColor" strokeWidth={GLYPH_BEZEL} strokeLinejoin="round" />
+            <circle cx={GLYPH_BODY_WIDTH * 0.405} cy={GLYPH_BODY_HEIGHT * 0.08} r="16" fill="currentColor" />
+            <rect x={GLYPH_BODY_WIDTH * 0.47 - 50} y={GLYPH_BODY_HEIGHT * 0.925 - 9} width="100" height="18" rx="9" fill="currentColor" />
+        </g>
+    </svg>
+);
+
 const ChevronIcon = () => (
     <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
         <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
@@ -221,5 +261,6 @@ export const PearPhoneIcons = {
     Plus: PlusIcon,
     Refresh: RefreshIcon,
     Pencil: PencilIcon,
-    Picture: PictureIcon
+    Picture: PictureIcon,
+    Phone: PhoneIcon
 };

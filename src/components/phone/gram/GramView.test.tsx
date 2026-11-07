@@ -5,7 +5,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchGramComments, fetchGramFeed, fetchGramProfile, GramNewPost, GramPost, publishGramText } from '../../../api';
 import { useMessageEvent } from '../../../hooks';
-import { closePearPhone, openPearPhoneApp } from '../../../state/pearPhone';
+import { closePearPhone, getPearPhoneApp, openPearPhoneApp } from '../../../state/pearPhone';
 import { GramView } from './GramView';
 
 vi.mock('../../../hooks', () => ({ useMessageEvent: vi.fn() }));
@@ -69,7 +69,17 @@ describe('GramView', () => {
         expect(text.classList.contains('nitro-gram__post--text')).toBe(true);
         expect(text.querySelector('.nitro-gram__text')).toHaveTextContent('solo testo');
         expect(text.querySelector('.nitro-gram__link')).toHaveTextContent('Aggiungi un commento...');
-        expect(document.querySelectorAll('.nitro-gram__story')).toHaveLength(2);
+        const stories = Array.from(document.querySelectorAll('.nitro-gram__story'));
+        expect(stories).toHaveLength(2);
+        expect(stories[0]).toHaveClass('nitro-gram__story--me');
+        expect(stories[0].querySelector('.nitro-gram__story-add')).not.toBeNull();
+        expect(stories[0].querySelector('.nitro-gram__story-name')).toHaveTextContent('La tua storia');
+        expect(stories[1].querySelector('.nitro-gram__story-name')).toHaveTextContent('Beta');
+        expect(document.querySelector('.nitro-gram__header .nitro-gram__logo')).toHaveTextContent('gram');
+        expect(screen.getAllByTitle('Nuovo post')).toHaveLength(2);
+
+        fireEvent.click(screen.getByTitle('Messaggi'));
+        expect(getPearPhoneApp()).toBe('messenger');
     });
 
     it('opens the thread as a strip over the comments and keeps the feed mounted behind it', async () => {

@@ -150,6 +150,15 @@ const FlagIcon = () => (
     </svg>
 );
 
+const DirectIcon = () => (
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+        <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M22 3L9.218 10.083" />
+            <path d="M11.698 20.334L22 3.001H2l7.218 7.083 2.48 10.25z" />
+        </g>
+    </svg>
+);
+
 const SendIcon = () => (
     <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
         <g fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -262,5 +271,6 @@ export const PearPhoneIcons = {
     Refresh: RefreshIcon,
     Pencil: PencilIcon,
     Picture: PictureIcon,
-    Phone: PhoneIcon
+    Phone: PhoneIcon,
+    Direct: DirectIcon
 };

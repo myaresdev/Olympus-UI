@@ -216,7 +216,7 @@ export const GramView: FC = () => {
                 : screen.kind === 'create' ? (screen.step === 'pick' ? gramText.create() : screen.step === 'photo' ? gramText.pickPhoto() : gramText.createText())
                     : screen.kind === 'view' ? gramText.post()
                         : gramText.comments();
-    const stories = screen.kind === 'feed' && posts ? storyAuthors(posts) : [];
+    const stories = screen.kind === 'feed' && posts ? storyAuthors(posts).filter((post) => post.userId !== me.userId) : [];
     const screens = (posts?.length ?? 0) + ((hasMore && !failed) ? 1 : 0);
     const thumbPercent = Math.max(MIN_THUMB_PERCENT, Math.round(scroll.visible * 100));
     const tabs: { key: GramTab; label: string; icon: ReactNode }[] = [
@@ -237,16 +237,39 @@ export const GramView: FC = () => {
         <DraggableWindow uniqueKey={PEAR_PHONE_WINDOW_KEY} windowPosition={DraggableWindowPosition.TOP_CENTER} offsetTop={8}>
             <PearPhoneShell phoneRef={phoneRef} zoom={zoom} variant="gram" className="nitro-gram" onHome={() => openPearPhoneApp('home')}>
                 <div className="nitro-camera-phone__header nitro-gram__header">
-                    {screen.kind !== 'feed' && screen.kind !== 'explore' && (
-                        <button type="button" className="nitro-gram__icon-key" aria-label={gramText.back()} title={gramText.back()} onClick={goBack}>
-                            <PearPhoneIcons.Chevron />
-                        </button>
+                    {screen.kind === 'feed' ? (
+                        <>
+                            <button type="button" className="nitro-gram__icon-key" aria-label={gramText.create()} title={gramText.create()} onClick={() => setScreen({ kind: 'create', step: 'pick' })}>
+                                <PearPhoneIcons.Plus />
+                            </button>
+                            <span className="nitro-camera-phone__heading nitro-gram__heading nitro-gram__logo">{heading}</span>
+                            <button type="button" className="nitro-gram__icon-key" aria-label={gramText.direct()} title={gramText.direct()} onClick={() => openPearPhoneApp('messenger')}>
+                                <PearPhoneIcons.Direct />
+                            </button>
+                        </>
+                    ) : (
+                        <>
+                            {screen.kind !== 'explore' && (
+                                <button type="button" className="nitro-gram__icon-key" aria-label={gramText.back()} title={gramText.back()} onClick={goBack}>
+                                    <PearPhoneIcons.Chevron />
+                                </button>
+                            )}
+                            <span className="nitro-camera-phone__heading nitro-gram__heading">{heading}</span>
+                        </>
                     )}
-                    <span className="nitro-camera-phone__heading nitro-gram__heading">{heading}</span>
                 </div>
 
-                {stories.length > 0 && (
+                {screen.kind === 'feed' && (
                     <div className="nitro-gram__stories">
+                        <button type="button" className="nitro-gram__story nitro-gram__story--me" title={gramText.yourStory()} onClick={() => setScreen({ kind: 'create', step: 'pick' })}>
+                            <span className="nitro-gram__story-ring nitro-gram__story-ring--me">
+                                <span className="nitro-gram__head">
+                                    <LayoutAvatarImageView figure={me.figure} headOnly={true} compactHead={true} compactHeadSize={STORY_HEAD_SIZE} compactHeadPadding={inscribedHeadPadding(STORY_HEAD_SIZE)} direction={2} />
+                                </span>
+                                <span className="nitro-gram__story-add" aria-hidden="true"><PearPhoneIcons.Plus /></span>
+                            </span>
+                            <span className="nitro-gram__story-name">{gramText.yourStory()}</span>
+                        </button>
                         {stories.map((post) => (
                             <button key={post.userId} type="button" className="nitro-gram__story" title={post.username} onClick={() => openProfile(post)}>
                                 <span className="nitro-gram__story-ring">

@@ -41,6 +41,11 @@
 }
 
 @font-face {
+    font-family: GrandHotel;
+    src: url("@/assets/webfonts/GrandHotel-Regular.ttf");
+}
+
+@font-face {
     font-family: UbuntuCondensed;
     src: local("Ubuntu Condensed"), local("Ubuntu");
 }

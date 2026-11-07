@@ -12,6 +12,7 @@ import {
 } from '../../../../../api';
 import MessengerNotificationIcon from '../../../../../assets/images/friends/messenger_notification_icon.png';
 import { LayoutAvatarImageView } from '../../../../../common';
+import { PearPhoneIcons } from '../../../../../common/phone/PearPhoneIcons';
 import { inscribedHeadPadding } from '../../../../../common/layout/avatarImageCrop';
 import { useFriends } from '../../../../../hooks';
 import { resolveAvatarFigure } from '../../friends-list/resolveAvatarFigure';
@@ -24,6 +25,11 @@ const HABBICON_MESSAGE_SIZE = 80;
 const HABBICON_MESSAGE_SCALE = 2;
 const MESSAGE_HEAD_SIZE = 40;
 const MESSAGE_HEAD_PADDING = inscribedHeadPadding(MESSAGE_HEAD_SIZE);
+// the server refuses deletions after this window, the button disappears a little earlier
+export const DELETE_WINDOW_MS = 120_000;
+const DELETE_WINDOW_TICK_MS = 5000;
+
+export const canDeleteChat = (chat: MessengerThreadChat, now: number): boolean => chat.serverId > 0 && now - chat.date.getTime() < DELETE_WINDOW_MS;
 // Every head is the same three-quarter view as the tabs; the own one sits on the right of its
 // bubble and is mirrored in CSS so it still looks into the conversation.
 
@@ -111,12 +117,23 @@ const MessengerHabbiconMessage: FC<{ id: number; assetRoot: string; own: boolean
     );
 };
 
-export const FriendsMessengerThreadGroup: FC<{ thread: MessengerThread; group: MessengerThreadChatGroup }> = ({ thread, group }) => {
+export const FriendsMessengerThreadGroup: FC<{ thread: MessengerThread; group: MessengerThreadChatGroup; onDeleteMessage?: (chat: MessengerThreadChat) => void }> = ({ thread, group, onDeleteMessage = null }) => {
     const { getFriend = null } = useFriends();
+    const [now, setNow] = useState(() => Date.now());
     const groupChatData = useMemo(() => group.type === MessengerGroupType.GROUP_CHAT && GetGroupChatData(group.chats[0].extraData), [group]);
     const own =
         (group.type === MessengerGroupType.PRIVATE_CHAT && group.userId === GetSessionDataManager().userId) ||
         (!!groupChatData && group.chats.length > 0 && groupChatData.userId === GetSessionDataManager().userId);
+
+    const hasDeletableChat = own && !!onDeleteMessage && group.chats.some((chat) => canDeleteChat(chat, now));
+
+    useEffect(() => {
+        if (!hasDeletableChat) return;
+
+        const timer = window.setInterval(() => setNow(Date.now()), DELETE_WINDOW_TICK_MS);
+
+        return () => window.clearInterval(timer);
+    }, [hasDeletableChat]);
 
     if (!group.userId)
         return (
@@ -173,7 +190,20 @@ export const FriendsMessengerThreadGroup: FC<{ thread: MessengerThread; group: M
                 <div className="messenger-message-bubble">
                     {group.chats.map((chat, index) =>
                         !chat.showTranslation ? (
-                            <div key={index}>{renderMessage(chat.message)}</div>
+                            <div key={index} className="messenger-message-line">
+                                {renderMessage(chat.message)}
+                                {own && onDeleteMessage && canDeleteChat(chat, now) && (
+                                    <button
+                                        type="button"
+                                        className="messenger-message-delete"
+                                        aria-label={LocalizeText('messenger.delete_message')}
+                                        title={LocalizeText('messenger.delete_message')}
+                                        onClick={() => onDeleteMessage(chat)}
+                                    >
+                                        <PearPhoneIcons.Trash />
+                                    </button>
+                                )}
+                            </div>
                         ) : (
                             <div key={index} className="messenger-translation-block">
                                 <div>

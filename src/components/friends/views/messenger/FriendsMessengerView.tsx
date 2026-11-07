@@ -7,7 +7,8 @@ import { useWindowFitZoom } from '../../../../common/card/useWindowFitZoom';
 import { inscribedHeadPadding } from '../../../../common/layout/avatarImageCrop';
 import { PearPhoneIcons } from '../../../../common/phone/PearPhoneIcons';
 import { PearPhoneShell } from '../../../../common/phone/PearPhoneShell';
-import { useFriends, useHelp, useMessenger, useTranslation } from '../../../../hooks';
+import { useFriends, useHelp, useMessenger, useNotification, useTranslation } from '../../../../hooks';
+import { requestMessengerNotificationPermission } from '../../../../hooks/friends/messenger/messengerBrowserNotification';
 import { HabbiconHubView } from '../../../room/widgets/chat-input/HabbiconHubView';
 import { closePearPhone, getPearPhoneApp, openPearPhoneApp, PEAR_PHONE_WINDOW_KEY, usePearPhoneStore } from '../../../../state/pearPhone';
 import { isStaffChatIdentity } from '../../staffChatIdentity';
@@ -37,12 +38,15 @@ export const FriendsMessengerView: FC<{}> = (props) => {
         activeThread = null,
         getMessageThread = null,
         sendMessage = null,
+        deleteMessage = null,
+        clearConversation = null,
         setActiveThreadId = null,
         typingUserIds = [],
         sendTypingStatus = null
     } = useMessenger();
     const { getFriend = null } = useFriends();
     const { report = null } = useHelp();
+    const { showConfirm = null } = useNotification();
     const { settings, translateOutgoing } = useTranslation();
     const phoneRef = useRef<HTMLDivElement>(null);
     const messagesBox = useRef<HTMLDivElement>(null);
@@ -86,6 +90,20 @@ export const FriendsMessengerView: FC<{}> = (props) => {
 
     const followFriend = () => activeThread && activeThread.participant && SendMessageComposer(new FollowFriendMessageComposer(activeThread.participant.id));
     const openProfile = () => activeThread && activeThread.participant && GetUserProfile(activeThread.participant.id);
+    const confirmClearConversation = () => {
+        if (!activeThread || !clearConversation) return;
+
+        const thread = activeThread;
+
+        showConfirm?.(
+            LocalizeText('messenger.clear_conversation.confirm', ['FRIEND_NAME'], [thread.participant.name]),
+            () => clearConversation(thread),
+            null,
+            LocalizeText('messenger.clear_conversation'),
+            null,
+            LocalizeText('messenger.clear_conversation')
+        );
+    };
 
     const send = async () => {
         if (!activeThread || !messageText.length) return;
@@ -167,6 +185,10 @@ export const FriendsMessengerView: FC<{}> = (props) => {
 
         return () => RemoveLinkEventTracker(linkTracker);
     }, [getFriend, getMessageThread, setActiveThreadId]);
+
+    useEffect(() => {
+        if (isVisible) requestMessengerNotificationPermission();
+    }, [isVisible]);
 
     useEffect(() => {
         if (!isVisible || !activeThread) return;
@@ -342,6 +364,15 @@ export const FriendsMessengerView: FC<{}> = (props) => {
                                         <button
                                             type="button"
                                             className="nitro-messenger-phone__action nitro-messenger-phone__action--danger"
+                                            aria-label={LocalizeText('messenger.clear_conversation')}
+                                            title={LocalizeText('messenger.clear_conversation')}
+                                            onClick={confirmClearConversation}
+                                        >
+                                            <PearPhoneIcons.Trash />
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="nitro-messenger-phone__action nitro-messenger-phone__action--danger"
                                             aria-label={LocalizeText('messenger.window.button.report')}
                                             title={LocalizeText('messenger.window.button.report')}
                                             onClick={() => report(ReportType.IM, { reportedUserId: activeThread.participant.id })}
@@ -353,7 +384,7 @@ export const FriendsMessengerView: FC<{}> = (props) => {
                             </div>
 
                             <div ref={messagesBox} className="nitro-messenger-phone__messages has-classic-scrollbar">
-                                <FriendsMessengerThreadView thread={activeThread} filter={searchQuery} />
+                                <FriendsMessengerThreadView thread={activeThread} filter={searchQuery} onDeleteMessage={deleteMessage} />
                             </div>
 
                             {isPeerTyping && (

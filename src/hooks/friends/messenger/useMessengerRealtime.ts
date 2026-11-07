@@ -3,6 +3,7 @@ import {
     MessengerConversationsEvent,
     MessengerHistoryEvent,
     MessengerMessageAckEvent,
+    MessengerMessageDeletedEvent,
     MessengerMessageEvent,
     MessengerMessageFailedEvent,
     MessengerReadCursorEvent,
@@ -44,6 +45,10 @@ export const useMessengerRealtime = () => {
     useMessageEvent<MessengerMessageEvent>(MessengerMessageEvent, (event) => {
         dispatch({ type: 'messageReceived', message: { ...event.getParser().message, clientId: null, status: 'sent' } });
         SendPacket(new RequestMessengerConversationsComposer());
+    });
+    useMessageEvent<MessengerMessageDeletedEvent>(MessengerMessageDeletedEvent, (event) => {
+        const parser = event.getParser();
+        dispatch({ type: 'messageDeleted', conversationId: parser.conversationId, messageId: parser.messageId });
     });
     useMessageEvent<MessengerReadCursorEvent>(MessengerReadCursorEvent, (event) => {
         const parser = event.getParser();

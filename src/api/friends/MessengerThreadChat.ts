@@ -9,6 +9,7 @@ export class MessengerThreadChat {
     private static CHAT_ID: number = 0;
 
     private _id: number;
+    private _serverId: number = 0;
     private _type: number;
     private _status: number = MessengerThreadChat.SENT;
     private _senderId: number;
@@ -47,6 +48,14 @@ export class MessengerThreadChat {
 
     public get id(): number {
         return this._id;
+    }
+
+    public get serverId(): number {
+        return this._serverId;
+    }
+
+    public setServerId(serverId: number): void {
+        this._serverId = serverId;
     }
 
     public get type(): number {

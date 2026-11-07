@@ -20,6 +20,7 @@ export const gramText = {
     following: (value: number) => count('gram.profile.following', '%count% seguiti', value),
     follow: () => localizeWithFallback('gram.profile.follow', 'Segui'),
     unfollow: () => localizeWithFallback('gram.profile.unfollow', 'Segui gi\u00e0'),
+    message: () => localizeWithFallback('gram.profile.message', 'Messaggio'),
     post: () => localizeWithFallback('gram.post.title', 'Post'),
     emptyProfile: () => localizeWithFallback('gram.profile.empty', 'Nessun post pubblicato.'),
     error: () => localizeWithFallback('gram.feed.error', 'Non riesco a caricare i post, riprova.'),

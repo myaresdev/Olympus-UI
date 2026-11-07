@@ -1432,6 +1432,7 @@
     "gram.profile.followers": "%count% followers",
     "gram.profile.followers.one": "%count% follower",
     "gram.profile.following": "%count% following",
+    "gram.profile.message": "Message",
     "gram.profile.posts": "%count% posts",
     "gram.profile.posts.one": "%count% post",
     "gram.profile.unfollow": "Following",

@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { GetSessionDataManager, GramNewPostEvent } from '@olympus/renderer';
+import { CreateLinkEvent, GetSessionDataManager, GramNewPostEvent } from '@olympus/renderer';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchGramComments, fetchGramFeed, fetchGramProfile, GramNewPost, GramPost, publishGramText } from '../../../api';
@@ -8,7 +8,9 @@ import { useMessageEvent } from '../../../hooks';
 import { closePearPhone, getPearPhoneApp, openPearPhoneApp } from '../../../state/pearPhone';
 import { GramView } from './GramView';
 
-vi.mock('../../../hooks', () => ({ useMessageEvent: vi.fn() }));
+const { getFriend } = vi.hoisted(() => ({ getFriend: vi.fn() }));
+
+vi.mock('../../../hooks', () => ({ useMessageEvent: vi.fn(), useFriends: () => ({ getFriend }) }));
 vi.mock('../../../common', async (importOriginal) => ({
     ...(await importOriginal<typeof import('../../../common')>()),
     LayoutAvatarImageView: () => null,
@@ -76,7 +78,8 @@ describe('GramView', () => {
         expect(stories[0].querySelector('.nitro-gram__story-name')).toHaveTextContent('La tua storia');
         expect(stories[1].querySelector('.nitro-gram__story-name')).toHaveTextContent('Beta');
         expect(document.querySelector('.nitro-gram__header .nitro-gram__logo')).toHaveTextContent('gram');
-        expect(screen.getAllByTitle('Nuovo post')).toHaveLength(2);
+        expect(screen.getAllByTitle('Nuovo post')).toHaveLength(1);
+        expect(document.querySelectorAll('.nitro-gram__bottom .nitro-camera-phone__round')).toHaveLength(1);
 
         fireEvent.click(screen.getByTitle('Messaggi'));
         expect(getPearPhoneApp()).toBe('messenger');
@@ -209,16 +212,38 @@ describe('GramView', () => {
         expect(document.querySelector<HTMLElement>('.nitro-gram__scroll-thumb').style.height).toBe('50%');
     });
 
-    it('publishes a text post from the round "+" and comes back to the fresh feed', async () => {
+    it('opens the chat from another user\'s profile: the thread for a friend, the messenger home for anyone else', async () => {
+        vi.mocked(fetchGramProfile).mockResolvedValue({ userId: 5, username: 'Beta', figure: 'hr-200', motto: '', postCount: 1, followerCount: 0, followingCount: 0, followedByMe: false });
+
+        render(<GramView />);
+        act(() => openPearPhoneApp('gram'));
+        await waitFor(() => expect(document.querySelectorAll('.nitro-gram__post')).toHaveLength(2));
+
+        fireEvent.click(document.querySelectorAll('.nitro-gram__author')[1]);
+        await waitFor(() => expect(document.querySelector('.nitro-gram__profile-actions')).not.toBeNull());
+        expect(screen.getByRole('button', { name: 'Segui' })).not.toBeNull();
+
+        getFriend.mockReturnValue({ id: 5 });
+        fireEvent.click(screen.getByRole('button', { name: 'Messaggio' }));
+        expect(CreateLinkEvent).toHaveBeenCalledWith('friends-messenger/5');
+        expect(getPearPhoneApp()).toBe('gram');
+
+        getFriend.mockReturnValue(undefined);
+        fireEvent.click(screen.getByRole('button', { name: 'Messaggio' }));
+        expect(CreateLinkEvent).toHaveBeenCalledTimes(1);
+        expect(getPearPhoneApp()).toBe('messenger');
+    });
+
+    it('publishes a text post from the "+" in the header and comes back to the fresh feed', async () => {
         vi.mocked(publishGramText).mockResolvedValue({ page: 0, userId: -1, hasMore: false, posts: [ post(3, { url: '', message: 'ciao hotel', commentCount: 0 }) ] });
 
         render(<GramView />);
         act(() => openPearPhoneApp('gram'));
         await waitFor(() => expect(document.querySelectorAll('.nitro-gram__post')).toHaveLength(2));
 
-        fireEvent.click(document.querySelector('.nitro-gram__add'));
+        fireEvent.click(screen.getByTitle('Nuovo post'));
         expect(document.querySelectorAll('.nitro-gram__choice')).toHaveLength(2);
-        expect(document.querySelector('.nitro-gram__add')).toBeNull();
+        expect(screen.queryByTitle('Nuovo post')).toBeNull();
 
         fireEvent.click(document.querySelectorAll('.nitro-gram__choice')[1]);
         const box = screen.getByPlaceholderText('Cosa succede in hotel?');
@@ -230,6 +255,6 @@ describe('GramView', () => {
         await waitFor(() => expect(document.querySelectorAll('.nitro-gram__post')).toHaveLength(1));
         expect(publishGramText).toHaveBeenCalledWith('ciao hotel');
         expect(document.querySelector('.nitro-gram__text')).toHaveTextContent('ciao hotel');
-        expect(document.querySelector('.nitro-gram__add')).not.toBeNull();
+        expect(screen.queryByTitle('Nuovo post')).not.toBeNull();
     });
 });

@@ -50,12 +50,15 @@ const measureFeed = (feed: HTMLElement): FeedScroll => {
     };
 };
 
-/** The authors of the loaded page, once each, newest first: the "stories" strip in the neck of the phone. */
+const STORY_WINDOW_SECONDS = 24 * 60 * 60;
+
+/** The "stories" strip in the neck of the phone: whoever published a photo in the last 24 hours, once each, newest first. */
 const storyAuthors = (posts: GramPost[]): GramPost[] => {
     const seen = new Set<number>();
+    const oldest = Math.floor(Date.now() / 1000) - STORY_WINDOW_SECONDS;
 
     return posts.filter((post) => {
-        if (seen.has(post.userId)) return false;
+        if (!post.url || post.timestamp < oldest || seen.has(post.userId)) return false;
 
         seen.add(post.userId);
 
@@ -212,7 +215,7 @@ export const GramView: FC = () => {
 
     const heading = screen.kind === 'feed' ? gramText.title()
         : screen.kind === 'explore' ? gramText.tabSearch()
-            : screen.kind === 'profile' ? screen.username
+            : screen.kind === 'profile' ? gramText.title()
                 : screen.kind === 'create' ? (screen.step === 'pick' ? gramText.create() : screen.step === 'photo' ? gramText.pickPhoto() : gramText.createText())
                     : screen.kind === 'view' ? gramText.post()
                         : gramText.comments();
@@ -254,7 +257,7 @@ export const GramView: FC = () => {
                                     <PearPhoneIcons.Chevron />
                                 </button>
                             )}
-                            <span className="nitro-camera-phone__heading nitro-gram__heading">{heading}</span>
+                            <span className={`nitro-camera-phone__heading nitro-gram__heading${screen.kind === 'profile' ? ' nitro-gram__logo' : ''}`}>{heading}</span>
                         </>
                     )}
                 </div>

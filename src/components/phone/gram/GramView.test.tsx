@@ -58,10 +58,18 @@ describe('GramView', () => {
     });
 
     it('shows the feed as Instagram cards: picture or text, heart and bubble row, likes line, comments link, stories', async () => {
+        const dayAgo = Math.floor(Date.now() / 1000) - 24 * 60 * 60;
+        vi.mocked(fetchGramFeed).mockResolvedValue({ page: 0, userId: -1, hasMore: false, posts: [
+            post(2),
+            post(1, { userId: 5, username: 'Beta', url: '', message: 'solo testo', commentCount: 0 }),
+            post(4, { userId: 6, username: 'Gamma', timestamp: dayAgo + 600 }),
+            post(3, { userId: 7, username: 'Delta', timestamp: dayAgo - 600 })
+        ] });
+
         render(<GramView />);
         act(() => openPearPhoneApp('gram'));
 
-        await waitFor(() => expect(document.querySelectorAll('.nitro-gram__post')).toHaveLength(2));
+        await waitFor(() => expect(document.querySelectorAll('.nitro-gram__post')).toHaveLength(4));
 
         const [photo, text] = Array.from(document.querySelectorAll('.nitro-gram__post'));
         expect(photo.querySelector('.nitro-gram__photo img')).toHaveAttribute('src', 'https://img/2.png');
@@ -76,7 +84,7 @@ describe('GramView', () => {
         expect(stories[0]).toHaveClass('nitro-gram__story--me');
         expect(stories[0].querySelector('.nitro-gram__story-add')).not.toBeNull();
         expect(stories[0].querySelector('.nitro-gram__story-name')).toHaveTextContent('La tua storia');
-        expect(stories[1].querySelector('.nitro-gram__story-name')).toHaveTextContent('Beta');
+        expect(stories[1].querySelector('.nitro-gram__story-name')).toHaveTextContent('Gamma');
         expect(document.querySelector('.nitro-gram__header .nitro-gram__logo')).toHaveTextContent('gram');
         expect(screen.getAllByTitle('Nuovo post')).toHaveLength(1);
         expect(document.querySelectorAll('.nitro-gram__bottom .nitro-camera-phone__round')).toHaveLength(1);
@@ -133,6 +141,8 @@ describe('GramView', () => {
         expect(fetchGramFeed).toHaveBeenLastCalledWith(0, 1);
         expect(fetchGramProfile).toHaveBeenCalledWith(1);
         await waitFor(() => expect(document.querySelector('.nitro-gram__profile-motto')).toHaveTextContent('ciao hotel'));
+        expect(document.querySelector('.nitro-gram__heading')).toHaveClass('nitro-gram__logo');
+        expect(document.querySelector('.nitro-gram__heading')).not.toHaveTextContent('Ares');
         expect(document.querySelector('.nitro-gram__profile-stats')).toHaveTextContent('1 post12 follower7 seguiti');
         expect(document.querySelector('.nitro-gram__follow')).toBeNull();
         expect(screen.getByTitle('Il mio profilo')).toHaveClass('nitro-gram__tab--active');

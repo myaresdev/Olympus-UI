@@ -5,6 +5,8 @@ const count = (key: string, fallback: string, value: number) => localizeWithFall
 /* Texts of the gram app, with the Italian fallback used until the hotel packs carry the key. */
 export const gramText = {
     title: () => localizeWithFallback('gram.phone.title', HotelAppName('gram')),
+    yourStory: () => localizeWithFallback('gram.story.mine', 'La tua storia'),
+    direct: () => localizeWithFallback('gram.header.direct', 'Messaggi'),
     loading: () => localizeWithFallback('gram.feed.loading', 'Carico i post...'),
     empty: () => localizeWithFallback('gram.feed.empty', 'Ancora nessun post: tocca + per pubblicare il primo.'),
     emptyHome: () => localizeWithFallback('gram.feed.home.empty', 'Nessun post da chi segui: cerca qualcuno con la lente o pubblica il primo.'),

@@ -17,11 +17,19 @@
     background: var(--ui-surface-hover, rgba(16, 24, 40, 0.08));
 }
 
-/* title row in the neck, same box as the messenger */
+/* title row in the neck, same box as the messenger; on the feed it is the Instagram bar: "+", wordmark, direct */
 .nitro-gram__header {
     right: 190px;
     left: 100px;
     gap: 4px;
+}
+
+.nitro-gram__logo {
+    font-family: GrandHotel, 'Brush Script MT', cursive;
+    font-size: 27px;
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 28px;
 }
 
 .nitro-gram__heading {
@@ -53,16 +61,22 @@
     background: var(--ui-surface-hover, rgba(16, 24, 40, 0.08));
 }
 
-/* stories: the authors of the page as ringed heads, centred under the title in the neck */
+/* stories: "your story" first, then the authors of the page as ringed heads with their names, one scrolling row */
 .nitro-gram__stories {
     position: absolute;
     top: 150px;
-    right: 180px;
-    left: 90px;
+    right: 150px;
+    left: 88px;
     z-index: 5;
     display: flex;
-    gap: 5px;
-    justify-content: center;
+    gap: 10px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+}
+
+.nitro-gram__stories::-webkit-scrollbar {
+    display: none;
 }
 
 .nitro-gram__story {
@@ -70,8 +84,8 @@
     flex: 0 0 auto;
     flex-direction: column;
     align-items: center;
-    gap: 2px;
-    width: 38px;
+    gap: 3px;
+    width: 50px;
     padding: 0;
     border: 0;
     color: inherit;
@@ -81,26 +95,52 @@
 }
 
 .nitro-gram__story-ring {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 38px;
-    height: 38px;
+    width: 46px;
+    height: 46px;
     padding: 2px;
     border-radius: 50%;
     background: linear-gradient(45deg, #f9ce34, #ee2a7b 55%, #6228d7);
 }
 
 .nitro-gram__story-ring .nitro-gram__head {
-    width: 34px;
-    height: 34px;
+    width: 40px;
+    height: 40px;
     box-shadow: 0 0 0 2px var(--ui-surface, #ffffff);
 }
 
+/* my own slot has no ring, only the blue "+" badge of a story to add */
+.nitro-gram__story-ring--me {
+    background: var(--ui-border, #e4e7ec);
+}
+
+.nitro-gram__story-add {
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    color: #ffffff;
+    background: #0095f6;
+    box-shadow: 0 0 0 2px var(--ui-surface, #ffffff);
+}
+
+.nitro-gram__story-add svg {
+    width: 12px;
+    height: 12px;
+}
+
 .nitro-gram__story-name {
-    max-width: 38px;
+    max-width: 50px;
     overflow: hidden;
-    font-size: 9px;
+    font-size: 10px;
     line-height: 12px;
     text-overflow: ellipsis;
     white-space: nowrap;

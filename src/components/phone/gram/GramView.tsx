@@ -36,7 +36,7 @@ interface FeedScroll {
 
 const STORY_HEAD_SIZE = 34;
 const STORY_COUNT = 5;
-const TAB_HEAD_SIZE = 22;
+const TAB_HEAD_SIZE = 26;
 const MIN_THUMB_PERCENT = 14;
 const INITIAL_SCROLL: FeedScroll = { index: 0, progress: 0, visible: 1 };
 
@@ -341,11 +341,6 @@ export const GramView: FC = () => {
                             </button>
                         ))}
                     </nav>
-                    {(screen.kind === 'feed' || screen.kind === 'explore' || screen.kind === 'profile') && (
-                        <button type="button" className="nitro-camera-phone__round nitro-gram__add" aria-label={gramText.create()} title={gramText.create()} onClick={() => setScreen({ kind: 'create', step: 'pick' })}>
-                            <PearPhoneIcons.Plus />
-                        </button>
-                    )}
                 </div>
             </PearPhoneShell>
         </DraggableWindow>

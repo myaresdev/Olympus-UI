@@ -23,6 +23,7 @@ vi.mock('@olympus/renderer', () => ({
     GetSessionDataManager: () => ({ userId: 1 }),
     MessengerConversationsEvent: class {},
     MessengerHistoryEvent: class {},
+    MessengerInitEvent: class {},
     MessengerMessageAckEvent: class {},
     MessengerMessageDeletedEvent: class {},
     MessengerMessageEvent: class {},

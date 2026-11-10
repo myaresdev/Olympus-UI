@@ -5,9 +5,9 @@ import { describe, expect, it } from 'vitest';
 /**
  * The private chat is drawn in the same pear phone as the camera: the shell
  * (keys, lens, status bar, ring) comes from PearPhoneShell and CameraWidget.css,
- * this sheet owns the screen. The neck holds title and search, the thread strip
- * sits where the pear widens, bubbles fill the belly and the base holds the
- * camera-style round close next to the compose pill.
+ * this sheet owns the screen. The neck holds title and search, the chat list or
+ * the open conversation fills the belly and the base holds the camera-style round
+ * close next to the compose pill. Accents are the theme yellows, never a primary blue.
  */
 describe('flat messenger phone', () => {
     const read = (path: string) => readFileSync(join(process.cwd(), path), 'utf8').replace(/\r\n/g, '\n');
@@ -111,26 +111,35 @@ describe('flat messenger phone', () => {
 
         expect(search).toContain('top: 136px');
         expect(search).toContain('border-radius: var(--ui-radius-pill, 999px)');
-        expect(rule('.nitro-messenger-phone__search:focus-within')).toContain('var(--ui-primary, #2f6feb)');
+        expect(rule('.nitro-messenger-phone__search:focus-within')).toContain('var(--ui-accent, #ffc638)');
+        expect(css).not.toContain('--ui-primary');
     });
 
-    it('keeps the strip arrows visible even when there is nothing to scroll', () => {
-        const disabled = rule('.nitro-messenger-phone__arrow:disabled');
+    it('opens on a chat list under a yellow new-chat pill instead of a strip of heads', () => {
+        const toolbar = rule('.nitro-messenger-phone__toolbar');
 
-        expect(disabled).not.toContain('visibility: hidden');
-        expect(disabled).not.toContain('display: none');
-        expect(disabled).toContain('opacity: .3');
-
-        const tabs = rule('.nitro-messenger-phone__tabs');
-
-        expect(tabs).toContain('top: 192px');
-        expect(tabs).toContain('left: 76px');
-        expect(tabs).toContain('right: 128px');
-        expect(view).toContain('const MESSENGER_VISIBLE_AVATARS = 6;');
+        expect(toolbar).toContain('top: 196px');
+        expect(toolbar).toContain('left: 76px');
+        expect(toolbar).toContain('right: 128px');
+        expect(view).not.toContain('nitro-messenger-phone__tab');
+        expect(view).not.toContain('nitro-messenger-phone__strip');
         expect(view).toContain('compactHeadSize={size}');
-        expect(rule('.nitro-messenger-phone__tab')).toContain('border-radius: var(--ui-radius-pill, 999px)');
-        expect(rule('.nitro-messenger-phone__tab--active')).toContain('var(--ui-accent, #ffc638)');
-        expect(rule('.nitro-messenger-phone__tab--unread::after')).toContain('var(--ui-danger, #d92d20)');
+        expect(view).toContain('<PearPhoneIcons.Pencil />');
+        expect(view).toContain('.sort((a, b) => threadSortKey(b) - threadSortKey(a))');
+        expect(rule('.nitro-messenger-phone__new-chat')).toContain('var(--ui-pill-active-fill');
+        expect(rule('.nitro-messenger-phone__list')).toContain('overflow-y: auto');
+        expect(rule('.nitro-messenger-phone__row')).toContain('height: 60px');
+        expect(rule('.nitro-messenger-phone__row:hover')).toContain('var(--ui-accent-soft-light, #fffbe6)');
+        expect(rule('.nitro-messenger-phone__badge')).toContain('var(--ui-accent, #ffc638)');
+        expect(rule('.nitro-messenger-phone__presence')).toContain('var(--ui-success, #12b76a)');
+    });
+
+    it('returns from a conversation to the list with a back arrow in the compact header', () => {
+        expect(view).toContain('<PearPhoneIcons.Chevron />');
+        expect(view).toContain('onClick={backToList}');
+        expect(view).not.toContain('nitro-messenger-phone__typing');
+        expect(rule('.nitro-messenger-phone__thread')).toContain('top: 196px');
+        expect(rule('.nitro-messenger-phone__thread-status--typing')).toContain('var(--ui-accent-border, #e8ab13)');
     });
 
     it('turns the thread actions into round icon buttons', () => {
@@ -141,7 +150,7 @@ describe('flat messenger phone', () => {
 
         const action = rule('.nitro-messenger-phone__action');
 
-        expect(action).toContain('width: 32px');
+        expect(action).toContain('width: 28px');
         expect(action).toContain('border-radius: var(--ui-radius-pill, 999px)');
         expect(rule('.nitro-messenger-phone__action--danger')).toContain('var(--ui-danger, #d92d20)');
     });
@@ -149,25 +158,24 @@ describe('flat messenger phone', () => {
     it('lays the bubbles out like a phone chat, mine on the right', () => {
         const messages = rule('.nitro-messenger-phone__messages');
 
-        expect(messages).toContain('top: 302px');
+        expect(messages).toContain('top: 252px');
         expect(messages).toContain('bottom: 114px');
-        expect(rule('.nitro-messenger-phone__typing')).toContain('bottom: 98px');
         expect(messages).toContain('overflow-y: auto');
         expect(rule('.nitro-messenger-phone .messenger-message-row')).toContain('flex-direction: row-reverse');
         expect(rule('.nitro-messenger-phone .messenger-message-row.own')).toContain('justify-content: flex-start');
         expect(rule('.nitro-messenger-phone .messenger-message-bubble')).toContain('var(--ui-pane-strong, rgba(238, 242, 250, .96))');
-        expect(rule('.nitro-messenger-phone .messenger-message-row.own .messenger-message-bubble')).toContain('var(--ui-primary, #2f6feb)');
+        expect(rule('.nitro-messenger-phone .messenger-message-row.own .messenger-message-bubble')).toContain('var(--ui-accent-soft, #feedbc)');
         expect(rule('.nitro-messenger-phone .message-avatar .avatar-image')).toContain('position: relative');
         expect(css).not.toContain('chat-bubble-frame.svg');
         expect(css).not.toContain('border-image');
     });
 
-    it('shows WhatsApp ticks under my bubbles', () => {
+    it('shows WhatsApp ticks under my bubbles, yellow once read', () => {
         const group = read('src/components/friends/views/messenger/messenger-thread/FriendsMessengerThreadGroup.tsx');
 
         expect(group).toContain('{own && <MessengerMessageStatusView status={group.chats[group.chats.length - 1].status} />}');
         expect(rule('.nitro-messenger-phone .messenger-status-check.second')).toContain('margin-left: -6px');
-        expect(rule('.nitro-messenger-phone .messenger-message-status.read .messenger-status-check')).toContain('var(--ui-primary, #2f6feb)');
+        expect(rule('.nitro-messenger-phone .messenger-message-status.read .messenger-status-check')).toContain('var(--ui-accent-border, #e8ab13)');
     });
 
     it('ends in a compose pill with an icon send button, the only place that does not drag the phone', () => {
@@ -177,7 +185,8 @@ describe('flat messenger phone', () => {
         expect(compose).not.toContain('position: absolute');
         expect(compose).toContain('flex: 1 1 auto');
         expect(compose).toContain('border-radius: var(--ui-radius-pill, 999px)');
-        expect(rule('.nitro-messenger-phone__send')).toContain('var(--ui-primary, #2f6feb)');
+        expect(rule('.nitro-messenger-phone__send')).toContain('var(--ui-pill-active-fill');
+        expect(rule('.nitro-messenger-phone__compose:focus-within')).toContain('var(--ui-accent, #ffc638)');
         expect(rule('.nitro-messenger-phone__send:disabled')).toContain('opacity: .35');
         expect(view).toContain('<PearPhoneIcons.Send />');
         expect(view).toContain('disabled={!messageText.length}');

@@ -2,6 +2,7 @@ import {
     GetSessionDataManager,
     MessengerConversationsEvent,
     MessengerHistoryEvent,
+    MessengerInitEvent,
     MessengerMessageAckEvent,
     MessengerMessageDeletedEvent,
     MessengerMessageEvent,
@@ -20,6 +21,9 @@ export const useMessengerRealtime = () => {
     useEffect(() => {
         SendPacket(new RequestMessengerConversationsComposer());
     }, []);
+    // the store mounts before the login: the server drops that first request, so ask again once the
+    // friend list arrives (sent at login and after every reconnection)
+    useMessageEvent<MessengerInitEvent>(MessengerInitEvent, () => SendPacket(new RequestMessengerConversationsComposer()));
     useMessageEvent<MessengerConversationsEvent>(MessengerConversationsEvent, (event) =>
         dispatch({ type: 'summariesLoaded', conversations: event.getParser().conversations })
     );

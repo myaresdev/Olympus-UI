@@ -129,7 +129,10 @@ describe('flat messenger phone', () => {
         expect(rule('.nitro-messenger-phone__new-chat')).toContain('var(--ui-pill-active-fill');
         expect(rule('.nitro-messenger-phone__list')).toContain('overflow-y: auto');
         expect(rule('.nitro-messenger-phone__row')).toContain('height: 60px');
+        expect(rule('.nitro-messenger-phone__row')).toContain('var(--ui-pane-strong, rgba(238, 242, 250, .96))');
         expect(rule('.nitro-messenger-phone__row:hover')).toContain('var(--ui-accent-soft-light, #fffbe6)');
+        expect(rule('.nitro-messenger-phone__row--unread')).toContain('var(--ui-accent, #ffc638)');
+        expect(rule('.nitro-messenger-phone__list')).toContain('right: 92px');
         expect(rule('.nitro-messenger-phone__badge')).toContain('var(--ui-accent, #ffc638)');
         expect(rule('.nitro-messenger-phone__presence')).toContain('var(--ui-success, #12b76a)');
     });
@@ -158,13 +161,16 @@ describe('flat messenger phone', () => {
     it('lays the bubbles out like a phone chat, mine on the right', () => {
         const messages = rule('.nitro-messenger-phone__messages');
 
-        expect(messages).toContain('top: 252px');
+        expect(messages).toContain('top: 254px');
+        expect(messages).toContain('right: 72px');
         expect(messages).toContain('bottom: 114px');
+        expect(messages).toContain('var(--ui-surface-muted, rgba(16, 24, 40, .05))');
         expect(messages).toContain('overflow-y: auto');
         expect(rule('.nitro-messenger-phone .messenger-message-row')).toContain('flex-direction: row-reverse');
         expect(rule('.nitro-messenger-phone .messenger-message-row.own')).toContain('justify-content: flex-start');
-        expect(rule('.nitro-messenger-phone .messenger-message-bubble')).toContain('var(--ui-pane-strong, rgba(238, 242, 250, .96))');
-        expect(rule('.nitro-messenger-phone .messenger-message-row.own .messenger-message-bubble')).toContain('var(--ui-accent-soft, #feedbc)');
+        expect(rule('.nitro-messenger-phone .messenger-message-bubble')).toContain('var(--ui-surface, #ffffff)');
+        // solid accent, not the soft wash: in dark mode the wash was unreadable under the brown accent text
+        expect(rule('.nitro-messenger-phone .messenger-message-row.own .messenger-message-bubble')).toContain('var(--ui-accent, #ffc638)');
         expect(rule('.nitro-messenger-phone .message-avatar .avatar-image')).toContain('position: relative');
         expect(css).not.toContain('chat-bubble-frame.svg');
         expect(css).not.toContain('border-image');

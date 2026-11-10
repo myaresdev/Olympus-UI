@@ -174,17 +174,18 @@
     background: var(--ui-surface-hover, rgba(16, 24, 40, 0.08));
 }
 
-/* chat list (and the friends list of "Nuova chat"): one row per conversation, newest first */
+/* chat list (and the friends list of "Nuova chat"): one card per conversation, newest first.
+   At y=244 the pear's inner edge is still around x=400: the right edge keeps clear of it. */
 .nitro-messenger-phone__list {
     position: absolute;
     top: 244px;
-    right: 64px;
+    right: 92px;
     bottom: 114px;
-    left: 46px;
+    left: 56px;
     z-index: 5;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 6px;
     padding: 2px 4px 4px 0;
     overflow-x: hidden;
     overflow-y: auto;
@@ -202,15 +203,20 @@
     border: 0;
     border-radius: var(--ui-radius-card, 16px);
     color: var(--ui-text, #101828);
-    background: transparent;
+    background: var(--ui-pane-strong, rgba(238, 242, 250, .96));
     cursor: pointer;
     font-family: inherit;
     text-align: left;
-    transition: background-color .12s ease;
+    transition: background-color .12s ease, box-shadow .12s ease;
 }
 
 .nitro-messenger-phone__row:hover {
     background: var(--ui-accent-soft-light, #fffbe6);
+    box-shadow: inset 0 0 0 1.5px var(--ui-accent, #ffc638);
+}
+
+.nitro-messenger-phone__row--unread {
+    box-shadow: inset 3px 0 0 var(--ui-accent, #ffc638);
 }
 
 .nitro-messenger-phone__row-head {
@@ -222,7 +228,7 @@
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    background: var(--ui-pane-strong, rgba(238, 242, 250, .96));
+    background: var(--ui-surface, #ffffff);
 }
 
 .nitro-messenger-phone__row-head .avatar-image {
@@ -337,6 +343,7 @@
     height: 48px;
     align-items: center;
     gap: 6px;
+    border-bottom: 1px solid var(--ui-border, #e4e7ec);
     cursor: default;
 }
 
@@ -425,18 +432,21 @@
     background: rgba(217, 45, 32, .08);
 }
 
-/* conversation: bubbles against the belly, mine on the right */
+/* conversation: a muted pane in the belly, mine on the right. Starts where the
+   pear is still narrowing, so the right edge stays well inside the bezel. */
 .nitro-messenger-phone__messages {
     position: absolute;
-    top: 252px;
-    right: 48px;
+    top: 254px;
+    right: 72px;
     bottom: 114px;
-    left: 44px;
+    left: 48px;
     z-index: 5;
     display: flex;
     flex-direction: column;
     gap: 8px;
-    padding: 4px 6px 4px 2px;
+    padding: 10px 8px;
+    border-radius: var(--ui-radius-card, 16px);
+    background: var(--ui-surface-muted, rgba(16, 24, 40, .05));
     overflow-x: hidden;
     overflow-y: auto;
     cursor: default;
@@ -510,7 +520,8 @@
     padding: 8px 12px;
     border-radius: 16px 16px 16px 6px;
     color: var(--ui-text, #101828);
-    background: var(--ui-pane-strong, rgba(238, 242, 250, .96));
+    background: var(--ui-surface, #ffffff);
+    box-shadow: 0 1px 2px rgba(16, 24, 40, .08);
     overflow-wrap: anywhere;
     word-break: break-word;
 }
@@ -518,7 +529,7 @@
 .nitro-messenger-phone .messenger-message-row.own .messenger-message-bubble {
     border-radius: 16px 16px 6px 16px;
     color: var(--ui-accent-text, #3d2c00);
-    background: var(--ui-accent-soft, #feedbc);
+    background: var(--ui-accent, #ffc638);
 }
 
 .nitro-messenger-phone .messenger-message-meta {

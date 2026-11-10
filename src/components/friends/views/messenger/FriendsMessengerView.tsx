@@ -1,6 +1,6 @@
 import { AddLinkEventTracker, FollowFriendMessageComposer, GetSessionDataManager, ILinkEventTracker, RemoveLinkEventTracker } from '@olympus/renderer';
 import { FC, KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react';
-import { GetUserProfile, HotelAppName, localizeWithFallback, LocalizeText, ReportType, SendMessageComposer, useHabbiconCatalog } from '../../../../api';
+import { GetUserProfile, HotelAppName, localizeWithFallback, LocalizeText, MessengerFriend, MessengerThread, MessengerThreadChat, ReportType, SendMessageComposer, useHabbiconCatalog } from '../../../../api';
 import { HabbiconsDmIcon } from '../../../../assets/images/habbicons';
 import { DraggableWindow, DraggableWindowPosition, LayoutAvatarImageView } from '../../../../common';
 import { useWindowFitZoom } from '../../../../common/card/useWindowFitZoom';
@@ -17,21 +17,71 @@ import { resolveAvatarFigure } from '../friends-list/resolveAvatarFigure';
 import { FriendsMessengerHabbiconPickerView } from './FriendsMessengerHabbiconPickerView';
 import { FriendsMessengerThreadView, groupMatchesSearch } from './messenger-thread/FriendsMessengerThreadView';
 
-/* the thread strip sits where the pear starts to widen: six 36px heads fit between the arrows */
-const MESSENGER_VISIBLE_AVATARS = 6;
 // Circles wide enough for a ~30px head sprite to sit inside them at its own size.
-const TAB_HEAD_SIZE = 44;
-const THREAD_HEAD_SIZE = 44;
+const LIST_HEAD_SIZE = 48;
+const THREAD_HEAD_SIZE = 40;
+const HABBICON_PREFIX = '\uE000';
+
+type MessengerScreen = 'list' | 'new';
+
+const pad = (value: number) => value.toString().padStart(2, '0');
+const isSameDay = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+
+export const lastChatMessage = (thread: MessengerThread): MessengerThreadChat | null => {
+    for (let groupIndex = thread.groups.length - 1; groupIndex >= 0; groupIndex--) {
+        const chats = thread.groups[groupIndex].chats;
+
+        for (let chatIndex = chats.length - 1; chatIndex >= 0; chatIndex--) {
+            if (chats[chatIndex].type === MessengerThreadChat.CHAT) return chats[chatIndex];
+        }
+    }
+
+    return null;
+};
+
+// history rows arrive with the age of the message, live ones with age 0
+export const chatSentAt = (chat: MessengerThreadChat): number => chat.date.getTime() - chat.secondsSinceSent * 1000;
+
+export const threadSortKey = (thread: MessengerThread): number => {
+    const last = lastChatMessage(thread);
+
+    return last ? chatSentAt(last) : thread.lastUpdated.getTime();
+};
+
+export const formatListTime = (sentAt: number, now: number = Date.now()): string => {
+    const date = new Date(sentAt);
+    const today = new Date(now);
+
+    if (isSameDay(date, today)) return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+
+    const yesterday = new Date(now);
+
+    yesterday.setDate(today.getDate() - 1);
+
+    if (isSameDay(date, yesterday)) return localizeWithFallback('messenger.time.yesterday', 'Ieri');
+
+    return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}`;
+};
+
+export const previewText = (thread: MessengerThread, ownUserId: number): string => {
+    const chat = lastChatMessage(thread);
+
+    if (!chat) return '';
+
+    const body = chat.message.startsWith(HABBICON_PREFIX) ? localizeWithFallback('messenger.preview.habbicon', 'Habbicon') : chat.message;
+
+    return chat.senderId === ownUserId ? localizeWithFallback('messenger.preview.you', 'Tu: %MESSAGE%', ['MESSAGE'], [body]) : body;
+};
 
 export const FriendsMessengerView: FC<{}> = (props) => {
     // one pear phone for every app: the messenger is visible while it holds the phone
     const isVisible = usePearPhoneStore((state) => state.app === 'messenger');
     const [lastThreadId, setLastThreadId] = useState(-1);
+    const [screen, setScreen] = useState<MessengerScreen>('list');
     const [messageText, setMessageText] = useState('');
     const [isHabbiconPickerVisible, setIsHabbiconPickerVisible] = useState(false);
     const [isHabbiconHubVisible, setIsHabbiconHubVisible] = useState(false);
     const habbiconCatalog = useHabbiconCatalog();
-    const [avatarStartIndex, setAvatarStartIndex] = useState(0);
     const [searchText, setSearchText] = useState('');
     const {
         visibleThreads = [],
@@ -44,7 +94,7 @@ export const FriendsMessengerView: FC<{}> = (props) => {
         typingUserIds = [],
         sendTypingStatus = null
     } = useMessenger();
-    const { getFriend = null } = useFriends();
+    const { getFriend = null, onlineFriends = [], offlineFriends = [] } = useFriends();
     const { report = null } = useHelp();
     const { showConfirm = null } = useNotification();
     const { settings, translateOutgoing } = useTranslation();
@@ -86,6 +136,30 @@ export const FriendsMessengerView: FC<{}> = (props) => {
 
         if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
         typingTimeoutRef.current = setTimeout(() => stopTyping(), 4000);
+    };
+
+    const openThread = (thread: MessengerThread) => {
+        setSearchText('');
+        setScreen('list');
+        setActiveThreadId(thread.threadId);
+    };
+
+    const openFriendThread = (friend: MessengerFriend) => {
+        const thread = getMessageThread(friend.id);
+
+        if (thread) openThread(thread);
+    };
+
+    const backToList = () => {
+        setSearchText('');
+        setLastThreadId(-1);
+        setActiveThreadId(-1);
+        setScreen('list');
+    };
+
+    const switchScreen = (next: MessengerScreen) => {
+        setSearchText('');
+        setScreen(next);
     };
 
     const followFriend = () => activeThread && activeThread.participant && SendMessageComposer(new FollowFriendMessageComposer(activeThread.participant.id));
@@ -141,7 +215,7 @@ export const FriendsMessengerView: FC<{}> = (props) => {
     const sendHabbicon = (habbiconId: number, keepOpen = false) => {
         if (!activeThread || habbiconId <= 0) return;
 
-        sendMessage(activeThread, GetSessionDataManager().userId, `\uE000${habbiconId}`);
+        sendMessage(activeThread, GetSessionDataManager().userId, `${HABBICON_PREFIX}${habbiconId}`);
         if (!keepOpen) setIsHabbiconPickerVisible(false);
     };
 
@@ -174,7 +248,7 @@ export const FriendsMessengerView: FC<{}> = (props) => {
 
                     if (!thread) return;
 
-                    setActiveThreadId(thread.threadId);
+                    openThread(thread);
                     openPearPhoneApp('messenger');
                 }
             },
@@ -203,13 +277,10 @@ export const FriendsMessengerView: FC<{}> = (props) => {
         };
     }, [activeThread]);
 
+    // the phone reopens on the chat it was closed on; otherwise it lands on the list
     useEffect(() => {
-        if (isVisible && !activeThread) {
-            if (lastThreadId > 0) {
-                setActiveThreadId(lastThreadId);
-            } else {
-                if (visibleThreads.length > 0) setActiveThreadId(visibleThreads[0].threadId);
-            }
+        if (isVisible && !activeThread && lastThreadId > 0) {
+            setActiveThreadId(lastThreadId);
 
             return;
         }
@@ -218,57 +289,53 @@ export const FriendsMessengerView: FC<{}> = (props) => {
             setLastThreadId(activeThread.threadId);
             setActiveThreadId(-1);
         }
-    }, [isVisible, activeThread, lastThreadId, visibleThreads, setActiveThreadId]);
+    }, [isVisible, activeThread, lastThreadId, setActiveThreadId]);
 
     const searchQuery = searchText.trim().toLowerCase();
     // a thread matches on the friend's name or on any message of the conversation
     const filteredThreads = useMemo(
-        () => (!searchQuery ? visibleThreads : visibleThreads.filter((thread) => thread.participant.name.toLowerCase().includes(searchQuery) || thread.groups.some((group) => group.userId && groupMatchesSearch(group, searchQuery)))),
+        () =>
+            (!searchQuery ? visibleThreads : visibleThreads.filter((thread) => thread.participant.name.toLowerCase().includes(searchQuery) || thread.groups.some((group) => group.userId && groupMatchesSearch(group, searchQuery))))
+                .slice()
+                .sort((a, b) => threadSortKey(b) - threadSortKey(a)),
         [visibleThreads, searchQuery]
     );
+    const filteredFriends = useMemo(() => {
+        const friends = [...onlineFriends, ...offlineFriends];
 
-    useEffect(() => {
-        const maximumStart = Math.max(0, filteredThreads.length - MESSENGER_VISIBLE_AVATARS);
-        const activeIndex = activeThread ? filteredThreads.findIndex((thread) => thread.threadId === activeThread.threadId) : -1;
-
-        setAvatarStartIndex((current) => {
-            const clamped = Math.min(current, maximumStart);
-
-            if (activeIndex < 0) return clamped;
-            if (activeIndex < clamped) return activeIndex;
-            if (activeIndex >= clamped + MESSENGER_VISIBLE_AVATARS) return Math.min(activeIndex - MESSENGER_VISIBLE_AVATARS + 1, maximumStart);
-
-            return clamped;
-        });
-    }, [activeThread, filteredThreads]);
-
-    const maximumAvatarStart = Math.max(0, filteredThreads.length - MESSENGER_VISIBLE_AVATARS);
-    const displayedThreads = filteredThreads.slice(avatarStartIndex, avatarStartIndex + MESSENGER_VISIBLE_AVATARS);
-    const scrollAvatars = (direction: -1 | 1) => setAvatarStartIndex((current) => Math.max(0, Math.min(maximumAvatarStart, current + direction)));
+        return !searchQuery ? friends : friends.filter((friend) => friend.name.toLowerCase().includes(searchQuery));
+    }, [onlineFriends, offlineFriends, searchQuery]);
 
     if (!isVisible) return null;
 
-    const threadFigure = (thread: (typeof visibleThreads)[number]) => {
-        const liveFriend = thread.participant.id > 0 ? getFriend(thread.participant.id) : null;
+    const liveFriend = (participant: MessengerFriend) => (participant.id > 0 ? getFriend(participant.id) : null);
+    const isOnline = (participant: MessengerFriend) => !!liveFriend(participant)?.online;
 
-        return resolveAvatarFigure(liveFriend?.figure || thread.participant.figure, liveFriend?.gender ?? thread.participant.gender);
-    };
+    const renderHead = (participant: MessengerFriend, size: number) => {
+        const friend = liveFriend(participant);
 
-    const renderHead = (thread: (typeof visibleThreads)[number], size: number) =>
-        isStaffChatIdentity(thread.participant) ? (
+        return isStaffChatIdentity(participant) ? (
             <StaffChatFrankIconView size={size} className="staff-chat-frank" />
         ) : (
             <LayoutAvatarImageView
-                figure={threadFigure(thread)}
+                figure={resolveAvatarFigure(friend?.figure || participant.figure, friend?.gender ?? participant.gender)}
                 headOnly={true}
                 compactHead={true}
                 compactHeadSize={size}
                 compactHeadPadding={inscribedHeadPadding(size)}
-                direction={thread.participant.id < 0 ? 3 : 2}
+                direction={participant.id < 0 ? 3 : 2}
             />
         );
+    };
 
+    const ownUserId = GetSessionDataManager().userId;
     const isPeerTyping = !!activeThread && activeThread.participant && activeThread.participant.id > 0 && typingUserIds.indexOf(activeThread.participant.id) >= 0;
+    const presenceText = (participant: MessengerFriend) => (isOnline(participant) ? localizeWithFallback('messenger.status.online', 'Online') : localizeWithFallback('messenger.status.offline', 'Offline'));
+    const searchPlaceholder = activeThread
+        ? localizeWithFallback('messenger.search.placeholder.messages', 'Cerca nei messaggi')
+        : screen === 'new'
+          ? localizeWithFallback('messenger.search.placeholder.friends', 'Cerca un amico')
+          : localizeWithFallback('messenger.search.placeholder', 'Cerca un amico o un messaggio');
 
     return (
         <>
@@ -276,7 +343,6 @@ export const FriendsMessengerView: FC<{}> = (props) => {
                 <PearPhoneShell phoneRef={phoneRef} zoom={zoom} variant="messenger" className="nitro-messenger-phone" onHome={() => openPearPhoneApp('home')}>
                     <div className="nitro-camera-phone__header nitro-messenger-phone__header">
                         <span className="nitro-camera-phone__heading">{localizeWithFallback('messenger.phone.title', HotelAppName('messenger'))}</span>
-                        <span className="nitro-camera-phone__subheading">({visibleThreads.length})</span>
                     </div>
                     <div className="nitro-messenger-phone__search">
                         <PearPhoneIcons.Search />
@@ -284,8 +350,8 @@ export const FriendsMessengerView: FC<{}> = (props) => {
                             className="nitro-messenger-phone__search-input"
                             type="text"
                             maxLength={64}
-                            placeholder={localizeWithFallback('messenger.search.placeholder', 'Cerca un amico o un messaggio')}
-                            aria-label={localizeWithFallback('messenger.search.placeholder', 'Cerca un amico o un messaggio')}
+                            placeholder={searchPlaceholder}
+                            aria-label={searchPlaceholder}
                             value={searchText}
                             onChange={(event) => setSearchText(event.target.value)}
                         />
@@ -295,52 +361,103 @@ export const FriendsMessengerView: FC<{}> = (props) => {
                             </button>
                         )}
                     </div>
-                    <div className="nitro-messenger-phone__tabs">
-                        <button
-                            type="button"
-                            className="nitro-messenger-phone__arrow nitro-messenger-phone__arrow--prev"
-                            data-action="scroll-left"
-                            aria-label={LocalizeText('generic.previous')}
-                            disabled={avatarStartIndex === 0}
-                            onClick={() => scrollAvatars(-1)}
-                        >
-                            <PearPhoneIcons.Chevron />
-                        </button>
-                        <div className="nitro-messenger-phone__strip">
-                            {displayedThreads.map((thread) => (
-                                <button
-                                    key={thread.threadId}
-                                    type="button"
-                                    data-participant-id={thread.participant.id}
-                                    className={`nitro-messenger-phone__tab${activeThread === thread ? ' nitro-messenger-phone__tab--active' : ''}${thread.unread ? ' nitro-messenger-phone__tab--unread' : ''}`}
-                                    aria-label={thread.participant.name}
-                                    aria-selected={activeThread === thread}
-                                    title={thread.participant.name}
-                                    onClick={() => setActiveThreadId(thread.threadId)}
-                                >
-                                    {renderHead(thread, TAB_HEAD_SIZE)}
+
+                    {!activeThread && screen === 'list' && (
+                        <>
+                            <div className="nitro-messenger-phone__toolbar">
+                                <span className="nitro-messenger-phone__toolbar-title">{localizeWithFallback('messenger.list.title', 'Chat')}</span>
+                                <button type="button" className="nitro-messenger-phone__new-chat" data-action="new-chat" onClick={() => switchScreen('new')}>
+                                    <PearPhoneIcons.Pencil />
+                                    <span>{localizeWithFallback('messenger.new_chat', 'Nuova chat')}</span>
                                 </button>
-                            ))}
-                        </div>
-                        <button
-                            type="button"
-                            className="nitro-messenger-phone__arrow nitro-messenger-phone__arrow--next"
-                            data-action="scroll-right"
-                            aria-label={LocalizeText('generic.next')}
-                            disabled={avatarStartIndex >= maximumAvatarStart}
-                            onClick={() => scrollAvatars(1)}
-                        >
-                            <PearPhoneIcons.Chevron />
-                        </button>
-                    </div>
+                            </div>
+                            <div className="nitro-messenger-phone__list has-classic-scrollbar">
+                                {filteredThreads.map((thread) => {
+                                    const last = lastChatMessage(thread);
+
+                                    return (
+                                        <button
+                                            key={thread.threadId}
+                                            type="button"
+                                            data-participant-id={thread.participant.id}
+                                            className={`nitro-messenger-phone__row${thread.unread ? ' nitro-messenger-phone__row--unread' : ''}`}
+                                            onClick={() => openThread(thread)}
+                                        >
+                                            <div className="nitro-messenger-phone__row-head">
+                                                {renderHead(thread.participant, LIST_HEAD_SIZE)}
+                                                {isOnline(thread.participant) && <span className="nitro-messenger-phone__presence" />}
+                                            </div>
+                                            <div className="nitro-messenger-phone__row-body">
+                                                <div className="nitro-messenger-phone__row-line">
+                                                    <span className="nitro-messenger-phone__row-name">{thread.participant.name}</span>
+                                                    {last && <span className="nitro-messenger-phone__row-time">{formatListTime(chatSentAt(last))}</span>}
+                                                </div>
+                                                <div className="nitro-messenger-phone__row-line">
+                                                    <span className="nitro-messenger-phone__row-preview">{previewText(thread, ownUserId)}</span>
+                                                    {thread.unreadCount > 0 && <span className="nitro-messenger-phone__badge">{thread.unreadCount}</span>}
+                                                </div>
+                                            </div>
+                                        </button>
+                                    );
+                                })}
+                                {!filteredThreads.length && (
+                                    <div className="nitro-messenger-phone__empty">
+                                        {searchQuery
+                                            ? localizeWithFallback('messenger.search.no_messages', 'Nessun messaggio trovato')
+                                            : localizeWithFallback('messenger.list.empty', 'Nessuna chat: tocca «Nuova chat» per scrivere a un amico.')}
+                                    </div>
+                                )}
+                            </div>
+                        </>
+                    )}
+
+                    {!activeThread && screen === 'new' && (
+                        <>
+                            <div className="nitro-messenger-phone__toolbar">
+                                <button type="button" className="nitro-messenger-phone__back" data-action="back" aria-label={localizeWithFallback('messenger.back', 'Indietro')} onClick={() => switchScreen('list')}>
+                                    <PearPhoneIcons.Chevron />
+                                </button>
+                                <span className="nitro-messenger-phone__toolbar-title">{localizeWithFallback('messenger.new_chat', 'Nuova chat')}</span>
+                            </div>
+                            <div className="nitro-messenger-phone__list has-classic-scrollbar">
+                                {filteredFriends.map((friend) => (
+                                    <button key={friend.id} type="button" data-friend-id={friend.id} className="nitro-messenger-phone__row" onClick={() => openFriendThread(friend)}>
+                                        <div className="nitro-messenger-phone__row-head">
+                                            {renderHead(friend, LIST_HEAD_SIZE)}
+                                            {friend.online && <span className="nitro-messenger-phone__presence" />}
+                                        </div>
+                                        <div className="nitro-messenger-phone__row-body">
+                                            <div className="nitro-messenger-phone__row-line">
+                                                <span className="nitro-messenger-phone__row-name">{friend.name}</span>
+                                            </div>
+                                            <div className="nitro-messenger-phone__row-line">
+                                                <span className={`nitro-messenger-phone__row-preview${friend.online ? ' nitro-messenger-phone__row-preview--online' : ''}`}>
+                                                    {friend.online ? localizeWithFallback('messenger.status.online', 'Online') : localizeWithFallback('messenger.status.offline', 'Offline')}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </button>
+                                ))}
+                                {!filteredFriends.length && <div className="nitro-messenger-phone__empty">{localizeWithFallback('messenger.new_chat.empty', 'Nessun amico trovato')}</div>}
+                            </div>
+                        </>
+                    )}
 
                     {activeThread && (
                         <>
                             <div className="nitro-messenger-phone__thread">
-                                <div className="nitro-messenger-phone__thread-head">{renderHead(activeThread, THREAD_HEAD_SIZE)}</div>
-                                <span className="nitro-messenger-phone__thread-name">
-                                    {LocalizeText('messenger.window.separator', ['FRIEND_NAME'], [activeThread.participant.name])}
-                                </span>
+                                <button type="button" className="nitro-messenger-phone__back" data-action="back" aria-label={localizeWithFallback('messenger.back', 'Indietro')} onClick={backToList}>
+                                    <PearPhoneIcons.Chevron />
+                                </button>
+                                <div className="nitro-messenger-phone__thread-head">{renderHead(activeThread.participant, THREAD_HEAD_SIZE)}</div>
+                                <div className="nitro-messenger-phone__thread-text">
+                                    <span className="nitro-messenger-phone__thread-name">{activeThread.participant.name}</span>
+                                    {activeThread.participant.id > 0 && (
+                                        <span className={`nitro-messenger-phone__thread-status${isPeerTyping ? ' nitro-messenger-phone__thread-status--typing' : ''}`}>
+                                            {isPeerTyping ? LocalizeText('messenger.typing', ['FRIEND_NAME'], [activeThread.participant.name]) : presenceText(activeThread.participant)}
+                                        </span>
+                                    )}
+                                </div>
                                 {activeThread.participant.id > 0 && (
                                     <div className="nitro-messenger-phone__actions">
                                         <button
@@ -387,12 +504,6 @@ export const FriendsMessengerView: FC<{}> = (props) => {
                                 <FriendsMessengerThreadView thread={activeThread} filter={searchQuery} onDeleteMessage={deleteMessage} />
                             </div>
 
-                            {isPeerTyping && (
-                                <div className="nitro-messenger-phone__typing messenger-typing-indicator">
-                                    {LocalizeText('messenger.typing', ['FRIEND_NAME'], [activeThread.participant.name])}
-                                </div>
-                            )}
-
                             {isHabbiconPickerVisible && (
                                 <FriendsMessengerHabbiconPickerView
                                     onClose={() => setIsHabbiconPickerVisible(false)}
@@ -404,11 +515,6 @@ export const FriendsMessengerView: FC<{}> = (props) => {
                                 />
                             )}
                         </>
-                    )}
-                    {!activeThread && (
-                        <div className="nitro-messenger-phone__empty">
-                            {localizeWithFallback('messenger.phone.empty', 'Nessuna chat aperta: scegli un amico dalla lista per iniziare.')}
-                        </div>
                     )}
                     <div className="nitro-messenger-phone__bottom">
                         <button type="button" className="nitro-camera-phone__round nitro-messenger-phone__close" aria-label={LocalizeText('generic.close')} title={LocalizeText('generic.close')} onClick={() => closePearPhone()}>

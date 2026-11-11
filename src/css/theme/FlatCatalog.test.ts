@@ -54,7 +54,7 @@ describe('flat catalog chrome', () => {
         const declarations = css.replace(/\/\*[\s\S]*?\*\//g, '');
         const hexes = [...declarations.matchAll(/#[0-9a-f]{3,8}\b/gi)].map((match) => match[0].toLowerCase());
 
-        expect(hexes).toEqual(['#fedf8b']);
+        expect(hexes).toEqual([]);
     });
 
     it('keeps the window translucent, so the room stays visible through it', () => {
@@ -199,13 +199,16 @@ describe('flat catalog chrome', () => {
 
         expect(sidebar).not.toContain('nitro-catalog-search-shell');
         expect(sidebar).toContain('nitro-catalog-sidebar-title');
+        // The root node icon never resolved on the hotel: the heading is the title alone.
+        expect(sidebar).not.toContain('nitro-catalog-sidebar-title-icon');
     });
 
     it('never shows a raw localization key when the hotel has no header copy', () => {
         expect(catalogView).toContain('const value = LocalizeText(key);');
         expect(catalogView).toContain('return value && value !== key ? value : null;');
         expect(catalogView).toContain("optionalText('catalog.header.subtitle')");
-        expect(catalogView).toContain("optionalText('catalog.header.promo')");
+        expect(catalogView).not.toContain('catalog.header.promo');
+        expect(css).not.toContain('nitro-catalog-header-promo');
     });
 
     it('draws the tabs as segments of one rail, from the shared tokens', () => {
@@ -475,7 +478,7 @@ describe('flat catalog chrome', () => {
 
     it('keeps the header row clear of the close button on a phone', () => {
         // NitroCardView.css re-pads `.nitro-card-shell:not(.nitro-wired)` headers under 992px
-        // with three classes; two here lost, and the promo pill slid under the close button.
+        // with three classes; two here lost, and the search field slid under the close button.
         expect(rule('.nitro-card-shell.nitro-catalog-window .nitro-card-header-shell')).toContain('padding: 0 60px 0 16px');
         expect(css).not.toMatch(/\n\.nitro-catalog-window \.nitro-card-header-shell \{/);
     });
@@ -493,10 +496,6 @@ describe('flat catalog chrome', () => {
         expect(phone).toMatch(/\.nitro-card-tab-item \{[^}]*justify-content: center !important/);
         expect(phone).toMatch(/\.nitro-card-tab-item \{[^}]*height: 40px !important/);
         expect(phone).toMatch(/\.nitro-card-tab-item \{[^}]*font-size: 13\.5px/);
-
-        const portrait = css.indexOf('@media (max-width: 640px) {');
-
-        expect(css.slice(portrait, css.indexOf('\n}', portrait))).toMatch(/\.nitro-catalog-window \.nitro-catalog-header-promo \{[^}]*display: none/);
     });
 
     it('gives a landscape phone the preview first and one tile row', () => {

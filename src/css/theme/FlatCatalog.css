@@ -58,7 +58,7 @@
 }
 
 /* NitroCardHeaderView wraps title, children and close button in one centered
-   row; the brand block, the search field and the promo pill lay themselves out
+   row; the brand block and the search field lay themselves out
    along it, and the empty title span is dropped. */
 .nitro-catalog-window .nitro-card-header-shell > div {
     display: flex;
@@ -192,22 +192,6 @@
 .nitro-catalog-window .nitro-catalog-header-search .nitro-catalog-search-shell button:hover {
     background: var(--ui-surface-muted);
     color: var(--ui-text);
-}
-
-.nitro-catalog-header-promo {
-    display: flex;
-    flex: 0 0 auto;
-    align-items: center;
-    gap: 8px;
-    height: 38px;
-    padding: 0 12px;
-    border: 1px solid var(--ui-accent-border);
-    border-radius: var(--ui-radius-pill);
-    background: linear-gradient(180deg, var(--ui-accent-soft) 0%, #fedf8b 100%);
-    color: var(--ui-accent-text);
-    font-size: 11px;
-    font-weight: 700;
-    line-height: 13px;
 }
 
 /* The button itself is FlatSkin's; it sits where the inventory seats it in the
@@ -407,21 +391,6 @@
     color: var(--ui-text);
     font-size: 13px;
     font-weight: 700;
-}
-
-.nitro-catalog-sidebar-title .nitro-catalog-sidebar-title-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 20px;
-    height: 20px;
-}
-
-.nitro-catalog-sidebar-title .nitro-catalog-sidebar-title-icon img,
-.nitro-catalog-sidebar-title .nitro-catalog-sidebar-title-icon canvas {
-    max-width: 20px;
-    max-height: 20px;
-    image-rendering: pixelated;
 }
 
 /* The scroller lives inside the rounded card, so the bar's lane stops short of
@@ -676,14 +645,6 @@
     .nitro-catalog-window .nitro-catalog-tab-icon {
         width: 18px;
         height: 18px;
-    }
-}
-
-/* Portrait: brand, search and promo do not share 430px - the field was left 23px
-   wide. The promo is the one that says nothing the page does not. */
-@media (max-width: 640px) {
-    .nitro-catalog-window .nitro-catalog-header-promo {
-        display: none;
     }
 }
 

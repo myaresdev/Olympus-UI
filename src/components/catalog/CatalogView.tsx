@@ -66,7 +66,6 @@ const CatalogViewInner: FC<{}> = () => {
     };
     const headerTitle = LocalizeText('catalog.title');
     const headerSubtitle = optionalText('catalog.header.subtitle');
-    const headerPromo = optionalText('catalog.header.promo');
     const tabsShellRef = useRef<HTMLDivElement>(null);
     const tabsRailRef = useRef<HTMLDivElement>(null);
     // The accent is one thumb that slides under the selected category rather than a
@@ -222,7 +221,6 @@ const CatalogViewInner: FC<{}> = () => {
                                 <CatalogSearchView />
                             </div>
                         </div>
-                        {headerPromo && <div className="nitro-catalog-header-promo">{headerPromo}</div>}
                     </NitroCardHeaderView>
                     <div className="nitro-catalog-mobile-header">
                         {isMod && (
@@ -346,9 +344,6 @@ const CatalogViewInner: FC<{}> = () => {
                             {!navigationHidden && (
                                 <div className="nitro-catalog-sidebar">
                                     <div className="nitro-catalog-sidebar-title">
-                                        <span className="nitro-catalog-sidebar-title-icon">
-                                            <CatalogIconView icon={rootNode?.iconId ?? 1} />
-                                        </span>
                                         <span>{headerTitle}</span>
                                     </div>
                                     <div className="nitro-catalog-navigation-shell">

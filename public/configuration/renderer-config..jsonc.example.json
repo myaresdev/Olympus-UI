@@ -50,8 +50,8 @@
   "system.pong.manually": true,
   "system.pong.interval.ms": 20000,
   "room.color.skip.transition": true,
-  "room.default.floor": "#C7CCD3",
-  "room.default.wall": "#F6F6F7",
+  "room.default.floor": "#C8B79A",
+  "room.default.wall": "#D9E0D4",
   "room.landscapes.enabled": true,
   "room.zoom.enabled": true,
   // Below 1x: false = the zoom-1 scene at half size, true = the size-32 geometry with its own sprites.

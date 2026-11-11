@@ -137,6 +137,21 @@ describe('flat messenger phone', () => {
         expect(rule('.nitro-messenger-phone__presence')).toContain('var(--ui-success, #12b76a)');
     });
 
+    it('scrolls the list and the chat with a thin mobile-style thumb instead of the classic rail', () => {
+        const panes = css.match(/\n\.nitro-messenger-phone__list,\n\.nitro-messenger-phone__messages \{([^}]+)\}/)?.[1] ?? '';
+
+        expect(view).toContain('className="nitro-messenger-phone__list has-classic-scrollbar"');
+        expect(view).toContain('className="nitro-messenger-phone__messages has-classic-scrollbar"');
+        expect(panes).toContain('--flat-scrollbar-size: 4px');
+        expect(panes).toContain('--flat-scrollbar-rail: transparent');
+        expect(panes).toContain('--flat-scrollbar-thumb-inset: 0px');
+        expect(panes).toContain('--flat-scrollbar-thumb: color-mix(in srgb, var(--ui-ink, #101828) 18%, transparent)');
+        expect(panes).toContain('--flat-scrollbar-thumb-hover: var(--ui-accent-border, #e8ab13)');
+        expect(css.match(/\n\.nitro-messenger-phone__list:hover,\n\.nitro-messenger-phone__messages:hover \{([^}]+)\}/)?.[1]).toContain('38%');
+        expect(css).toContain('.nitro-messenger-phone .nitro-messenger-phone__list::-webkit-scrollbar-thumb:vertical:hover');
+        expect(css).not.toContain('::-webkit-scrollbar {');
+    });
+
     it('returns from a conversation to the list with a back arrow in the compact header', () => {
         expect(view).toContain('<PearPhoneIcons.Chevron />');
         expect(view).toContain('onClick={backToList}');

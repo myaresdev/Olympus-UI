@@ -186,7 +186,7 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
-    padding: 2px 4px 4px 0;
+    padding: 2px 6px 4px 0;
     overflow-x: hidden;
     overflow-y: auto;
     cursor: default;
@@ -450,6 +450,34 @@
     cursor: default;
     font-size: 13px;
     line-height: 17px;
+}
+
+/* mobile-style scrollbar: FlatScrollbar.css draws the bar from these variables, here
+   retuned to a 4px thumb floating on the screen with no rail. Faint at rest so the user
+   senses there is more below, darker while the pointer is on the pane. */
+.nitro-messenger-phone__list,
+.nitro-messenger-phone__messages {
+    --flat-scrollbar-size: 4px;
+    --flat-scrollbar-rail-inset: 0px;
+    --flat-scrollbar-thumb-inset: 0px;
+    --flat-scrollbar-rail: transparent;
+    --flat-scrollbar-thumb: color-mix(in srgb, var(--ui-ink, #101828) 18%, transparent);
+    --flat-scrollbar-thumb-hover: var(--ui-accent-border, #e8ab13);
+    --flat-scrollbar-thumb-active: var(--ui-accent-border, #e8ab13);
+}
+
+.nitro-messenger-phone__list:hover,
+.nitro-messenger-phone__messages:hover {
+    --flat-scrollbar-thumb: color-mix(in srgb, var(--ui-ink, #101828) 38%, transparent);
+}
+
+/* the theme widens a hovered pill by shrinking its transparent border to 2px: in a 4px lane
+   that would leave nothing to see */
+.nitro-messenger-phone .nitro-messenger-phone__list::-webkit-scrollbar-thumb:vertical:hover,
+.nitro-messenger-phone .nitro-messenger-phone__list::-webkit-scrollbar-thumb:vertical:active,
+.nitro-messenger-phone .nitro-messenger-phone__messages::-webkit-scrollbar-thumb:vertical:hover,
+.nitro-messenger-phone .nitro-messenger-phone__messages::-webkit-scrollbar-thumb:vertical:active {
+    border-width: 0 !important;
 }
 
 .nitro-messenger-phone .messenger-message-row {

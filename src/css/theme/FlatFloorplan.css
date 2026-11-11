@@ -268,6 +268,57 @@
     color: var(--ui-accent-text);
 }
 
+/* ---------- surfaces: opacity + tint per plane ---------- */
+
+.nitro-floorplan-editor__row--surfaces {
+    gap: 18px;
+}
+
+.nitro-floorplan-editor__surface {
+    gap: 8px;
+}
+
+.nitro-floorplan-editor__slider {
+    width: 110px;
+    margin: 0;
+    accent-color: var(--ui-accent);
+    cursor: pointer;
+}
+
+.nitro-floorplan-editor__value {
+    min-width: 38px;
+    color: var(--ui-text);
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.nitro-floorplan-editor__color {
+    width: 34px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ui-radius-pill);
+    background: transparent;
+    cursor: pointer;
+}
+
+.nitro-floorplan-editor__color.is-unset {
+    opacity: .45;
+}
+
+.nitro-floorplan-editor__pill--compact {
+    height: 28px;
+    padding: 0 10px;
+    font-size: 12px;
+}
+
+.nitro-floorplan-editor__pill--compact:disabled {
+    opacity: .45;
+    cursor: default;
+}
+
 /* The 80x45 door sprite is pixel art too: the direction group grows to hold
    it 1:1 instead of scaling it down. */
 .nitro-floorplan-editor__segments--door {

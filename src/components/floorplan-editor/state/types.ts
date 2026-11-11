@@ -8,6 +8,9 @@ export type ThicknessLevel = 0 | 1 | 2 | 3;
 
 export type Door = { x: number; y: number; dir: EntryDir };
 
+// Mirrors the renderer's IRoomSurfaceStyle: alpha 0-100, tint -1 = none or 0xRRGGBB.
+export type SurfaceStyle = { floorAlpha: number; floorTint: number; wallAlpha: number; wallTint: number };
+
 export type FloorActionMode = 'SET' | 'UNSET' | 'UP' | 'DOWN' | 'DOOR';
 
 export type Brush = { h: number; action: FloorActionMode };
@@ -25,6 +28,7 @@ export type FloorplanState = {
     door: Door;
     thickness: { wall: ThicknessLevel; floor: ThicknessLevel };
     wallHeight: number;
+    surface: SurfaceStyle;
     brush: Brush;
     selection: Selection;
     squareSelect: boolean;
@@ -42,6 +46,7 @@ export type FloorplanAction =
     | { type: 'SET_DOOR_DIR'; dir: EntryDir; source: LocalSource }
     | { type: 'SET_THICKNESS'; wall?: ThicknessLevel; floor?: ThicknessLevel; source: LocalSource }
     | { type: 'SET_WALL_HEIGHT'; value: number; source: LocalSource }
+    | { type: 'SET_SURFACE'; floorAlpha?: number; floorTint?: number; wallAlpha?: number; wallTint?: number; source: LocalSource }
     | { type: 'SET_OCCUPIED_TILES'; map: boolean[][] }
     | { type: 'BRUSH_SET'; h?: number; action?: FloorActionMode }
     | { type: 'SELECT_RECT'; from: [number, number]; to: [number, number] }
@@ -49,7 +54,7 @@ export type FloorplanAction =
     | { type: 'CLEAR_SELECTION' }
     | { type: 'APPLY_BRUSH_TO_SELECTION'; source: LocalSource }
     | { type: 'SQUARE_SELECT_TOGGLE' }
-    | { type: 'IMPORT_STRING'; raw: string; door?: Door; thickness?: { wall: ThicknessLevel; floor: ThicknessLevel }; wallHeight?: number; source: LocalSource }
+    | { type: 'IMPORT_STRING'; raw: string; door?: Door; thickness?: { wall: ThicknessLevel; floor: ThicknessLevel }; wallHeight?: number; surface?: SurfaceStyle; source: LocalSource }
     | {
           type: 'APPLY_REMOTE_DIFF';
           diff: {
@@ -61,4 +66,4 @@ export type FloorplanAction =
           seq: number;
           editorUserId: number;
       }
-    | { type: 'APPLY_REMOTE_SNAPSHOT'; raw: string; door: Door; thickness: { wall: ThicknessLevel; floor: ThicknessLevel }; wallHeight: number; seq: number };
+    | { type: 'APPLY_REMOTE_SNAPSHOT'; raw: string; door: Door; thickness: { wall: ThicknessLevel; floor: ThicknessLevel }; wallHeight: number; surface?: SurfaceStyle; seq: number };

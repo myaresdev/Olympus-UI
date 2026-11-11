@@ -169,7 +169,7 @@ describe('Messenger avatar heads', () => {
         const setActiveThreadId = vi.fn();
 
         vi.spyOn(threads[2].addMessage(3, 'ultimo arrivato').date, 'getTime').mockReturnValue(Date.now() + 60000);
-        vi.spyOn(lastChatMessage(threads[5]).date, 'getTime').mockReturnValue(Date.now() - 86400000 * 3);
+        threads[5].addMessage(6, 'tre giorni fa', 86400 * 3);
 
         vi.mocked(useFriends).mockReturnValue({ getFriend: (id: number) => friends.find((entry) => entry.id === id) } as unknown as ReturnType<
             typeof useFriends

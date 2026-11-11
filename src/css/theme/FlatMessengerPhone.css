@@ -432,7 +432,7 @@
     background: rgba(217, 45, 32, .08);
 }
 
-/* conversation: a muted pane in the belly, mine on the right. Starts where the
+/* conversation: bubbles straight on the screen, mine on the right. Starts where the
    pear is still narrowing, so the right edge stays well inside the bezel. */
 .nitro-messenger-phone__messages {
     position: absolute;
@@ -444,9 +444,7 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    padding: 10px 8px;
-    border-radius: var(--ui-radius-card, 16px);
-    background: var(--ui-surface-muted, rgba(16, 24, 40, .05));
+    padding: 10px 6px 4px 2px;
     overflow-x: hidden;
     overflow-y: auto;
     cursor: default;
@@ -520,8 +518,7 @@
     padding: 8px 12px;
     border-radius: 16px 16px 16px 6px;
     color: var(--ui-text, #101828);
-    background: var(--ui-surface, #ffffff);
-    box-shadow: 0 1px 2px rgba(16, 24, 40, .08);
+    background: var(--ui-pane-strong, rgba(238, 242, 250, .96));
     overflow-wrap: anywhere;
     word-break: break-word;
 }

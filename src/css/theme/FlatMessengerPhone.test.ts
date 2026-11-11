@@ -164,11 +164,11 @@ describe('flat messenger phone', () => {
         expect(messages).toContain('top: 254px');
         expect(messages).toContain('right: 72px');
         expect(messages).toContain('bottom: 114px');
-        expect(messages).toContain('var(--ui-surface-muted, rgba(16, 24, 40, .05))');
+        expect(messages).not.toContain('background');
         expect(messages).toContain('overflow-y: auto');
         expect(rule('.nitro-messenger-phone .messenger-message-row')).toContain('flex-direction: row-reverse');
         expect(rule('.nitro-messenger-phone .messenger-message-row.own')).toContain('justify-content: flex-start');
-        expect(rule('.nitro-messenger-phone .messenger-message-bubble')).toContain('var(--ui-surface, #ffffff)');
+        expect(rule('.nitro-messenger-phone .messenger-message-bubble')).toContain('var(--ui-pane-strong, rgba(238, 242, 250, .96))');
         // solid accent, not the soft wash: in dark mode the wash was unreadable under the brown accent text
         expect(rule('.nitro-messenger-phone .messenger-message-row.own .messenger-message-bubble')).toContain('var(--ui-accent, #ffc638)');
         expect(rule('.nitro-messenger-phone .message-avatar .avatar-image')).toContain('position: relative');

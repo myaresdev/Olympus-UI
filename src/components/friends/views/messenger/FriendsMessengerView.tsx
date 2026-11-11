@@ -39,8 +39,7 @@ export const lastChatMessage = (thread: MessengerThread): MessengerThreadChat | 
     return null;
 };
 
-// history rows arrive with the age of the message, live ones with age 0
-export const chatSentAt = (chat: MessengerThreadChat): number => chat.date.getTime() - chat.secondsSinceSent * 1000;
+export const chatSentAt = (chat: MessengerThreadChat): number => chat.sentAt.getTime();
 
 export const threadSortKey = (thread: MessengerThread): number => {
     const last = lastChatMessage(thread);

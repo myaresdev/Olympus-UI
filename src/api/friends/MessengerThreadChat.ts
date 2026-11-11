@@ -94,6 +94,11 @@ export class MessengerThreadChat {
         return this._date;
     }
 
+    // history rows arrive with their age: _date is when the client saw them, not when they were sent
+    public get sentAt(): Date {
+        return new Date(this._date.getTime() - this._secondsSinceSent * 1000);
+    }
+
     public get showTranslation(): boolean {
         return this._showTranslation;
     }

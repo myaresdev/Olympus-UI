@@ -29,7 +29,7 @@ const MESSAGE_HEAD_PADDING = inscribedHeadPadding(MESSAGE_HEAD_SIZE);
 export const DELETE_WINDOW_MS = 120_000;
 const DELETE_WINDOW_TICK_MS = 5000;
 
-export const canDeleteChat = (chat: MessengerThreadChat, now: number): boolean => chat.serverId > 0 && now - chat.date.getTime() < DELETE_WINDOW_MS;
+export const canDeleteChat = (chat: MessengerThreadChat, now: number): boolean => chat.serverId > 0 && now - chat.sentAt.getTime() < DELETE_WINDOW_MS;
 // Every head is the same three-quarter view as the tabs; the own one sits on the right of its
 // bubble and is mirrored in CSS so it still looks into the conversation.
 
@@ -217,7 +217,7 @@ export const FriendsMessengerThreadGroup: FC<{ thread: MessengerThread; group: M
                     )}
                 </div>
                 <div className="messenger-message-meta">
-                    <MessengerMessageTime date={group.chats[0].date} />
+                    <MessengerMessageTime date={group.chats[0].sentAt} />
                     {own && <MessengerMessageStatusView status={group.chats[group.chats.length - 1].status} />}
                 </div>
             </div>

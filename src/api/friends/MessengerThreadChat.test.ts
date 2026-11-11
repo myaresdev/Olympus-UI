@@ -35,3 +35,13 @@ describe('MessengerThreadChat status', () => {
         expect(chat.status).toBe(MessengerThreadChat.READ);
     });
 });
+
+describe('MessengerThreadChat.sentAt', () => {
+    it('subtracts the age the server sent for history rows and equals date for live ones', () => {
+        const live = new MessengerThreadChat(1, 'ora');
+        const old = new MessengerThreadChat(1, 'ieri', 86400);
+
+        expect(live.sentAt.getTime()).toBe(live.date.getTime());
+        expect(old.date.getTime() - old.sentAt.getTime()).toBe(86400000);
+    });
+});

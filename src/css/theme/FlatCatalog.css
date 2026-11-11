@@ -126,11 +126,12 @@
     white-space: nowrap;
 }
 
+/* The field takes the whole run between the brand and the close button: capped at
+   340px it hung alone on the right and the header read lopsided. */
 .nitro-catalog-header-search {
     flex: 1 1 auto;
     min-width: 0;
-    max-width: 340px;
-    margin-left: auto;
+    margin-left: 10px;
 }
 
 /* The navigator's search field (tokens in FlatTheme): a pill nearly white, lit

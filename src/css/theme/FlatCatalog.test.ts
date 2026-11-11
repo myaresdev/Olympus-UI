@@ -194,6 +194,8 @@ describe('flat catalog chrome', () => {
         // The field is a drag target inside the drag handler: without this the
         // window follows the pointer instead of the caret reaching the input.
         expect(catalogView).toMatch(/nitro-catalog-header-search" onMouseDownCapture=\{\(event\) => event\.stopPropagation\(\)\}/);
+        expect(rule('.nitro-catalog-header-search')).toContain('flex: 1 1 auto');
+        expect(rule('.nitro-catalog-header-search')).not.toContain('max-width');
         // The sidebar may not keep a second copy of the same field.
         const sidebar = catalogView.slice(catalogView.indexOf('nitro-catalog-sidebar"'), catalogView.indexOf('nitro-catalog-layout-shell'));
 

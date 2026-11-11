@@ -1,12 +1,13 @@
-import { EMPTY_DOOR, MAX_NUM_TILE_PER_AXIS, MAX_WALL_HEIGHT, MIN_WALL_HEIGHT } from './constants';
+import { DEFAULT_SURFACE, EMPTY_DOOR, MAX_NUM_TILE_PER_AXIS, MAX_WALL_HEIGHT, MIN_WALL_HEIGHT, SURFACE_TINT_NONE } from './constants';
 import { parseTilemap } from './encoding';
-import { FloorplanAction, FloorplanState, Tile } from './types';
+import { FloorplanAction, FloorplanState, SurfaceStyle, Tile } from './types';
 
 export const initialState: FloorplanState = {
     tiles: [],
     door: { ...EMPTY_DOOR },
     thickness: { wall: 1, floor: 1 },
     wallHeight: -1,
+    surface: { ...DEFAULT_SURFACE },
     brush: { h: 0, action: 'SET' },
     selection: new Set<`${number},${number}`>(),
     squareSelect: false,
@@ -16,6 +17,9 @@ export const initialState: FloorplanState = {
 
 const clampHeight = (h: number): number => Math.max(0, Math.min(26, h | 0));
 const clamp64 = (n: number): number => Math.max(0, Math.min(MAX_NUM_TILE_PER_AXIS - 1, n | 0));
+const clampAlpha = (a: number): number => Math.max(0, Math.min(100, a | 0));
+const clampTint = (t: number): number => (t < 0 ? SURFACE_TINT_NONE : Math.min(0xffffff, t | 0));
+const sameSurface = (a: SurfaceStyle, b: SurfaceStyle): boolean => a.floorAlpha === b.floorAlpha && a.floorTint === b.floorTint && a.wallAlpha === b.wallAlpha && a.wallTint === b.wallTint;
 
 const ensureRect = (tiles: Tile[][], rows: number, cols: number): Tile[][] => {
     const tRows = Math.min(MAX_NUM_TILE_PER_AXIS, Math.max(rows, tiles.length));
@@ -94,6 +98,16 @@ export const reducer = (state: FloorplanState, action: FloorplanAction): Floorpl
             const value = Math.max(MIN_WALL_HEIGHT, Math.min(MAX_WALL_HEIGHT, action.value | 0));
             if (value === state.wallHeight) return state;
             return { ...state, wallHeight: value };
+        }
+        case 'SET_SURFACE': {
+            const surface: SurfaceStyle = {
+                floorAlpha: clampAlpha(action.floorAlpha ?? state.surface.floorAlpha),
+                floorTint: clampTint(action.floorTint ?? state.surface.floorTint),
+                wallAlpha: clampAlpha(action.wallAlpha ?? state.surface.wallAlpha),
+                wallTint: clampTint(action.wallTint ?? state.surface.wallTint)
+            };
+            if (sameSurface(surface, state.surface)) return state;
+            return { ...state, surface };
         }
         case 'SET_OCCUPIED_TILES': {
             // Mark tiles that currently hold furniture (server-reported). Leaves
@@ -199,6 +213,7 @@ export const reducer = (state: FloorplanState, action: FloorplanAction): Floorpl
             if (action.door) next.door = action.door;
             if (action.thickness) next.thickness = action.thickness;
             if (action.wallHeight !== undefined) next.wallHeight = Math.max(MIN_WALL_HEIGHT, Math.min(MAX_WALL_HEIGHT, action.wallHeight | 0));
+            if (action.surface) next.surface = action.surface;
             return next;
         }
         case 'APPLY_REMOTE_DIFF': {
@@ -223,6 +238,7 @@ export const reducer = (state: FloorplanState, action: FloorplanAction): Floorpl
                 door: action.door,
                 thickness: action.thickness,
                 wallHeight: Math.max(MIN_WALL_HEIGHT, Math.min(MAX_WALL_HEIGHT, action.wallHeight | 0)),
+                surface: action.surface ?? state.surface,
                 selection: new Set(),
                 seq: action.seq
             };

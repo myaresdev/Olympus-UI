@@ -46,6 +46,7 @@ const baseState: FloorplanState = {
     door: { x: 1, y: 1, dir: 2 },
     thickness: { wall: 1, floor: 1 },
     wallHeight: 1,
+    surface: { floorAlpha: 100, floorTint: -1, wallAlpha: 100, wallTint: -1 },
     brush: { h: 0, action: 'SET' },
     selection: new Set(),
     squareSelect: false,

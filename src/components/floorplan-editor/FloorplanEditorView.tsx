@@ -4,13 +4,16 @@ import {
     convertSettingToNumber,
     FloorHeightMapEvent,
     GetOccupiedTilesMessageComposer,
+    GetRoomEngine,
     GetRoomEntryTileMessageComposer,
     ILinkEventTracker,
     RemoveLinkEventTracker,
     RoomEngineEvent,
     RoomEntryTileMessageEvent,
     RoomOccupiedTilesMessageEvent,
+    RoomSurfaceStyleEvent,
     RoomVisualizationSettingsEvent,
+    SetRoomSurfaceStyleComposer,
     UpdateFloorPropertiesMessageComposer
 } from '@olympus/renderer';
 import { FC, useEffect, useMemo, useRef, useState } from 'react';
@@ -21,10 +24,10 @@ import { NitroCardContentView, NitroCardHeaderView, NitroCardView } from '../../
 import { useMessageEvent, useNitroEvent } from '../../hooks';
 import { useFloorplanLiveSync } from '../../hooks/rooms/widgets/useFloorplanLiveSync';
 import { useFloorplanReducer } from './hooks/useFloorplanReducer';
-import { MAX_WALL_HEIGHT, MIN_WALL_HEIGHT } from './state/constants';
+import { DEFAULT_SURFACE, MAX_WALL_HEIGHT, MIN_WALL_HEIGHT } from './state/constants';
 import { serializeTilemap } from './state/encoding';
 import { areaCount } from './state/selectors';
-import { EntryDir, ThicknessLevel } from './state/types';
+import { EntryDir, SurfaceStyle, ThicknessLevel } from './state/types';
 import { Floorplan3DView } from './views/Floorplan3DView';
 import { FloorplanCanvasSVG } from './views/FloorplanCanvasSVG';
 import { FloorplanHeightPicker } from './views/FloorplanHeightPicker';
@@ -60,6 +63,14 @@ const clampThickness = (v: number): ThicknessLevel => {
     return (v | 0) as ThicknessLevel;
 };
 
+const sameSurface = (a: SurfaceStyle, b: SurfaceStyle): boolean => a.floorAlpha === b.floorAlpha && a.floorTint === b.floorTint && a.wallAlpha === b.wallAlpha && a.wallTint === b.wallTint;
+
+const applySurfaceToRenderer = (surface: SurfaceStyle) => {
+    const engine = GetRoomEngine();
+    if (!engine || typeof engine.updateRoomSurfaceStyle !== 'function') return;
+    engine.updateRoomSurfaceStyle(engine.activeRoomId, surface);
+};
+
 export const FloorplanEditorView: FC<Props> = ({ externalSession }) => {
     const [roomVisible, setRoomVisible] = useState(false);
     const [importExportVisible, setImportExportVisible] = useState(false);
@@ -77,6 +88,7 @@ export const FloorplanEditorView: FC<Props> = ({ externalSession }) => {
         thicknessWall: ThicknessLevel;
         thicknessFloor: ThicknessLevel;
         wallHeight: number;
+        surface: SurfaceStyle;
     } | null>(null);
 
     const area = useMemo(() => areaCount(state.tiles), [state.tiles]);
@@ -106,7 +118,8 @@ export const FloorplanEditorView: FC<Props> = ({ externalSession }) => {
             entryPointDir: 2,
             thicknessWall: 1 as ThicknessLevel,
             thicknessFloor: 1 as ThicknessLevel,
-            wallHeight: MIN_WALL_HEIGHT
+            wallHeight: MIN_WALL_HEIGHT,
+            surface: { ...DEFAULT_SURFACE }
         };
         originalRef.current = settings;
         loadFromServer(settings);
@@ -135,7 +148,8 @@ export const FloorplanEditorView: FC<Props> = ({ externalSession }) => {
             entryPointDir: parser.direction,
             thicknessWall: originalRef.current?.thicknessWall ?? 1,
             thicknessFloor: originalRef.current?.thicknessFloor ?? 1,
-            wallHeight: originalRef.current?.wallHeight ?? -1
+            wallHeight: originalRef.current?.wallHeight ?? -1,
+            surface: originalRef.current?.surface ?? { ...DEFAULT_SURFACE }
         };
         dispatch({ type: 'SET_DOOR', x: parser.x, y: parser.y, source: 'remote' });
         dispatch({ type: 'SET_DOOR_DIR', dir: ((parser.direction | 0) & 7) as EntryDir, source: 'remote' });
@@ -151,7 +165,8 @@ export const FloorplanEditorView: FC<Props> = ({ externalSession }) => {
             entryPointDir: originalRef.current?.entryPointDir ?? 2,
             thicknessWall: originalRef.current?.thicknessWall ?? 1,
             thicknessFloor: originalRef.current?.thicknessFloor ?? 1,
-            wallHeight: parser.wallHeight + 1
+            wallHeight: parser.wallHeight + 1,
+            surface: originalRef.current?.surface ?? { ...DEFAULT_SURFACE }
         };
         loadFromServer({
             tilemap: parser.model,
@@ -159,7 +174,8 @@ export const FloorplanEditorView: FC<Props> = ({ externalSession }) => {
             entryPointDir: originalRef.current.entryPointDir,
             thicknessWall: originalRef.current.thicknessWall,
             thicknessFloor: originalRef.current.thicknessFloor,
-            wallHeight: parser.wallHeight + 1
+            wallHeight: parser.wallHeight + 1,
+            surface: originalRef.current.surface
         });
         setBaseline({
             tilemap: parser.model,
@@ -183,11 +199,34 @@ export const FloorplanEditorView: FC<Props> = ({ externalSession }) => {
             entryPointDir: originalRef.current?.entryPointDir ?? 2,
             thicknessWall: wall,
             thicknessFloor: floor,
-            wallHeight: originalRef.current?.wallHeight ?? -1
+            wallHeight: originalRef.current?.wallHeight ?? -1,
+            surface: originalRef.current?.surface ?? { ...DEFAULT_SURFACE }
         };
         dispatch({ type: 'SET_THICKNESS', wall, floor, source: 'remote' });
         mergeBaseline({ thicknessWall: wall, thicknessFloor: floor });
     });
+
+    useMessageEvent<RoomSurfaceStyleEvent>(RoomSurfaceStyleEvent, (event) => {
+        if (isExternal) return;
+        const surface: SurfaceStyle = { ...event.getParser().style };
+        originalRef.current = {
+            tilemap: originalRef.current?.tilemap ?? '',
+            entryPoint: originalRef.current?.entryPoint ?? [0, 0],
+            entryPointDir: originalRef.current?.entryPointDir ?? 2,
+            thicknessWall: originalRef.current?.thicknessWall ?? 1,
+            thicknessFloor: originalRef.current?.thicknessFloor ?? 1,
+            wallHeight: originalRef.current?.wallHeight ?? -1,
+            surface
+        };
+        dispatch({ type: 'SET_SURFACE', ...surface, source: 'remote' });
+    });
+
+    // Live preview of opacity/tint in the room; the server echoes 4835 on save,
+    // so after a revert or a remote update this re-applies the same style (no-op).
+    useEffect(() => {
+        if (!isVisible || isExternal) return;
+        applySurfaceToRenderer(state.surface);
+    }, [isExternal, isVisible, state.surface]);
 
     useEffect(() => {
         if (!isVisible) return;
@@ -247,6 +286,12 @@ export const FloorplanEditorView: FC<Props> = ({ externalSession }) => {
         dispatch({ type: 'SET_WALL_HEIGHT', value, source: 'local' });
     };
 
+    const sendSurfaceStyleIfChanged = () => {
+        const original = originalRef.current?.surface ?? DEFAULT_SURFACE;
+        if (sameSurface(state.surface, original)) return;
+        SendMessageComposer(new SetRoomSurfaceStyleComposer(state.surface));
+    };
+
     const saveFloorChanges = () => {
         if (externalSession) {
             externalSession.onSave(serializeTilemap(state.tiles));
@@ -254,6 +299,7 @@ export const FloorplanEditorView: FC<Props> = ({ externalSession }) => {
             return;
         }
 
+        sendSurfaceStyleIfChanged();
         SendMessageComposer(
             new UpdateFloorPropertiesMessageComposer(
                 serializeTilemap(state.tiles),
@@ -277,8 +323,16 @@ export const FloorplanEditorView: FC<Props> = ({ externalSession }) => {
 
     const closeEditor = () => {
         setImportExportVisible(false);
-        if (externalSession) externalSession.onClose();
-        else setRoomVisible(false);
+        if (externalSession) {
+            externalSession.onClose();
+            return;
+        }
+        const original = originalRef.current?.surface;
+        if (original && !sameSurface(state.surface, original)) {
+            dispatch({ type: 'SET_SURFACE', ...original, source: 'remote' });
+            applySurfaceToRenderer(original);
+        }
+        setRoomVisible(false);
     };
 
     return (
@@ -405,6 +459,7 @@ export const FloorplanEditorView: FC<Props> = ({ externalSession }) => {
                             externalSession.onClose();
                             return;
                         }
+                        sendSurfaceStyleIfChanged();
                         SendMessageComposer(
                             new UpdateFloorPropertiesMessageComposer(
                                 raw,

@@ -630,9 +630,18 @@ export class UpdateFloorPropertiesMessageComposer extends StubClass {
     }
 }
 
+export class SetRoomSurfaceStyleComposer extends StubClass {
+    public style: { floorAlpha: number; floorTint: number; wallAlpha: number; wallTint: number };
+    constructor(style: { floorAlpha: number; floorTint: number; wallAlpha: number; wallTint: number }) {
+        super();
+        this.style = style;
+    }
+}
+
 // Event class stubs for useMessageEvent registration
 export class FloorHeightMapEvent extends StubClass {}
 export class RoomVisualizationSettingsEvent extends StubClass {}
+export class RoomSurfaceStyleEvent extends StubClass {}
 export class RoomEntryTileMessageEvent extends StubClass {}
 export class RoomOccupiedTilesMessageEvent extends StubClass {}
 export const RoomEngineEvent = makeEnumProxy('RoomEngineEvent');

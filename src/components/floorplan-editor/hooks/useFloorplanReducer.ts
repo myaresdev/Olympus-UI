@@ -1,6 +1,6 @@
 import { Dispatch, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { initialState, reducer } from '../state/reducer';
-import { EntryDir, FloorplanAction, FloorplanState, ThicknessLevel } from '../state/types';
+import { EntryDir, FloorplanAction, FloorplanState, SurfaceStyle, ThicknessLevel } from '../state/types';
 
 export type ServerFloorSettings = {
     tilemap: string;
@@ -9,6 +9,7 @@ export type ServerFloorSettings = {
     thicknessWall: ThicknessLevel;
     thicknessFloor: ThicknessLevel;
     wallHeight: number;
+    surface?: SurfaceStyle;
 };
 
 type Api = {
@@ -88,6 +89,7 @@ export const useFloorplanReducer = (): Api => {
                 door: { x: s.entryPoint[0], y: s.entryPoint[1], dir: ((s.entryPointDir | 0) & 7) as EntryDir },
                 thickness: { wall: s.thicknessWall, floor: s.thicknessFloor },
                 wallHeight: s.wallHeight,
+                surface: s.surface,
                 source: 'remote'
             });
             refreshCanFlags();
@@ -107,6 +109,7 @@ export const useFloorplanReducer = (): Api => {
             door: previous.door,
             thickness: previous.thickness,
             wallHeight: previous.wallHeight,
+            surface: previous.surface,
             seq: previous.seq
         });
         refreshCanFlags();
@@ -124,6 +127,7 @@ export const useFloorplanReducer = (): Api => {
             door: next.door,
             thickness: next.thickness,
             wallHeight: next.wallHeight,
+            surface: next.surface,
             seq: next.seq
         });
         refreshCanFlags();

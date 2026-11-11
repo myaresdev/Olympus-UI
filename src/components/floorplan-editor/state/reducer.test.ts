@@ -488,3 +488,23 @@ describe('reducer — APPLY_REMOTE_SNAPSHOT', () => {
         expect(next.selection.size).toBe(0);
     });
 });
+
+describe('reducer — SET_SURFACE', () => {
+    it('merges partial fields and clamps alpha 0..100 and tint to -1 or 24-bit', () => {
+        let next = reducer(initialState, { type: 'SET_SURFACE', wallAlpha: 140, source: 'local' });
+        expect(next.surface).toEqual({ floorAlpha: 100, floorTint: -1, wallAlpha: 100, wallTint: -1 });
+        expect(next).toBe(initialState);
+        next = reducer(initialState, { type: 'SET_SURFACE', floorAlpha: -5, floorTint: 0x1ffffff, source: 'local' });
+        expect(next.surface).toEqual({ floorAlpha: 0, floorTint: 0xffffff, wallAlpha: 100, wallTint: -1 });
+        next = reducer(next, { type: 'SET_SURFACE', floorTint: -7, source: 'remote' });
+        expect(next.surface.floorTint).toBe(-1);
+    });
+
+    it('IMPORT_STRING and APPLY_REMOTE_SNAPSHOT carry the surface, snapshot keeps it when omitted', () => {
+        const surface = { floorAlpha: 50, floorTint: 0x112233, wallAlpha: 80, wallTint: -1 };
+        const loaded = reducer(initialState, { type: 'IMPORT_STRING', raw: '0', surface, source: 'remote' });
+        expect(loaded.surface).toEqual(surface);
+        const kept = reducer(loaded, { type: 'APPLY_REMOTE_SNAPSHOT', raw: '0', door: initialState.door, thickness: initialState.thickness, wallHeight: 0, seq: 1 });
+        expect(kept.surface).toEqual(surface);
+    });
+});

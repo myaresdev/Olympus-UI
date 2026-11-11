@@ -32,12 +32,15 @@ import {
     AddLinkEventTracker,
     FloorHeightMapEvent,
     GetOccupiedTilesMessageComposer,
+    GetRoomEngine,
     GetRoomEntryTileMessageComposer,
     RemoveLinkEventTracker,
     RoomEngineEvent,
     RoomEntryTileMessageEvent,
     RoomOccupiedTilesMessageEvent,
+    RoomSurfaceStyleEvent,
     RoomVisualizationSettingsEvent,
+    SetRoomSurfaceStyleComposer,
     UpdateFloorPropertiesMessageComposer
 } from '@olympus/renderer';
 import { FloorplanEditorView } from './FloorplanEditorView';
@@ -166,6 +169,65 @@ describe('FloorplanEditorView container', () => {
         // Occupied is purely informational: the tile stays walkable and the
         // saved tilemap is unchanged (row 0 stays '00', NOT voided to '0x').
         expect(composer.tilemap.split(/\r/)[0]).toBe('00');
+    });
+
+    describe('surfaces', () => {
+        const engine = { activeRoomId: 57, updateRoomSurfaceStyle: vi.fn() };
+        let previousEngine: (() => unknown) | undefined;
+
+        beforeEach(() => {
+            engine.updateRoomSurfaceStyle.mockClear();
+            previousEngine = vi.mocked(GetRoomEngine).getMockImplementation() as (() => unknown) | undefined;
+            vi.mocked(GetRoomEngine).mockImplementation(() => engine as never);
+        });
+
+        afterEach(() => {
+            vi.mocked(GetRoomEngine).mockImplementation(previousEngine as never);
+        });
+
+        const seedRoom = () => {
+            const fhmHandler = messageHandlers.get(FloorHeightMapEvent);
+            act(() => fhmHandler!({ getParser: () => ({ model: '0', wallHeight: 0 }) }));
+        };
+
+        it('RoomSurfaceStyleEvent seeds the panel and Save without changes sends no surface composer', () => {
+            openEditor();
+            seedRoom();
+            const handler = messageHandlers.get(RoomSurfaceStyleEvent);
+            expect(handler).toBeTruthy();
+            act(() => handler!({ getParser: () => ({ style: { floorAlpha: 60, floorTint: 0x102030, wallAlpha: 100, wallTint: -1 } }) }));
+            expect((document.querySelector('[data-testid="floor-surface-alpha"]') as HTMLInputElement).value).toBe('60');
+            expect((document.querySelector('[data-testid="floor-surface-tint"]') as HTMLInputElement).value).toBe('#102030');
+            sendMessageComposer.mockClear();
+            fireEvent.click(findByExactText('floor.plan.editor.save')!);
+            expect(sendMessageComposer.mock.calls.some((c: unknown[]) => c[0] instanceof SetRoomSurfaceStyleComposer)).toBe(false);
+        });
+
+        it('slider change previews in the room and Save sends SetRoomSurfaceStyleComposer', () => {
+            openEditor();
+            seedRoom();
+            engine.updateRoomSurfaceStyle.mockClear();
+            fireEvent.change(document.querySelector('[data-testid="wall-surface-alpha"]')!, { target: { value: '35' } });
+            expect(engine.updateRoomSurfaceStyle).toHaveBeenLastCalledWith(57, { floorAlpha: 100, floorTint: -1, wallAlpha: 35, wallTint: -1 });
+            sendMessageComposer.mockClear();
+            fireEvent.click(findByExactText('floor.plan.editor.save')!);
+            const surface = sendMessageComposer.mock.calls.map((c: unknown[]) => c[0]).find((c: unknown) => c instanceof SetRoomSurfaceStyleComposer) as unknown as { style: unknown } | undefined;
+            expect(surface).toBeTruthy();
+            expect(surface!.style).toEqual({ floorAlpha: 100, floorTint: -1, wallAlpha: 35, wallTint: -1 });
+            expect(sendMessageComposer.mock.calls.some((c: unknown[]) => c[0] instanceof UpdateFloorPropertiesMessageComposer)).toBe(true);
+        });
+
+        it('closing without saving restores the original style in the room', () => {
+            openEditor();
+            seedRoom();
+            fireEvent.change(document.querySelector('[data-testid="floor-surface-alpha"]')!, { target: { value: '10' } });
+            engine.updateRoomSurfaceStyle.mockClear();
+            const closeBtn = document.querySelector('.nitro-card-close-button');
+            expect(closeBtn).toBeTruthy();
+            fireEvent.click(closeBtn!);
+            expect(engine.updateRoomSurfaceStyle).toHaveBeenLastCalledWith(57, { floorAlpha: 100, floorTint: -1, wallAlpha: 100, wallTint: -1 });
+            expect(document.body.textContent).not.toContain('floor.plan.editor.title');
+        });
     });
 
     it('RoomEngineEvent.DISPOSED hides the editor', () => {

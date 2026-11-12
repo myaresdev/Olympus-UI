@@ -1,5 +1,4 @@
 import {
-    ColorConverter,
     GetDesiredResolution,
     GetRenderer,
     GetRoomEngine,
@@ -14,7 +13,6 @@ import {
     RoomGeometry,
     RoomId,
     RoomObjectCategory,
-    RoomObjectHSLColorEnabledEvent,
     RoomObjectOperationType,
     RoomSessionEvent,
     RoomVariableEnum,
@@ -28,13 +26,13 @@ import {
     GetRoomSession,
     IsFurnitureSelectionDisabled,
     ProcessRoomObjectOperation,
-    RoomWidgetUpdateBackgroundColorPreviewEvent,
     RoomWidgetUpdateRoomObjectEvent,
     SetActiveRoomId,
     StartRoomSession
 } from '../../api';
-import { useMessageEvent, useNitroEvent, useUiEvent } from '../events';
+import { useMessageEvent, useNitroEvent } from '../events';
 import { useRoomAmbient } from './useRoomAmbient';
+import { useRoomBackground } from './useRoomBackground';
 import { useWiredFurniOpacity } from './useWiredFurniOpacity';
 
 const getViewportSize = () => {
@@ -51,41 +49,10 @@ const useRoomState = () => {
     const [isHandItemBlocked, setIsHandItemBlocked] = useState(false);
     const [roomBackground, setRoomBackground] = useState<NitroSprite>(null);
     const [roomFilter, setRoomFilter] = useState<NitroAdjustmentFilter>(null);
-    const [originalRoomBackgroundColor, setOriginalRoomBackgroundColor] = useState(0);
 
     useWiredFurniOpacity(roomSession?.roomId ?? 0);
     useRoomAmbient(roomFilter);
-
-    const updateRoomBackgroundColor = (hue: number, saturation: number, lightness: number, original: boolean = false) => {
-        if (!roomBackground) return;
-
-        const newColor = ColorConverter.hslToRGB(((hue & 0xff) << 16) + ((saturation & 0xff) << 8) + (lightness & 0xff));
-
-        if (original) setOriginalRoomBackgroundColor(newColor);
-
-        if (!hue && !saturation && !lightness) {
-            roomBackground.tint = 0;
-        } else {
-            roomBackground.tint = newColor;
-        }
-    };
-
-    useUiEvent<RoomWidgetUpdateBackgroundColorPreviewEvent>(RoomWidgetUpdateBackgroundColorPreviewEvent.PREVIEW, (event) =>
-        updateRoomBackgroundColor(event.hue, event.saturation, event.lightness)
-    );
-
-    useUiEvent<RoomWidgetUpdateBackgroundColorPreviewEvent>(RoomWidgetUpdateBackgroundColorPreviewEvent.CLEAR_PREVIEW, (event) => {
-        if (!roomBackground) return;
-
-        roomBackground.tint = originalRoomBackgroundColor;
-    });
-
-    useNitroEvent<RoomObjectHSLColorEnabledEvent>(RoomObjectHSLColorEnabledEvent.ROOM_BACKGROUND_COLOR, (event) => {
-        if (RoomId.isRoomPreviewerId(event.roomId)) return;
-
-        if (event.enable) updateRoomBackgroundColor(event.hue, event.saturation, event.lightness, true);
-        else updateRoomBackgroundColor(0, 0, 0, true);
-    });
+    useRoomBackground(roomBackground);
 
     useNitroEvent<RoomEngineEvent>([RoomEngineEvent.INITIALIZED, RoomEngineEvent.DISPOSED], (event) => {
         if (RoomId.isRoomPreviewerId(event.roomId)) return;
@@ -315,7 +282,6 @@ const useRoomState = () => {
         return () => {
             setRoomBackground(null);
             setRoomFilter(null);
-            setOriginalRoomBackgroundColor(0);
 
             window.removeEventListener('resize', resize);
             viewport?.removeEventListener('resize', resize);

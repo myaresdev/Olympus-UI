@@ -98,6 +98,19 @@ export const FloorplanOptionsPanel: FC<Props> = ({ state, dispatch }) => {
                 />
             </section>
 
+            <section className="nitro-floorplan-editor__card">
+                <span className="nitro-floorplan-editor__card-title">{text('background', 'Sfondo')}</span>
+                <FloorplanTintField
+                    tint={state.surface.backgroundColor}
+                    testIdPrefix="room-background"
+                    label={text('background.color', 'Colore')}
+                    unsetLabel={text('background.none', 'Nero')}
+                    clearLabel={text('background.clear', 'Torna al nero')}
+                    unsetColor="#000000"
+                    onTint={(backgroundColor) => dispatch({ type: 'SET_SURFACE', backgroundColor, source: 'local' })}
+                />
+            </section>
+
             <FloorplanAmbientCard ambient={state.ambient} dispatch={dispatch} />
         </aside>
     );

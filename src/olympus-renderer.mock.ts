@@ -652,8 +652,8 @@ export class UpdateFloorPropertiesMessageComposer extends StubClass {
 }
 
 export class SetRoomSurfaceStyleComposer extends StubClass {
-    public style: { floorAlpha: number; floorTint: number; wallAlpha: number; wallTint: number };
-    constructor(style: { floorAlpha: number; floorTint: number; wallAlpha: number; wallTint: number }) {
+    public style: { floorAlpha: number; floorTint: number; wallAlpha: number; wallTint: number; backgroundColor: number };
+    constructor(style: { floorAlpha: number; floorTint: number; wallAlpha: number; wallTint: number; backgroundColor: number }) {
         super();
         this.style = style;
     }
@@ -664,6 +664,9 @@ export class SetRoomAmbientComposer extends StubClass {
         super();
     }
 }
+
+// Identity stand-in: tests only need a colour to come back out of the conversion.
+export const ColorConverter = { hslToRGB: (hsl: number) => hsl, rgbToHSL: (rgb: number) => rgb };
 
 export class RoomId {
     public static isRoomPreviewerId(roomId: number): boolean {
@@ -680,6 +683,7 @@ export class RoomEntryTileMessageEvent extends StubClass {}
 export class RoomOccupiedTilesMessageEvent extends StubClass {}
 export const RoomEngineEvent = makeEnumProxy('RoomEngineEvent');
 export const RoomEngineDimmerStateEvent = makeEnumProxy('RoomEngineDimmerStateEvent');
+export const RoomObjectHSLColorEnabledEvent = makeEnumProxy('RoomObjectHSLColorEnabledEvent');
 export const RoomSessionEvent = makeEnumProxy('RoomSessionEvent');
 
 // Link tracker stubs

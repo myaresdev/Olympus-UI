@@ -21,7 +21,10 @@ const clampHeight = (h: number): number => Math.max(0, Math.min(26, h | 0));
 const clamp64 = (n: number): number => Math.max(0, Math.min(MAX_NUM_TILE_PER_AXIS - 1, n | 0));
 const clampAlpha = (a: number): number => Math.max(0, Math.min(100, a | 0));
 const clampTint = (t: number): number => (t < 0 ? SURFACE_TINT_NONE : Math.min(0xffffff, t | 0));
-const sameSurface = (a: SurfaceStyle, b: SurfaceStyle): boolean => a.floorAlpha === b.floorAlpha && a.floorTint === b.floorTint && a.wallAlpha === b.wallAlpha && a.wallTint === b.wallTint;
+// Black is the stock background: the plugin stores it as "none", so does the editor.
+const clampBackground = (c: number): number => (c <= 0 ? SURFACE_TINT_NONE : Math.min(0xffffff, c | 0));
+export const sameSurface = (a: SurfaceStyle, b: SurfaceStyle): boolean =>
+    a.floorAlpha === b.floorAlpha && a.floorTint === b.floorTint && a.wallAlpha === b.wallAlpha && a.wallTint === b.wallTint && a.backgroundColor === b.backgroundColor;
 
 const ensureRect = (tiles: Tile[][], rows: number, cols: number): Tile[][] => {
     const tRows = Math.min(MAX_NUM_TILE_PER_AXIS, Math.max(rows, tiles.length));
@@ -106,7 +109,8 @@ export const reducer = (state: FloorplanState, action: FloorplanAction): Floorpl
                 floorAlpha: clampAlpha(action.floorAlpha ?? state.surface.floorAlpha),
                 floorTint: clampTint(action.floorTint ?? state.surface.floorTint),
                 wallAlpha: clampAlpha(action.wallAlpha ?? state.surface.wallAlpha),
-                wallTint: clampTint(action.wallTint ?? state.surface.wallTint)
+                wallTint: clampTint(action.wallTint ?? state.surface.wallTint),
+                backgroundColor: clampBackground(action.backgroundColor ?? state.surface.backgroundColor)
             };
             if (sameSurface(surface, state.surface)) return state;
             return { ...state, surface };

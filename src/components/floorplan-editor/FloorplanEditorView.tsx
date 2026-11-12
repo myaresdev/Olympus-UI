@@ -22,7 +22,18 @@ import {
 } from '@olympus/renderer';
 import { FC, useEffect, useMemo, useRef, useState } from 'react';
 import { FaBolt, FaBoxOpen } from 'react-icons/fa';
-import { DEFAULT_ROOM_AMBIENT, GetLocalStorage, LocalizeText, localizeWithFallback, normalizeRoomAmbient, sameRoomAmbient, SendMessageComposer, SetLocalStorage } from '../../api';
+import {
+    DEFAULT_ROOM_AMBIENT,
+    DispatchUiEvent,
+    GetLocalStorage,
+    LocalizeText,
+    localizeWithFallback,
+    normalizeRoomAmbient,
+    RoomWidgetUpdateRoomBackgroundPreviewEvent,
+    sameRoomAmbient,
+    SendMessageComposer,
+    SetLocalStorage
+} from '../../api';
 import floorplanLogo from '../../assets/images/floorplaneditor/door-direction-0.png';
 import { NitroCardContentView, NitroCardHeaderView, NitroCardView } from '../../common';
 import { useMessageEvent, useNitroEvent } from '../../hooks';
@@ -30,6 +41,7 @@ import { useFloorplanLiveSync } from '../../hooks/rooms/widgets/useFloorplanLive
 import { useFloorplanReducer } from './hooks/useFloorplanReducer';
 import { DEFAULT_SURFACE, MIN_WALL_HEIGHT } from './state/constants';
 import { serializeTilemap } from './state/encoding';
+import { sameSurface } from './state/reducer';
 import { areaCount } from './state/selectors';
 import { EntryDir, SurfaceStyle, ThicknessLevel } from './state/types';
 import { Floorplan3DView } from './views/Floorplan3DView';
@@ -66,8 +78,6 @@ const clampThickness = (v: number): ThicknessLevel => {
     if (v >= 3) return 3;
     return (v | 0) as ThicknessLevel;
 };
-
-const sameSurface = (a: SurfaceStyle, b: SurfaceStyle): boolean => a.floorAlpha === b.floorAlpha && a.floorTint === b.floorTint && a.wallAlpha === b.wallAlpha && a.wallTint === b.wallTint;
 
 const applySurfaceToRenderer = (surface: SurfaceStyle) => {
     const engine = GetRoomEngine();
@@ -260,6 +270,16 @@ export const FloorplanEditorView: FC<Props> = ({ externalSession }) => {
         if (!isVisible || isExternal) return;
         applySurfaceToRenderer(state.surface);
     }, [isExternal, isVisible, state.surface]);
+
+    // The colour behind the room is painted by useRoomBackground, not by the engine:
+    // it shows the unsaved one for as long as the editor is open.
+    useEffect(() => {
+        if (!isVisible || isExternal) return;
+        DispatchUiEvent(new RoomWidgetUpdateRoomBackgroundPreviewEvent(RoomWidgetUpdateRoomBackgroundPreviewEvent.PREVIEW, state.surface.backgroundColor));
+        return () => {
+            DispatchUiEvent(new RoomWidgetUpdateRoomBackgroundPreviewEvent(RoomWidgetUpdateRoomBackgroundPreviewEvent.CLEAR_PREVIEW));
+        };
+    }, [isExternal, isVisible, state.surface.backgroundColor]);
 
     useEffect(() => {
         if (!isVisible) return;

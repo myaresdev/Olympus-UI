@@ -19,11 +19,16 @@ vi.mock('../../hooks', async () => {
 // Spy SendMessageComposer — use importOriginal to keep all other api exports intact
 // (DraggableWindow et al. rely on GetLocalStorage and others at mount time).
 const sendMessageComposer = vi.fn();
+const dispatchUiEvent = vi.fn();
 vi.mock('../../api', async (importOriginal) => {
     const actual = await importOriginal<typeof import('../../api')>();
     return {
         ...actual,
         SendMessageComposer: (...args: unknown[]) => sendMessageComposer(...args),
+        DispatchUiEvent: (event: Parameters<typeof actual.DispatchUiEvent>[0]) => {
+            dispatchUiEvent(event);
+            return actual.DispatchUiEvent(event);
+        },
         LocalizeText: (key: string) => key
     };
 });
@@ -45,6 +50,7 @@ import {
     SetRoomSurfaceStyleComposer,
     UpdateFloorPropertiesMessageComposer
 } from '@olympus/renderer';
+import { RoomWidgetUpdateRoomBackgroundPreviewEvent } from '../../api';
 import { FloorplanEditorView } from './FloorplanEditorView';
 
 // NitroCardView portals everything into #draggable-windows-container.
@@ -179,6 +185,7 @@ describe('FloorplanEditorView container', () => {
 
         beforeEach(() => {
             engine.updateRoomSurfaceStyle.mockClear();
+            dispatchUiEvent.mockClear();
             previousEngine = vi.mocked(GetRoomEngine).getMockImplementation() as (() => unknown) | undefined;
             vi.mocked(GetRoomEngine).mockImplementation(() => engine as never);
         });
@@ -192,14 +199,21 @@ describe('FloorplanEditorView container', () => {
             act(() => fhmHandler!({ getParser: () => ({ model: '0', wallHeight: 0 }) }));
         };
 
+        const backgroundPicker = () => document.querySelector('[data-testid="room-background-tint"]') as HTMLInputElement;
+        const lastBackgroundPreview = () => {
+            const previews = dispatchUiEvent.mock.calls.map((c: unknown[]) => c[0]).filter((e: unknown) => e instanceof RoomWidgetUpdateRoomBackgroundPreviewEvent);
+            return previews[previews.length - 1] as RoomWidgetUpdateRoomBackgroundPreviewEvent;
+        };
+
         it('RoomSurfaceStyleEvent seeds the panel and Save without changes sends no surface composer', () => {
             openEditor();
             seedRoom();
             const handler = messageHandlers.get(RoomSurfaceStyleEvent);
             expect(handler).toBeTruthy();
-            act(() => handler!({ getParser: () => ({ style: { floorAlpha: 60, floorTint: 0x102030, wallAlpha: 100, wallTint: -1 } }) }));
+            act(() => handler!({ getParser: () => ({ style: { floorAlpha: 60, floorTint: 0x102030, wallAlpha: 100, wallTint: -1, backgroundColor: 0x203040 } }) }));
             expect((document.querySelector('[data-testid="floor-surface-alpha"]') as HTMLInputElement).value).toBe('60');
             expect((document.querySelector('[data-testid="floor-surface-tint"]') as HTMLInputElement).value).toBe('#102030');
+            expect(backgroundPicker().value).toBe('#203040');
             sendMessageComposer.mockClear();
             fireEvent.click(findByExactText('floor.plan.editor.save')!);
             expect(sendMessageComposer.mock.calls.some((c: unknown[]) => c[0] instanceof SetRoomSurfaceStyleComposer)).toBe(false);
@@ -210,12 +224,12 @@ describe('FloorplanEditorView container', () => {
             seedRoom();
             engine.updateRoomSurfaceStyle.mockClear();
             fireEvent.change(document.querySelector('[data-testid="wall-surface-alpha"]')!, { target: { value: '35' } });
-            expect(engine.updateRoomSurfaceStyle).toHaveBeenLastCalledWith(57, { floorAlpha: 100, floorTint: -1, wallAlpha: 35, wallTint: -1 });
+            expect(engine.updateRoomSurfaceStyle).toHaveBeenLastCalledWith(57, { floorAlpha: 100, floorTint: -1, wallAlpha: 35, wallTint: -1, backgroundColor: -1 });
             sendMessageComposer.mockClear();
             fireEvent.click(findByExactText('floor.plan.editor.save')!);
             const surface = sendMessageComposer.mock.calls.map((c: unknown[]) => c[0]).find((c: unknown) => c instanceof SetRoomSurfaceStyleComposer) as unknown as { style: unknown } | undefined;
             expect(surface).toBeTruthy();
-            expect(surface!.style).toEqual({ floorAlpha: 100, floorTint: -1, wallAlpha: 35, wallTint: -1 });
+            expect(surface!.style).toEqual({ floorAlpha: 100, floorTint: -1, wallAlpha: 35, wallTint: -1, backgroundColor: -1 });
             expect(sendMessageComposer.mock.calls.some((c: unknown[]) => c[0] instanceof UpdateFloorPropertiesMessageComposer)).toBe(true);
         });
 
@@ -223,7 +237,7 @@ describe('FloorplanEditorView container', () => {
             openEditor();
             seedRoom();
             const handler = messageHandlers.get(RoomSurfaceStyleEvent);
-            act(() => handler!({ getParser: () => ({ style: { floorAlpha: 20, floorTint: 0x102030, wallAlpha: 40, wallTint: -1 } }) }));
+            act(() => handler!({ getParser: () => ({ style: { floorAlpha: 20, floorTint: 0x102030, wallAlpha: 40, wallTint: -1, backgroundColor: 0x203040 } }) }));
             const disposeHandler = nitroHandlers.get(RoomEngineEvent.DISPOSED);
             act(() => disposeHandler!({ roomId: 0x7fff0001 }));
             expect((document.querySelector('[data-testid="floor-surface-alpha"]') as HTMLInputElement).value).toBe('20');
@@ -232,6 +246,33 @@ describe('FloorplanEditorView container', () => {
             act(() => tracker.linkReceived('floor-editor/show'));
             expect((document.querySelector('[data-testid="floor-surface-alpha"]') as HTMLInputElement).value).toBe('100');
             expect((document.querySelector('[data-testid="wall-surface-alpha"]') as HTMLInputElement).value).toBe('100');
+            expect(backgroundPicker().value).toBe('#000000');
+        });
+
+        it('background colour previews in the room and Save sends it with the surfaces', () => {
+            openEditor();
+            seedRoom();
+            expect(lastBackgroundPreview().type).toBe(RoomWidgetUpdateRoomBackgroundPreviewEvent.PREVIEW);
+            expect(lastBackgroundPreview().color).toBe(-1);
+            fireEvent.change(backgroundPicker(), { target: { value: '#87ceeb' } });
+            expect(lastBackgroundPreview().type).toBe(RoomWidgetUpdateRoomBackgroundPreviewEvent.PREVIEW);
+            expect(lastBackgroundPreview().color).toBe(0x87ceeb);
+            sendMessageComposer.mockClear();
+            fireEvent.click(findByExactText('floor.plan.editor.save')!);
+            const surface = sendMessageComposer.mock.calls.map((c: unknown[]) => c[0]).find((c: unknown) => c instanceof SetRoomSurfaceStyleComposer) as unknown as { style: unknown } | undefined;
+            expect(surface!.style).toEqual({ floorAlpha: 100, floorTint: -1, wallAlpha: 100, wallTint: -1, backgroundColor: 0x87ceeb });
+        });
+
+        it('closing without saving ends the background preview and drops the unsaved colour', () => {
+            openEditor();
+            seedRoom();
+            fireEvent.change(backgroundPicker(), { target: { value: '#87ceeb' } });
+            fireEvent.click(document.querySelector('.nitro-card-close-button')!);
+            expect(lastBackgroundPreview().type).toBe(RoomWidgetUpdateRoomBackgroundPreviewEvent.CLEAR_PREVIEW);
+            const tracker = (AddLinkEventTracker as ReturnType<typeof vi.fn>).mock.calls[0][0];
+            act(() => tracker.linkReceived('floor-editor/show'));
+            expect(backgroundPicker().value).toBe('#000000');
+            expect(lastBackgroundPreview().color).toBe(-1);
         });
 
         it('closing without saving restores the original style in the room', () => {
@@ -242,7 +283,7 @@ describe('FloorplanEditorView container', () => {
             const closeBtn = document.querySelector('.nitro-card-close-button');
             expect(closeBtn).toBeTruthy();
             fireEvent.click(closeBtn!);
-            expect(engine.updateRoomSurfaceStyle).toHaveBeenLastCalledWith(57, { floorAlpha: 100, floorTint: -1, wallAlpha: 100, wallTint: -1 });
+            expect(engine.updateRoomSurfaceStyle).toHaveBeenLastCalledWith(57, { floorAlpha: 100, floorTint: -1, wallAlpha: 100, wallTint: -1, backgroundColor: -1 });
             expect(document.body.textContent).not.toContain('floor.plan.editor.title');
         });
     });

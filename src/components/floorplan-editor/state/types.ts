@@ -10,8 +10,8 @@ export type ThicknessLevel = 0 | 1 | 2 | 3;
 
 export type Door = { x: number; y: number; dir: EntryDir };
 
-// Mirrors the renderer's IRoomSurfaceStyle: alpha 0-100, tint -1 = none or 0xRRGGBB.
-export type SurfaceStyle = { floorAlpha: number; floorTint: number; wallAlpha: number; wallTint: number };
+// Mirrors the renderer's IRoomSurfaceStyle: alpha 0-100, tint -1 = none or 0xRRGGBB, backgroundColor -1 = stock black.
+export type SurfaceStyle = { floorAlpha: number; floorTint: number; wallAlpha: number; wallTint: number; backgroundColor: number };
 
 export type FloorActionMode = 'SET' | 'UNSET' | 'UP' | 'DOWN' | 'DOOR';
 
@@ -49,7 +49,7 @@ export type FloorplanAction =
     | { type: 'SET_DOOR_DIR'; dir: EntryDir; source: LocalSource }
     | { type: 'SET_THICKNESS'; wall?: ThicknessLevel; floor?: ThicknessLevel; source: LocalSource }
     | { type: 'SET_WALL_HEIGHT'; value: number; source: LocalSource }
-    | { type: 'SET_SURFACE'; floorAlpha?: number; floorTint?: number; wallAlpha?: number; wallTint?: number; source: LocalSource }
+    | { type: 'SET_SURFACE'; floorAlpha?: number; floorTint?: number; wallAlpha?: number; wallTint?: number; backgroundColor?: number; source: LocalSource }
     | { type: 'SET_AMBIENT'; ambient: IRoomAmbient; source: LocalSource }
     | { type: 'SET_OCCUPIED_TILES'; map: boolean[][] }
     | { type: 'BRUSH_SET'; h?: number; action?: FloorActionMode }

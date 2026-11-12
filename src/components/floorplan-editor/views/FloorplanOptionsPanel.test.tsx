@@ -60,6 +60,27 @@ describe('FloorplanOptionsPanel', () => {
         expect(dispatch).toHaveBeenCalledWith({ type: 'SET_SURFACE', floorTint: -1, source: 'local' });
     });
 
+    it('background colour picker starts on black, not struck through, and dispatches SET_SURFACE backgroundColor', () => {
+        const dispatch = vi.fn();
+        const { getByTestId, queryByTestId } = render(<FloorplanOptionsPanel state={initialState} dispatch={dispatch} />);
+        const picker = getByTestId('room-background-tint') as HTMLInputElement;
+        expect(picker.value).toBe('#000000');
+        expect(picker.parentElement!.className).not.toContain('is-unset');
+        expect(getByTestId('floor-surface-tint').parentElement!.className).toContain('is-unset');
+        expect(queryByTestId('room-background-tint-clear')).toBeNull();
+        fireEvent.change(picker, { target: { value: '#87ceeb' } });
+        expect(dispatch).toHaveBeenCalledWith({ type: 'SET_SURFACE', backgroundColor: 0x87ceeb, source: 'local' });
+    });
+
+    it('a coloured background shows its hex and goes back to black with the clear button', () => {
+        const dispatch = vi.fn();
+        const state = { ...initialState, surface: { ...initialState.surface, backgroundColor: 0x203040 } };
+        const { getByTestId } = render(<FloorplanOptionsPanel state={state} dispatch={dispatch} />);
+        expect((getByTestId('room-background-tint') as HTMLInputElement).value).toBe('#203040');
+        fireEvent.click(getByTestId('room-background-tint-clear'));
+        expect(dispatch).toHaveBeenCalledWith({ type: 'SET_SURFACE', backgroundColor: -1, source: 'local' });
+    });
+
     it('ends with the ambient card, fed by the editor state', () => {
         const dispatch = vi.fn();
         const ambient = { ...initialState.ambient, enabled: true, fixed: { color: 0x8090ff, brightness: 70, saturation: 80, contrast: 110 } };

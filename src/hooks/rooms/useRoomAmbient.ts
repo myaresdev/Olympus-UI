@@ -10,7 +10,7 @@ import {
     RoomWidgetUpdateAmbientPreviewEvent
 } from '../../api';
 import { useMessageEvent, useNitroEvent, useUiEvent } from '../events';
-import { useHotelMinuteOfDay } from './useHotelMinuteOfDay';
+import { syncHotelClock, useHotelMinuteOfDay } from './useHotelMinuteOfDay';
 
 /**
  * Colours the whole room through its adjustment filter. The room ambient (4837,
@@ -48,10 +48,15 @@ export const useRoomAmbient = (roomFilter: NitroAdjustmentFilter): void => {
         setDimmerOn(event.state > 0);
     });
 
-    useMessageEvent<RoomAmbientEvent>(RoomAmbientEvent, (event) => setRoomAmbient(normalizeRoomAmbient(event.getParser().ambient)));
+    useMessageEvent<RoomAmbientEvent>(RoomAmbientEvent, (event) => {
+        const parser = event.getParser();
 
-    // The server sends 4837 only for rooms with an ambient, and before the engine
-    // reports the room as initialized: the room left is the moment to forget it.
+        syncHotelClock(parser.clock.seconds, parser.clock.timeZone);
+        setRoomAmbient(normalizeRoomAmbient(parser.ambient));
+    });
+
+    // 4837 arrives before the engine reports the room as initialized: the room left is
+    // the moment to forget it.
     useNitroEvent<RoomEngineEvent>(RoomEngineEvent.DISPOSED, (event) => {
         if (RoomId.isRoomPreviewerId(event.roomId)) return;
 

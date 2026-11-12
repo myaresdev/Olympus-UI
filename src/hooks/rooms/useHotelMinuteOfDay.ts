@@ -1,21 +1,22 @@
-import type { IRoomSession } from '@olympus/renderer';
 import { useEffect, useState } from 'react';
-import { GetRoomSession } from '../../api';
+import { type HotelClockSync, hotelNowMs } from '../../components/hotel-view/sceneSchedule';
 import { getHotelDateTimeParts } from '../../components/wired-tools/WiredCreatorTools.helpers';
 
-type HotelClock = Pick<IRoomSession, 'hotelTimeZone' | 'hotelTimeSnapshotMs' | 'hotelTimeSyncMs'>;
+// Arcturus has no hotel clock of its own: the Olympus plugin stamps 4837 with the same
+// internet time and zone the landing view cycle runs on.
+let hotelClock: HotelClockSync | null = null;
+
+export const syncHotelClock = (seconds: number, timeZone: string): void => {
+    if (seconds > 0) hotelClock = { seconds, timeZone, receivedAt: performance.now() };
+};
 
 /**
- * Minute of the hotel's day with the seconds as a fraction. A server that does not ship the
- * hotel clock leaves the session on its 'UTC' default: then the browser's clock and zone stand in.
+ * Minute of the hotel's day with the seconds as a fraction. Until a plugin that sends the
+ * clock has answered, the browser's clock and zone stand in.
  */
-export const getHotelMinuteOfDay = (session: HotelClock, nowMs: number = Date.now()): number => {
-    const snapshotMs = Number(session?.hotelTimeSnapshotMs ?? 0);
-    const syncMs = Number(session?.hotelTimeSyncMs ?? 0);
-    const hasHotelClock = snapshotMs > 0 && syncMs > 0;
-    const hotelNowMs = hasHotelClock ? snapshotMs + Math.max(0, nowMs - syncMs) : nowMs;
-    const timeZone = (hasHotelClock && typeof session?.hotelTimeZone === 'string' && session.hotelTimeZone) || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-    const parts = getHotelDateTimeParts(hotelNowMs, timeZone);
+export const getHotelMinuteOfDay = (sync: HotelClockSync | null = hotelClock, performanceNow: number = performance.now(), browserNowMs: number = Date.now()): number => {
+    const hotelMs = hotelNowMs(sync, performanceNow);
+    const parts = hotelMs === null ? getHotelDateTimeParts(browserNowMs, Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC') : getHotelDateTimeParts(hotelMs, sync.timeZone);
 
     return parts.hour * 60 + parts.minute + parts.second / 60;
 };
@@ -23,12 +24,12 @@ export const getHotelMinuteOfDay = (session: HotelClock, nowMs: number = Date.no
 const TICK_MS = 10000;
 
 export const useHotelMinuteOfDay = (ticking: boolean = true): number => {
-    const [minute, setMinute] = useState(() => getHotelMinuteOfDay(GetRoomSession()));
+    const [minute, setMinute] = useState(() => getHotelMinuteOfDay());
 
     useEffect(() => {
         if (!ticking) return;
 
-        const tick = () => setMinute(getHotelMinuteOfDay(GetRoomSession()));
+        const tick = () => setMinute(getHotelMinuteOfDay());
         const interval = window.setInterval(tick, TICK_MS);
 
         tick();

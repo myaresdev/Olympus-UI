@@ -167,6 +167,44 @@ describe('FloorplanAmbientCard', () => {
         expect(queryByTestId('ambient-keyframe-remove')).toBeNull();
     });
 
+    it('the reset link brings colour and brightness back to neutral and leaves saturation and contrast alone', () => {
+        const dispatch = vi.fn();
+        const { getByTestId } = render(<FloorplanAmbientCard ambient={fixed} dispatch={dispatch} />);
+
+        fireEvent.click(getByTestId('ambient-light-reset'));
+
+        expect(dispatch).toHaveBeenLastCalledWith({
+            type: 'SET_AMBIENT',
+            ambient: { ...fixed, fixed: { color: 0xffffff, brightness: 100, saturation: 80, contrast: 110 } },
+            source: 'local'
+        });
+    });
+
+    it('offers the reset only while colour or brightness is off neutral', () => {
+        const neutral = { ...fixed, fixed: { color: 0xffffff, brightness: 100, saturation: 80, contrast: 110 } };
+        const { queryByTestId, rerender } = render(<FloorplanAmbientCard ambient={neutral} dispatch={vi.fn()} />);
+
+        expect(queryByTestId('ambient-light-reset')).toBeNull();
+
+        rerender(<FloorplanAmbientCard ambient={{ ...neutral, fixed: { ...neutral.fixed, brightness: 90 } }} dispatch={vi.fn()} />);
+
+        expect(queryByTestId('ambient-light-reset')).toBeTruthy();
+    });
+
+    it('in the day cycle the reset acts on the selected keyframe only', () => {
+        const dispatch = vi.fn();
+        const { getByTestId, queryByTestId } = render(<FloorplanAmbientCard ambient={cycle} dispatch={dispatch} />);
+
+        expect(queryByTestId('ambient-light-reset')).toBeNull();
+
+        fireEvent.click(getByTestId('ambient-keyframe-300'));
+        fireEvent.click(getByTestId('ambient-light-reset'));
+
+        const sent = dispatch.mock.calls[dispatch.mock.calls.length - 1][0].ambient as IRoomAmbient;
+        expect(sent.keyframes.find((keyframe) => keyframe.minute === 300)).toEqual({ minute: 300, color: 0xffffff, brightness: 100, saturation: 85, contrast: 105 });
+        expect(sent.keyframes.filter((keyframe) => keyframe.minute !== 300)).toEqual(DAY_NIGHT_KEYFRAMES.filter((keyframe) => keyframe.minute !== 300));
+    });
+
     it('the preset link puts the day and night keyframes back', () => {
         const dispatch = vi.fn();
         const own = { ...cycle, keyframes: DAY_NIGHT_KEYFRAMES.slice(0, 2) };

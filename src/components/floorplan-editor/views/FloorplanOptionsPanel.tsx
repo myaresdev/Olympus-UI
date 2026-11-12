@@ -1,8 +1,11 @@
 import { CSSProperties, Dispatch, FC } from 'react';
-import { FaCaretLeft, FaCaretRight, FaChevronLeft, FaChevronRight, FaTimes } from 'react-icons/fa';
-import { LocalizeText, localizeWithFallback } from '../../../api';
-import { MAX_WALL_HEIGHT, MIN_WALL_HEIGHT, SURFACE_TINT_NONE } from '../state/constants';
+import { FaCaretLeft, FaCaretRight, FaChevronLeft, FaChevronRight } from 'react-icons/fa';
+import { LocalizeText } from '../../../api';
+import { MAX_WALL_HEIGHT, MIN_WALL_HEIGHT } from '../state/constants';
 import { EntryDir, FloorplanAction, FloorplanState, ThicknessLevel } from '../state/types';
+import { FloorplanAmbientCard } from './FloorplanAmbientCard';
+import { FloorplanTintField } from './FloorplanTintField';
+import { floorplanText as text } from './floorplanText';
 
 type Props = {
     state: FloorplanState;
@@ -13,14 +16,6 @@ const THICKNESS_LEVELS: ThicknessLevel[] = [0, 1, 2, 3];
 const THICKNESS_NAMES = ['thinnest', 'thin', 'normal', 'thick'] as const;
 
 const rotateDir = (dir: EntryDir, step: 1 | -1): EntryDir => ((dir + step + 8) & 7) as EntryDir;
-
-const text = (key: string, fallback: string) => localizeWithFallback(`floor.plan.editor.${key}`, fallback);
-
-const tintToHex = (tint: number): string => (tint < 0 ? '#ffffff' : `#${(tint & 0xffffff).toString(16).padStart(6, '0')}`);
-const hexToTint = (hex: string): number => {
-    const n = parseInt(hex.replace('#', ''), 16);
-    return Number.isFinite(n) ? n & 0xffffff : SURFACE_TINT_NONE;
-};
 
 export const FloorplanOptionsPanel: FC<Props> = ({ state, dispatch }) => {
     const setDir = (next: EntryDir) => dispatch({ type: 'SET_DOOR_DIR', dir: next, source: 'local' });
@@ -102,6 +97,8 @@ export const FloorplanOptionsPanel: FC<Props> = ({ state, dispatch }) => {
                     onTint={(floorTint) => dispatch({ type: 'SET_SURFACE', floorTint, source: 'local' })}
                 />
             </section>
+
+            <FloorplanAmbientCard ambient={state.ambient} dispatch={dispatch} />
         </aside>
     );
 };
@@ -152,10 +149,7 @@ type SurfaceProps = {
 };
 
 const SurfaceFields: FC<SurfaceProps> = ({ alpha, tint, testIdPrefix, onAlpha, onTint }) => {
-    const unset = tint === SURFACE_TINT_NONE;
-    const hex = tintToHex(tint);
     const opacity = text('opacity', 'Opacità');
-    const tintLabel = text('tint', 'Tinta');
 
     return (
         <>
@@ -177,27 +171,7 @@ const SurfaceFields: FC<SurfaceProps> = ({ alpha, tint, testIdPrefix, onAlpha, o
                     <span className="nitro-floorplan-editor__value">{alpha}%</span>
                 </div>
             </div>
-            <div className="nitro-floorplan-editor__field">
-                <span className="nitro-floorplan-editor__label">{tintLabel}</span>
-                <div className="nitro-floorplan-editor__tint">
-                    <label className={`nitro-floorplan-editor__swatch${unset ? ' is-unset' : ''}`} style={{ '--floorplan-swatch': hex } as CSSProperties}>
-                        <input type="color" value={hex} data-testid={`${testIdPrefix}-tint`} aria-label={tintLabel} onChange={(e) => onTint(hexToTint(e.target.value))} />
-                    </label>
-                    <span className="nitro-floorplan-editor__value nitro-floorplan-editor__value--tint">{unset ? text('tint.none', 'Nessuna') : hex.toUpperCase()}</span>
-                    {!unset && (
-                        <button
-                            type="button"
-                            data-testid={`${testIdPrefix}-tint-clear`}
-                            className="nitro-floorplan-editor__stepper-button"
-                            title={text('tint.clear', 'Rimuovi tinta')}
-                            aria-label={text('tint.clear', 'Rimuovi tinta')}
-                            onClick={() => onTint(SURFACE_TINT_NONE)}
-                        >
-                            <FaTimes />
-                        </button>
-                    )}
-                </div>
-            </div>
+            <FloorplanTintField tint={tint} testIdPrefix={testIdPrefix} onTint={onTint} />
         </>
     );
 };

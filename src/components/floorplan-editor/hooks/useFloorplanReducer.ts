@@ -1,3 +1,4 @@
+import type { IRoomAmbient } from '@olympus/renderer';
 import { Dispatch, useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { initialState, reducer } from '../state/reducer';
 import { EntryDir, FloorplanAction, FloorplanState, SurfaceStyle, ThicknessLevel } from '../state/types';
@@ -10,6 +11,7 @@ export type ServerFloorSettings = {
     thicknessFloor: ThicknessLevel;
     wallHeight: number;
     surface?: SurfaceStyle;
+    ambient?: IRoomAmbient;
 };
 
 type Api = {
@@ -90,6 +92,7 @@ export const useFloorplanReducer = (): Api => {
                 thickness: { wall: s.thicknessWall, floor: s.thicknessFloor },
                 wallHeight: s.wallHeight,
                 surface: s.surface,
+                ambient: s.ambient,
                 source: 'remote'
             });
             refreshCanFlags();
@@ -110,6 +113,7 @@ export const useFloorplanReducer = (): Api => {
             thickness: previous.thickness,
             wallHeight: previous.wallHeight,
             surface: previous.surface,
+            ambient: previous.ambient,
             seq: previous.seq
         });
         refreshCanFlags();
@@ -128,6 +132,7 @@ export const useFloorplanReducer = (): Api => {
             thickness: next.thickness,
             wallHeight: next.wallHeight,
             surface: next.surface,
+            ambient: next.ambient,
             seq: next.seq
         });
         refreshCanFlags();

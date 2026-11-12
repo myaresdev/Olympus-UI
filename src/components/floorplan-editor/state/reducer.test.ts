@@ -508,3 +508,35 @@ describe('reducer — SET_SURFACE', () => {
         expect(kept.surface).toEqual(surface);
     });
 });
+
+describe('reducer — SET_AMBIENT', () => {
+    const grade = { color: 0x8090ff, brightness: 70, saturation: 80, contrast: 110 };
+
+    it('normalizes what it is given and keeps the state when nothing changes', () => {
+        const next = reducer(initialState, {
+            type: 'SET_AMBIENT',
+            ambient: {
+                enabled: true,
+                mode: 1,
+                fixed: { color: -4, brightness: 500, saturation: -1, contrast: 20 },
+                keyframes: [
+                    { minute: 1200, ...grade },
+                    { minute: 360, ...grade }
+                ]
+            },
+            source: 'local'
+        });
+        expect(next.ambient.fixed).toEqual({ color: 0xffffff, brightness: 150, saturation: 0, contrast: 50 });
+        expect(next.ambient.keyframes.map((keyframe) => keyframe.minute)).toEqual([360, 1200]);
+        expect(reducer(next, { type: 'SET_AMBIENT', ambient: { ...next.ambient }, source: 'remote' })).toBe(next);
+        expect(reducer(next, { type: 'SET_AMBIENT', ambient: { ...next.ambient, mode: 0 }, source: 'local' }).ambient.mode).toBe(0);
+    });
+
+    it('IMPORT_STRING and APPLY_REMOTE_SNAPSHOT carry the ambient, snapshot keeps it when omitted', () => {
+        const ambient = { enabled: true, mode: 0, fixed: grade, keyframes: [] };
+        const loaded = reducer(initialState, { type: 'IMPORT_STRING', raw: '0', ambient, source: 'remote' });
+        expect(loaded.ambient).toEqual(ambient);
+        const kept = reducer(loaded, { type: 'APPLY_REMOTE_SNAPSHOT', raw: '0', door: initialState.door, thickness: initialState.thickness, wallHeight: 0, seq: 1 });
+        expect(kept.ambient).toEqual(ambient);
+    });
+});

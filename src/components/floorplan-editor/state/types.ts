@@ -1,3 +1,5 @@
+import type { IRoomAmbient } from '@olympus/renderer';
+
 // `blocked` = void tile (no floor, serialized as 'x'). `occupied` = a tile that
 // currently has furniture on it (reported by the server); kept separate so it
 // stays visible and is NOT voided on save — it just can't be edited.
@@ -29,6 +31,7 @@ export type FloorplanState = {
     thickness: { wall: ThicknessLevel; floor: ThicknessLevel };
     wallHeight: number;
     surface: SurfaceStyle;
+    ambient: IRoomAmbient;
     brush: Brush;
     selection: Selection;
     squareSelect: boolean;
@@ -47,6 +50,7 @@ export type FloorplanAction =
     | { type: 'SET_THICKNESS'; wall?: ThicknessLevel; floor?: ThicknessLevel; source: LocalSource }
     | { type: 'SET_WALL_HEIGHT'; value: number; source: LocalSource }
     | { type: 'SET_SURFACE'; floorAlpha?: number; floorTint?: number; wallAlpha?: number; wallTint?: number; source: LocalSource }
+    | { type: 'SET_AMBIENT'; ambient: IRoomAmbient; source: LocalSource }
     | { type: 'SET_OCCUPIED_TILES'; map: boolean[][] }
     | { type: 'BRUSH_SET'; h?: number; action?: FloorActionMode }
     | { type: 'SELECT_RECT'; from: [number, number]; to: [number, number] }
@@ -54,7 +58,7 @@ export type FloorplanAction =
     | { type: 'CLEAR_SELECTION' }
     | { type: 'APPLY_BRUSH_TO_SELECTION'; source: LocalSource }
     | { type: 'SQUARE_SELECT_TOGGLE' }
-    | { type: 'IMPORT_STRING'; raw: string; door?: Door; thickness?: { wall: ThicknessLevel; floor: ThicknessLevel }; wallHeight?: number; surface?: SurfaceStyle; source: LocalSource }
+    | { type: 'IMPORT_STRING'; raw: string; door?: Door; thickness?: { wall: ThicknessLevel; floor: ThicknessLevel }; wallHeight?: number; surface?: SurfaceStyle; ambient?: IRoomAmbient; source: LocalSource }
     | {
           type: 'APPLY_REMOTE_DIFF';
           diff: {
@@ -66,4 +70,4 @@ export type FloorplanAction =
           seq: number;
           editorUserId: number;
       }
-    | { type: 'APPLY_REMOTE_SNAPSHOT'; raw: string; door: Door; thickness: { wall: ThicknessLevel; floor: ThicknessLevel }; wallHeight: number; surface?: SurfaceStyle; seq: number };
+    | { type: 'APPLY_REMOTE_SNAPSHOT'; raw: string; door: Door; thickness: { wall: ThicknessLevel; floor: ThicknessLevel }; wallHeight: number; surface?: SurfaceStyle; ambient?: IRoomAmbient; seq: number };

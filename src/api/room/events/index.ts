@@ -1,4 +1,5 @@
 export * from './RoomWidgetPollUpdateEvent';
+export * from './RoomWidgetUpdateAmbientPreviewEvent';
 export * from './RoomWidgetUpdateBackgroundColorPreviewEvent';
 export * from './RoomWidgetUpdateChatInputContentEvent';
 export * from './RoomWidgetUpdateEvent';

@@ -7,19 +7,22 @@ import {
     GetRoomEngine,
     GetRoomEntryTileMessageComposer,
     ILinkEventTracker,
+    IRoomAmbient,
     RemoveLinkEventTracker,
+    RoomAmbientEvent,
     RoomEngineEvent,
     RoomEntryTileMessageEvent,
     RoomId,
     RoomOccupiedTilesMessageEvent,
     RoomSurfaceStyleEvent,
     RoomVisualizationSettingsEvent,
+    SetRoomAmbientComposer,
     SetRoomSurfaceStyleComposer,
     UpdateFloorPropertiesMessageComposer
 } from '@olympus/renderer';
 import { FC, useEffect, useMemo, useRef, useState } from 'react';
 import { FaBolt, FaBoxOpen } from 'react-icons/fa';
-import { GetLocalStorage, LocalizeText, localizeWithFallback, SendMessageComposer, SetLocalStorage } from '../../api';
+import { DEFAULT_ROOM_AMBIENT, GetLocalStorage, LocalizeText, localizeWithFallback, normalizeRoomAmbient, sameRoomAmbient, SendMessageComposer, SetLocalStorage } from '../../api';
 import floorplanLogo from '../../assets/images/floorplaneditor/door-direction-0.png';
 import { NitroCardContentView, NitroCardHeaderView, NitroCardView } from '../../common';
 import { useMessageEvent, useNitroEvent } from '../../hooks';
@@ -90,6 +93,7 @@ export const FloorplanEditorView: FC<Props> = ({ externalSession }) => {
         thicknessFloor: ThicknessLevel;
         wallHeight: number;
         surface: SurfaceStyle;
+        ambient: IRoomAmbient;
     } | null>(null);
 
     const area = useMemo(() => areaCount(state.tiles), [state.tiles]);
@@ -99,10 +103,11 @@ export const FloorplanEditorView: FC<Props> = ({ externalSession }) => {
     useNitroEvent<RoomEngineEvent>(RoomEngineEvent.DISPOSED, (event) => {
         if (isExternal || RoomId.isRoomPreviewerId(event?.roomId)) return;
         setRoomVisible(false);
-        // The server sends 4835 only for rooms with a custom style: without this
-        // reset the next room would open with the style of the one just left.
-        if (originalRef.current) originalRef.current = { ...originalRef.current, surface: { ...DEFAULT_SURFACE } };
+        // The server sends 4835 and 4837 only for rooms with a custom style or ambient:
+        // without this reset the next room would open with those of the one just left.
+        if (originalRef.current) originalRef.current = { ...originalRef.current, surface: { ...DEFAULT_SURFACE }, ambient: DEFAULT_ROOM_AMBIENT };
         dispatch({ type: 'SET_SURFACE', ...DEFAULT_SURFACE, source: 'remote' });
+        dispatch({ type: 'SET_AMBIENT', ambient: DEFAULT_ROOM_AMBIENT, source: 'remote' });
     });
 
     useEffect(() => {
@@ -125,7 +130,8 @@ export const FloorplanEditorView: FC<Props> = ({ externalSession }) => {
             thicknessWall: 1 as ThicknessLevel,
             thicknessFloor: 1 as ThicknessLevel,
             wallHeight: MIN_WALL_HEIGHT,
-            surface: { ...DEFAULT_SURFACE }
+            surface: { ...DEFAULT_SURFACE },
+            ambient: DEFAULT_ROOM_AMBIENT
         };
         originalRef.current = settings;
         loadFromServer(settings);
@@ -155,7 +161,8 @@ export const FloorplanEditorView: FC<Props> = ({ externalSession }) => {
             thicknessWall: originalRef.current?.thicknessWall ?? 1,
             thicknessFloor: originalRef.current?.thicknessFloor ?? 1,
             wallHeight: originalRef.current?.wallHeight ?? -1,
-            surface: originalRef.current?.surface ?? { ...DEFAULT_SURFACE }
+            surface: originalRef.current?.surface ?? { ...DEFAULT_SURFACE },
+            ambient: originalRef.current?.ambient ?? DEFAULT_ROOM_AMBIENT
         };
         dispatch({ type: 'SET_DOOR', x: parser.x, y: parser.y, source: 'remote' });
         dispatch({ type: 'SET_DOOR_DIR', dir: ((parser.direction | 0) & 7) as EntryDir, source: 'remote' });
@@ -172,7 +179,8 @@ export const FloorplanEditorView: FC<Props> = ({ externalSession }) => {
             thicknessWall: originalRef.current?.thicknessWall ?? 1,
             thicknessFloor: originalRef.current?.thicknessFloor ?? 1,
             wallHeight: parser.wallHeight + 1,
-            surface: originalRef.current?.surface ?? { ...DEFAULT_SURFACE }
+            surface: originalRef.current?.surface ?? { ...DEFAULT_SURFACE },
+            ambient: originalRef.current?.ambient ?? DEFAULT_ROOM_AMBIENT
         };
         loadFromServer({
             tilemap: parser.model,
@@ -181,7 +189,8 @@ export const FloorplanEditorView: FC<Props> = ({ externalSession }) => {
             thicknessWall: originalRef.current.thicknessWall,
             thicknessFloor: originalRef.current.thicknessFloor,
             wallHeight: parser.wallHeight + 1,
-            surface: originalRef.current.surface
+            surface: originalRef.current.surface,
+            ambient: originalRef.current.ambient
         });
         setBaseline({
             tilemap: parser.model,
@@ -206,7 +215,8 @@ export const FloorplanEditorView: FC<Props> = ({ externalSession }) => {
             thicknessWall: wall,
             thicknessFloor: floor,
             wallHeight: originalRef.current?.wallHeight ?? -1,
-            surface: originalRef.current?.surface ?? { ...DEFAULT_SURFACE }
+            surface: originalRef.current?.surface ?? { ...DEFAULT_SURFACE },
+            ambient: originalRef.current?.ambient ?? DEFAULT_ROOM_AMBIENT
         };
         dispatch({ type: 'SET_THICKNESS', wall, floor, source: 'remote' });
         mergeBaseline({ thicknessWall: wall, thicknessFloor: floor });
@@ -222,9 +232,26 @@ export const FloorplanEditorView: FC<Props> = ({ externalSession }) => {
             thicknessWall: originalRef.current?.thicknessWall ?? 1,
             thicknessFloor: originalRef.current?.thicknessFloor ?? 1,
             wallHeight: originalRef.current?.wallHeight ?? -1,
-            surface
+            surface,
+            ambient: originalRef.current?.ambient ?? DEFAULT_ROOM_AMBIENT
         };
         dispatch({ type: 'SET_SURFACE', ...surface, source: 'remote' });
+    });
+
+    useMessageEvent<RoomAmbientEvent>(RoomAmbientEvent, (event) => {
+        if (isExternal) return;
+        const ambient = normalizeRoomAmbient(event.getParser().ambient);
+        originalRef.current = {
+            tilemap: originalRef.current?.tilemap ?? '',
+            entryPoint: originalRef.current?.entryPoint ?? [0, 0],
+            entryPointDir: originalRef.current?.entryPointDir ?? 2,
+            thicknessWall: originalRef.current?.thicknessWall ?? 1,
+            thicknessFloor: originalRef.current?.thicknessFloor ?? 1,
+            wallHeight: originalRef.current?.wallHeight ?? -1,
+            surface: originalRef.current?.surface ?? { ...DEFAULT_SURFACE },
+            ambient
+        };
+        dispatch({ type: 'SET_AMBIENT', ambient, source: 'remote' });
     });
 
     // Live preview of opacity/tint in the room; the server echoes 4835 on save,
@@ -292,6 +319,11 @@ export const FloorplanEditorView: FC<Props> = ({ externalSession }) => {
         SendMessageComposer(new SetRoomSurfaceStyleComposer(state.surface));
     };
 
+    const sendAmbientIfChanged = () => {
+        if (sameRoomAmbient(state.ambient, originalRef.current?.ambient ?? DEFAULT_ROOM_AMBIENT)) return;
+        SendMessageComposer(new SetRoomAmbientComposer(state.ambient));
+    };
+
     const saveFloorChanges = () => {
         if (externalSession) {
             externalSession.onSave(serializeTilemap(state.tiles));
@@ -300,6 +332,7 @@ export const FloorplanEditorView: FC<Props> = ({ externalSession }) => {
         }
 
         sendSurfaceStyleIfChanged();
+        sendAmbientIfChanged();
         SendMessageComposer(
             new UpdateFloorPropertiesMessageComposer(
                 serializeTilemap(state.tiles),
@@ -332,6 +365,9 @@ export const FloorplanEditorView: FC<Props> = ({ externalSession }) => {
             dispatch({ type: 'SET_SURFACE', ...original, source: 'remote' });
             applySurfaceToRenderer(original);
         }
+        // The room itself falls back to its saved ambient as soon as the card unmounts.
+        const originalAmbient = originalRef.current?.ambient;
+        if (originalAmbient) dispatch({ type: 'SET_AMBIENT', ambient: originalAmbient, source: 'remote' });
         setRoomVisible(false);
     };
 
@@ -455,6 +491,7 @@ export const FloorplanEditorView: FC<Props> = ({ externalSession }) => {
                             return;
                         }
                         sendSurfaceStyleIfChanged();
+                        sendAmbientIfChanged();
                         SendMessageComposer(
                             new UpdateFloorPropertiesMessageComposer(
                                 raw,

@@ -35,11 +35,13 @@ import {
     GetRoomEngine,
     GetRoomEntryTileMessageComposer,
     RemoveLinkEventTracker,
+    RoomAmbientEvent,
     RoomEngineEvent,
     RoomEntryTileMessageEvent,
     RoomOccupiedTilesMessageEvent,
     RoomSurfaceStyleEvent,
     RoomVisualizationSettingsEvent,
+    SetRoomAmbientComposer,
     SetRoomSurfaceStyleComposer,
     UpdateFloorPropertiesMessageComposer
 } from '@olympus/renderer';
@@ -242,6 +244,75 @@ describe('FloorplanEditorView container', () => {
             fireEvent.click(closeBtn!);
             expect(engine.updateRoomSurfaceStyle).toHaveBeenLastCalledWith(57, { floorAlpha: 100, floorTint: -1, wallAlpha: 100, wallTint: -1 });
             expect(document.body.textContent).not.toContain('floor.plan.editor.title');
+        });
+    });
+
+    describe('ambient', () => {
+        const night = { enabled: true, mode: 0, fixed: { color: 0x6e7fd1, brightness: 70, saturation: 85, contrast: 105 }, keyframes: [] };
+        const testId = (id: string) => document.querySelector(`[data-testid="${id}"]`) as HTMLInputElement;
+        const ambientComposers = () =>
+            sendMessageComposer.mock.calls.map((c: unknown[]) => c[0]).filter((c: unknown) => c instanceof SetRoomAmbientComposer) as unknown as Array<{ ambient: unknown }>;
+
+        const openRoomWithAmbient = () => {
+            openEditor();
+            act(() => messageHandlers.get(FloorHeightMapEvent)!({ getParser: () => ({ model: '0', wallHeight: 0 }) }));
+            act(() => messageHandlers.get(RoomAmbientEvent)!({ getParser: () => ({ ambient: night }) }));
+        };
+
+        it('RoomAmbientEvent seeds the card and Save without changes sends no ambient composer', () => {
+            openRoomWithAmbient();
+            expect(testId('ambient-enabled').getAttribute('aria-checked')).toBe('true');
+            expect(testId('ambient-tint').value).toBe('#6e7fd1');
+            expect(testId('ambient-brightness').value).toBe('70');
+            sendMessageComposer.mockClear();
+            fireEvent.click(findByExactText('floor.plan.editor.save')!);
+            expect(ambientComposers()).toHaveLength(0);
+        });
+
+        it('Save sends the edited ambient before the floor properties', () => {
+            openRoomWithAmbient();
+            fireEvent.change(testId('ambient-brightness'), { target: { value: '95' } });
+            sendMessageComposer.mockClear();
+            fireEvent.click(findByExactText('floor.plan.editor.save')!);
+            expect(ambientComposers()).toHaveLength(1);
+            expect(ambientComposers()[0].ambient).toEqual({ ...night, fixed: { ...night.fixed, brightness: 95 } });
+            const sent = sendMessageComposer.mock.calls.map((c: unknown[]) => c[0]);
+            expect(sent.findIndex((c: unknown) => c instanceof SetRoomAmbientComposer)).toBeLessThan(sent.findIndex((c: unknown) => c instanceof UpdateFloorPropertiesMessageComposer));
+        });
+
+        it('a room without 4837 starts switched off and saves the ambient once it is turned on', () => {
+            openEditor();
+            act(() => messageHandlers.get(FloorHeightMapEvent)!({ getParser: () => ({ model: '0', wallHeight: 0 }) }));
+            expect(testId('ambient-enabled').getAttribute('aria-checked')).toBe('false');
+            fireEvent.click(testId('ambient-enabled'));
+            fireEvent.click(testId('ambient-mode-schedule'));
+            sendMessageComposer.mockClear();
+            fireEvent.click(findByExactText('floor.plan.editor.save')!);
+            const sent = ambientComposers()[0].ambient as { enabled: boolean; mode: number; keyframes: unknown[] };
+            expect(sent.enabled).toBe(true);
+            expect(sent.mode).toBe(1);
+            expect(sent.keyframes).toHaveLength(6);
+        });
+
+        it('closing without saving goes back to the ambient of the room', () => {
+            openRoomWithAmbient();
+            fireEvent.change(testId('ambient-brightness'), { target: { value: '140' } });
+            fireEvent.click(document.querySelector('.nitro-card-close-button')!);
+            const tracker = (AddLinkEventTracker as ReturnType<typeof vi.fn>).mock.calls[0][0];
+            act(() => tracker.linkReceived('floor-editor/show'));
+            expect(testId('ambient-brightness').value).toBe('70');
+        });
+
+        it('leaving the room drops its ambient, so the next room opens switched off', () => {
+            openRoomWithAmbient();
+            const disposeHandler = nitroHandlers.get(RoomEngineEvent.DISPOSED);
+            act(() => disposeHandler!({ roomId: 57 }));
+            const tracker = (AddLinkEventTracker as ReturnType<typeof vi.fn>).mock.calls[0][0];
+            act(() => tracker.linkReceived('floor-editor/show'));
+            expect(testId('ambient-enabled').getAttribute('aria-checked')).toBe('false');
+            sendMessageComposer.mockClear();
+            fireEvent.click(findByExactText('floor.plan.editor.save')!);
+            expect(ambientComposers()).toHaveLength(0);
         });
     });
 

@@ -430,7 +430,28 @@ export const RoomEnterEffect = {
 
 export class RoomEngineObjectEvent extends StubClass {}
 export const CreateLinkEvent = vi.fn();
-export class EventDispatcher extends StubClass {}
+// A working dispatcher: components that DispatchUiEvent on mount need the real contract.
+export class EventDispatcher {
+    private _listeners = new Map<string, Set<(event: unknown) => void>>();
+
+    public addEventListener(type: string, callback: (event: unknown) => void): void {
+        if (!this._listeners.has(type)) this._listeners.set(type, new Set());
+        this._listeners.get(type).add(callback);
+    }
+
+    public removeEventListener(type: string, callback: (event: unknown) => void): void {
+        this._listeners.get(type)?.delete(callback);
+    }
+
+    public dispatchEvent(event: { type: string }): boolean {
+        for (const callback of [...(this._listeners.get(event?.type) ?? [])]) callback(event);
+        return true;
+    }
+
+    public dispose(): void {
+        this._listeners.clear();
+    }
+}
 export class AdvancedMap extends StubClass {}
 export class AvatarFigureContainer extends StubClass {}
 export class Vector3d extends StubClass {}
@@ -638,6 +659,12 @@ export class SetRoomSurfaceStyleComposer extends StubClass {
     }
 }
 
+export class SetRoomAmbientComposer extends StubClass {
+    constructor(public ambient: unknown) {
+        super();
+    }
+}
+
 export class RoomId {
     public static isRoomPreviewerId(roomId: number): boolean {
         return roomId >= 0x7fff0000;
@@ -648,9 +675,11 @@ export class RoomId {
 export class FloorHeightMapEvent extends StubClass {}
 export class RoomVisualizationSettingsEvent extends StubClass {}
 export class RoomSurfaceStyleEvent extends StubClass {}
+export class RoomAmbientEvent extends StubClass {}
 export class RoomEntryTileMessageEvent extends StubClass {}
 export class RoomOccupiedTilesMessageEvent extends StubClass {}
 export const RoomEngineEvent = makeEnumProxy('RoomEngineEvent');
+export const RoomEngineDimmerStateEvent = makeEnumProxy('RoomEngineDimmerStateEvent');
 export const RoomSessionEvent = makeEnumProxy('RoomSessionEvent');
 
 // Link tracker stubs

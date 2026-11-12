@@ -1576,6 +1576,7 @@
     "floor.plan.editor.ambient.saturation": "Saturazione",
     "floor.plan.editor.ambient.contrast": "Contrasto",
     "floor.plan.editor.ambient.preset": "Ripristina giorno e notte",
+    "floor.plan.editor.ambient.light.reset": "Ripristina colore e luminosità",
     "floor.plan.editor.live": "Anteprima live",
     "floor.plan.editor.live.title": "Anteprima nella stanza mentre disegni (non salva)",
     "floor.plan.editor.pickup": "Raccogli furni",

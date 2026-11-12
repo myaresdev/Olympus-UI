@@ -5,6 +5,7 @@ import {
     DAY_NIGHT_KEYFRAMES,
     DispatchUiEvent,
     formatAmbientMinute,
+    NEUTRAL_ROOM_GRADE,
     parseAmbientMinute,
     resolveRoomAmbient,
     ROOM_AMBIENT_DAY_MINUTES,
@@ -116,6 +117,8 @@ export const FloorplanAmbientCard: FC<Props> = ({ ambient, dispatch }) => {
         update({ keyframes: DAY_NIGHT_KEYFRAMES });
         setSelectedMinute(null);
     };
+
+    const lightChanged = grade.color !== ROOM_AMBIENT_NEUTRAL_COLOR || grade.brightness !== NEUTRAL_ROOM_GRADE.brightness;
 
     const title = text('ambient', 'Ambiente');
     const modeLabel = text('ambient.mode', 'Modalità');
@@ -242,6 +245,16 @@ export const FloorplanAmbientCard: FC<Props> = ({ ambient, dispatch }) => {
                         onTint={(tint) => setGrade({ color: tint < 0 ? ROOM_AMBIENT_NEUTRAL_COLOR : tint })}
                     />
                     <PercentField label={text('ambient.brightness', 'Luminosità')} value={grade.brightness} limits={ROOM_AMBIENT_LIMITS.brightness} testId="ambient-brightness" onChange={(brightness) => setGrade({ brightness })} />
+                    {lightChanged && (
+                        <button
+                            type="button"
+                            data-testid="ambient-light-reset"
+                            className="nitro-floorplan-editor__link nitro-floorplan-editor__link--end"
+                            onClick={() => setGrade({ color: ROOM_AMBIENT_NEUTRAL_COLOR, brightness: NEUTRAL_ROOM_GRADE.brightness })}
+                        >
+                            {text('ambient.light.reset', 'Ripristina colore e luminosità')}
+                        </button>
+                    )}
                     <PercentField label={text('ambient.saturation', 'Saturazione')} value={grade.saturation} limits={ROOM_AMBIENT_LIMITS.saturation} testId="ambient-saturation" onChange={(saturation) => setGrade({ saturation })} />
                     <PercentField label={text('ambient.contrast', 'Contrasto')} value={grade.contrast} limits={ROOM_AMBIENT_LIMITS.contrast} testId="ambient-contrast" onChange={(contrast) => setGrade({ contrast })} />
                     {scheduled && (

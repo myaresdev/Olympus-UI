@@ -227,7 +227,8 @@ const useRoomState = () => {
         background.height = height;
 
         master.addChildAt(background, 0);
-        master.filters = [filter];
+        // On the display, not the master: ambient and moodlight light the room, never the colour behind it.
+        canvas.display.filters = [filter];
 
         setRoomBackground(background);
         setRoomFilter(filter);

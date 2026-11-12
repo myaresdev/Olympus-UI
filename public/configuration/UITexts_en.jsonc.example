@@ -1379,6 +1379,7 @@
     "floor.plan.editor.ambient.saturation": "Saturation",
     "floor.plan.editor.ambient.contrast": "Contrast",
     "floor.plan.editor.ambient.preset": "Reset to day and night",
+    "floor.plan.editor.ambient.light.reset": "Reset colour and brightness",
     "floor.plan.editor.live": "Live preview",
     "floor.plan.editor.live.title": "In-room preview while you draw (does not save)",
     "floor.plan.editor.pickup": "Pick up furni",

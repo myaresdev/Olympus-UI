@@ -10,6 +10,7 @@ import {
     RemoveLinkEventTracker,
     RoomEngineEvent,
     RoomEntryTileMessageEvent,
+    RoomId,
     RoomOccupiedTilesMessageEvent,
     RoomSurfaceStyleEvent,
     RoomVisualizationSettingsEvent,
@@ -17,14 +18,14 @@ import {
     UpdateFloorPropertiesMessageComposer
 } from '@olympus/renderer';
 import { FC, useEffect, useMemo, useRef, useState } from 'react';
-import { FaBolt, FaBoxOpen, FaCaretLeft, FaCaretRight } from 'react-icons/fa';
-import { GetLocalStorage, LocalizeText, SendMessageComposer, SetLocalStorage } from '../../api';
+import { FaBolt, FaBoxOpen } from 'react-icons/fa';
+import { GetLocalStorage, LocalizeText, localizeWithFallback, SendMessageComposer, SetLocalStorage } from '../../api';
 import floorplanLogo from '../../assets/images/floorplaneditor/door-direction-0.png';
 import { NitroCardContentView, NitroCardHeaderView, NitroCardView } from '../../common';
 import { useMessageEvent, useNitroEvent } from '../../hooks';
 import { useFloorplanLiveSync } from '../../hooks/rooms/widgets/useFloorplanLiveSync';
 import { useFloorplanReducer } from './hooks/useFloorplanReducer';
-import { DEFAULT_SURFACE, MAX_WALL_HEIGHT, MIN_WALL_HEIGHT } from './state/constants';
+import { DEFAULT_SURFACE, MIN_WALL_HEIGHT } from './state/constants';
 import { serializeTilemap } from './state/encoding';
 import { areaCount } from './state/selectors';
 import { EntryDir, SurfaceStyle, ThicknessLevel } from './state/types';
@@ -95,8 +96,13 @@ export const FloorplanEditorView: FC<Props> = ({ externalSession }) => {
 
     const { setBaseline, mergeBaseline, revert: revertLivePreview } = useFloorplanLiveSync({ enabled: !isExternal && liveSync && isVisible, state });
 
-    useNitroEvent<RoomEngineEvent>(RoomEngineEvent.DISPOSED, () => {
-        if (!isExternal) setRoomVisible(false);
+    useNitroEvent<RoomEngineEvent>(RoomEngineEvent.DISPOSED, (event) => {
+        if (isExternal || RoomId.isRoomPreviewerId(event?.roomId)) return;
+        setRoomVisible(false);
+        // The server sends 4835 only for rooms with a custom style: without this
+        // reset the next room would open with the style of the one just left.
+        if (originalRef.current) originalRef.current = { ...originalRef.current, surface: { ...DEFAULT_SURFACE } };
+        dispatch({ type: 'SET_SURFACE', ...DEFAULT_SURFACE, source: 'remote' });
     });
 
     useEffect(() => {
@@ -280,12 +286,6 @@ export const FloorplanEditorView: FC<Props> = ({ externalSession }) => {
         }
     };
 
-    const onWallHeightChange = (value: number) => {
-        if (isNaN(value) || value <= 0) value = MIN_WALL_HEIGHT;
-        if (value > MAX_WALL_HEIGHT) value = MAX_WALL_HEIGHT;
-        dispatch({ type: 'SET_WALL_HEIGHT', value, source: 'local' });
-    };
-
     const sendSurfaceStyleIfChanged = () => {
         const original = originalRef.current?.surface ?? DEFAULT_SURFACE;
         if (sameSurface(state.surface, original)) return;
@@ -353,89 +353,84 @@ export const FloorplanEditorView: FC<Props> = ({ externalSession }) => {
                         </div>
                     </NitroCardHeaderView>
                     <NitroCardContentView overflow="hidden" className="nitro-floorplan-editor__content">
-                        <FloorplanToolbar
-                            state={state}
-                            dispatch={dispatch}
-                            canUndo={canUndo}
-                            canRedo={canRedo}
-                            onUndo={undo}
-                            onRedo={redo}
-                            panMode={panMode}
-                            setPanMode={setPanMode}
-                            includeDoor={!isExternal}
-                        />
-                        {!isExternal && <FloorplanOptionsPanel state={state} dispatch={dispatch} />}
-                        <div className="nitro-floorplan-editor__stage">
-                            <FloorplanHeightPicker selectedH={state.brush.h} onSelect={(h) => dispatch({ type: 'BRUSH_SET', h })} />
-                            {preview3d ? <Floorplan3DView state={state} dispatch={dispatch} panMode={panMode} /> : <FloorplanCanvasSVG state={state} dispatch={dispatch} panMode={panMode} />}
-                        </div>
-                        <div className="nitro-floorplan-editor__row">
-                            <div className="nitro-floorplan-editor__group" role="group" aria-label={LocalizeText('floor.plan.editor.preview.mode')} data-testid="floorplan-view-switch">
-                                <button
-                                    type="button"
-                                    data-testid="floorplan-view-2d"
-                                    className={`nitro-floorplan-editor__pill nitro-floorplan-editor__pill--toggle${preview3d ? '' : ' is-on'}`}
-                                    aria-pressed={!preview3d}
-                                    title={LocalizeText('floor.plan.editor.preview.2d.title')}
-                                    onClick={() => choosePreview(false)}
-                                >
-                                    2D
-                                </button>
-                                <button
-                                    type="button"
-                                    data-testid="floorplan-view-3d"
-                                    className={`nitro-floorplan-editor__pill nitro-floorplan-editor__pill--toggle${preview3d ? ' is-on' : ''}`}
-                                    aria-pressed={preview3d}
-                                    title={LocalizeText('floor.plan.editor.preview.3d.title')}
-                                    onClick={() => choosePreview(true)}
-                                >
-                                    3D
-                                </button>
-                            </div>
-                            {!isExternal && (
-                                <div className="nitro-floorplan-editor__group">
-                                    <span className="nitro-floorplan-editor__label">{LocalizeText('floor.editor.wall.height')}</span>
-                                    <div className="nitro-floorplan-editor__stepper">
-                                        <button type="button" className="nitro-floorplan-editor__stepper-button" aria-label="-" onClick={() => onWallHeightChange(state.wallHeight - 1)}>
-                                            <FaCaretLeft />
-                                        </button>
-                                        <input type="number" value={state.wallHeight} onChange={(e) => onWallHeightChange(e.target.valueAsNumber)} />
-                                        <button type="button" className="nitro-floorplan-editor__stepper-button" aria-label="+" onClick={() => onWallHeightChange(state.wallHeight + 1)}>
-                                            <FaCaretRight />
-                                        </button>
-                                    </div>
-                                </div>
-                            )}
-                            {!isExternal && (
-                                <div className="nitro-floorplan-editor__group nitro-floorplan-editor__group--end">
+                        <div className="nitro-floorplan-editor__topbar">
+                            <FloorplanToolbar
+                                state={state}
+                                dispatch={dispatch}
+                                canUndo={canUndo}
+                                canRedo={canRedo}
+                                onUndo={undo}
+                                onRedo={redo}
+                                panMode={panMode}
+                                setPanMode={setPanMode}
+                                includeDoor={!isExternal}
+                            />
+                            <div className="nitro-floorplan-editor__group nitro-floorplan-editor__group--end">
+                                <div className="nitro-floorplan-editor__segments" role="group" aria-label={LocalizeText('floor.plan.editor.preview.mode')} data-testid="floorplan-view-switch">
                                     <button
                                         type="button"
-                                        className={`nitro-floorplan-editor__pill nitro-floorplan-editor__pill--toggle${autoPickup ? ' is-on' : ''}`}
-                                        aria-pressed={autoPickup}
-                                        title="On save: pick up furniture blocking the new floor plan and return it to its owner's inventory"
-                                        onClick={() => setAutoPickup((v) => !v)}
+                                        data-testid="floorplan-view-2d"
+                                        className={`nitro-floorplan-editor__segment${preview3d ? '' : ' is-active'}`}
+                                        aria-pressed={!preview3d}
+                                        title={LocalizeText('floor.plan.editor.preview.2d.title')}
+                                        onClick={() => choosePreview(false)}
                                     >
-                                        <FaBoxOpen />
-                                        <span>{autoPickup ? 'Pick up blocking furni ON' : 'Pick up blocking furni OFF'}</span>
+                                        2D
                                     </button>
                                     <button
                                         type="button"
+                                        data-testid="floorplan-view-3d"
+                                        className={`nitro-floorplan-editor__segment${preview3d ? ' is-active' : ''}`}
+                                        aria-pressed={preview3d}
+                                        title={LocalizeText('floor.plan.editor.preview.3d.title')}
+                                        onClick={() => choosePreview(true)}
+                                    >
+                                        3D
+                                    </button>
+                                </div>
+                                {!isExternal && (
+                                    <button
+                                        type="button"
+                                        data-testid="floorplan-live"
                                         className={`nitro-floorplan-editor__pill nitro-floorplan-editor__pill--toggle is-live${liveSync ? ' is-on' : ''}`}
                                         aria-pressed={liveSync}
-                                        title="Local in-room preview while drawing (does not save to server)"
+                                        title={localizeWithFallback('floor.plan.editor.live.title', 'Anteprima nella stanza mentre disegni (non salva)')}
                                         onClick={() => setLiveSync((v) => !v)}
                                     >
                                         <FaBolt />
-                                        <span>{liveSync ? 'Live preview ON' : 'Live preview OFF'}</span>
+                                        <span>{localizeWithFallback('floor.plan.editor.live', 'Anteprima live')}</span>
                                     </button>
-                                </div>
-                            )}
+                                )}
+                            </div>
+                        </div>
+                        <div className="nitro-floorplan-editor__body">
+                            <div className="nitro-floorplan-editor__stage">
+                                <FloorplanHeightPicker selectedH={state.brush.h} onSelect={(h) => dispatch({ type: 'BRUSH_SET', h })} />
+                                {preview3d ? <Floorplan3DView state={state} dispatch={dispatch} panMode={panMode} /> : <FloorplanCanvasSVG state={state} dispatch={dispatch} panMode={panMode} />}
+                            </div>
+                            {!isExternal && <FloorplanOptionsPanel state={state} dispatch={dispatch} />}
                         </div>
                         <div className="nitro-floorplan-editor__actions">
                             <button type="button" className="nitro-floorplan-editor__pill nitro-floorplan-editor__pill--danger" onClick={revertChanges}>
                                 <span>{LocalizeText('floor.plan.editor.reload')}</span>
                             </button>
                             <div className="nitro-floorplan-editor__actions-end">
+                                {!isExternal && (
+                                    <>
+                                        <button
+                                            type="button"
+                                            data-testid="floorplan-pickup"
+                                            className={`nitro-floorplan-editor__pill nitro-floorplan-editor__pill--toggle${autoPickup ? ' is-on' : ''}`}
+                                            aria-pressed={autoPickup}
+                                            title={localizeWithFallback('floor.plan.editor.pickup.title', "Al salvataggio raccoglie i furni che bloccano la nuova pianta e li rimette nell'inventario del proprietario")}
+                                            onClick={() => setAutoPickup((v) => !v)}
+                                        >
+                                            <FaBoxOpen />
+                                            <span>{localizeWithFallback('floor.plan.editor.pickup', 'Raccogli furni')}</span>
+                                        </button>
+                                        <span className="nitro-floorplan-editor__divider" />
+                                    </>
+                                )}
                                 <button type="button" className="nitro-floorplan-editor__pill" onClick={() => setImportExportVisible(true)}>
                                     <span>{LocalizeText('floor.plan.editor.import.export')}</span>
                                 </button>

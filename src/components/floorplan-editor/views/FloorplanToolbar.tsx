@@ -30,8 +30,7 @@ export const FloorplanToolbar: FC<Props> = ({ state, dispatch, canUndo, canRedo,
 
     return (
         <div className="nitro-floorplan-editor__row">
-            <span className="nitro-floorplan-editor__label">{LocalizeText('floor.plan.editor.draw.mode')}</span>
-            <div className="nitro-floorplan-editor__tools">
+            <div className="nitro-floorplan-editor__tools" role="toolbar" aria-label={LocalizeText('floor.plan.editor.draw.mode')}>
                 {setPanMode && (
                     <button
                         type="button"

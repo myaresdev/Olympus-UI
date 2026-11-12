@@ -1,9 +1,10 @@
 /**
  * Flat UI - the floor plan editor, drawn like the other glass windows: the
- * 76px brand header with the door sprite and the area under the title; the
- * drawing tools as 40px pills, the entry direction and the two thickness
- * pickers as segmented pills, the canvas and the height picker on panes, the
- * zoom bar as a glass strip, then the toggles and the actions as pills.
+ * 76px brand header with the door sprite and the area under the title; one
+ * bar with the drawing tools as pills and, at its end, the 2D/3D switch and
+ * the live toggle; the height picker and the canvas on panes beside a column
+ * of cards (entrance, walls, floor) that holds every room property as a
+ * label + control row; the zoom bar as a glass strip; the actions as pills.
  * Every rule is scoped under .nitro-floorplan-editor; loads after
  * FlatRoomSettings.css.
  */
@@ -16,6 +17,9 @@
     --floorplan-gap: 10px;
     --floorplan-tool: 44px;
     --floorplan-pill-h: 36px;
+    --floorplan-field-h: 30px;
+    --floorplan-side: 272px;
+    --floorplan-label: 62px;
     --floorplan-radius: 12px;
     --floorplan-rim: inset 0 0 0 1px color-mix(in srgb, var(--ui-paper) 85%, transparent), inset 0 1.5px 0 var(--ui-paper), inset 0 -1px 0 color-mix(in srgb, var(--ui-ink) 7%, transparent);
     --floorplan-lift: 0 6px 14px color-mix(in srgb, var(--ui-shadow) 12%, transparent);
@@ -135,8 +139,74 @@
     flex: 0 0 auto;
 }
 
-.nitro-floorplan-editor .nitro-floorplan-editor__content > .nitro-floorplan-editor__stage {
+.nitro-floorplan-editor .nitro-floorplan-editor__content > .nitro-floorplan-editor__body {
     flex: 1 1 0;
+}
+
+/* ---------- top bar: drawing tools, then view switch and live toggle ---------- */
+
+.nitro-floorplan-editor__topbar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+}
+
+/* ---------- body: stage beside the property cards ---------- */
+
+.nitro-floorplan-editor__body {
+    display: flex;
+    gap: var(--floorplan-gap);
+    min-height: 0;
+}
+
+.nitro-floorplan-editor__body > .nitro-floorplan-editor__stage {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.nitro-floorplan-editor__side {
+    display: flex;
+    flex: 0 0 var(--floorplan-side);
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.nitro-floorplan-editor__card {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: var(--ui-radius-card);
+    background: var(--ui-pane);
+    box-shadow: var(--ui-pane-glow);
+}
+
+.nitro-floorplan-editor__card--inline {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.nitro-floorplan-editor .nitro-floorplan-editor__card-title {
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+/* One property per row: the label column lines up across the cards. */
+.nitro-floorplan-editor__field {
+    display: grid;
+    grid-template-columns: var(--floorplan-label) minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    min-height: var(--floorplan-field-h);
 }
 
 /* ---------- rows and labels ---------- */
@@ -268,55 +338,169 @@
     color: var(--ui-accent-text);
 }
 
-/* ---------- surfaces: opacity + tint per plane ---------- */
-
-.nitro-floorplan-editor__row--surfaces {
-    gap: 18px;
+/* On a card the pickers sit on the field fill: the pane is already under them. */
+.nitro-floorplan-editor__card .nitro-floorplan-editor__segments {
+    background: var(--floorplan-field-fill);
+    box-shadow: var(--floorplan-rim);
 }
 
-.nitro-floorplan-editor__surface {
+.nitro-floorplan-editor__field .nitro-floorplan-editor__segments {
+    display: flex;
+    height: var(--floorplan-field-h);
+}
+
+.nitro-floorplan-editor__field .nitro-floorplan-editor__segment {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0;
+}
+
+/* Thickness is drawn, not written: four bars from hairline to thick. */
+.nitro-floorplan-editor .nitro-floorplan-editor__thickness {
+    display: block;
+    width: 18px;
+    border-radius: 2px;
+    background: currentColor;
+}
+
+.nitro-floorplan-editor__thickness--0 {
+    height: 2px;
+}
+
+.nitro-floorplan-editor__thickness--1 {
+    height: 4px;
+}
+
+.nitro-floorplan-editor__thickness--2 {
+    height: 7px;
+}
+
+.nitro-floorplan-editor__thickness--3 {
+    height: 10px;
+}
+
+/* ---------- opacity slider and tint swatch ---------- */
+
+.nitro-floorplan-editor__range,
+.nitro-floorplan-editor__tint {
+    display: flex;
+    align-items: center;
     gap: 8px;
+    min-width: 0;
 }
 
-.nitro-floorplan-editor__slider {
-    width: 110px;
+/* The native range, redrawn: a 6px rail filled with the accent up to the value
+   (--floorplan-fill, set inline) and a round paper thumb. */
+.nitro-floorplan-editor .nitro-floorplan-editor__slider {
+    flex: 1 1 auto;
+    width: 0;
+    min-width: 0;
+    height: 20px;
     margin: 0;
-    accent-color: var(--ui-accent);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    appearance: none;
+    -webkit-appearance: none;
     cursor: pointer;
+    outline: none;
 }
 
-.nitro-floorplan-editor__value {
+.nitro-floorplan-editor__slider::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(to right, var(--ui-accent) 0 var(--floorplan-fill, 100%), color-mix(in srgb, var(--ui-ink) 14%, transparent) var(--floorplan-fill, 100%) 100%);
+    box-shadow: inset 0 1px 2px color-mix(in srgb, var(--ui-shadow) 16%, transparent);
+}
+
+.nitro-floorplan-editor__slider::-moz-range-track {
+    height: 6px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ui-ink) 14%, transparent);
+    box-shadow: inset 0 1px 2px color-mix(in srgb, var(--ui-shadow) 16%, transparent);
+}
+
+.nitro-floorplan-editor__slider::-moz-range-progress {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--ui-accent);
+}
+
+.nitro-floorplan-editor__slider::-webkit-slider-thumb {
+    width: 18px;
+    height: 18px;
+    margin-top: -6px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ui-paper);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--ui-ink) 12%, transparent), 0 2px 6px color-mix(in srgb, var(--ui-shadow) 28%, transparent);
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+.nitro-floorplan-editor__slider::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ui-paper);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--ui-ink) 12%, transparent), 0 2px 6px color-mix(in srgb, var(--ui-shadow) 28%, transparent);
+}
+
+.nitro-floorplan-editor__slider:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--ui-ink) 12%, transparent), 0 0 0 4px color-mix(in srgb, var(--ui-accent) 45%, transparent);
+}
+
+.nitro-floorplan-editor__slider:focus-visible::-moz-range-thumb {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--ui-ink) 12%, transparent), 0 0 0 4px color-mix(in srgb, var(--ui-accent) 45%, transparent);
+}
+
+.nitro-floorplan-editor .nitro-floorplan-editor__value {
+    flex: 0 0 auto;
     min-width: 38px;
     color: var(--ui-text);
+    font-family: var(--ui-font);
     font-size: 12px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
+    line-height: 1;
     text-align: right;
 }
 
-.nitro-floorplan-editor__color {
-    width: 34px;
-    height: 28px;
-    padding: 0;
-    border: 0;
-    border-radius: var(--ui-radius-pill);
-    background: transparent;
+.nitro-floorplan-editor .nitro-floorplan-editor__value--tint {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: left;
+}
+
+/* The swatch is the colour itself; the native picker lies invisible on top of
+   it. No tint = paper crossed by the usual red stroke. */
+.nitro-floorplan-editor__swatch {
+    position: relative;
+    flex: 0 0 auto;
+    width: 26px;
+    height: 26px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--floorplan-swatch);
+    box-shadow: var(--floorplan-rim), var(--floorplan-lift);
     cursor: pointer;
 }
 
-.nitro-floorplan-editor__color.is-unset {
-    opacity: .45;
+.nitro-floorplan-editor__swatch.is-unset {
+    background: linear-gradient(to top right, transparent calc(50% - 1px), var(--ui-danger) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)), var(--ui-paper);
 }
 
-.nitro-floorplan-editor__pill--compact {
-    height: 28px;
-    padding: 0 10px;
-    font-size: 12px;
-}
-
-.nitro-floorplan-editor__pill--compact:disabled {
-    opacity: .45;
-    cursor: default;
+.nitro-floorplan-editor .nitro-floorplan-editor__swatch input {
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    height: 100%;
+    padding: 0 !important;
+    border: 0 !important;
+    opacity: 0;
+    cursor: pointer;
 }
 
 /* The 80x45 door sprite is pixel art too: the direction group grows to hold
@@ -607,7 +791,7 @@
     min-width: 48px;
 }
 
-/* ---------- footer: wall height, toggles, actions ---------- */
+/* ---------- wall height stepper, footer toggles and actions ---------- */
 
 .nitro-floorplan-editor__stepper {
     display: inline-flex;
@@ -656,6 +840,18 @@
     outline: none !important;
     appearance: textfield;
     -moz-appearance: textfield;
+}
+
+.nitro-floorplan-editor__field .nitro-floorplan-editor__stepper {
+    display: flex;
+    height: var(--floorplan-field-h);
+    box-shadow: var(--floorplan-rim);
+}
+
+.nitro-floorplan-editor .nitro-floorplan-editor__field .nitro-floorplan-editor__stepper input {
+    flex: 1 1 0;
+    width: 0 !important;
+    min-width: 0;
 }
 
 .nitro-floorplan-editor .nitro-floorplan-editor__stepper input::-webkit-inner-spin-button,
@@ -868,6 +1064,8 @@
         --floorplan-pad: 12px;
         --floorplan-tool: 48px;
         --floorplan-pill-h: 44px;
+        --floorplan-field-h: 40px;
+        --floorplan-label: 76px;
         min-width: 320px;
         min-height: 440px;
     }
@@ -882,8 +1080,42 @@
         font-size: 15px;
     }
 
-    .nitro-floorplan-editor .nitro-floorplan-editor__content > .nitro-floorplan-editor__stage {
+    /* The cards drop under the canvas, side by side while they fit. */
+    .nitro-floorplan-editor .nitro-floorplan-editor__content > .nitro-floorplan-editor__body {
+        flex: 0 0 auto;
+        flex-direction: column;
+    }
+
+    .nitro-floorplan-editor__body > .nitro-floorplan-editor__stage {
+        flex: 0 0 auto;
+        height: 44vh;
         min-height: 240px;
+    }
+
+    .nitro-floorplan-editor__side {
+        display: grid;
+        flex: 0 0 auto;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        align-items: start;
+        overflow: visible;
+    }
+
+    .nitro-floorplan-editor__topbar {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .nitro-floorplan-editor .nitro-floorplan-editor__card-title {
+        font-size: 15px;
+    }
+
+    .nitro-floorplan-editor .nitro-floorplan-editor__value {
+        font-size: 14px;
+    }
+
+    .nitro-floorplan-editor__swatch {
+        width: 34px;
+        height: 34px;
     }
 
     .nitro-floorplan-editor__row {

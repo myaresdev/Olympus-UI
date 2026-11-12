@@ -26,7 +26,8 @@ describe('flat floor plan editor', () => {
         expect(touchRule('.nitro-card-shell.nitro-floorplan-editor')).toContain('--floorplan-pill-h: 44px');
         expect(touchRule('.nitro-card-shell.nitro-floorplan-editor--import')).toContain('min-width: 320px');
         expect(touchRule('.nitro-floorplan-editor .nitro-floorplan-editor__content')).toContain('overflow-y: auto !important');
-        expect(touchRule('.nitro-floorplan-editor .nitro-floorplan-editor__content > .nitro-floorplan-editor__stage')).toContain('min-height: 240px');
+        expect(touchRule('.nitro-floorplan-editor__body > .nitro-floorplan-editor__stage')).toContain('min-height: 240px');
+        expect(touchRule('.nitro-floorplan-editor .nitro-floorplan-editor__content > .nitro-floorplan-editor__body')).toContain('flex-direction: column');
         expect(touchRule('.nitro-floorplan-editor .nitro-floorplan-editor__segment')).toContain('font-size: 14px');
         expect(touchRule('.nitro-floorplan-editor .nitro-floorplan-editor__pill,\n    .nitro-floorplan-editor .nitro-floorplan-editor__pill > span')).toContain('font-size: 15px');
         expect(touchRule('.nitro-floorplan-editor .fp-stage-hint')).toContain('display: none');
@@ -103,6 +104,23 @@ describe('flat floor plan editor', () => {
             expect(source).not.toMatch(/\b(text|bg|border)-(zinc|emerald|amber)-\d/);
             expect(source).not.toMatch(/<(Base|Flex|Text|Button|ButtonGroup)\b/);
         }
+    });
+
+    it('lays the room properties out as cards beside the canvas, one label + control per row', () => {
+        expect(view.indexOf('nitro-floorplan-editor__stage')).toBeLessThan(view.indexOf('<FloorplanOptionsPanel'));
+        expect(parts[1]).toContain('className="nitro-floorplan-editor__side"');
+        expect(parts[1]).not.toContain('nitro-floorplan-editor__row');
+        expect(rule('.nitro-floorplan-editor__side')).toContain('flex: 0 0 var(--floorplan-side)');
+        expect(rule('.nitro-floorplan-editor__card')).toContain('background: var(--ui-pane)');
+        expect(rule('.nitro-floorplan-editor__field')).toContain('grid-template-columns: var(--floorplan-label) minmax(0, 1fr)');
+    });
+
+    it('redraws the opacity range with the accent fill and keeps the native picker under the swatch', () => {
+        expect(parts[1]).toContain("'--floorplan-fill': `${alpha}%`");
+        expect(rule('.nitro-floorplan-editor .nitro-floorplan-editor__slider')).toContain('appearance: none');
+        expect(rule('.nitro-floorplan-editor__slider::-webkit-slider-runnable-track')).toContain('var(--ui-accent) 0 var(--floorplan-fill, 100%)');
+        expect(rule('.nitro-floorplan-editor__slider::-moz-range-progress')).toContain('background: var(--ui-accent)');
+        expect(rule('.nitro-floorplan-editor .nitro-floorplan-editor__swatch input')).toContain('opacity: 0');
     });
 
     it('paints the revert pill red, the save pill yellow and the live toggle green when on', () => {

@@ -49,13 +49,21 @@ describe('FloorplanOptionsPanel', () => {
         expect(dispatch).toHaveBeenCalledWith({ type: 'SET_SURFACE', floorTint: 0xff8800, source: 'local' });
     });
 
-    it('reset is disabled at defaults and restores alpha 100 / no tint otherwise', () => {
+    it('shows the clear button only on a tinted surface and removes the tint with it', () => {
         const dispatch = vi.fn();
         const state = { ...initialState, surface: { ...initialState.surface, floorAlpha: 30, floorTint: 0x112233 } };
-        const { getByTestId } = render(<FloorplanOptionsPanel state={state} dispatch={dispatch} />);
-        expect((getByTestId('wall-surface-reset') as HTMLButtonElement).disabled).toBe(true);
+        const { getByTestId, queryByTestId } = render(<FloorplanOptionsPanel state={state} dispatch={dispatch} />);
+        expect(queryByTestId('wall-surface-tint-clear')).toBeNull();
         expect((getByTestId('floor-surface-tint') as HTMLInputElement).value).toBe('#112233');
-        fireEvent.click(getByTestId('floor-surface-reset'));
-        expect(dispatch).toHaveBeenCalledWith({ type: 'SET_SURFACE', floorAlpha: 100, floorTint: -1, source: 'local' });
+        expect((getByTestId('floor-surface-alpha') as HTMLInputElement).style.getPropertyValue('--floorplan-fill')).toBe('30%');
+        fireEvent.click(getByTestId('floor-surface-tint-clear'));
+        expect(dispatch).toHaveBeenCalledWith({ type: 'SET_SURFACE', floorTint: -1, source: 'local' });
+    });
+
+    it('wall height stepper clamps to the allowed range', () => {
+        const dispatch = vi.fn();
+        const { getByTestId } = render(<FloorplanOptionsPanel state={{ ...initialState, wallHeight: 3 }} dispatch={dispatch} />);
+        fireEvent.change(getByTestId('wall-height'), { target: { value: '99' } });
+        expect(dispatch).toHaveBeenCalledWith({ type: 'SET_WALL_HEIGHT', value: 16, source: 'local' });
     });
 });

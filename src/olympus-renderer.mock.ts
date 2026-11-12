@@ -638,6 +638,12 @@ export class SetRoomSurfaceStyleComposer extends StubClass {
     }
 }
 
+export class RoomId {
+    public static isRoomPreviewerId(roomId: number): boolean {
+        return roomId >= 0x7fff0000;
+    }
+}
+
 // Event class stubs for useMessageEvent registration
 export class FloorHeightMapEvent extends StubClass {}
 export class RoomVisualizationSettingsEvent extends StubClass {}

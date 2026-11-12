@@ -217,6 +217,21 @@ describe('FloorplanEditorView container', () => {
             expect(sendMessageComposer.mock.calls.some((c: unknown[]) => c[0] instanceof UpdateFloorPropertiesMessageComposer)).toBe(true);
         });
 
+        it('leaving the room drops its style, so the next room opens at the defaults', () => {
+            openEditor();
+            seedRoom();
+            const handler = messageHandlers.get(RoomSurfaceStyleEvent);
+            act(() => handler!({ getParser: () => ({ style: { floorAlpha: 20, floorTint: 0x102030, wallAlpha: 40, wallTint: -1 } }) }));
+            const disposeHandler = nitroHandlers.get(RoomEngineEvent.DISPOSED);
+            act(() => disposeHandler!({ roomId: 0x7fff0001 }));
+            expect((document.querySelector('[data-testid="floor-surface-alpha"]') as HTMLInputElement).value).toBe('20');
+            act(() => disposeHandler!({ roomId: 57 }));
+            const tracker = (AddLinkEventTracker as ReturnType<typeof vi.fn>).mock.calls[0][0];
+            act(() => tracker.linkReceived('floor-editor/show'));
+            expect((document.querySelector('[data-testid="floor-surface-alpha"]') as HTMLInputElement).value).toBe('100');
+            expect((document.querySelector('[data-testid="wall-surface-alpha"]') as HTMLInputElement).value).toBe('100');
+        });
+
         it('closing without saving restores the original style in the room', () => {
             openEditor();
             seedRoom();

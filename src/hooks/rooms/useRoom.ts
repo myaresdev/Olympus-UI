@@ -9,7 +9,6 @@ import {
     NitroAdjustmentFilter,
     NitroSprite,
     NitroTexture,
-    RoomBackgroundColorEvent,
     RoomEngineEvent,
     RoomEngineObjectEvent,
     RoomGeometry,
@@ -35,6 +34,7 @@ import {
     StartRoomSession
 } from '../../api';
 import { useMessageEvent, useNitroEvent, useUiEvent } from '../events';
+import { useRoomAmbient } from './useRoomAmbient';
 import { useWiredFurniOpacity } from './useWiredFurniOpacity';
 
 const getViewportSize = () => {
@@ -54,6 +54,7 @@ const useRoomState = () => {
     const [originalRoomBackgroundColor, setOriginalRoomBackgroundColor] = useState(0);
 
     useWiredFurniOpacity(roomSession?.roomId ?? 0);
+    useRoomAmbient(roomFilter);
 
     const updateRoomBackgroundColor = (hue: number, saturation: number, lightness: number, original: boolean = false) => {
         if (!roomBackground) return;
@@ -67,18 +68,6 @@ const useRoomState = () => {
         } else {
             roomBackground.tint = newColor;
         }
-    };
-
-    const updateRoomFilter = (color: number) => {
-        if (!roomFilter) return;
-
-        const r = (color >> 16) & 0xff;
-        const g = (color >> 8) & 0xff;
-        const b = color & 0xff;
-
-        roomFilter.red = r / 255;
-        roomFilter.green = g / 255;
-        roomFilter.blue = b / 255;
     };
 
     useUiEvent<RoomWidgetUpdateBackgroundColorPreviewEvent>(RoomWidgetUpdateBackgroundColorPreviewEvent.PREVIEW, (event) =>
@@ -96,20 +85,6 @@ const useRoomState = () => {
 
         if (event.enable) updateRoomBackgroundColor(event.hue, event.saturation, event.lightness, true);
         else updateRoomBackgroundColor(0, 0, 0, true);
-    });
-
-    useNitroEvent<RoomBackgroundColorEvent>(RoomBackgroundColorEvent.ROOM_COLOR, (event) => {
-        if (RoomId.isRoomPreviewerId(event.roomId)) return;
-
-        let color = 0x000000;
-        let brightness = 0xff;
-
-        if (!event.bgOnly) {
-            color = event.color;
-            brightness = event.brightness;
-        }
-
-        updateRoomFilter(ColorConverter.hslToRGB((ColorConverter.rgbToHSL(color) & 0xffff00) + brightness));
     });
 
     useNitroEvent<RoomEngineEvent>([RoomEngineEvent.INITIALIZED, RoomEngineEvent.DISPOSED], (event) => {

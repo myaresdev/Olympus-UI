@@ -123,6 +123,23 @@ describe('flat floor plan editor', () => {
         expect(rule('.nitro-floorplan-editor .nitro-floorplan-editor__swatch input')).toContain('opacity: 0');
     });
 
+    it('adds the ambient card under the floor: switch, day strip under an invisible range, keyframe chips', () => {
+        const card = read(`${dir}views/FloorplanAmbientCard.tsx`);
+
+        expect(parts[1].indexOf("text('floor', 'Pavimento')")).toBeLessThan(parts[1].indexOf('<FloorplanAmbientCard'));
+        expect(card).not.toMatch(/<(Base|Flex|Text|Button|ButtonGroup)\b/);
+        expect(card).toContain("'--floorplan-daybar': dayGradient(ambient)");
+        expect(rule('.nitro-floorplan-editor__switch.is-on')).toContain('background: var(--ui-accent)');
+        expect(rule('.nitro-floorplan-editor__switch.is-on::after')).toContain('transform: translateX(16px)');
+        expect(rule('.nitro-floorplan-editor__daybar')).toContain('background: var(--floorplan-daybar)');
+        expect(rule('.nitro-floorplan-editor .nitro-floorplan-editor__daybar-input')).toContain('appearance: none');
+        expect(rule('.nitro-floorplan-editor__daybar-input::-webkit-slider-runnable-track')).toContain('background: transparent');
+        expect(rule('.nitro-floorplan-editor__stop-dot')).toContain('background: var(--floorplan-swatch)');
+        expect(rule('.nitro-floorplan-editor .nitro-floorplan-editor__stop.is-active')).toContain('background: var(--ui-accent)');
+        expect(touchRule('.nitro-floorplan-editor .nitro-floorplan-editor__stop')).toContain('height: 36px');
+        expect(touchRule('.nitro-floorplan-editor__daybar')).toContain('height: 30px');
+    });
+
     it('paints the revert pill red, the save pill yellow and the live toggle green when on', () => {
         expect(view).toContain('className="nitro-floorplan-editor__pill nitro-floorplan-editor__pill--danger" onClick={revertChanges}');
         expect(view).toContain('className="nitro-floorplan-editor__pill nitro-floorplan-editor__pill--accent" onClick={saveFloorChanges}');

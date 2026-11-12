@@ -60,6 +60,16 @@ describe('FloorplanOptionsPanel', () => {
         expect(dispatch).toHaveBeenCalledWith({ type: 'SET_SURFACE', floorTint: -1, source: 'local' });
     });
 
+    it('ends with the ambient card, fed by the editor state', () => {
+        const dispatch = vi.fn();
+        const ambient = { ...initialState.ambient, enabled: true, fixed: { color: 0x8090ff, brightness: 70, saturation: 80, contrast: 110 } };
+        const { getByTestId } = render(<FloorplanOptionsPanel state={{ ...initialState, ambient }} dispatch={dispatch} />);
+        expect(getByTestId('ambient-enabled').getAttribute('aria-checked')).toBe('true');
+        expect((getByTestId('ambient-tint') as HTMLInputElement).value).toBe('#8090ff');
+        fireEvent.change(getByTestId('ambient-brightness'), { target: { value: '90' } });
+        expect(dispatch).toHaveBeenCalledWith({ type: 'SET_AMBIENT', ambient: { ...ambient, fixed: { ...ambient.fixed, brightness: 90 } }, source: 'local' });
+    });
+
     it('wall height stepper clamps to the allowed range', () => {
         const dispatch = vi.fn();
         const { getByTestId } = render(<FloorplanOptionsPanel state={{ ...initialState, wallHeight: 3 }} dispatch={dispatch} />);

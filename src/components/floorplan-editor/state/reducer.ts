@@ -1,3 +1,4 @@
+import { DEFAULT_ROOM_AMBIENT, normalizeRoomAmbient, sameRoomAmbient } from '../../../api/room/ambient';
 import { DEFAULT_SURFACE, EMPTY_DOOR, MAX_NUM_TILE_PER_AXIS, MAX_WALL_HEIGHT, MIN_WALL_HEIGHT, SURFACE_TINT_NONE } from './constants';
 import { parseTilemap } from './encoding';
 import { FloorplanAction, FloorplanState, SurfaceStyle, Tile } from './types';
@@ -8,6 +9,7 @@ export const initialState: FloorplanState = {
     thickness: { wall: 1, floor: 1 },
     wallHeight: -1,
     surface: { ...DEFAULT_SURFACE },
+    ambient: DEFAULT_ROOM_AMBIENT,
     brush: { h: 0, action: 'SET' },
     selection: new Set<`${number},${number}`>(),
     squareSelect: false,
@@ -108,6 +110,11 @@ export const reducer = (state: FloorplanState, action: FloorplanAction): Floorpl
             };
             if (sameSurface(surface, state.surface)) return state;
             return { ...state, surface };
+        }
+        case 'SET_AMBIENT': {
+            const ambient = normalizeRoomAmbient(action.ambient);
+            if (sameRoomAmbient(ambient, state.ambient)) return state;
+            return { ...state, ambient };
         }
         case 'SET_OCCUPIED_TILES': {
             // Mark tiles that currently hold furniture (server-reported). Leaves
@@ -214,6 +221,7 @@ export const reducer = (state: FloorplanState, action: FloorplanAction): Floorpl
             if (action.thickness) next.thickness = action.thickness;
             if (action.wallHeight !== undefined) next.wallHeight = Math.max(MIN_WALL_HEIGHT, Math.min(MAX_WALL_HEIGHT, action.wallHeight | 0));
             if (action.surface) next.surface = action.surface;
+            if (action.ambient) next.ambient = action.ambient;
             return next;
         }
         case 'APPLY_REMOTE_DIFF': {
@@ -239,6 +247,7 @@ export const reducer = (state: FloorplanState, action: FloorplanAction): Floorpl
                 thickness: action.thickness,
                 wallHeight: Math.max(MIN_WALL_HEIGHT, Math.min(MAX_WALL_HEIGHT, action.wallHeight | 0)),
                 surface: action.surface ?? state.surface,
+                ambient: action.ambient ?? state.ambient,
                 selection: new Set(),
                 seq: action.seq
             };

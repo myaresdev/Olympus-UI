@@ -47,6 +47,7 @@ import {
     TradingNotificationType
 } from '../../api';
 import { useMessageEvent } from '../events';
+import { formatFloorplanErrors } from './floorplanErrors';
 import { useHotelAlertToastStore } from './hotelAlertToastStore';
 
 const cleanText = (text: string) => (text && text.length ? text.replace(/\\r/g, '\r') : '');
@@ -186,8 +187,7 @@ const useNotificationStore = () => {
 
         if (configuration) for (const key in configuration) options.set(key, configuration[key]);
 
-        // A floor plan error without a message used to throw here and lose the notification.
-        if (type === 'floorplan_editor.error') options.set('message', (options.get('message') ?? '').replace(/[^a-zA-Z._ ]/g, ''));
+        if (type === 'floorplan_editor.error') options.set('message', formatFloorplanErrors(options.get('message'), LocalizeText));
 
         const title = getNotificationPart(options, type, 'title', true);
         const message = getNotificationPart(options, type, 'message', true).replace(/\\r/g, '\r');

@@ -1,7 +1,7 @@
 import { Dispatch, FC, useState } from 'react';
 import { LocalizeText } from '../../../api';
 import { NitroCardContentView, NitroCardHeaderView, NitroCardView } from '../../../common';
-import { serializeTilemap } from '../state/encoding';
+import { parseTilemap, serializeTilemap } from '../state/encoding';
 import { FloorplanAction, FloorplanState } from '../state/types';
 
 type Props = {
@@ -21,7 +21,8 @@ export const FloorplanImportExport: FC<Props> = ({ state, dispatch, onClose, onS
     };
 
     const save = () => {
-        onSaveFromText(raw);
+        // A textarea hands its rows back split by \n; the server splits on \r only.
+        onSaveFromText(serializeTilemap(parseTilemap(raw)));
         onClose();
     };
 

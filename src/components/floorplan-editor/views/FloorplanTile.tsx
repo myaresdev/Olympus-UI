@@ -14,7 +14,7 @@ type Props = {
     westH?: number;
 };
 
-const HEIGHT_LIFT = TILE_SIZE / 8;
+export const HEIGHT_LIFT = TILE_SIZE / 8;
 
 const diamondPoints = (row: number, col: number, h: number): string => {
     const [cx, cyBase] = tileToScreen(row, col);

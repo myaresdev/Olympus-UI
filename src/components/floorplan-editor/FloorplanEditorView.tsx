@@ -21,7 +21,7 @@ import {
     UpdateFloorPropertiesMessageComposer
 } from '@olympus/renderer';
 import { FC, useEffect, useMemo, useRef, useState } from 'react';
-import { FaBolt, FaBoxOpen } from 'react-icons/fa';
+import { FaBolt, FaBoxOpen, FaUser } from 'react-icons/fa';
 import {
     DEFAULT_ROOM_AMBIENT,
     DispatchUiEvent,
@@ -37,6 +37,7 @@ import {
 import floorplanLogo from '../../assets/images/floorplaneditor/door-direction-0.png';
 import { NitroCardContentView, NitroCardHeaderView, NitroCardView } from '../../common';
 import { useMessageEvent, useNitroEvent } from '../../hooks';
+import { useFloorplanAvatars } from '../../hooks/rooms/widgets/useFloorplanAvatars';
 import { useFloorplanLiveSync } from '../../hooks/rooms/widgets/useFloorplanLiveSync';
 import { useFloorplanReducer } from './hooks/useFloorplanReducer';
 import { DEFAULT_SURFACE, MIN_WALL_HEIGHT } from './state/constants';
@@ -73,6 +74,16 @@ const readPreview3dPreference = (): boolean => {
     }
 };
 
+export const AVATARS_STORAGE_KEY = 'olympus-ui.floorplan.avatars';
+
+const readAvatarsPreference = (): boolean => {
+    try {
+        return GetLocalStorage<boolean>(AVATARS_STORAGE_KEY) !== false;
+    } catch {
+        return true;
+    }
+};
+
 const clampThickness = (v: number): ThicknessLevel => {
     if (v <= 0) return 0;
     if (v >= 3) return 3;
@@ -92,6 +103,7 @@ export const FloorplanEditorView: FC<Props> = ({ externalSession }) => {
     const [panMode, setPanMode] = useState(false);
     const [preview3d, setPreview3d] = useState(readPreview3dPreference);
     const [autoPickup, setAutoPickup] = useState(false);
+    const [showAvatars, setShowAvatars] = useState(readAvatarsPreference);
     const { state, dispatch, loadFromServer, undo, redo, canUndo, canRedo } = useFloorplanReducer();
     const isExternal = !!externalSession;
     const isVisible = isExternal || roomVisible;
@@ -109,6 +121,7 @@ export const FloorplanEditorView: FC<Props> = ({ externalSession }) => {
     const area = useMemo(() => areaCount(state.tiles), [state.tiles]);
 
     const { setBaseline, mergeBaseline, revert: revertLivePreview } = useFloorplanLiveSync({ enabled: !isExternal && liveSync && isVisible, state });
+    const avatars = useFloorplanAvatars({ enabled: !isExternal && showAvatars && isVisible });
 
     useNitroEvent<RoomEngineEvent>(RoomEngineEvent.DISPOSED, (event) => {
         if (isExternal || RoomId.isRoomPreviewerId(event?.roomId)) return;
@@ -333,6 +346,15 @@ export const FloorplanEditorView: FC<Props> = ({ externalSession }) => {
         }
     };
 
+    const toggleAvatars = () => {
+        const next = !showAvatars;
+        setShowAvatars(next);
+        try {
+            SetLocalStorage(AVATARS_STORAGE_KEY, next);
+        } catch {
+        }
+    };
+
     const sendSurfaceStyleIfChanged = () => {
         const original = originalRef.current?.surface ?? DEFAULT_SURFACE;
         if (sameSurface(state.surface, original)) return;
@@ -457,12 +479,29 @@ export const FloorplanEditorView: FC<Props> = ({ externalSession }) => {
                                         <span>{localizeWithFallback('floor.plan.editor.live', 'Anteprima live')}</span>
                                     </button>
                                 )}
+                                {!isExternal && (
+                                    <button
+                                        type="button"
+                                        data-testid="floorplan-avatars"
+                                        className={`nitro-floorplan-editor__pill nitro-floorplan-editor__pill--toggle${showAvatars ? ' is-on' : ''}`}
+                                        aria-pressed={showAvatars}
+                                        title={localizeWithFallback('floor.plan.editor.avatars.title', 'Mostra dove si trovano gli utenti nella stanza')}
+                                        onClick={toggleAvatars}
+                                    >
+                                        <FaUser />
+                                        <span>{localizeWithFallback('floor.plan.editor.avatars', 'Avatar')}</span>
+                                    </button>
+                                )}
                             </div>
                         </div>
                         <div className="nitro-floorplan-editor__body">
                             <div className="nitro-floorplan-editor__stage">
                                 <FloorplanHeightPicker selectedH={state.brush.h} onSelect={(h) => dispatch({ type: 'BRUSH_SET', h })} />
-                                {preview3d ? <Floorplan3DView state={state} dispatch={dispatch} panMode={panMode} /> : <FloorplanCanvasSVG state={state} dispatch={dispatch} panMode={panMode} />}
+                                {preview3d ? (
+                                    <Floorplan3DView state={state} dispatch={dispatch} panMode={panMode} avatars={avatars} />
+                                ) : (
+                                    <FloorplanCanvasSVG state={state} dispatch={dispatch} panMode={panMode} avatars={avatars} />
+                                )}
                             </div>
                             {!isExternal && <FloorplanOptionsPanel state={state} dispatch={dispatch} />}
                         </div>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { HEIGHT_SCHEME, COLORMAP } from '../state/constants';
 import { FloorplanState, Tile } from '../state/types';
-import { buildHeightmapInstances, cameraEye, clampCamera, colorForHeight, DEFAULT_WALL_HEIGHT, DISTANCE_MAX, DOOR_COLOR, doorStep, fitCamera, FLAG_GHOST, FLAG_MARKER, FLAG_OCCUPIED, FLAG_SELECTED, FLAG_WALL, FLOOR_SLAB, GHOST_HEIGHT, HEIGHT_UNIT, panCamera, PITCH_MAX, roomBounds, roomCenter, visibleWallSides, WALL_THICKNESS } from './heightmap';
+import { AVATAR_COLOR, buildHeightmapInstances, cameraEye, clampCamera, colorForHeight, DEFAULT_WALL_HEIGHT, DISTANCE_MAX, DOOR_COLOR, doorStep, fitCamera, FLAG_GHOST, FLAG_MARKER, FLAG_OCCUPIED, FLAG_SELECTED, FLAG_WALL, FLOOR_SLAB, GHOST_HEIGHT, HEIGHT_UNIT, panCamera, PITCH_MAX, roomBounds, roomCenter, visibleWallSides, WALL_THICKNESS } from './heightmap';
 
 const tile = (h: number, blocked = false): Tile => ({ h, blocked });
 
@@ -103,6 +103,26 @@ describe('walls and door marker', () => {
 
         const noDoorGap = buildHeightmapInstances({ ...room, door: { x: 5, y: 5, dir: 2 } }, { walls: true });
         expect(Array.from(noDoorGap.flags).filter((flag) => flag === FLAG_WALL).length).toBe(5);
+    });
+
+    it('stands an avatar figure, body and head, on top of the tile it occupies', () => {
+        const base = buildHeightmapInstances(room);
+        const result = buildHeightmapInstances(room, { avatars: [{ row: 1, col: 1 }] });
+        const body = base.count;
+        const head = body + 1;
+
+        expect(result.count).toBe(base.count + 2);
+        expect(Array.from(result.flags.slice(body))).toEqual([FLAG_MARKER, FLAG_MARKER]);
+        expect(Array.from(result.colors.slice(body * 3, body * 3 + 3))).toEqual(Array.from(new Float32Array(AVATAR_COLOR)));
+        expect(result.offsets[body * 3 + 1]).toBeCloseTo(2 * HEIGHT_UNIT, 5);
+        expect(result.offsets[head * 3 + 1]).toBeCloseTo(result.offsets[body * 3 + 1] + result.sizes[body * 3 + 1], 5);
+
+        for (const index of [body, head]) {
+            expect(result.offsets[index * 3]).toBeGreaterThanOrEqual(1);
+            expect(result.offsets[index * 3] + result.sizes[index * 3]).toBeLessThanOrEqual(2);
+            expect(result.offsets[index * 3 + 2]).toBeGreaterThanOrEqual(1);
+            expect(result.offsets[index * 3 + 2] + result.sizes[index * 3 + 2]).toBeLessThanOrEqual(2);
+        }
     });
 
     it('drops the wall side the camera looks through', () => {

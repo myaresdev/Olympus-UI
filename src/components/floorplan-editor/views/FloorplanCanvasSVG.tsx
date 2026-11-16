@@ -1,15 +1,18 @@
 import { Dispatch, FC, ReactElement, PointerEvent as ReactPointerEvent, useCallback, useEffect, useId, useMemo, useRef, useState, WheelEvent } from 'react';
 import { FaCrosshairs, FaSearchMinus, FaSearchPlus, FaSyncAlt } from 'react-icons/fa';
+import { FloorplanAvatar } from '../../../hooks/rooms/widgets/useFloorplanAvatars';
 import { tileToScreen, usePointerToTile } from '../hooks/usePointerToTile';
 import { useTool } from '../hooks/useTool';
 import { MAX_NUM_TILE_PER_AXIS, TILE_SIZE } from '../state/constants';
 import { FloorplanAction, FloorplanState } from '../state/types';
+import { FloorplanAvatarLayer } from './FloorplanAvatarLayer';
 import { FloorplanTile } from './FloorplanTile';
 
 type Props = {
     state: FloorplanState;
     dispatch: Dispatch<FloorplanAction>;
     panMode?: boolean;
+    avatars?: readonly FloorplanAvatar[];
 };
 
 const VIEWBOX_W = 2048;
@@ -75,7 +78,7 @@ const computeRoomBounds = (state: FloorplanState): { x: number; y: number; w: nu
     };
 };
 
-export const FloorplanCanvasSVG: FC<Props> = ({ state, dispatch, panMode }) => {
+export const FloorplanCanvasSVG: FC<Props> = ({ state, dispatch, panMode, avatars }) => {
     const svgRef = useRef<SVGSVGElement | null>(null);
     const [zoom, setZoom] = useState(1);
     const gridId = `floorplan-grid-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
@@ -253,6 +256,7 @@ export const FloorplanCanvasSVG: FC<Props> = ({ state, dispatch, panMode }) => {
                 <rect x={viewX} y={viewY} width={visW} height={visH} fill={`url(#${gridId})`} pointerEvents="none" />
                 {rows}
                 {outOfBoundsOverlay}
+                {avatars && <FloorplanAvatarLayer avatars={avatars} tiles={state.tiles} />}
             </svg>
             <div className="nitro-floorplan-editor__zoom">
                 <button

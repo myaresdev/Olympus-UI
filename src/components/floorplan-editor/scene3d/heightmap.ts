@@ -33,7 +33,7 @@ export const FLAG_OCCUPIED = 2;
 export const FLAG_GHOST = 4;
 /** Wall segment: textured with the wall pattern, never picked. */
 export const FLAG_WALL = 8;
-/** Solid marker (door arrow): never textured or edge-lined. */
+/** Solid marker (door arrow, avatar figure): never textured or edge-lined. */
 export const FLAG_MARKER = 16;
 
 /** Engine constants (RoomPlaneParser): wall thickness and default wall height in height units. */
@@ -41,6 +41,7 @@ export const WALL_THICKNESS = 0.25;
 export const DEFAULT_WALL_HEIGHT = 3.6;
 export const WALL_COLOR: Vec3 = [0.78, 0.83, 0.86];
 export const MARKER_COLOR: Vec3 = [0.16, 0.16, 0.18];
+export const AVATAR_COLOR: Vec3 = [0.976, 0.451, 0.086];
 
 /** Height of the slab drawn where the pointer hovers an empty tile. */
 export const GHOST_HEIGHT = 0.08;
@@ -55,6 +56,8 @@ export type HeightmapOptions = {
     wallSides?: WallSides;
     /** Draw the door tile's entry arrow. */
     doorMarker?: boolean;
+    /** Tiles the room's users stand on; each gets a standing figure. */
+    avatars?: ReadonlyArray<{ row: number; col: number }>;
 };
 
 export type WallSides = { north: boolean; west: boolean };
@@ -154,6 +157,14 @@ export const buildDoorMarker = (state: Pick<FloorplanState, 'tiles' | 'door'>, s
     push(sink, headMin, headSize, MARKER_COLOR, FLAG_MARKER);
 };
 
+/** Generic standing figure, a body and a larger head, on the tile a room user occupies. */
+export const buildAvatarFigure = (tiles: Tile[][], row: number, col: number, sink: InstanceSink): void => {
+    const y = (walkable(tiles, row, col)?.h ?? 0) * HEIGHT_UNIT;
+
+    push(sink, [col + 0.3, y, row + 0.3], [0.4, 0.8, 0.4], AVATAR_COLOR, FLAG_MARKER);
+    push(sink, [col + 0.2, y + 0.8, row + 0.2], [0.6, 0.55, 0.6], AVATAR_COLOR, FLAG_MARKER);
+};
+
 export type RoomBounds = { minCol: number; maxCol: number; minRow: number; maxRow: number; maxHeight: number };
 
 const hexToRgb = (hex: string): Vec3 => {
@@ -241,6 +252,7 @@ export const buildHeightmapInstances = (
         buildWalls({ tiles: state.tiles, door: state.door, thickness: state.thickness ?? { wall: 1, floor: 1 }, wallHeight: state.wallHeight ?? -1 }, sink, options.wallSides);
     }
     if (options.doorMarker) buildDoorMarker(state, sink);
+    for (const avatar of options.avatars ?? []) buildAvatarFigure(state.tiles, avatar.row, avatar.col, sink);
 
     if (hover && !hoverIsColumn) push(sink, [hover.col, 0, hover.row], [1, GHOST_HEIGHT, 1], GHOST_COLOR, FLAG_GHOST);
 

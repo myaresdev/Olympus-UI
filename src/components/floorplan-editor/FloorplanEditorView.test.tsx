@@ -33,6 +33,11 @@ vi.mock('../../api', async (importOriginal) => {
     };
 });
 
+const avatarsHook = vi.fn((_options: { enabled: boolean }) => [] as Array<{ id: number; row: number; col: number }>);
+vi.mock('../../hooks/rooms/widgets/useFloorplanAvatars', () => ({
+    useFloorplanAvatars: (options: { enabled: boolean }) => avatarsHook(options)
+}));
+
 import {
     AddLinkEventTracker,
     FloorHeightMapEvent,
@@ -50,8 +55,8 @@ import {
     SetRoomSurfaceStyleComposer,
     UpdateFloorPropertiesMessageComposer
 } from '@olympus/renderer';
-import { RoomWidgetUpdateRoomBackgroundPreviewEvent } from '../../api';
-import { FloorplanEditorView } from './FloorplanEditorView';
+import { GetLocalStorage, RoomWidgetUpdateRoomBackgroundPreviewEvent, SetLocalStorage } from '../../api';
+import { AVATARS_STORAGE_KEY, FloorplanEditorView } from './FloorplanEditorView';
 
 // NitroCardView portals everything into #draggable-windows-container.
 // Find a clickable element by its exact trimmed text content in the portal.
@@ -177,6 +182,47 @@ describe('FloorplanEditorView container', () => {
         // Occupied is purely informational: the tile stays walkable and the
         // saved tilemap is unchanged (row 0 stays '00', NOT voided to '0x').
         expect(composer.tilemap.split(/\r/)[0]).toBe('00');
+    });
+
+    describe('avatars', () => {
+        const avatarsPill = () => document.querySelector('[data-testid="floorplan-avatars"]') as HTMLButtonElement;
+        const lastEnabled = () => avatarsHook.mock.calls[avatarsHook.mock.calls.length - 1][0].enabled;
+
+        beforeEach(() => {
+            SetLocalStorage(AVATARS_STORAGE_KEY, true);
+            avatarsHook.mockClear();
+            avatarsHook.mockReturnValue([]);
+        });
+
+        it('stands a figure where each user of the room is, on by default', () => {
+            avatarsHook.mockReturnValue([{ id: 0, row: 1, col: 0 }]);
+            openEditor();
+            expect(avatarsPill().getAttribute('aria-pressed')).toBe('true');
+            expect(lastEnabled()).toBe(true);
+            const marker = document.querySelector('[data-testid="avatar-marker"]');
+            expect(marker?.getAttribute('data-row')).toBe('1');
+            expect(marker?.getAttribute('data-col')).toBe('0');
+        });
+
+        it('does not track the room while the editor is closed', () => {
+            render(<FloorplanEditorView />);
+            expect(lastEnabled()).toBe(false);
+        });
+
+        it('lets the user switch the figures off from the editor and remembers the choice', () => {
+            openEditor();
+            fireEvent.click(avatarsPill());
+            expect(avatarsPill().getAttribute('aria-pressed')).toBe('false');
+            expect(lastEnabled()).toBe(false);
+            expect(GetLocalStorage<boolean>(AVATARS_STORAGE_KEY)).toBe(false);
+        });
+
+        it('stays off when the editor is opened again after being switched off', () => {
+            SetLocalStorage(AVATARS_STORAGE_KEY, false);
+            openEditor();
+            expect(avatarsPill().getAttribute('aria-pressed')).toBe('false');
+            expect(lastEnabled()).toBe(false);
+        });
     });
 
     describe('surfaces', () => {

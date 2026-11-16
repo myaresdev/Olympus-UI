@@ -681,6 +681,9 @@ export class RoomSurfaceStyleEvent extends StubClass {}
 export class RoomAmbientEvent extends StubClass {}
 export class RoomEntryTileMessageEvent extends StubClass {}
 export class RoomOccupiedTilesMessageEvent extends StubClass {}
+export class RoomUnitEvent extends StubClass {}
+export class RoomUnitRemoveEvent extends StubClass {}
+export class RoomUnitStatusEvent extends StubClass {}
 export const RoomEngineEvent = makeEnumProxy('RoomEngineEvent');
 export const RoomEngineDimmerStateEvent = makeEnumProxy('RoomEngineDimmerStateEvent');
 export const RoomObjectHSLColorEnabledEvent = makeEnumProxy('RoomObjectHSLColorEnabledEvent');

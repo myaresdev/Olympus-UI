@@ -37,13 +37,13 @@ describe('FloorplanImportExport', () => {
         expect(dispatch).toHaveBeenCalledWith({ type: 'IMPORT_STRING', raw: 'xq\n00', source: 'local' });
     });
 
-    it('clicking Save invokes onSaveFromText with textarea content', () => {
+    it('clicking Save sends the textarea rows separated by \\r, as the server reads them', () => {
         const onSaveFromText = vi.fn();
         render(<FloorplanImportExport state={initialState} dispatch={() => {}} onClose={() => {}} onSaveFromText={onSaveFromText} onRevertText={() => ''} />);
         const ta = document.querySelector('textarea') as HTMLTextAreaElement;
         fireEvent.change(ta, { target: { value: '00\n01' } });
         const saveBtn = document.querySelector('[data-testid="import-save"]') as HTMLButtonElement;
         fireEvent.click(saveBtn);
-        expect(onSaveFromText).toHaveBeenCalledWith('00\n01');
+        expect(onSaveFromText).toHaveBeenCalledWith('00\r01');
     });
 });

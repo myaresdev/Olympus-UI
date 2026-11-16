@@ -1579,6 +1579,8 @@
     "floor.plan.editor.ambient.light.reset": "Ripristina colore e luminosità",
     "floor.plan.editor.live": "Anteprima live",
     "floor.plan.editor.live.title": "Anteprima nella stanza mentre disegni (non salva)",
+    "floor.plan.editor.avatars": "Avatar",
+    "floor.plan.editor.avatars.title": "Mostra dove si trovano gli utenti nella stanza",
     "floor.plan.editor.pickup": "Raccogli furni",
     "floor.plan.editor.pickup.title": "Al salvataggio raccoglie i furni che bloccano la nuova pianta e li rimette nell'inventario del proprietario",
     "friendbar.scroll.left": "Amici precedenti",

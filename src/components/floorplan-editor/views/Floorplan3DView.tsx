@@ -1,5 +1,6 @@
 import { Dispatch, FC, PointerEvent as ReactPointerEvent, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, WheelEvent } from 'react';
 import { FaExpand, FaMinus, FaPlus, FaSyncAlt } from 'react-icons/fa';
+import { FloorplanAvatar } from '../../../hooks/rooms/widgets/useFloorplanAvatars';
 import { PointerProjection } from '../hooks/usePointerToTile';
 import { useTool } from '../hooks/useTool';
 import { FloorplanScene } from '../scene3d/FloorplanScene';
@@ -13,6 +14,7 @@ type Props = {
     dispatch: Dispatch<FloorplanAction>;
     /** Hand tool: left-drag orbits instead of editing. */
     panMode?: boolean;
+    avatars?: readonly FloorplanAvatar[];
 };
 
 type Status = 'loading' | 'ready' | 'unavailable';
@@ -36,7 +38,7 @@ const sameTile = (a: TileHit | null, b: TileHit | null): boolean => (a === b) ||
  * or alt-drag orbits; shift-drag pans; the wheel zooms; double-click
  * re-frames the room.
  */
-export const Floorplan3DView: FC<Props> = ({ state, dispatch, panMode = false }) => {
+export const Floorplan3DView: FC<Props> = ({ state, dispatch, panMode = false, avatars }) => {
     const hostRef = useRef<HTMLDivElement>(null);
     const sceneRef = useRef<FloorplanScene | null>(null);
     const cameraRef = useRef<OrbitCamera | null>(null);
@@ -59,8 +61,8 @@ export const Floorplan3DView: FC<Props> = ({ state, dispatch, panMode = false })
     }, [tiles]);
     const bounds = useMemo(() => roomBounds({ tiles }), [tiles]);
     const instances = useMemo(
-        () => buildHeightmapInstances({ tiles, door, selection, thickness, wallHeight }, { hover, walls: showWalls, wallSides, doorMarker: true }),
-        [tiles, door, selection, thickness, wallHeight, hover, showWalls, wallSides]
+        () => buildHeightmapInstances({ tiles, door, selection, thickness, wallHeight }, { hover, walls: showWalls, wallSides, doorMarker: true, avatars }),
+        [tiles, door, selection, thickness, wallHeight, hover, showWalls, wallSides, avatars]
     );
 
     /** Screen position to tile, through the current camera; the tools use it like the SVG projection. */

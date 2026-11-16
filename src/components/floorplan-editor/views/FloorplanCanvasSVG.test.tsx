@@ -85,6 +85,29 @@ describe('FloorplanCanvasSVG', () => {
         expect(svg.getAttribute('viewBox')).not.toBe(initialVB);
     });
 
+    it('stands a figure on each avatar tile, lifted to the tile height, without catching the pointer', () => {
+        const state = {
+            ...initialState,
+            tiles: [
+                [
+                    { h: 0, blocked: false },
+                    { h: 4, blocked: false }
+                ]
+            ]
+        };
+        const { container } = render(<FloorplanCanvasSVG state={state} dispatch={() => {}} avatars={[{ id: 7, row: 0, col: 1 }]} />);
+        const markers = container.querySelectorAll('[data-testid="avatar-marker"]');
+        expect(markers.length).toBe(1);
+        const [cx, cy] = tileToScreen(0, 1);
+        expect(markers[0].getAttribute('style')).toContain(`translate(${cx}px, ${cy - 4 * (TILE_SIZE / 8)}px)`);
+        expect(container.querySelector('[data-testid="avatar-layer"]')?.getAttribute('pointer-events')).toBe('none');
+    });
+
+    it('draws no avatar layer when the room has nobody to show', () => {
+        const { container } = render(<FloorplanCanvasSVG state={initialState} dispatch={() => {}} avatars={[]} />);
+        expect(container.querySelector('[data-testid="avatar-layer"]')).toBeNull();
+    });
+
     it('gives the viewBox the aspect ratio of the rendered svg so nothing is letterboxed', () => {
         const prev = SVGElement.prototype.getBoundingClientRect;
         SVGElement.prototype.getBoundingClientRect = () => ({ width: 800, height: 400, top: 0, left: 0, right: 800, bottom: 400, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect;

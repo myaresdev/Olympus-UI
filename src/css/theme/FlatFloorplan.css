@@ -1133,6 +1133,11 @@
     color: var(--ui-text-muted);
 }
 
+/* One walking step of the room lasts 500ms: the figure glides to the next tile in the same time. */
+.nitro-floorplan-editor__avatar {
+    transition: transform 500ms linear;
+}
+
 .nitro-floorplan-editor__pill--toggle.is-on {
     background: var(--ui-accent);
     background-image: var(--ui-pill-active-fill);

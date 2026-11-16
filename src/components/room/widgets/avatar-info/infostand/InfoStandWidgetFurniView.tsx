@@ -39,6 +39,7 @@ import {
 import { useMessageEvent, useNitroEvent, useRareValues, useRoom, useWiredTools } from '../../../../../hooks';
 import { NitroInput } from '../../../../../layout';
 import { ImagePositionEditorView } from './ImagePositionEditorView';
+import { buildBrandingDataMap } from './InfoStandBrandingData';
 
 interface InfoStandWidgetFurniViewProps {
     avatarInfo: AvatarInfoFurni;
@@ -287,25 +288,6 @@ export const InfoStandWidgetFurniView: FC<InfoStandWidgetFurniViewProps> = (prop
         [customValues]
     );
 
-    const getFurniSettingsAsString = useCallback(() => {
-        if (furniKeys.length === 0 || furniValues.length === 0) return '';
-
-        let data = '';
-
-        let i = 0;
-
-        while (i < furniKeys.length) {
-            const key = furniKeys[i];
-            const value = furniValues[i];
-
-            data = data + (key + '=' + value + '\t');
-
-            i++;
-        }
-
-        return data;
-    }, [furniKeys, furniValues]);
-
     const getBrandingOffset = useCallback(
         (key: string): number => {
             const index = furniKeys.indexOf(key);
@@ -385,21 +367,14 @@ export const InfoStandWidgetFurniView: FC<InfoStandWidgetFurniViewProps> = (prop
                 case 'remove_background':
                     SendMessageComposer(new RoomRemoveBackgroundComposer());
                     break;
-                case 'save_branding_configuration': {
-                    const mapData = new Map<string, string>();
-                    const dataParts = getFurniSettingsAsString().split('\t');
-
-                    if (dataParts) {
-                        for (const part of dataParts) {
-                            const [key, value] = part.split('=', 2);
-
-                            mapData.set(key, value);
-                        }
-                    }
-
-                    GetRoomEngine().modifyRoomObjectDataWithMap(avatarInfo.id, avatarInfo.category, RoomObjectOperationType.OBJECT_SAVE_STUFF_DATA, mapData);
+                case 'save_branding_configuration':
+                    GetRoomEngine().modifyRoomObjectDataWithMap(
+                        avatarInfo.id,
+                        avatarInfo.category,
+                        RoomObjectOperationType.OBJECT_SAVE_STUFF_DATA,
+                        buildBrandingDataMap(furniKeys, furniValues)
+                    );
                     break;
-                }
                 case 'save_custom_variables': {
                     const map = new Map();
 
@@ -415,7 +390,7 @@ export const InfoStandWidgetFurniView: FC<InfoStandWidgetFurniViewProps> = (prop
                 }
             }
         },
-        [avatarInfo, pickupMode, customKeys, customValues, getFurniSettingsAsString]
+        [avatarInfo, pickupMode, customKeys, customValues, furniKeys, furniValues]
     );
 
     const getGroupBadgeCode = useCallback(() => {

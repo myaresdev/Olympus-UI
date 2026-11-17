@@ -43,7 +43,7 @@ export const CatalogSearchView: FC<{}> = () => {
             for (const furniture of foundFurniture) {
                 const lazyOffer = new FurnitureOffer(furniture);
 
-                offers.push(getCachedOffer?.(lazyOffer.offerId) ?? lazyOffer);
+                offers.push(getCachedOffer?.(lazyOffer) ?? lazyOffer);
             }
 
             let nodes: ICatalogNode[] = [];

@@ -85,6 +85,8 @@ import {
     getNodesByOfferIdFromMap,
     resolveOfferPageId,
     getOfferProductKeys,
+    sharesCatalogProduct,
+    takePendingLazyProduct,
     normalizeCatalogType,
     RoomControllerLevel,
     RoomObjectCategory,
@@ -141,6 +143,7 @@ const useCatalogStore = () => {
     const [builderTrialRoomHideConfirmed, setBuilderTrialRoomHideConfirmed] = useState(false);
     const resolvedOffersByProductKey = useRef<Map<string, IPurchasableOffer>>(new Map());
     const pendingLazyOfferIds = useRef(new Set<number>());
+    const pendingLazyProductKeys = useRef(new Set<string>());
     const pageRequestCorrelation = useRef(createCatalogPageRequestCorrelation());
     const { simpleAlert = null, showConfirm = null, showSingleBubble = null } = useNotification();
     const requestedPage = useRef(new RequestedPage());
@@ -172,6 +175,7 @@ const useCatalogStore = () => {
         setCurrentOffer(null);
         resolvedOffersByProductKey.current.clear();
         pendingLazyOfferIds.current.clear();
+        pendingLazyProductKeys.current.clear();
         setActiveNodes([]);
         setSearchResult(null);
         setFrontPageItems([]);
@@ -431,22 +435,33 @@ const useCatalogStore = () => {
     const getNodesByOfferId = useCallback((offerId: number, flag: boolean = false) => getNodesByOfferIdFromMap(offerId, offersToNodes, flag), [offersToNodes]);
 
     const cacheResolvedOffer = useCallback((offer: IPurchasableOffer) => {
-        if (offer.offerId > -1) resolvedOffersByProductKey.current.set(`offer:${offer.offerId}`, offer);
+        // A search tile stands for one furni: a bundle or a multi-pack that contains it is not that offer.
+        if (offer.pricingModel === Offer.PRICING_MODEL_BUNDLE || offer.pricingModel === Offer.PRICING_MODEL_MULTI) return;
 
         for (const key of getOfferProductKeys(offer)) {
             resolvedOffersByProductKey.current.set(key, offer);
         }
     }, []);
 
-    const getCachedOffer = useCallback((offerId: number): IPurchasableOffer | null => resolvedOffersByProductKey.current.get(`offer:${offerId}`) ?? null, []);
+    // By product, never by offer id: Arcturus numbers page offers by catalog row and furnidata by offer_id, and the two
+    // collide (furnidata's bw_bball is offer 4370, the catalog row 4370 is a 500-credit diamond).
+    const getCachedOffer = useCallback((offer: IPurchasableOffer): IPurchasableOffer | null => {
+        for (const key of getOfferProductKeys(offer)) {
+            const cached = resolvedOffersByProductKey.current.get(key);
+
+            if (cached) return cached;
+        }
+
+        return null;
+    }, []);
 
     // Search results are FurnitureOffers built from furnidata alone, which knows
-    // no price; once the server has described the offer the tile swaps to it.
+    // no price; once the server has described the furni the tile swaps to it.
     const replaceLazyOfferInCurrentPage = useCallback((resolved: IPurchasableOffer) => {
         setCurrentPage((prevValue) => {
             if (!prevValue) return prevValue;
 
-            const index = prevValue.offers.findIndex((offer) => offer.isLazy && offer.offerId === resolved.offerId);
+            const index = prevValue.offers.findIndex((offer) => offer.isLazy && sharesCatalogProduct(offer, resolved));
 
             if (index < 0) return prevValue;
 
@@ -462,13 +477,15 @@ const useCatalogStore = () => {
         (offer: IPurchasableOffer) => {
             if (!offer?.isLazy || offer.offerId < 0) return;
 
-            const cached = getCachedOffer(offer.offerId);
+            const cached = getCachedOffer(offer);
 
             if (cached) {
                 replaceLazyOfferInCurrentPage(cached);
 
                 return;
             }
+
+            for (const key of getOfferProductKeys(offer)) pendingLazyProductKeys.current.add(key);
 
             if (pendingLazyOfferIds.current.has(offer.offerId)) return;
 
@@ -830,13 +847,15 @@ const useCatalogStore = () => {
         );
         cacheResolvedOffer(offer);
 
-        // A description the grid asked for, not the shopper: fill the tile and
-        // leave the selection alone, unless that very offer is the selected one.
-        if (pendingLazyOfferIds.current.delete(offer.offerId)) {
-            replaceLazyOfferInCurrentPage(offer);
+        // A description the grid asked for, not the shopper: fill the tile and leave the selection alone, unless that
+        // very furni is the selected one. Matched by product: Arcturus answers with its catalog row, not the id asked for.
+        pendingLazyOfferIds.current.delete(offer.offerId);
 
-            if (currentOffer?.offerId !== offer.offerId) return;
-        }
+        const requestedByGrid = takePendingLazyProduct(pendingLazyProductKeys.current, offer);
+
+        replaceLazyOfferInCurrentPage(offer);
+
+        if (requestedByGrid && !sharesCatalogProduct(currentOffer, offer)) return;
 
         const matchingNodes = getNodesByOfferId(offer.offerId, true) || getNodesByOfferId(offer.offerId);
 
@@ -1106,9 +1125,10 @@ const useCatalogStore = () => {
         if (!catalogPlaceMultipleObjects) resetPlacedOfferData();
     });
 
+    // Filling a search tile with its server offer rebuilds the page object: only another page or a new search drops the selection.
     useEffect(() => {
         return () => setCurrentOffer(null);
-    }, [currentPage]);
+    }, [currentPage?.pageId, searchResult]);
 
     useEffect(() => {
         if (!isVisible || !rootNode || !offersToNodes || !requestedPage.current) return;

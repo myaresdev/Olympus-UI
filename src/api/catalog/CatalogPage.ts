@@ -26,7 +26,8 @@ export class CatalogPage implements ICatalogPage {
         this._offers = offers;
         this._acceptSeasonCurrencyAsCredits = acceptSeasonCurrencyAsCredits;
 
-        for (const offer of offers) offer.page = this;
+        // An offer keeps the page that sells it: a search page lists offers of other pages, and a purchase must name theirs.
+        for (const offer of offers) if (!offer.page) offer.page = this;
 
         if (mode === -1) this._mode = CatalogPage.MODE_NORMAL;
         else this._mode = mode;

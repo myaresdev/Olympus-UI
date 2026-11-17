@@ -3,7 +3,7 @@ import { CSSProperties, FC, useCallback, useEffect, useLayoutEffect, useMemo, us
 import { CatalogType, IPurchasableOffer } from '../../../../../api';
 import { AutoGrid, AutoGridProps, ClassicScrollAreaView } from '../../../../../common';
 import { useCatalogActions, useCatalogData, useCatalogUiState } from '../../../../../hooks';
-import { replaceCatalogPageOffers } from '../../../../../hooks/catalog/useCatalog.helpers';
+import { getCatalogOfferKeys, isSameCatalogOffer, replaceCatalogPageOffers } from '../../../../../hooks/catalog/useCatalog.helpers';
 import { useCatalogAdmin } from '../../../CatalogAdminContext';
 import { CatalogGridOfferView } from '../common/CatalogGridOfferView';
 import { getAirCatalogColumnCount, isAirBaseCatalogOffer, layoutAirCatalogOffers } from '../common/catalogAirGrid.helpers';
@@ -53,6 +53,7 @@ export const CatalogItemGridWidgetView: FC<CatalogItemGridWidgetViewProps> = (pr
         ...(isAirStandardDensity && { '--nitro-air-column-count': airColumnCount.toString() })
     } as CSSProperties;
     const mixedLayout = useMemo(() => layoutAirCatalogOffers(offers, airColumnCount, currentType), [airColumnCount, currentType, offers]);
+    const offerKeys = useMemo(() => getCatalogOfferKeys(offers), [offers]);
 
     useEffect(() => {
         if (elementRef.current) {
@@ -139,7 +140,7 @@ export const CatalogItemGridWidgetView: FC<CatalogItemGridWidgetViewProps> = (pr
 
         return (
             <div
-                key={offer.offerId}
+                key={offerKeys[index] ?? index}
                 className={`${isDragging ? 'opacity-40' : ''} ${isDropTarget ? 'ring-2 ring-primary ring-offset-1 rounded' : ''}`}
                 data-air-offer-index={airPosition ? index : undefined}
                 draggable={adminMode}
@@ -154,7 +155,7 @@ export const CatalogItemGridWidgetView: FC<CatalogItemGridWidgetViewProps> = (pr
                 onDrop={adminMode ? () => handleDrop(index) : undefined}
             >
                 <CatalogGridOfferView
-                    itemActive={currentOffer && currentOffer.offerId === offer.offerId}
+                    itemActive={isSameCatalogOffer(currentOffer, offer)}
                     offer={offer}
                     selectOffer={selectOffer}
                     tintColor={tintColor}

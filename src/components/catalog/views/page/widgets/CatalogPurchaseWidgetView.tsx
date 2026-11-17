@@ -38,6 +38,7 @@ import {
 } from '../../../../../hooks';
 import { CatalogPurchaseConfirmView } from '../../CatalogPurchaseConfirmView';
 import { CatalogClubUpgradeButton } from './CatalogClubUpgradeButton';
+import { getOfferGiftPageId, getOfferPurchasePageId } from '../../../../../hooks/catalog/useCatalog.helpers';
 import { canPurchaseCatalogOffer } from './catalogPurchase.helpers';
 
 const PURCHASED_FEEDBACK_MS = 1500;
@@ -58,7 +59,7 @@ export const CatalogPurchaseWidgetView: FC<CatalogPurchaseWidgetViewProps> = (pr
     const purchaseGuardTimeoutRef = useRef<ReturnType<typeof setTimeout>>(null);
     const [catalogSkipPurchaseConfirmation] = useCatalogSkipPurchaseConfirmation();
     const { data: bundleDiscountRuleset = null } = useCatalogBundleDiscountRuleset();
-    const { currentOffer = null, currentPage = null } = useCatalogData();
+    const { currentOffer = null, currentPage = null, offersToNodes = null } = useCatalogData();
     const {
         currentType = CatalogType.NORMAL,
         giftReceiver = null,
@@ -66,7 +67,7 @@ export const CatalogPurchaseWidgetView: FC<CatalogPurchaseWidgetViewProps> = (pr
         setPurchaseOptions = null,
         setCatalogPlaceMultipleObjects = null
     } = useCatalogUiState();
-    const { requestOfferToMover = null, getBuilderFurniPlaceableStatus = null, getNodesByOfferId = null, resetPlacedOfferData = null } = useCatalogActions();
+    const { requestOfferToMover = null, getBuilderFurniPlaceableStatus = null, resetPlacedOfferData = null } = useCatalogActions();
     const { getCurrencyAmount = null } = usePurse();
     const { showConfirm = null, showSingleBubble = null, simpleAlert = null } = useNotification();
 
@@ -262,12 +263,7 @@ export const CatalogPurchaseWidgetView: FC<CatalogPurchaseWidgetViewProps> = (pr
             return;
         }
 
-        let pageId = currentOffer.page.pageId;
-
-        if (pageId === -1 && getNodesByOfferId) {
-            const nodes = getNodesByOfferId(currentOffer.offerId);
-            if (nodes && nodes.length) pageId = nodes[0].pageId;
-        }
+        const pageId = isGift ? getOfferGiftPageId(currentOffer, offersToNodes) : getOfferPurchasePageId(currentOffer);
 
         if (isGift) {
             confirmationOpenRef.current = false;

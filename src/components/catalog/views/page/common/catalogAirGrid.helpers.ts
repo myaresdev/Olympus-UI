@@ -17,8 +17,9 @@ export interface CatalogAirGridLayout {
     height: number;
 }
 
+// A search result reads 0 because the server has not priced it yet, not because it is free: it keeps the priced tile.
 export const isAirBaseCatalogOffer = (offer: IPurchasableOffer, currentType: string) =>
-    currentType === CatalogType.BUILDER || (offer.priceInCredits <= 0 && offer.priceInActivityPoints <= 0);
+    currentType === CatalogType.BUILDER || (!offer.isLazy && offer.priceInCredits <= 0 && offer.priceInActivityPoints <= 0);
 
 export const getAirCatalogOfferDimensions = (offer: IPurchasableOffer, currentType: string) =>
     isAirBaseCatalogOffer(offer, currentType) ? { width: 36, height: 36 } : { width: 53, height: 74 };

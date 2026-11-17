@@ -202,6 +202,43 @@ export const getOfferProductKeys = (offer: IPurchasableOffer | null | undefined)
     return keys;
 };
 
+export const sharesCatalogProduct = (a: IPurchasableOffer | null | undefined, b: IPurchasableOffer | null | undefined): boolean => {
+    const keys = getOfferProductKeys(a);
+
+    return getOfferProductKeys(b).some((key) => keys.includes(key));
+};
+
+// Furnidata lets several furni share one offer id (easter11_grasspatch and the 22 easter_c17_* all sell as 14617),
+// so a search result is told apart from its neighbours by the product it sells.
+export const getCatalogOfferKey = (offer: IPurchasableOffer): string =>
+    `${offer.offerId}:${offer.product?.productType ?? ''}:${offer.product?.productClassId ?? ''}`;
+
+export const isSameCatalogOffer = (a: IPurchasableOffer | null | undefined, b: IPurchasableOffer | null | undefined): boolean =>
+    !!a && !!b && getCatalogOfferKey(a) === getCatalogOfferKey(b);
+
+export const getCatalogOfferKeys = (offers: IPurchasableOffer[]): string[] => {
+    const seen = new Map<string, number>();
+
+    return offers.map((offer) => {
+        const key = getCatalogOfferKey(offer);
+        const count = seen.get(key) ?? 0;
+
+        seen.set(key, count + 1);
+
+        return count ? `${key}#${count}` : key;
+    });
+};
+
+export const takePendingLazyProduct = (pending: Set<string>, offer: IPurchasableOffer): boolean => {
+    let found = false;
+
+    for (const key of getOfferProductKeys(offer)) {
+        if (pending.delete(key)) found = true;
+    }
+
+    return found;
+};
+
 /**
  * Depth-first search by pageId. The root is excluded so callers never
  * select the synthetic "root" node by mistake. Recursive but bounded

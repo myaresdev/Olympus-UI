@@ -7,13 +7,17 @@ import {
     createCatalogPageRequestCorrelation,
     findNodeById,
     findNodeByName,
+    getCatalogOfferKeys,
     getImportedFurnidataUrl,
     getNodesByOfferIdFromMap,
     getOfferProductKeys,
     isCurrentCatalogPageResponse,
+    isSameCatalogOffer,
     normalizeCatalogType,
     resolveBuilderFurniPlaceableStatus,
-    resolveOfferPageId
+    resolveOfferPageId,
+    sharesCatalogProduct,
+    takePendingLazyProduct
 } from './useCatalog.helpers';
 
 describe('catalog index request coordinator', () => {
@@ -574,5 +578,39 @@ describe('resolveOfferPageId', () => {
 
         expect(source).not.toContain('new PurchaseFromCatalogComposer(pageId, purchasableOffer.offerId');
         expect(source).toContain('resolveOfferPageId(purchasableOffer, offersToNodes)');
+    });
+});
+
+describe('search results that share an offer id', () => {
+    const furni = (offerId: number, classId: number, className: string) =>
+        ({ offerId, product: { productType: 's', productClassId: classId, furnitureData: { className } } }) as any;
+    const hedge = furni(14617, 501, 'easter_c17_hedge');
+    const fence = furni(14617, 502, 'easter_c17_fence');
+
+    it('gives each furni its own grid key, and repeats a key only with a suffix', () => {
+        expect(getCatalogOfferKeys([hedge, fence])).toEqual(['14617:s:501', '14617:s:502']);
+        expect(getCatalogOfferKeys([hedge, hedge])).toEqual(['14617:s:501', '14617:s:501#1']);
+    });
+
+    it('selects the furni picked, not every furni under its offer id', () => {
+        expect(isSameCatalogOffer(hedge, fence)).toBe(false);
+        expect(isSameCatalogOffer(hedge, furni(14617, 501, 'easter_c17_hedge'))).toBe(true);
+        expect(isSameCatalogOffer(null, hedge)).toBe(false);
+    });
+
+    it('matches the server answer to its tile by product, since Arcturus answers with its catalog row id', () => {
+        const answer = furni(20733, 502, 'easter_c17_fence');
+
+        expect(sharesCatalogProduct(fence, answer)).toBe(true);
+        expect(sharesCatalogProduct(hedge, answer)).toBe(false);
+        expect(sharesCatalogProduct(null, answer)).toBe(false);
+    });
+
+    it('takes the answered furni out of the pending set and leaves the others waiting', () => {
+        const pending = new Set(['s:id:501', 's:class:easter_c17_hedge', 's:id:502', 's:class:easter_c17_fence']);
+
+        expect(takePendingLazyProduct(pending, furni(20733, 502, 'easter_c17_fence'))).toBe(true);
+        expect([...pending]).toEqual(['s:id:501', 's:class:easter_c17_hedge']);
+        expect(takePendingLazyProduct(pending, furni(20733, 502, 'easter_c17_fence'))).toBe(false);
     });
 });

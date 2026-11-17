@@ -79,6 +79,7 @@ import {
     createCatalogIndexPrewarmController,
     createCatalogIndexRequestCoordinator,
     createCatalogPageRequestCorrelation,
+    createLazyOfferRequestQueue,
     findNodeById,
     findNodeByName,
     getImportedFurnidataUrl,
@@ -141,7 +142,7 @@ const useCatalogStore = () => {
     const [builderPlacementAllowedInCurrentRoom, setBuilderPlacementAllowedInCurrentRoom] = useState(false);
     const [builderTrialRoomHideConfirmed, setBuilderTrialRoomHideConfirmed] = useState(false);
     const resolvedOffersByProductKey = useRef<Map<string, IPurchasableOffer>>(new Map());
-    const pendingLazyOfferIds = useRef(new Set<number>());
+    const lazyOfferRequests = useRef(createLazyOfferRequestQueue());
     const pageRequestCorrelation = useRef(createCatalogPageRequestCorrelation());
     const { simpleAlert = null, showConfirm = null, showSingleBubble = null } = useNotification();
     const requestedPage = useRef(new RequestedPage());
@@ -172,7 +173,7 @@ const useCatalogStore = () => {
         setCurrentPage(null);
         setCurrentOffer(null);
         resolvedOffersByProductKey.current.clear();
-        pendingLazyOfferIds.current.clear();
+        lazyOfferRequests.current.reset();
         setActiveNodes([]);
         setSearchResult(null);
         setFrontPageItems([]);
@@ -482,10 +483,7 @@ const useCatalogStore = () => {
                 return;
             }
 
-            if (pendingLazyOfferIds.current.has(offer.offerId)) return;
-
-            pendingLazyOfferIds.current.add(offer.offerId);
-            offer.activate();
+            lazyOfferRequests.current.request(offer.offerId, () => offer.activate());
         },
         [getCachedOffer, replaceLazyOfferInCurrentPage]
     );
@@ -667,7 +665,7 @@ const useCatalogStore = () => {
 
             applySelectedOffer(offer);
 
-            if (offer.isLazy && offer.offerId > -1) offer.activate();
+            if (offer.isLazy && offer.offerId > -1) lazyOfferRequests.current.request(offer.offerId, () => offer.activate(), true);
         },
         [applySelectedOffer]
     );
@@ -1142,6 +1140,17 @@ const useCatalogStore = () => {
     useEffect(() => {
         if (!searchResult && currentPage && currentPage.pageId === -1) openPageById(previousPageId);
     }, [searchResult, currentPage, previousPageId, openPageById]);
+
+    // A search typed letter by letter leaves requests queued for tiles that are gone: only the furni still shown wait.
+    useEffect(() => {
+        const shown = new Set<number>();
+
+        for (const offer of currentPage?.offers ?? []) {
+            if (offer.isLazy) shown.add(offer.offerId);
+        }
+
+        lazyOfferRequests.current.keepOnly(shown);
+    }, [currentPage]);
 
     useEffect(() => {
         if (isVisible) return;

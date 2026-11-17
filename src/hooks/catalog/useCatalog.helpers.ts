@@ -229,16 +229,6 @@ export const getCatalogOfferKeys = (offers: IPurchasableOffer[]): string[] => {
     });
 };
 
-export const takePendingLazyProduct = (pending: Set<string>, offer: IPurchasableOffer): boolean => {
-    let found = false;
-
-    for (const key of getOfferProductKeys(offer)) {
-        if (pending.delete(key)) found = true;
-    }
-
-    return found;
-};
-
 /**
  * Depth-first search by pageId. The root is excluded so callers never
  * select the synthetic "root" node by mistake. Recursive but bounded
@@ -311,17 +301,30 @@ export const getNodesByOfferIdFromMap = (
  * Original lived inline inside the `CatalogPagesListEvent` handler;
  * extracted so the reducer is testable without rendering the hook.
  */
+// Arcturus numbers an offer by its catalog row, while furnidata and the page index (offersToNodes) use the offer_id
+// column, and the two collide: a page is looked up by the furni's furnidata offer id, never by the offer's own id.
+export const getFurnidataOfferId = (offer: IPurchasableOffer | null | undefined): number => {
+    const furnitureData = offer?.product?.furnitureData;
+
+    if (!furnitureData) return offer?.offerId ?? -1;
+
+    return furnitureData.rentOfferId > -1 ? furnitureData.rentOfferId : (furnitureData.purchaseOfferId ?? -1);
+};
+
 /**
- * The catalog page a purchase of this offer names: the offer's own page, or - for an offer opened from a search or
- * a link, whose page is a placeholder - the first page that holds it. The page on screen is not it: the server
- * refuses an offer that is not on the page named.
+ * The catalog page a purchase of this offer names: the offer's own page, or -1 for a search answer, which has none -
+ * Arcturus then finds the catalog row by the offer id. The page on screen is not it: the server refuses an offer
+ * that is not on the page named.
  */
-export const resolveOfferPageId = (offer: IPurchasableOffer, offersToNodes: Map<number, ICatalogNode[]> | null | undefined): number => {
-    const pageId = offer?.page?.pageId ?? -1;
+export const getOfferPurchasePageId = (offer: IPurchasableOffer | null | undefined): number => Math.max(offer?.page?.pageId ?? -1, -1);
+
+/** A gift has no such shortcut in Arcturus: it must name a page that sells the furni. */
+export const getOfferGiftPageId = (offer: IPurchasableOffer | null | undefined, offersToNodes: Map<number, ICatalogNode[]> | null | undefined): number => {
+    const pageId = getOfferPurchasePageId(offer);
 
     if (pageId >= 0) return pageId;
 
-    const nodes = getNodesByOfferIdFromMap(offer?.offerId, offersToNodes, true) || getNodesByOfferIdFromMap(offer?.offerId, offersToNodes);
+    const nodes = getNodesByOfferIdFromMap(getFurnidataOfferId(offer), offersToNodes, true);
 
     return nodes?.length ? nodes[0].pageId : -1;
 };

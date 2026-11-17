@@ -83,10 +83,9 @@ import {
     findNodeByName,
     getImportedFurnidataUrl,
     getNodesByOfferIdFromMap,
-    resolveOfferPageId,
+    getOfferPurchasePageId,
     getOfferProductKeys,
     sharesCatalogProduct,
-    takePendingLazyProduct,
     normalizeCatalogType,
     RoomControllerLevel,
     RoomObjectCategory,
@@ -143,7 +142,6 @@ const useCatalogStore = () => {
     const [builderTrialRoomHideConfirmed, setBuilderTrialRoomHideConfirmed] = useState(false);
     const resolvedOffersByProductKey = useRef<Map<string, IPurchasableOffer>>(new Map());
     const pendingLazyOfferIds = useRef(new Set<number>());
-    const pendingLazyProductKeys = useRef(new Set<string>());
     const pageRequestCorrelation = useRef(createCatalogPageRequestCorrelation());
     const { simpleAlert = null, showConfirm = null, showSingleBubble = null } = useNotification();
     const requestedPage = useRef(new RequestedPage());
@@ -175,7 +173,6 @@ const useCatalogStore = () => {
         setCurrentOffer(null);
         resolvedOffersByProductKey.current.clear();
         pendingLazyOfferIds.current.clear();
-        pendingLazyProductKeys.current.clear();
         setActiveNodes([]);
         setSearchResult(null);
         setFrontPageItems([]);
@@ -484,8 +481,6 @@ const useCatalogStore = () => {
 
                 return;
             }
-
-            for (const key of getOfferProductKeys(offer)) pendingLazyProductKeys.current.add(key);
 
             if (pendingLazyOfferIds.current.has(offer.offerId)) return;
 
@@ -847,35 +842,17 @@ const useCatalogStore = () => {
         );
         cacheResolvedOffer(offer);
 
-        // A description the grid asked for, not the shopper: fill the tile and leave the selection alone, unless that
-        // very furni is the selected one. Matched by product: Arcturus answers with its catalog row, not the id asked for.
-        pendingLazyOfferIds.current.delete(offer.offerId);
-
-        const requestedByGrid = takePendingLazyProduct(pendingLazyProductKeys.current, offer);
+        // The answer names no page: the offer stays on a placeholder and its purchase lets the server find the row.
+        offer.page = new CatalogPage(-1, 'default_3x3', new PageLocalization([], []), [], false);
 
         replaceLazyOfferInCurrentPage(offer);
 
-        if (requestedByGrid && !sharesCatalogProduct(currentOffer, offer)) return;
-
-        const matchingNodes = getNodesByOfferId(offer.offerId, true) || getNodesByOfferId(offer.offerId);
+        // Arcturus answers with its catalog row, not the id asked for, so the answer is matched by product. Only the
+        // furni the shopper picked follows it into the selection; any other tile is just filled in.
+        if (!sharesCatalogProduct(currentOffer, offer)) return;
 
         if (!(currentType === CatalogType.NORMAL || (offer.pricingModel !== Offer.PRICING_MODEL_BUNDLE && offer.pricingModel !== Offer.PRICING_MODEL_MULTI)))
             return;
-
-        if (matchingNodes?.length) {
-            const referencePage = currentPage;
-
-            offer.page = new CatalogPage(
-                matchingNodes[0].pageId,
-                referencePage?.layoutCode || 'default_3x3',
-                referencePage?.localization || new PageLocalization([], []),
-                [],
-                referencePage?.acceptSeasonCurrencyAsCredits || false,
-                referencePage?.mode ?? CatalogPage.MODE_NORMAL
-            );
-        } else {
-            offer.page = currentPage;
-        }
 
         applySelectedOffer(offer);
     });
@@ -1022,7 +999,7 @@ const useCatalogStore = () => {
 
                 if (catalogSkipPurchaseConfirmation && !(purchasableOffer.product && purchasableOffer.product.isUniqueLimitedItem)) {
                     // The offer's own page, not the page on screen: the server refuses an offer that is not on the page named.
-                    SendMessageComposer(new PurchaseFromCatalogComposer(resolveOfferPageId(purchasableOffer, offersToNodes), purchasableOffer.offerId, product.extraParam, 1));
+                    SendMessageComposer(new PurchaseFromCatalogComposer(getOfferPurchasePageId(purchasableOffer), purchasableOffer.offerId, product.extraParam, 1));
 
                     if (catalogPlaceMultipleObjects) requestOfferToMover(purchasableOffer);
                 } else {

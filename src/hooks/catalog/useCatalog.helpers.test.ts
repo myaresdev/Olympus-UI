@@ -8,16 +8,17 @@ import {
     findNodeById,
     findNodeByName,
     getCatalogOfferKeys,
+    getFurnidataOfferId,
     getImportedFurnidataUrl,
     getNodesByOfferIdFromMap,
+    getOfferGiftPageId,
     getOfferProductKeys,
+    getOfferPurchasePageId,
     isCurrentCatalogPageResponse,
     isSameCatalogOffer,
     normalizeCatalogType,
     resolveBuilderFurniPlaceableStatus,
-    resolveOfferPageId,
-    sharesCatalogProduct,
-    takePendingLazyProduct
+    sharesCatalogProduct
 } from './useCatalog.helpers';
 
 describe('catalog index request coordinator', () => {
@@ -548,36 +549,50 @@ describe('getImportedFurnidataUrl', () => {
     });
 });
 
-describe('resolveOfferPageId', () => {
+describe('the page a purchase names', () => {
+    // Arcturus: the index is keyed by the offer_id column (4370 = bw_bball, on page 403), the offer by its catalog
+    // row, and row 4370 is another furni on page 12.
     const offersToNodes = new Map<number, any[]>([
         [
-            42,
+            4370,
             [
                 { pageId: 7, isVisible: false },
-                { pageId: 9, isVisible: true }
+                { pageId: 403, isVisible: true }
             ]
-        ]
+        ],
+        [1963, [{ pageId: 12, isVisible: true }]]
     ]);
+    const searchAnswer = (pageId: number) =>
+        ({ offerId: 1963, page: { pageId }, product: { furnitureData: { purchaseOfferId: 4370, rentOfferId: -1 } } }) as any;
 
     it("names the offer's own page, not the page on screen", () => {
-        expect(resolveOfferPageId({ offerId: 42, page: { pageId: 3 } } as any, offersToNodes)).toBe(3);
+        expect(getOfferPurchasePageId({ offerId: 42, page: { pageId: 3 } } as any)).toBe(3);
+        expect(getOfferGiftPageId({ offerId: 42, page: { pageId: 3 } } as any, offersToNodes)).toBe(3);
     });
 
-    it('finds the page that holds an offer opened from a search or a link', () => {
-        expect(resolveOfferPageId({ offerId: 42, page: { pageId: -12345678 } } as any, offersToNodes)).toBe(9);
-        expect(resolveOfferPageId({ offerId: 42, page: { pageId: -1 } } as any, offersToNodes)).toBe(9);
+    it('names -1 for a search answer, so the server finds the catalog row itself', () => {
+        expect(getOfferPurchasePageId(searchAnswer(-1))).toBe(-1);
+        expect(getOfferPurchasePageId(searchAnswer(-12345678))).toBe(-1);
+        expect(getOfferPurchasePageId({ offerId: 5, page: null } as any)).toBe(-1);
     });
 
-    it('answers -1 when no page holds the offer', () => {
-        expect(resolveOfferPageId({ offerId: 5, page: null } as any, offersToNodes)).toBe(-1);
+    it('finds the page of a gifted search answer by its furnidata offer id, not by the catalog row id', () => {
+        expect(getFurnidataOfferId(searchAnswer(-1))).toBe(4370);
+        expect(getOfferGiftPageId(searchAnswer(-1), offersToNodes)).toBe(403);
+        expect(getOfferGiftPageId(searchAnswer(-1), null)).toBe(-1);
     });
 
-    it('is what a skip-confirm placement buys with', async () => {
+    it('prefers the rent offer id and falls back to the offer id without furnidata', () => {
+        expect(getFurnidataOfferId({ offerId: 9, product: { furnitureData: { purchaseOfferId: 4, rentOfferId: 6 } } } as any)).toBe(6);
+        expect(getFurnidataOfferId({ offerId: 9, product: null } as any)).toBe(9);
+    });
+
+    it('is what a skip-confirm placement and a search answer buy with', async () => {
         const { readFileSync } = await import('node:fs');
         const source = readFileSync('src/hooks/catalog/useCatalog.ts', 'utf8');
 
-        expect(source).not.toContain('new PurchaseFromCatalogComposer(pageId, purchasableOffer.offerId');
-        expect(source).toContain('resolveOfferPageId(purchasableOffer, offersToNodes)');
+        expect(source).toContain('new PurchaseFromCatalogComposer(getOfferPurchasePageId(purchasableOffer), purchasableOffer.offerId');
+        expect(source).not.toContain('getNodesByOfferId(offer.offerId');
     });
 });
 
@@ -604,13 +619,5 @@ describe('search results that share an offer id', () => {
         expect(sharesCatalogProduct(fence, answer)).toBe(true);
         expect(sharesCatalogProduct(hedge, answer)).toBe(false);
         expect(sharesCatalogProduct(null, answer)).toBe(false);
-    });
-
-    it('takes the answered furni out of the pending set and leaves the others waiting', () => {
-        const pending = new Set(['s:id:501', 's:class:easter_c17_hedge', 's:id:502', 's:class:easter_c17_fence']);
-
-        expect(takePendingLazyProduct(pending, furni(20733, 502, 'easter_c17_fence'))).toBe(true);
-        expect([...pending]).toEqual(['s:id:501', 's:class:easter_c17_hedge']);
-        expect(takePendingLazyProduct(pending, furni(20733, 502, 'easter_c17_fence'))).toBe(false);
     });
 });

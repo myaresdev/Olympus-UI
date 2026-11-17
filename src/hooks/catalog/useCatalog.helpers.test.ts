@@ -5,6 +5,7 @@ import * as catalogHelpers from './useCatalog.helpers';
 import {
     buildCatalogNodeTree,
     createCatalogPageRequestCorrelation,
+    createLazyOfferRequestQueue,
     findNodeById,
     findNodeByName,
     getCatalogOfferKeys,
@@ -16,6 +17,9 @@ import {
     getOfferPurchasePageId,
     isCurrentCatalogPageResponse,
     isSameCatalogOffer,
+    LAZY_OFFER_REQUEST_WINDOW_MS,
+    LAZY_OFFER_REQUESTS_PER_WINDOW,
+    LAZY_OFFER_RETRY_AFTER_MS,
     normalizeCatalogType,
     resolveBuilderFurniPlaceableStatus,
     sharesCatalogProduct
@@ -212,6 +216,90 @@ describe('catalog page request correlation', () => {
         expect(correlation.complete(12)).toBe(true);
         vi.advanceTimersByTime(5000);
         expect(timeoutCount).toBe(0);
+    });
+});
+
+describe('lazy offer request queue', () => {
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+
+    const ask = (queue: ReturnType<typeof createLazyOfferRequestQueue>, sent: number[], offerId: number, first = false) =>
+        queue.request(offerId, () => sent.push(offerId), first);
+
+    it('sends a screenful in batches that stay under the server limit', () => {
+        const queue = createLazyOfferRequestQueue();
+        const sent: number[] = [];
+
+        for (let offerId = 1; offerId <= 25; offerId++) ask(queue, sent, offerId);
+
+        expect(sent).toHaveLength(LAZY_OFFER_REQUESTS_PER_WINDOW);
+
+        vi.advanceTimersByTime(LAZY_OFFER_REQUEST_WINDOW_MS - 1);
+        expect(sent).toHaveLength(LAZY_OFFER_REQUESTS_PER_WINDOW);
+
+        vi.advanceTimersByTime(1);
+        expect(sent).toHaveLength(LAZY_OFFER_REQUESTS_PER_WINDOW * 2);
+
+        vi.advanceTimersByTime(LAZY_OFFER_REQUEST_WINDOW_MS);
+        expect(sent).toEqual(Array.from({ length: 25 }, (_, index) => index + 1));
+    });
+
+    it('asks once for an offer id shared by several tiles, and again only after the answer is overdue', () => {
+        const queue = createLazyOfferRequestQueue();
+        const sent: number[] = [];
+
+        ask(queue, sent, 14617);
+        ask(queue, sent, 14617);
+        vi.advanceTimersByTime(LAZY_OFFER_RETRY_AFTER_MS - 1);
+        ask(queue, sent, 14617);
+        expect(sent).toEqual([14617]);
+
+        vi.advanceTimersByTime(1);
+        ask(queue, sent, 14617);
+        expect(sent).toEqual([14617, 14617]);
+    });
+
+    it('lets the furni just clicked jump the queue without overrunning the window', () => {
+        const queue = createLazyOfferRequestQueue();
+        const sent: number[] = [];
+
+        for (let offerId = 1; offerId <= 15; offerId++) ask(queue, sent, offerId);
+        ask(queue, sent, 15, true);
+        ask(queue, sent, 99, true);
+
+        expect(sent).toHaveLength(LAZY_OFFER_REQUESTS_PER_WINDOW);
+
+        vi.advanceTimersByTime(LAZY_OFFER_REQUEST_WINDOW_MS);
+        expect(sent.slice(LAZY_OFFER_REQUESTS_PER_WINDOW)).toEqual([99, 15, 11, 12, 13, 14]);
+    });
+
+    it('drops the requests still queued for furni no longer shown, and takes them again later', () => {
+        const queue = createLazyOfferRequestQueue();
+        const sent: number[] = [];
+
+        for (let offerId = 1; offerId <= 14; offerId++) ask(queue, sent, offerId);
+        queue.keepOnly(new Set([12, 14]));
+
+        vi.advanceTimersByTime(LAZY_OFFER_REQUEST_WINDOW_MS);
+        expect(sent.slice(LAZY_OFFER_REQUESTS_PER_WINDOW)).toEqual([12, 14]);
+
+        ask(queue, sent, 11);
+        expect(sent.slice(LAZY_OFFER_REQUESTS_PER_WINDOW)).toEqual([12, 14, 11]);
+    });
+
+    it('keeps counting the server window across a catalog reset', () => {
+        const queue = createLazyOfferRequestQueue();
+        const sent: number[] = [];
+
+        for (let offerId = 1; offerId <= 12; offerId++) ask(queue, sent, offerId);
+        queue.reset();
+        ask(queue, sent, 1);
+        ask(queue, sent, 50);
+
+        expect(sent).toHaveLength(LAZY_OFFER_REQUESTS_PER_WINDOW);
+
+        vi.advanceTimersByTime(LAZY_OFFER_REQUEST_WINDOW_MS);
+        expect(sent.slice(LAZY_OFFER_REQUESTS_PER_WINDOW)).toEqual([1, 50]);
     });
 });
 

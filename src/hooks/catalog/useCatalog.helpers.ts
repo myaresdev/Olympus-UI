@@ -180,6 +180,83 @@ export const createCatalogPageRequestCorrelation = (): CatalogPageRequestCorrela
     };
 };
 
+// Arcturus counts the packets of one kind over a window of up to two seconds and silently drops the 12th
+// (GameMessageRateLimit), so a screenful of search results asked at once left most tiles without a price.
+export const LAZY_OFFER_REQUESTS_PER_WINDOW = 10;
+export const LAZY_OFFER_REQUEST_WINDOW_MS = 2000;
+export const LAZY_OFFER_RETRY_AFTER_MS = 5000;
+
+export interface LazyOfferRequestQueue {
+    request: (offerId: number, send: () => void, first?: boolean) => void;
+    keepOnly: (offerIds: Set<number>) => void;
+    reset: () => void;
+}
+
+export const createLazyOfferRequestQueue = (): LazyOfferRequestQueue => {
+    const queued = new Map<number, () => void>();
+    const sentAt = new Map<number, number>();
+    let windowSends: number[] = [];
+    let timer: ReturnType<typeof setTimeout> | null = null;
+
+    const clearTimer = () => {
+        if (timer) clearTimeout(timer);
+
+        timer = null;
+    };
+
+    const drain = () => {
+        clearTimer();
+
+        const now = Date.now();
+
+        windowSends = windowSends.filter((time) => now - time < LAZY_OFFER_REQUEST_WINDOW_MS);
+
+        for (const [offerId, send] of queued) {
+            if (windowSends.length >= LAZY_OFFER_REQUESTS_PER_WINDOW) break;
+
+            queued.delete(offerId);
+            windowSends.push(now);
+            sentAt.set(offerId, now);
+            send();
+        }
+
+        if (queued.size) timer = setTimeout(drain, windowSends[0] + LAZY_OFFER_REQUEST_WINDOW_MS - now);
+    };
+
+    return {
+        request: (offerId, send, first = false) => {
+            const lastSent = sentAt.get(offerId);
+
+            if (lastSent !== undefined && Date.now() - lastSent < LAZY_OFFER_RETRY_AFTER_MS) return;
+
+            if (first) {
+                const others = [...queued].filter(([queuedId]) => queuedId !== offerId);
+
+                queued.clear();
+                queued.set(offerId, send);
+                for (const [queuedId, queuedSend] of others) queued.set(queuedId, queuedSend);
+            } else if (!queued.has(offerId)) {
+                queued.set(offerId, send);
+            }
+
+            drain();
+        },
+        keepOnly: (offerIds) => {
+            for (const offerId of [...queued.keys()]) {
+                if (!offerIds.has(offerId)) queued.delete(offerId);
+            }
+
+            if (!queued.size) clearTimer();
+        },
+        // The window is the server's: forgetting it here would let the next burst overrun it.
+        reset: () => {
+            clearTimer();
+            queued.clear();
+            sentAt.clear();
+        }
+    };
+};
+
 /**
  * Build the canonical product-key list for a purchasable offer. Used
  * by the resolved-offer cache so the same offer can be looked up by

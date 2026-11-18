@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CommandDefinition, LocalizeText } from '../../../api';
 import { createNitroStore } from '../../../state/createNitroStore';
 import { useMessageEvent } from '../../events';
+import { getCommandsMatchingPrefix } from './useChatCommandSelector.helpers';
 
 // Client-only commands are static; safe to keep at module scope. The
 // `descriptionKey` is a LocalizeText slot resolved at merge time so
@@ -75,7 +76,7 @@ const ensureGlobalListener = (): void => {
     try {
         const event = new AvailableCommandsEvent((event: AvailableCommandsEvent) => {
             const parser = event.getParser();
-            useChatCommandStore.getState().setServerCommands(parser.commands.map((cmd) => ({ key: cmd.key, description: cmd.description })));
+            useChatCommandStore.getState().setServerCommands(parser.commands.map((cmd) => ({ key: cmd.key, description: cmd.description, aliases: cmd.aliases })));
         });
 
         GetCommunication().registerMessageEvent(event);
@@ -106,7 +107,7 @@ export const useChatCommandSelector = (chatValue: string) => {
     // consumers see the same data.
     useMessageEvent<AvailableCommandsEvent>(AvailableCommandsEvent, (event) => {
         const parser = event.getParser();
-        setServerCommands(parser.commands.map((cmd) => ({ key: cmd.key, description: cmd.description })));
+        setServerCommands(parser.commands.map((cmd) => ({ key: cmd.key, description: cmd.description, aliases: cmd.aliases })));
     });
 
     const allCommands = useMemo(() => {
@@ -133,7 +134,7 @@ export const useChatCommandSelector = (chatValue: string) => {
     const filteredCommands = useMemo(() => {
         if (!filterText && !chatValue.startsWith(':')) return [];
 
-        return allCommands.filter((cmd) => cmd.key.toLowerCase().startsWith(filterText));
+        return getCommandsMatchingPrefix(allCommands, filterText);
     }, [allCommands, filterText, chatValue]);
 
     const isVisible = useMemo(() => {

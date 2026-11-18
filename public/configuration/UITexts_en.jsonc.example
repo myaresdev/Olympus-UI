@@ -1385,7 +1385,7 @@
     "floor.plan.editor.avatars": "Avatars",
     "floor.plan.editor.avatars.title": "Show where the users are in the room",
     "floor.plan.editor.pickup": "Pick up furni",
-    "floor.plan.editor.pickup.title": "On save, picks up the furni blocking the new floor plan and returns it to its owner's inventory",
+    "floor.plan.editor.pickup.title": "On: furni on removed tiles goes back to its owner's inventory. Off: it stays where it is. When only the height changes, furni follows its tile.",
     "friendbar.scroll.left": "Previous friends",
     "friendbar.scroll.right": "Next friends",
     "friendlist.dock.away": "Out and about",

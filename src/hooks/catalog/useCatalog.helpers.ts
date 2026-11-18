@@ -141,6 +141,7 @@ export interface CatalogPageRequestCorrelation {
     reset: () => void;
     matches: (responsePageId: number) => boolean;
     complete: (responsePageId: number) => boolean;
+    isPending: () => boolean;
 }
 
 export const createCatalogPageRequestCorrelation = (): CatalogPageRequestCorrelation => {
@@ -176,7 +177,8 @@ export const createCatalogPageRequestCorrelation = (): CatalogPageRequestCorrela
             clearRequest();
 
             return true;
-        }
+        },
+        isPending: () => requestedPageId > -1
     };
 };
 
@@ -386,6 +388,23 @@ export const getFurnidataOfferId = (offer: IPurchasableOffer | null | undefined)
     if (!furnitureData) return offer?.offerId ?? -1;
 
     return furnitureData.rentOfferId > -1 ? furnitureData.rentOfferId : (furnitureData.purchaseOfferId ?? -1);
+};
+
+const sellsFurnidataOfferId = (offer: IPurchasableOffer, offerId: number): boolean =>
+    (offer.products ?? []).some((product) => {
+        const furnitureData = product?.furnitureData;
+
+        return !!furnitureData && (furnitureData.purchaseOfferId === offerId || furnitureData.rentOfferId === offerId);
+    });
+
+// A link names a furni by its furnidata offer id and Arcturus hands it back with the page, whose offers are numbered
+// by catalog row instead: the tile is found by the furni it sells, sold on its own before sold inside a bundle.
+export const findPageOfferByFurnidataOfferId = (offers: IPurchasableOffer[] | null | undefined, offerId: number): IPurchasableOffer | null => {
+    if (!offers || offerId < 0) return null;
+
+    const matches = offers.filter((offer) => sellsFurnidataOfferId(offer, offerId));
+
+    return matches.find((offer) => offer.products.length === 1) ?? matches[0] ?? null;
 };
 
 /**

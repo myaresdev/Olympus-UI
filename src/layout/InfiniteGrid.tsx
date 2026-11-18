@@ -17,6 +17,8 @@ type Props<T> = {
     classicScrollbar?: boolean;
     airColumnAdmission?: boolean;
     onColumnCountChange?: (columnCount: number) => void;
+    // Index of an item to bring into view (virtualized grid only): rows off screen are not mounted, so nothing else can reach it.
+    revealIndex?: number;
     itemRender?: (item: T, index?: number) => ReactElement;
     // Optional stable React key per item. Defaults to the grid position (index), which is fine
     // for static lists but lets a cell's local state bleed to a different item when the list
@@ -122,6 +124,7 @@ const InfiniteGridVirtualized = <T,>(props: Props<T>) => {
         columnGap = GRID_GAP_PX,
         airColumnAdmission = false,
         onColumnCountChange,
+        revealIndex = -1,
         itemRender = null,
         itemKey = null,
         classicScrollbar = false
@@ -171,6 +174,12 @@ const InfiniteGridVirtualized = <T,>(props: Props<T>) => {
         if (parentRef.current) parentRef.current.scrollLeft = 0;
         virtualizer.scrollToIndex(0);
     }, [items, virtualizer]);
+
+    useEffect(() => {
+        if (revealIndex < 0 || revealIndex >= items.length) return;
+
+        virtualizer.scrollToIndex(Math.floor(revealIndex / columnCount), { align: 'auto' });
+    }, [revealIndex, columnCount, items, virtualizer]);
 
     const virtualItems = virtualizer.getVirtualItems();
 

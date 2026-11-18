@@ -1582,7 +1582,7 @@
     "floor.plan.editor.avatars": "Avatar",
     "floor.plan.editor.avatars.title": "Mostra dove si trovano gli utenti nella stanza",
     "floor.plan.editor.pickup": "Raccogli furni",
-    "floor.plan.editor.pickup.title": "Al salvataggio raccoglie i furni che bloccano la nuova pianta e li rimette nell'inventario del proprietario",
+    "floor.plan.editor.pickup.title": "Accesa: i furni sulle caselle eliminate tornano nell'inventario del proprietario. Spenta: restano dove sono. Se cambia solo l'altezza, i furni seguono la casella.",
     "friendbar.scroll.left": "Amici precedenti",
     "friendbar.scroll.right": "Amici successivi",
     "friendlist.dock.away": "In giro",

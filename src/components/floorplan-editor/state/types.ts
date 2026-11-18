@@ -1,9 +1,10 @@
 import type { IRoomAmbient } from '@olympus/renderer';
 
-// `blocked` = void tile (no floor, serialized as 'x'). `occupied` = a tile that
-// currently has furniture on it (reported by the server); kept separate so it
-// stays visible and is NOT voided on save — it just can't be edited.
-export type Tile = { h: number; blocked: boolean; occupied?: boolean };
+// `blocked` = void tile (no floor, serialized as 'x'). `occupied` = a tile with
+// furniture on it (reported by the server): only a mark, the server settles the
+// furni when the plan is saved. `locked` = an occupied tile that cannot be
+// edited, for an external session that has nobody to move what stands on it.
+export type Tile = { h: number; blocked: boolean; occupied?: boolean; locked?: boolean };
 
 export type EntryDir = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7;
 export type ThicknessLevel = 0 | 1 | 2 | 3;
@@ -51,7 +52,7 @@ export type FloorplanAction =
     | { type: 'SET_WALL_HEIGHT'; value: number; source: LocalSource }
     | { type: 'SET_SURFACE'; floorAlpha?: number; floorTint?: number; wallAlpha?: number; wallTint?: number; backgroundColor?: number; source: LocalSource }
     | { type: 'SET_AMBIENT'; ambient: IRoomAmbient; source: LocalSource }
-    | { type: 'SET_OCCUPIED_TILES'; map: boolean[][] }
+    | { type: 'SET_OCCUPIED_TILES'; map: boolean[][]; locked?: boolean }
     | { type: 'BRUSH_SET'; h?: number; action?: FloorActionMode }
     | { type: 'SELECT_RECT'; from: [number, number]; to: [number, number] }
     | { type: 'SELECT_ALL' }

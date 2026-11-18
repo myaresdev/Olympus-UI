@@ -158,14 +158,14 @@ export const FloorplanEditorView: FC<Props> = ({ externalSession }) => {
         };
         originalRef.current = settings;
         loadFromServer(settings);
-        if (externalSession.occupiedTiles) dispatch({ type: 'SET_OCCUPIED_TILES', map: externalSession.occupiedTiles });
+        if (externalSession.occupiedTiles) dispatch({ type: 'SET_OCCUPIED_TILES', map: externalSession.occupiedTiles, locked: true });
     }, [dispatch, externalSession?.occupiedTiles, externalSession?.tilemap, loadFromServer]);
 
     useEffect(() => {
         if (!isVisible || isExternal) return;
         SendMessageComposer(new GetRoomEntryTileMessageComposer());
         // Ask the server which tiles currently hold furniture so they can be
-        // shown (and protected from editing) in the grid.
+        // marked in the grid.
         SendMessageComposer(new GetOccupiedTilesMessageComposer());
     }, [isExternal, isVisible]);
 
@@ -517,7 +517,7 @@ export const FloorplanEditorView: FC<Props> = ({ externalSession }) => {
                                             data-testid="floorplan-pickup"
                                             className={`nitro-floorplan-editor__pill nitro-floorplan-editor__pill--toggle${autoPickup ? ' is-on' : ''}`}
                                             aria-pressed={autoPickup}
-                                            title={localizeWithFallback('floor.plan.editor.pickup.title', "Al salvataggio raccoglie i furni che bloccano la nuova pianta e li rimette nell'inventario del proprietario")}
+                                            title={localizeWithFallback('floor.plan.editor.pickup.title', "Accesa: i furni sulle caselle eliminate tornano nell'inventario del proprietario. Spenta: restano dove sono. Se cambia solo l'altezza, i furni seguono la casella.")}
                                             onClick={() => setAutoPickup((v) => !v)}
                                         >
                                             <FaBoxOpen />

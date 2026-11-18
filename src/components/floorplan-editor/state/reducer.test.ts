@@ -92,8 +92,14 @@ describe('reducer — ADJUST_HEIGHT', () => {
         expect(next).toBe(start);
     });
 
-    it('is a no-op on occupied tiles', () => {
+    it('moves an occupied tile and keeps it marked', () => {
         const start = stateWith([[{ h: 5, blocked: false, occupied: true }]]);
+        const next = reducer(start, { type: 'ADJUST_HEIGHT', row: 0, col: 0, delta: 1, source: 'local' });
+        expect(next.tiles[0][0]).toEqual({ h: 6, blocked: false, occupied: true });
+    });
+
+    it('is a no-op on locked tiles', () => {
+        const start = stateWith([[{ h: 5, blocked: false, occupied: true, locked: true }]]);
         const next = reducer(start, { type: 'ADJUST_HEIGHT', row: 0, col: 0, delta: 1, source: 'local' });
         expect(next).toBe(start);
     });
@@ -113,19 +119,49 @@ describe('reducer — SET_OCCUPIED_TILES', () => {
         expect(next.tiles[0][1]).toEqual({ h: 0, blocked: true });
     });
 
-    it('does not block editing of non-occupied tiles', () => {
+    it('leaves occupied tiles editable: paint, erase and brush keep the mark', () => {
+        const start = stateWith([
+            [
+                { h: 0, blocked: false },
+                { h: 0, blocked: false },
+                { h: 0, blocked: false }
+            ]
+        ]);
+        const occupied = reducer(start, { type: 'SET_OCCUPIED_TILES', map: [[true, true, true]] });
+        const painted = reducer(occupied, { type: 'PAINT_TILE', row: 0, col: 0, h: 5, source: 'local' });
+        expect(painted.tiles[0][0]).toEqual({ h: 5, blocked: false, occupied: true });
+        const erased = reducer(painted, { type: 'ERASE_TILE', row: 0, col: 1, source: 'local' });
+        expect(erased.tiles[0][1]).toEqual({ h: 0, blocked: true, occupied: true });
+        const armed = reducer(erased, { type: 'BRUSH_SET', action: 'UP' });
+        const selected = reducer(armed, { type: 'SELECT_RECT', from: [0, 2], to: [0, 2] });
+        const raised = reducer(selected, { type: 'APPLY_BRUSH_TO_SELECTION', source: 'local' });
+        expect(raised.tiles[0][2]).toEqual({ h: 1, blocked: false, occupied: true });
+    });
+
+    it('locks the occupied tiles of an external session against every edit', () => {
         const start = stateWith([
             [
                 { h: 0, blocked: false },
                 { h: 0, blocked: false }
             ]
         ]);
-        const occupied = reducer(start, { type: 'SET_OCCUPIED_TILES', map: [[false, true]] });
-        // col 0 (not occupied) can still be painted; col 1 (occupied) cannot
-        const painted = reducer(occupied, { type: 'PAINT_TILE', row: 0, col: 0, h: 5, source: 'local' });
-        expect(painted.tiles[0][0].h).toBe(5);
-        const blocked = reducer(occupied, { type: 'PAINT_TILE', row: 0, col: 1, h: 9, source: 'local' });
-        expect(blocked).toBe(occupied);
+        const locked = reducer(start, { type: 'SET_OCCUPIED_TILES', map: [[false, true]], locked: true });
+        expect(locked.tiles[0][0]).toEqual({ h: 0, blocked: false });
+        expect(locked.tiles[0][1]).toEqual({ h: 0, blocked: false, occupied: true, locked: true });
+        expect(reducer(locked, { type: 'PAINT_TILE', row: 0, col: 1, h: 9, source: 'local' })).toBe(locked);
+        expect(reducer(locked, { type: 'ERASE_TILE', row: 0, col: 1, source: 'local' })).toBe(locked);
+        expect(reducer(locked, { type: 'ADJUST_HEIGHT', row: 0, col: 1, delta: 1, source: 'local' })).toBe(locked);
+        const armed = reducer(locked, { type: 'BRUSH_SET', action: 'UNSET' });
+        const selected = reducer(armed, { type: 'SELECT_RECT', from: [0, 0], to: [0, 1] });
+        const erased = reducer(selected, { type: 'APPLY_BRUSH_TO_SELECTION', source: 'local' });
+        expect(erased.tiles[0][0].blocked).toBe(true);
+        expect(erased.tiles[0][1]).toBe(locked.tiles[0][1]);
+    });
+
+    it('unlocks a tile when a later map no longer marks it', () => {
+        const start = stateWith([[{ h: 0, blocked: false, occupied: true, locked: true }]]);
+        const next = reducer(start, { type: 'SET_OCCUPIED_TILES', map: [[false]] });
+        expect(next.tiles[0][0]).toEqual({ h: 0, blocked: false, occupied: false });
     });
 });
 

@@ -45,7 +45,8 @@ const ensureRect = (tiles: Tile[][], rows: number, cols: number): Tile[][] => {
 const setTile = (tiles: Tile[][], row: number, col: number, tile: Tile): Tile[][] => {
     const current = tiles[row]?.[col];
     if (current && current.h === tile.h && current.blocked === tile.blocked) return tiles;
-    const next = tiles.map((r, ri) => (ri === row ? r.map((t, ci) => (ci === col ? tile : t)) : r));
+    const edited = current?.occupied ? { ...tile, occupied: true } : tile;
+    const next = tiles.map((r, ri) => (ri === row ? r.map((t, ci) => (ci === col ? edited : t)) : r));
     return next;
 };
 
@@ -54,7 +55,7 @@ export const reducer = (state: FloorplanState, action: FloorplanAction): Floorpl
         case 'PAINT_TILE': {
             const row = clamp64(action.row);
             const col = clamp64(action.col);
-            if (state.tiles[row]?.[col]?.occupied) return state;
+            if (state.tiles[row]?.[col]?.locked) return state;
             const tiles = ensureRect(state.tiles, row + 1, col + 1);
             const target = { h: clampHeight(action.h), blocked: false };
             const next = setTile(tiles, row, col, target);
@@ -66,7 +67,7 @@ export const reducer = (state: FloorplanState, action: FloorplanAction): Floorpl
             const col = action.col | 0;
             if (row < 0 || col < 0 || row >= state.tiles.length || col >= (state.tiles[0]?.length ?? 0)) return state;
             const current = state.tiles[row][col];
-            if (current.occupied) return state;
+            if (current.locked) return state;
             const target = { h: current.h, blocked: true };
             const next = setTile(state.tiles, row, col, target);
             if (next === state.tiles) return state;
@@ -77,7 +78,7 @@ export const reducer = (state: FloorplanState, action: FloorplanAction): Floorpl
             const col = action.col | 0;
             if (row < 0 || col < 0 || row >= state.tiles.length || col >= (state.tiles[0]?.length ?? 0)) return state;
             const current = state.tiles[row][col];
-            if (current.blocked || current.occupied) return state;
+            if (current.blocked || current.locked) return state;
             const newH = clampHeight(current.h + action.delta);
             if (newH === current.h) return state;
             const next = setTile(state.tiles, row, col, { h: newH, blocked: false });
@@ -128,9 +129,10 @@ export const reducer = (state: FloorplanState, action: FloorplanAction): Floorpl
             const tiles = state.tiles.map((r, ri) =>
                 r.map((tile, ci) => {
                     const occ = !!map[ri]?.[ci];
-                    if ((tile.occupied ?? false) === occ) return tile;
+                    const locked = occ && !!action.locked;
+                    if ((tile.occupied ?? false) === occ && (tile.locked ?? false) === locked) return tile;
                     changed = true;
-                    return { ...tile, occupied: occ };
+                    return locked ? { h: tile.h, blocked: tile.blocked, occupied: occ, locked } : { h: tile.h, blocked: tile.blocked, occupied: occ };
                 })
             );
             if (!changed) return state;
@@ -193,7 +195,7 @@ export const reducer = (state: FloorplanState, action: FloorplanAction): Floorpl
                 const col = parseInt(cStr, 10);
                 const current = tiles[row]?.[col];
                 if (!current) continue;
-                if (current.occupied) continue;
+                if (current.locked) continue;
 
                 switch (state.brush.action) {
                     case 'SET':

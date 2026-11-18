@@ -7,7 +7,7 @@ import { getCatalogOfferKeys, isSameCatalogOffer, replaceCatalogPageOffers } fro
 import { useCatalogAdmin } from '../../../CatalogAdminContext';
 import { CatalogGridOfferView } from '../common/CatalogGridOfferView';
 import { getAirCatalogColumnCount, isAirBaseCatalogOffer, layoutAirCatalogOffers } from '../common/catalogAirGrid.helpers';
-import { shouldVirtualizeCatalogOffers } from './catalogGridPerformance.helpers';
+import { getScrollTopRevealingTile, shouldVirtualizeCatalogOffers } from './catalogGridPerformance.helpers';
 
 interface CatalogItemGridWidgetViewProps extends AutoGridProps {
     tintColor?: string;
@@ -54,6 +54,7 @@ export const CatalogItemGridWidgetView: FC<CatalogItemGridWidgetViewProps> = (pr
     } as CSSProperties;
     const mixedLayout = useMemo(() => layoutAirCatalogOffers(offers, airColumnCount, currentType), [airColumnCount, currentType, offers]);
     const offerKeys = useMemo(() => getCatalogOfferKeys(offers), [offers]);
+    const activeIndex = useMemo(() => offers.findIndex((offer) => isSameCatalogOffer(currentOffer, offer)), [currentOffer, offers]);
 
     useEffect(() => {
         if (elementRef.current) {
@@ -61,6 +62,14 @@ export const CatalogItemGridWidgetView: FC<CatalogItemGridWidgetViewProps> = (pr
             elementRef.current.scrollTop = 0;
         }
     }, [currentPage]);
+
+    // A furni opened from a link can sit anywhere on its page; a clicked tile is already in view and stays put.
+    useEffect(() => {
+        const viewport = elementRef.current;
+        const tile = activeIndex < 0 ? null : viewport?.querySelector<HTMLElement>('[data-offer-active]');
+
+        if (tile) viewport.scrollTop = getScrollTopRevealingTile(viewport.scrollTop, viewport.getBoundingClientRect(), tile.getBoundingClientRect());
+    }, [activeIndex, currentPage]);
 
     useLayoutEffect(() => {
         if (!isAirStandardDensity || !offers.length) {
@@ -143,6 +152,7 @@ export const CatalogItemGridWidgetView: FC<CatalogItemGridWidgetViewProps> = (pr
                 key={offerKeys[index] ?? index}
                 className={`${isDragging ? 'opacity-40' : ''} ${isDropTarget ? 'ring-2 ring-primary ring-offset-1 rounded' : ''}`}
                 data-air-offer-index={airPosition ? index : undefined}
+                data-offer-active={index === activeIndex ? '' : undefined}
                 draggable={adminMode}
                 style={
                     airPosition
@@ -205,6 +215,7 @@ export const CatalogItemGridWidgetView: FC<CatalogItemGridWidgetViewProps> = (pr
                     itemMinWidth={effectiveColumnMinWidth}
                     items={offers}
                     overscan={4}
+                    revealIndex={activeIndex}
                     rowGap={isAirStandardDensity ? 0 : 3}
                     onColumnCountChange={isAirStandardDensity ? setAirColumnCount : undefined}
                     itemRender={(offer, index) => (offer ? renderOfferTile(offer, index) : <></>)}

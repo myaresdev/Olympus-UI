@@ -8,6 +8,7 @@ import {
     createLazyOfferRequestQueue,
     findNodeById,
     findNodeByName,
+    findPageOfferByFurnidataOfferId,
     getCatalogOfferKeys,
     getFurnidataOfferId,
     getImportedFurnidataUrl,
@@ -707,5 +708,62 @@ describe('search results that share an offer id', () => {
         expect(sharesCatalogProduct(fence, answer)).toBe(true);
         expect(sharesCatalogProduct(hedge, answer)).toBe(false);
         expect(sharesCatalogProduct(null, answer)).toBe(false);
+    });
+});
+
+describe('the furni a catalog link asks for', () => {
+    // Arcturus: page 115 sells toy1*2 as catalog row 5044, while furnidata (and the link) know it as offer 391.
+    const furni = (purchaseOfferId: number, rentOfferId: number = -1) => ({ purchaseOfferId, rentOfferId });
+    const offer = (rowId: number, ...sold: ReturnType<typeof furni>[]) =>
+        ({ offerId: rowId, products: sold.map((furnitureData) => ({ furnitureData })) }) as any;
+    const ball = offer(5044, furni(391));
+    const bear = offer(391, furni(7012));
+    const bundle = offer(5050, furni(8000), furni(391));
+
+    it('finds the tile by the furnidata offer id of the furni, not by the catalog row id', () => {
+        expect(findPageOfferByFurnidataOfferId([bear, ball], 391)).toBe(ball);
+    });
+
+    it('finds a rented furni by its rent offer id', () => {
+        const rented = offer(5045, furni(-1, 640));
+
+        expect(findPageOfferByFurnidataOfferId([ball, rented], 640)).toBe(rented);
+    });
+
+    it('prefers the furni sold on its own to a bundle that contains it', () => {
+        expect(findPageOfferByFurnidataOfferId([bundle, ball], 391)).toBe(ball);
+        expect(findPageOfferByFurnidataOfferId([bear, bundle], 391)).toBe(bundle);
+    });
+
+    it('selects nothing without a link, without a match or for a product that is not a furni', () => {
+        expect(findPageOfferByFurnidataOfferId([ball], -1)).toBeNull();
+        expect(findPageOfferByFurnidataOfferId([bear], 391)).toBeNull();
+        expect(findPageOfferByFurnidataOfferId([{ offerId: 391, products: [{ furnitureData: null }] } as any], 391)).toBeNull();
+        expect(findPageOfferByFurnidataOfferId(null, 391)).toBeNull();
+    });
+
+    it('is how a page opened by a link picks its tile, on the page that is on show', async () => {
+        const { readFileSync } = await import('node:fs');
+        const source = readFileSync('src/hooks/catalog/useCatalog.ts', 'utf8');
+
+        expect(source).toContain('offerOpenedByLink.current = findPageOfferByFurnidataOfferId(catalogPage.offers, offerId);');
+        expect(source).toContain('const nodes = getNodesByOfferId(offerId, true);');
+        expect(source).not.toContain('offer.offerId !== offerId');
+    });
+});
+
+describe('a page request still waiting for its answer', () => {
+    it('is pending from the request to its answer, so a cleared search does not reopen the previous page over it', () => {
+        const correlation = createCatalogPageRequestCorrelation();
+
+        expect(correlation.isPending()).toBe(false);
+
+        correlation.request(115);
+
+        expect(correlation.isPending()).toBe(true);
+        expect(correlation.complete(17)).toBe(false);
+        expect(correlation.isPending()).toBe(true);
+        expect(correlation.complete(115)).toBe(true);
+        expect(correlation.isPending()).toBe(false);
     });
 });

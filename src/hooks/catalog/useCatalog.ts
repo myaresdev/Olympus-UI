@@ -76,6 +76,7 @@ import { useConnectionState, useMessageEvent, useNitroEvent, useUiEvent } from '
 import { useNotification } from '../notification';
 import {
     buildCatalogNodeTree,
+    findPageOfferByFurnidataOfferId,
     createCatalogIndexPrewarmController,
     createCatalogIndexRequestCoordinator,
     createCatalogPageRequestCorrelation,
@@ -146,6 +147,7 @@ const useCatalogStore = () => {
     const pageRequestCorrelation = useRef(createCatalogPageRequestCorrelation());
     const { simpleAlert = null, showConfirm = null, showSingleBubble = null } = useNotification();
     const requestedPage = useRef(new RequestedPage());
+    const offerOpenedByLink = useRef<IPurchasableOffer>(null);
     const connectionState = useConnectionState();
     const catalogIndexRequests = useRef<ReturnType<typeof createCatalogIndexRequestCoordinator>>(null);
     const catalogIndexPrewarm = useRef<ReturnType<typeof createCatalogIndexPrewarmController>>(null);
@@ -536,15 +538,7 @@ const useCatalogStore = () => {
             setPreviousPageId((prevValue) => (pageId !== -1 ? pageId : prevValue));
             setNavigationHidden(false);
 
-            if (offerId > -1 && catalogPage.offers.length) {
-                for (const offer of catalogPage.offers) {
-                    if (offer.offerId !== offerId) continue;
-
-                    setCurrentOffer(offer);
-
-                    break;
-                }
-            }
+            offerOpenedByLink.current = findPageOfferByFurnidataOfferId(catalogPage.offers, offerId);
         },
         []
     );
@@ -553,7 +547,8 @@ const useCatalogStore = () => {
         (targetNode: ICatalogNode, offerId: number = -1) => {
             cancelObjectMover();
 
-            if (targetNode.parent.pageName === 'root') {
+            // A furni link names the page that sells it: the first child stands in only for a category opened by hand.
+            if (offerId < 0 && targetNode.parent.pageName === 'root') {
                 if (targetNode.children.length) {
                     for (const child of targetNode.children) {
                         if (!child.isVisible) continue;
@@ -649,7 +644,7 @@ const useCatalogStore = () => {
 
                 setIsVisible(true);
             } else {
-                const nodes = getNodesByOfferId(offerId);
+                const nodes = getNodesByOfferId(offerId, true);
 
                 if (!nodes || !nodes.length) return;
 
@@ -1105,6 +1100,15 @@ const useCatalogStore = () => {
         return () => setCurrentOffer(null);
     }, [currentPage?.pageId, searchResult]);
 
+    // The furni a link asked for comes with its page: it is selected here, after the effect above dropped the old selection.
+    useEffect(() => {
+        const offer = offerOpenedByLink.current;
+
+        offerOpenedByLink.current = null;
+
+        if (offer && currentPage?.offers.includes(offer)) applySelectedOffer(offer);
+    }, [currentPage, applySelectedOffer]);
+
     useEffect(() => {
         if (!isVisible || !rootNode || !offersToNodes || !requestedPage.current) return;
 
@@ -1138,7 +1142,8 @@ const useCatalogStore = () => {
     }, [isVisible, rootNode, offersToNodes, currentPage, activateNode, openPageById, openPageByOfferId, openPageByName]);
 
     useEffect(() => {
-        if (!searchResult && currentPage && currentPage.pageId === -1) openPageById(previousPageId);
+        // A page asked for while a search is on screen clears the search itself: going back would overtake it.
+        if (!searchResult && currentPage && currentPage.pageId === -1 && !pageRequestCorrelation.current.isPending()) openPageById(previousPageId);
     }, [searchResult, currentPage, previousPageId, openPageById]);
 
     // A search typed letter by letter leaves requests queued for tiles that are gone: only the furni still shown wait.

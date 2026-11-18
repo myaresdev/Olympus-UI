@@ -12,6 +12,24 @@ export const getChatCommandQuery = (chatValue: string): string | null => {
     return normalize(chatValue.slice(1));
 };
 
+// A command answers to every alias the emulator accepts: the suggestion carries
+// the first one that matches what is being typed, so picking it completes that name.
+export const getCommandsMatchingPrefix = (commands: CommandDefinition[], query: string): CommandDefinition[] => {
+    const seen = new Set<string>();
+    const matches: CommandDefinition[] = [];
+
+    for (const command of commands) {
+        const name = [command.key, ...(command.aliases ?? [])].find((candidate) => normalize(candidate).startsWith(query));
+
+        if (name === undefined || seen.has(normalize(name))) continue;
+
+        seen.add(normalize(name));
+        matches.push(name === command.key ? command : { ...command, key: name });
+    }
+
+    return matches.sort((a, b) => a.key.localeCompare(b.key));
+};
+
 const getCommandScore = (command: CommandDefinition, query: string): { score: number; matchType: RankedCommandDefinition['matchType'] } | null => {
     const key = normalize(command.key);
     const description = normalize(command.description || '');

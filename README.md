@@ -82,7 +82,7 @@ Olympus-UI is an HTML5 client for Habbo retros derived from Nitro React (via Oct
 **Social**
 - Friends drawer: sphere with counters (green online, red requests/unread), tabs In room (room name from packet 4910), Around, Online, All (hotel search), Requests. Row actions: message, follow, invite.
 - `@name` mentions: notification, list, mark read, delete, preferences.
-- Single phone with launcher, Habbzapp (private chat with read ticks, "typing", search, drag) and camera with roll. Photos and thumbnails saved to disk by the plugin (Arcturus 3.5.5 forwards them to a defunct external camera server).
+- Single phone with launcher, messenger named after the hotel (`hotel.name` + `zapp`: private chat with read ticks, "typing", search, drag) and camera with roll. Photos and thumbnails saved to disk by the plugin (Arcturus 3.5.5 forwards them to a defunct external camera server).
 - "Friend online" bubble and room event card in the new style.
 
 **Chat**
@@ -209,7 +209,7 @@ Olympus-UI è un client HTML5 per Habbo retro derivato da Nitro React (via Octan
 **Social**
 - Cassetto amici: sfera con contatori (verde online, rosso richieste/non letti), tab In stanza (nome stanza da pacchetto 4910), In giro, Online, Tutti (ricerca hotel), Richieste. Azioni per riga: messaggio, segui, invita.
 - Menzioni `@nome`: notifica, elenco, segna come letto, elimina, preferenze.
-- Telefono unico con launcher, Habbzapp (chat privata con spunte di lettura, «sta scrivendo», ricerca, drag) e camera con rullino. Foto e miniature salvate su file dal plugin (Arcturus 3.5.5 le inoltra a un camera server esterno non più esistente).
+- Telefono unico con launcher, messenger che prende il nome dall'hotel (`hotel.name` + `zapp`: chat privata con spunte di lettura, «sta scrivendo», ricerca, drag) e camera con rullino. Foto e miniature salvate su file dal plugin (Arcturus 3.5.5 le inoltra a un camera server esterno non più esistente).
 - Bolla «amico online» e card evento stanza nel nuovo stile.
 
 **Chat**

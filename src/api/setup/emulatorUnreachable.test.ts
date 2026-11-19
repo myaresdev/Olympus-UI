@@ -37,12 +37,12 @@ describe('shouldShowEmulatorDetails', () => {
     });
 
     it('hides it from players on a public host', () => {
-        expect(shouldShowEmulatorDetails('habbz.it', '?sso=abc', null)).toBe(false);
+        expect(shouldShowEmulatorDetails('olympus.example', '?sso=abc', null)).toBe(false);
         expect(shouldShowEmulatorDetails('192.168.1.20', '', '0')).toBe(false);
     });
 
     it('lets an admin opt in with the secure debug switch', () => {
-        expect(shouldShowEmulatorDetails('habbz.it', '?secureDebug=1', null)).toBe(true);
-        expect(shouldShowEmulatorDetails('habbz.it', '', '1')).toBe(true);
+        expect(shouldShowEmulatorDetails('olympus.example', '?secureDebug=1', null)).toBe(true);
+        expect(shouldShowEmulatorDetails('olympus.example', '', '1')).toBe(true);
     });
 });

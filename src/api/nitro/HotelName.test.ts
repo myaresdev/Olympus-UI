@@ -32,9 +32,9 @@ describe('hotel name', () => {
     });
 
     it('replaces the standalone word only, keeping event and brand compounds', () => {
-        mocks.config.set('hotel.name', 'Habbz');
-        expect(BrandText('Welcome to Habbo Hotel, Habbos!')).toBe('Welcome to Habbz Hotel, Habbz!');
-        expect(BrandText('Habboween in HabboClub, Habbo.')).toBe('Habboween in HabboClub, Habbz.');
+        mocks.config.set('hotel.name', 'Olympus');
+        expect(BrandText('Welcome to Habbo Hotel, Habbos!')).toBe('Welcome to Olympus Hotel, Olympus!');
+        expect(BrandText('Habboween in HabboClub, Habbo.')).toBe('Habboween in HabboClub, Olympus.');
         expect(BrandText('')).toBe('');
     });
 
@@ -67,14 +67,14 @@ describe('hotel name', () => {
     });
 
     it('rewrites loaded texts and translation packs in place', () => {
-        mocks.config.set('hotel.name', 'Habbz');
+        mocks.config.set('hotel.name', 'Olympus');
         mocks.texts.set('a', 'Habbo Club');
         mocks.texts.set('b', 'no brand here');
         ApplyHotelNameToTexts();
-        expect(mocks.texts.get('a')).toBe('Habbz Club');
+        expect(mocks.texts.get('a')).toBe('Olympus Club');
         expect(mocks.texts.get('b')).toBe('no brand here');
 
         const pack = BrandTextMap(new Map([['c', 'Other Habbos']]));
-        expect(pack.get('c')).toBe('Other Habbz');
+        expect(pack.get('c')).toBe('Other Olympus');
     });
 });

@@ -69,7 +69,7 @@ describe('AIR bottom dock layout', () => {
 
     it('lifts the chat by the same --tb-dock-lift the flat dock uses', () => {
         const cssPath = resolve(process.cwd(), 'src/css/theme/FlatChrome.css');
-        const css = readFileSync(cssPath, 'utf8');
+        const css = readFileSync(cssPath, 'utf8').replace(/\r\n/g, '\n');
         const lift = css.match(/--tb-dock-lift:\s*(\d+)px/);
 
         expect(lift).not.toBeNull();
@@ -82,7 +82,7 @@ describe('AIR bottom dock layout', () => {
     });
 
     it('keeps the infostand above the lifted bar and the chat log clear of the dock', () => {
-        const css = readFileSync(resolve(process.cwd(), 'src/css/theme/FlatChrome.css'), 'utf8');
+        const css = readFileSync(resolve(process.cwd(), 'src/css/theme/FlatChrome.css'), 'utf8').replace(/\r\n/g, '\n');
         const widget = readFileSync(resolve(process.cwd(), 'src/components/room/widgets/avatar-info/AvatarInfoWidgetView.tsx'), 'utf8');
 
         expect(widget).toContain('nitro-infostand-dock');

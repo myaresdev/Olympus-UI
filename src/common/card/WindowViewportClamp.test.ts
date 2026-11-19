@@ -23,6 +23,16 @@ const ALLOWED = new Set([
     'components/friends/views/friends-list/FriendsListView.css',
     // The friends drawer is fixed to the viewport edge, not a NitroCardView window.
     'css/theme/FlatFriendsDock.css',
+    // Not NitroCardView windows either: the room history panel, the chat bar popovers and
+    // the emoji picker; the furni infostand; the mobile sheet and the notification cards.
+    'css/theme/FlatChrome.css',
+    'css/theme/FlatFurniStand.css',
+    'css/theme/FlatMobileSheet.css',
+    // Windows that scroll their body on a short viewport instead of zooming: the settings
+    // keep a definite height there (see the note in their CSS), the group manager caps its content.
+    'css/theme/FlatRoomSettings.css',
+    'css/theme/FlatUserSettings.css',
+    'css/theme/FlatGroupManager.css',
 ]);
 
 const walk = (dir: string, out: string[] = []): string[] => {

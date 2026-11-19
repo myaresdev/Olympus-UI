@@ -14,6 +14,7 @@ describe('flat builders tool', () => {
     const entry = read('src/index.tsx');
     const main = read('src/components/MainView.tsx');
     const toolbar = read('src/components/toolbar/ToolbarView.tsx');
+    const mobileItems = read('src/components/toolbar/mobile/mobileSheetItems.ts');
     const rule = (selector: string) => css.match(new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\{([^}]+)\\}`))?.[1] ?? '';
 
     it('loads after the flat theme and is mounted once in the main view', () => {
@@ -26,7 +27,9 @@ describe('flat builders tool', () => {
 
     it('opens from the helmet icon instead of the catalog', () => {
         expect(toolbar).not.toContain('catalog/toggle/builder');
-        expect(toolbar.match(/CreateLinkEvent\('builders-tool\/toggle'\)/g)?.length).toBeGreaterThanOrEqual(2);
+        expect(mobileItems).not.toContain('catalog/toggle/builder');
+        expect(toolbar).toContain("CreateLinkEvent('builders-tool/toggle')");
+        expect(mobileItems).toContain("actions.link('builders-tool/toggle')");
     });
 
     it('touches nothing outside the builders tool window', () => {

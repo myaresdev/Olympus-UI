@@ -95,7 +95,16 @@ describe('interface scrollbar theme', () => {
     });
 
     it('keeps hidden-scrollbar exceptions centralized and limited to custom controls', () => {
-        const allowedFiles = new Set(['css/common/ClassicScrollbar.css', 'css/theme/FlatScrollbar.css', 'css/toolbar/ToolBar.css', 'css/camera/CameraWidget.css']);
+        const allowedFiles = new Set([
+            'css/common/ClassicScrollbar.css',
+            'css/theme/FlatScrollbar.css',
+            'css/toolbar/ToolBar.css',
+            'css/camera/CameraWidget.css',
+            // The phone screens scroll like a phone: stories strip, feed, comments, grid, search results.
+            'css/theme/FlatGramPhone.css',
+            // Touch strips with their own fade and arrows: the sheet scroller and the tab row of a fullscreen window.
+            'css/theme/FlatMobileSheet.css'
+        ]);
         const filesWithHiddenNativeScrollbars = cssFiles(cssRoot)
             .filter((path) => {
                 const relativePath = path.slice(cssRoot.length + 1).replaceAll('\\', '/');
@@ -103,8 +112,9 @@ describe('interface scrollbar theme', () => {
 
                 const css = readFileSync(path, 'utf8');
                 const hidesFirefoxScrollbar = /scrollbar-width\s*:\s*none/i.test(css);
+                // The lookbehind keeps border-width: 0 and min-height: 0 from reading as a zero-size bar.
                 const hidesWebkitScrollbar = [...css.matchAll(/::\-webkit-scrollbar[^\{]*\{([^}]*)\}/g)].some(([, declarations]) =>
-                    /display\s*:\s*none|(?:width|height)\s*:\s*0(?:px|rem|em|%)?\b/i.test(declarations)
+                    /display\s*:\s*none|(?<![\w-])(?:width|height)\s*:\s*0(?:px|rem|em|%)?\b/i.test(declarations)
                 );
 
                 return hidesFirefoxScrollbar || hidesWebkitScrollbar;

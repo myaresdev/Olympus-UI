@@ -12,7 +12,8 @@ export interface BattlePassContentViewProps {
 
 const DAY_SECONDS = 86400;
 
-const formatNumber = (value: number): string => value.toLocaleString('it-IT');
+// Italian groups thousands only from five digits unless asked: 1000 next to 10.000.
+const formatNumber = (value: number): string => value.toLocaleString('it-IT', { useGrouping: true });
 
 export const battlePassLevel = (state: IBattlePassState): number => {
     let level = 0;

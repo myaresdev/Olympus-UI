@@ -130,7 +130,6 @@
     min-width: 0;
     min-height: 0;
     overflow-y: auto;
-    scrollbar-width: thin;
 }
 
 /* Only the title line runs under the close button; chips keep the full width. */

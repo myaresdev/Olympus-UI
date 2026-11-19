@@ -179,6 +179,10 @@ describe('flat inventory chrome', () => {
         expect(view).toContain('previewer.backgroundColor = null;');
         expect(view).toContain('previewer.backgroundImageUrl = previewBackdrop;');
         expect(rule('.nitro-inventory-window .nitro-inventory-preview-stage .shadow-room-previewer')).toContain('preview-backdrop.webp');
+        // The canvas is drawn for the whole box: a border would take its width out of the
+        // box and have the browser squeeze the canvas into the rest, dropping pixel rows.
+        expect(rule('.nitro-inventory-window .nitro-inventory-preview-stage .shadow-room-previewer')).toContain('border: 0;');
+        expect(rule('.nitro-inventory-window .nitro-inventory-preview-stage .shadow-room-previewer')).toContain('outline: 1.5px solid var(--inventory-ring);');
     });
 
     it('deletes inside the preview card instead of opening a second window', () => {

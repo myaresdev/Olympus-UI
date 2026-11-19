@@ -599,14 +599,14 @@ export const BuildersToolView: FC<{}> = () => {
                                             <span className="nitro-builders-tool__note">{bt('opacity.note', 'Solo grafica: il furni resta cliccabile e occupa la sua casella.')}</span>
                                             <div className="nitro-builders-tool__actions">
                                                 <button type="button" className="nitro-builders-tool__pill" onClick={() => setAlpha(alphaDraft)}>
-                                                    Applica
+                                                    {bt('apply', 'Applica')}
                                                 </button>
                                                 <button
                                                     type="button"
                                                     className="nitro-builders-tool__pill nitro-builders-tool__pill--ghost"
                                                     onClick={() => setAlpha(100)}
                                                 >
-                                                    Reset
+                                                    {bt('reset', 'Reset')}
                                                 </button>
                                             </div>
                                         </section>
@@ -648,14 +648,14 @@ export const BuildersToolView: FC<{}> = () => {
                                             </span>
                                             <div className="nitro-builders-tool__actions">
                                                 <button type="button" className="nitro-builders-tool__pill" onClick={() => setScale(scaleDraft)}>
-                                                    Applica
+                                                    {bt('apply', 'Applica')}
                                                 </button>
                                                 <button
                                                     type="button"
                                                     className="nitro-builders-tool__pill nitro-builders-tool__pill--ghost"
                                                     onClick={() => setScale(100)}
                                                 >
-                                                    Reset
+                                                    {bt('reset', 'Reset')}
                                                 </button>
                                             </div>
                                         </section>
@@ -695,7 +695,7 @@ export const BuildersToolView: FC<{}> = () => {
                                                     className="nitro-builders-tool__pill nitro-builders-tool__pill--ghost"
                                                     onClick={() => sendStyle({ offsetX: 0, offsetY: 0 })}
                                                 >
-                                                    Reset
+                                                    {bt('reset', 'Reset')}
                                                 </button>
                                             </div>
                                         </section>
@@ -723,7 +723,7 @@ export const BuildersToolView: FC<{}> = () => {
                                                     onChange={(event) => setTintDraft(event.target.value)}
                                                     onKeyDown={(event) => event.key === 'Enter' && hexToTint(tintDraft) >= 0 && setTint(hexToTint(tintDraft))}
                                                 />
-                                                <span className="nitro-builders-tool__value">{style.tint < 0 ? 'Nessuno' : tintToHex(style.tint)}</span>
+                                                <span className="nitro-builders-tool__value">{style.tint < 0 ? bt('tint.value.none', 'Nessuno') : tintToHex(style.tint)}</span>
                                             </div>
                                             <div className="nitro-builders-tool__presets">
                                                 {TINT_PRESETS.map((preset) => (
@@ -748,7 +748,7 @@ export const BuildersToolView: FC<{}> = () => {
                                                     disabled={hexToTint(tintDraft) < 0}
                                                     onClick={() => setTint(hexToTint(tintDraft))}
                                                 >
-                                                    Applica
+                                                    {bt('apply', 'Applica')}
                                                 </button>
                                                 <button
                                                     type="button"
@@ -822,7 +822,7 @@ export const BuildersToolView: FC<{}> = () => {
                         )}
                         {canEditFurni && (
                             <button type="button" className="nitro-builders-tool__pill" onClick={openFurniEditor}>
-                                <FaPencilAlt /> Edit Furni
+                                <FaPencilAlt /> {bt('edit.furni', 'Edit Furni')}
                             </button>
                         )}
                     </>

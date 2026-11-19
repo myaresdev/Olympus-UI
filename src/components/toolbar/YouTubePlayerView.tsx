@@ -7,7 +7,7 @@ import {
     YouTubeRoomWatchingComposer
 } from '@olympus/renderer';
 import { FC, useEffect, useRef, useState } from 'react';
-import { CopyToClipboard, GetRoomSession, getYoutubeRoomEnabled, LocalizeText, SendMessageComposer, YoutubeVideoPlaybackStateEnum } from '../../api';
+import { CopyToClipboard, GetRoomSession, getYoutubeRoomEnabled, LocalizeText, localizeWithFallback, SendMessageComposer, YoutubeVideoPlaybackStateEnum } from '../../api';
 import { LayoutAvatarImageView, NitroCardContentView, NitroCardHeaderView, NitroCardView } from '../../common';
 import { useFurnitureYoutubeWidget, useHasPermission, useMessageEvent } from '../../hooks';
 import ReactPlayer from '../youtube/YoutubeReactPlayer';
@@ -359,7 +359,7 @@ export const YouTubePlayerView: FC<{}> = () => {
                                         } catch (e) {}
                                     }}
                                     className="px-3 bg-purple-600 rounded text-white text-sm whitespace-nowrap"
-                                    title="Speel deze video voor iedereen in de kamer"
+                                    title={localizeWithFallback('youtube.room.play.title', 'Play this video for everyone in the room')}
                                 >
                                     📡 {LocalizeText('wiredchests.logs.type.1')}
                                 </button>

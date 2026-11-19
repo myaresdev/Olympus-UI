@@ -71,15 +71,19 @@ export const ChatInputWhisperTargetView: FC<ChatInputWhisperTargetViewProps> = (
                 <button
                     type="button"
                     className={`swf-chat-whisper-chip ${target ? '' : 'is-empty'}`}
-                    title={target ? `Sussurra a ${target}` : 'Scegli a chi sussurrare'}
+                    title={
+                        target
+                            ? localizeWithFallback('chat.input.whisper.title', 'Sussurra a %name%', ['name'], [target])
+                            : localizeWithFallback('chat.input.whisper.pick', 'Scegli a chi sussurrare')
+                    }
                 >
                     {target ? (
                         <>
                             <Head figure={targetFigure} size={CHIP_HEAD_SIZE} />
-                            <span className="swf-chat-whisper-chip-name">a {target}</span>
+                            <span className="swf-chat-whisper-chip-name">{localizeWithFallback('chat.input.whisper.chip', 'a %name%', ['name'], [target])}</span>
                             <span
                                 role="button"
-                                aria-label="Togli destinatario"
+                                aria-label={localizeWithFallback('chat.input.whisper.clear', 'Togli destinatario')}
                                 className="swf-chat-whisper-chip-clear"
                                 onMouseDown={(event) => event.preventDefault()}
                                 onClick={(event) => {

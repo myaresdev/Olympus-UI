@@ -2,7 +2,7 @@ import { AddLinkEventTracker, ILinkEventTracker, RemoveLinkEventTracker } from '
 import { FC, TouchEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { FaChevronUp } from 'react-icons/fa';
-import { CreateLinkEvent } from '../../../api';
+import { CreateLinkEvent, LocalizeText } from '../../../api';
 import { LayoutItemCountView } from '../../../common';
 import { MobileSheetProfile } from './MobileSheetProfile';
 import { MobileSheetMentions } from './MobileSheetMentions';
@@ -169,7 +169,7 @@ export const MobileSheetView: FC<MobileSheetViewProps> = ({ groups, isInRoom }) 
                             </div>
                         </div>}
                         {/* One X for the whole panel, drawn as every window's close button. */}
-                        <button type="button" className="mobile-sheet__close" aria-label="Chiudi" onClick={close} />
+                        <button type="button" className="mobile-sheet__close" aria-label={LocalizeText('generic.close')} onClick={close} />
                     </div>
                 </div>,
                 document.body

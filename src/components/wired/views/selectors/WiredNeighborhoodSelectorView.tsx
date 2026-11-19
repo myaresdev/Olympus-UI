@@ -2,7 +2,7 @@ import { GetRoomEngine } from '@olympus/renderer';
 import { CSSProperties, FC, JSX, MouseEvent as ReactMouseEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { FaMinus, FaPlus, FaTimes } from 'react-icons/fa';
 import { MdGridOn } from 'react-icons/md';
-import { LocalizeText, WiredFurniType } from '../../../../api';
+import { LocalizeText, localizeWithFallback, WiredFurniType } from '../../../../api';
 import sourceFurniIcon from '../../../../assets/images/wired/source_furni.png';
 import sourceUserIcon from '../../../../assets/images/wired/source_user.png';
 import { Button, Text } from '../../../../common';
@@ -330,7 +330,7 @@ export const WiredNeighborhoodSelectorView: FC<{}> = () => {
                         variant={targetPlacementMode ? 'success' : 'secondary'}
                         className="px-2 py-1"
                         onClick={() => setTargetPlacementMode((value) => !value)}
-                        title="Sposta target"
+                        title={localizeWithFallback('wiredfurni.params.neighborhood.move_target', 'Sposta target')}
                     >
                         <span aria-hidden className="relative inline-block h-[14px] w-[14px]">
                             <span className="absolute left-1/2 top-0 h-full w-px -translate-x-1/2 bg-current" />

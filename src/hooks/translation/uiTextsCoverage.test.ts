@@ -13,7 +13,11 @@ import { describe, expect, it } from 'vitest';
  */
 const STANDARD_EXTERNAL_TEXT_KEYS = new Set([
     'achievements.title',
+    'avatareditor.wardrobe.save',
+    'avatareditor.wardrobe.store',
+    'avatareditor.wardrobe.wear',
     'badge_leaderboard.title.total_badges',
+    'extended.profile.change.badges',
     'extendedprofile.block_player.title',
     'extendedprofile.blocked',
     'extendedprofile.unblock_player.title',
@@ -36,6 +40,7 @@ const STANDARD_EXTERNAL_TEXT_KEYS = new Set([
     'generic.large',
     'generic.loading',
     'generic.no',
+    'generic.remove',
     'generic.search',
     'generic.yes',
     'habbicon.favourite.add',
@@ -64,6 +69,7 @@ const STANDARD_EXTERNAL_TEXT_KEYS = new Set([
     'memenu.settings.other.friend.online.notification.title',
     'memenu.settings.other.ignore.room.invites',
     'memenu.settings.wired_whisper_read_disable',
+    'navigator.createroom.create',
     'navigator.filter.input.placeholder',
     'navigator.roominfo.camera.button',
     'navigator.roomsettings.chat.bubbles.width.normal',
@@ -98,6 +104,13 @@ const STANDARD_EXTERNAL_TEXT_KEYS = new Set([
     'toolbar.chat.settings.mode',
     'toolbar.chat.settings.scroll_speed',
     'toolbar.chat.settings.title',
+    'toolbar.icon.label.achievements',
+    'toolbar.icon.label.exitroom.home',
+    'toolbar.icon.label.exitroom.hotelview',
+    'toolbar.icon.label.games',
+    'toolbar.icon.label.inventory',
+    'toolbar.icon.label.messenger',
+    'toolbar.icon.label.stories',
     'widget.memenu.settings.title',
     'widget.memenu.settings.volume',
     'widget.memenu.settings.volume.furni',
@@ -111,6 +124,8 @@ const STANDARD_EXTERNAL_TEXT_KEYS = new Set([
     'wiredfurni.params.cancel_transaction.usage_info',
     'wiredfurni.params.choose_type',
     'wiredfurni.params.freeze.effect_selection',
+    'wiredfurni.params.levelup.mode.1',
+    'wiredfurni.params.levelup.mode.2',
     'wiredfurni.params.place_furni.offsets.x',
     'wiredfurni.params.place_furni.offsets.y',
     'wiredfurni.params.place_furni.target_location.0',
@@ -165,8 +180,30 @@ const listSources = (dir: string): string[] =>
     });
 
 const STRING = `(?:'((?:[^'\\\\]|\\\\.)*)'|"((?:[^"\\\\]|\\\\.)*)")`;
-const CALL = new RegExp(`\\b(localizeWithFallback|t|bt|ni|mobileSheetText|dockText)\\(\\s*${STRING}\\s*,\\s*${STRING}`, 'g');
-const PREFIXES: Record<string, string> = { bt: 'builders.tool.', ni: 'nickicon.' };
+const HELPERS = [
+    'localizeWithFallback',
+    't',
+    'bt',
+    'ni',
+    'mobileSheetText',
+    'dockText',
+    'AvatarEditorText',
+    'floorplanText',
+    'profileText',
+    'badgeText',
+    'infostandText',
+    'localizeOr',
+    'localizeOrDefault',
+    'localizeOrFallback',
+    'localizedOrFallback',
+    'text'
+];
+const CALL = new RegExp(`\\b(${HELPERS.join('|')})\\(\\s*${STRING}\\s*,\\s*${STRING}`, 'g');
+const PREFIXES: Record<string, string> = { bt: 'builders.tool.', ni: 'nickicon.', floorplanText: 'floor.plan.editor.' };
+// `import { floorplanText as text }` and `const text = mobileSheetText;`: the short name stands for the helper in that file only.
+const ALIAS = new RegExp(`\\b(${HELPERS.join('|')}) as (\\w+)|\\bconst (\\w+) = (${HELPERS.join('|')});`, 'g');
+// Tables of `{ key: '…', fallback: '…' }` rows, localized later through a variable.
+const ROW = new RegExp(`\\bkey:\\s*${STRING}\\s*,\\s*fallback:\\s*${STRING}`, 'g');
 
 export const collectFallbackKeys = (root: string): Map<string, string> => {
     const keys = new Map<string, string>();
@@ -174,8 +211,18 @@ export const collectFallbackKeys = (root: string): Map<string, string> => {
     for (const file of listSources(root)) {
         const source = readFileSync(file, 'utf8');
 
+        const aliases = new Map<string, string>();
+
+        for (const match of source.matchAll(ALIAS)) aliases.set(match[2] ?? match[3], match[1] ?? match[4]);
+
         for (const match of source.matchAll(CALL)) {
-            const key = (PREFIXES[match[1]] ?? '') + (match[2] ?? match[3]);
+            const key = (PREFIXES[aliases.get(match[1]) ?? match[1]] ?? '') + (match[2] ?? match[3]);
+
+            if (!keys.has(key)) keys.set(key, file);
+        }
+
+        for (const match of source.matchAll(ROW)) {
+            const key = match[1] ?? match[2];
 
             if (!keys.has(key)) keys.set(key, file);
         }
@@ -194,6 +241,10 @@ describe('UITexts coverage', () => {
         expect(used.has('builders.tool.scope.room')).toBe(true);
         expect(used.has('nickicon.title')).toBe(true);
         expect(used.has('emustats.panoramica')).toBe(true);
+        expect(used.has('avatareditor.random')).toBe(true);
+        expect(used.has('floor.plan.editor.ambient')).toBe(true);
+        expect(used.has('ambient')).toBe(false);
+        expect(used.has('commands.category.all')).toBe(true);
     });
 
     it('has every Olympus key in the English pack', () => {

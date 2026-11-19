@@ -1,7 +1,7 @@
 import { GetSessionDataManager, HabboClubLevelEnum, RoomControllerLevel } from '@olympus/renderer';
 import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ChatMessageTypeEnum, GetClubMemberLevel, GetConfigurationValue, LocalizeText, RoomWidgetUpdateChatInputContentEvent } from '../../../../api';
+import { ChatMessageTypeEnum, GetClubMemberLevel, GetConfigurationValue, LocalizeText, localizeWithFallback, RoomWidgetUpdateChatInputContentEvent } from '../../../../api';
 import { Text } from '../../../../common';
 import { useChatCommandSelector, useChatInputWidget, useChatMentions, useRoom, useSessionInfo, useUiEvent } from '../../../../hooks';
 import { ChatInputAttachmentView } from './ChatInputAttachmentView';
@@ -406,7 +406,11 @@ export const ChatInputView: FC<{}> = (props) => {
                         ref={inputRef}
                         className="swf-chat-input-field w-full border-none bg-transparent"
                         maxLength={maxChatLength}
-                        placeholder={chatMode === 'whisper' && whisperTarget ? `Sussurra a ${whisperTarget}…` : 'Scrivi qualcosa…'}
+                        placeholder={
+                            chatMode === 'whisper' && whisperTarget
+                                ? localizeWithFallback('chat.input.whisper.placeholder', 'Sussurra a %name%…', ['name'], [whisperTarget])
+                                : localizeWithFallback('chat.input.placeholder', 'Scrivi qualcosa…')
+                        }
                         type="text"
                         value={chatValue}
                         onChange={(event) => updateChatInput(event.target.value)}

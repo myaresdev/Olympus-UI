@@ -367,8 +367,12 @@
     box-shadow: var(--inventory-glow), var(--inventory-lift);
 }
 
+/* The ring is an outline: a border takes its width out of the box the canvas fills, and
+   the canvas, drawn for the whole box, is then squeezed into it and loses pixel rows. */
 .nitro-inventory-window .nitro-inventory-preview-stage .shadow-room-previewer {
-    border: 1.5px solid var(--inventory-ring);
+    border: 0;
+    outline: 1.5px solid var(--inventory-ring);
+    outline-offset: -1.5px;
     border-radius: 12px;
     background: rgb(27, 41, 67) url("@/assets/images/catalog/preview-backdrop.webp") center / cover no-repeat;
     box-shadow: inset 0 0 40px color-mix(in srgb, var(--ui-paper) 12%, transparent);

@@ -43,6 +43,6 @@ describe('flat chat input popovers', () => {
         expect(command).toContain('<span>Comandi</span>');
         expect(command).toContain('Scrivi per filtrare');
         expect(mention).toContain('<span>Menzioni</span>');
-        expect(mention).toContain("suggestion.kind === 'alias' ? 'Tutti' : 'Utente'");
+        expect(mention).toContain("suggestion.kind === 'alias' ? localizeWithFallback('mentions.kind.alias', 'Tutti') : localizeWithFallback('mentions.kind.user', 'Utente')");
     });
 });

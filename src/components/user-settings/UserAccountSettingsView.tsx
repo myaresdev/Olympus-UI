@@ -683,7 +683,7 @@ export const UserAccountSettingsView: FC<{}> = () => {
                                     value={newUsername}
                                     onChange={(event) => setNewUsername(event.target.value)}
                                     disabled={submitting}
-                                    placeholder="NuovoNome"
+                                    placeholder={localizeWithFallback('usersettings.name.placeholder', 'NuovoNome')}
                                 />
                                 {newUsername.length > 0 && !usernameInvalid && (
                                     <FaCheckCircle className="ui-input-wrap__icon ui-input-wrap__icon--ok" size={12} />

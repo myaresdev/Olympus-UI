@@ -1,4 +1,5 @@
 import { FC, useEffect, useRef } from 'react';
+import { localizeWithFallback } from '../../../../api';
 import { LayoutAvatarImageView } from '../../../../common';
 import { MentionSuggestion } from '../../../../hooks/rooms/widgets/useChatMentions.helpers';
 
@@ -53,7 +54,7 @@ export const ChatInputMentionSelectorView: FC<ChatInputMentionSelectorViewProps>
                                 {suggestion.description && <span className="chat-input-mention-row-desc">{suggestion.description}</span>}
                             </div>
                             <span className={`chat-input-mention-row-kind ${suggestion.kind === 'alias' ? 'is-alias' : ''}`}>
-                                {suggestion.kind === 'alias' ? 'Tutti' : 'Utente'}
+                                {suggestion.kind === 'alias' ? localizeWithFallback('mentions.kind.alias', 'Tutti') : localizeWithFallback('mentions.kind.user', 'Utente')}
                             </span>
                         </div>
                     );

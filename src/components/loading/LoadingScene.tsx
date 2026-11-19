@@ -3,7 +3,7 @@ import cityCenter from '@/assets/images/loading/city-center.webp';
 import cityLeft from '@/assets/images/loading/city-left.webp';
 import cityRight from '@/assets/images/loading/city-right.webp';
 import cityTower from '@/assets/images/loading/city-tower.webp';
-import habbzLogo from '@/assets/images/loading/habbz-logo.webp';
+import olympusLogo from '@/assets/images/loading/olympus-logo.webp';
 import skyBalloonBlue from '@/assets/images/loading/sky/balloon-blue.webp';
 import skyBalloonCoral from '@/assets/images/loading/sky/balloon-coral.webp';
 import skyBalloonYellow from '@/assets/images/loading/sky/balloon-yellow.webp';
@@ -101,7 +101,7 @@ interface LoadingLogoProps {
     message?: string;
 }
 
-export const LoadingLogo: FC<LoadingLogoProps> = ({ src = habbzLogo, message = '' }) => (
+export const LoadingLogo: FC<LoadingLogoProps> = ({ src = olympusLogo, message = '' }) => (
     <div className="nitro-loading__logo">
         <img src={src} alt="" draggable={false} />
         {message.length ? <div className="nitro-loading__message">{message}</div> : null}

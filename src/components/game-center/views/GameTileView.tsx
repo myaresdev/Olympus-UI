@@ -1,5 +1,5 @@
 import { GameConfigurationData, JoinQueueMessageComposer } from '@olympus/renderer';
-import { FC } from 'react';
+import { FC, useState } from 'react';
 import { ColorUtils, GetConfigurationValue, LocalizeText, SendMessageComposer } from '../../../api';
 import snowStormLogo from '../../../assets/images/snowstorm/snowstorm.png';
 import { useGameCenter, useSnowWar } from '../../../hooks';
@@ -19,7 +19,7 @@ const ERROR_TEXTS: Record<number, [string, string]> = {
 };
 
 /**
- * One 275x250 game card in the game center hub. Play joins the game's queue
+ * One game card in the game center window. Play joins the game's queue
  * on the server; for SnowWar the queue/countdown status is shown inside the
  * tile until the match starts and the arena takes over the screen.
  */
@@ -27,6 +27,8 @@ export const GameTileView: FC<{ game: GameConfigurationData }> = ({ game }) =>
 {
     const { accountStatus, setSelectedGame } = useGameCenter();
     const { phase, queuePosition, queueSize, lobbySeconds, queueInfo, errorCode, leaveQueue, requestLeaderboard, startEditing } = useSnowWar();
+    // A hotel without the logo of a game shows the coloured band alone, not a broken image.
+    const [logoMissing, setLogoMissing] = useState(false);
 
     const isSnowWar = (game.gameNameId === 'snowwar');
     const inQueue = isSnowWar && ((phase === 'queued') || (phase === 'lobby'));
@@ -53,7 +55,14 @@ export const GameTileView: FC<{ game: GameConfigurationData }> = ({ game }) =>
             <div
                 className="game-tile__banner"
                 style={{ backgroundColor: ColorUtils.uintHexColor(game.bgColor), backgroundImage: `url(${game.assetUrl}${game.gameNameId}_theme.png)` }}>
-                <img alt={game.gameNameId} className="game-tile__logo" src={isSnowWar ? snowStormLogo : `${game.assetUrl}${game.gameNameId}_logo.png`} />
+                {!logoMissing && (
+                    <img
+                        alt={title}
+                        className="game-tile__logo"
+                        src={isSnowWar ? snowStormLogo : `${game.assetUrl}${game.gameNameId}_logo.png`}
+                        onError={() => setLogoMissing(true)}
+                    />
+                )}
             </div>
             <div className="game-tile__body">
                 <div className="game-tile__title">{title}</div>
@@ -72,36 +81,38 @@ export const GameTileView: FC<{ game: GameConfigurationData }> = ({ game }) =>
                                         .replace('%position%', queuePosition.toString())
                                         .replace('%size%', queueSize.toString())}
                         </div>
-                        <button className="snowwar-button snowwar-button--danger" type="button" onClick={() => leaveQueue()}>
+                        <button className="ui-pill ui-pill--danger ui-pill--sm" type="button" onClick={() => leaveQueue()}>
                             {localizeWithFallback('snowwar.queue.leave', 'Leave queue')}
                         </button>
                     </div>
                 )}
+                {errorEntry && <div className="game-tile__error">{localizeWithFallback(errorEntry[0], errorEntry[1])}</div>}
                 {!isSnowWar && (
-                    <button disabled className="snowwar-button game-tile__play" type="button">
-                        {localizeWithFallback('gamecenter.coming_soon', 'Coming soon!')}
-                    </button>
+                    <div className="game-tile__actions">
+                        <button disabled className="ui-pill ui-pill--sm" type="button">
+                            {localizeWithFallback('gamecenter.coming_soon', 'Coming soon!')}
+                        </button>
+                    </div>
                 )}
                 {isSnowWar && !inQueue && (
                     <div className="game-tile__actions">
                         {canPlay && (
-                            <button className="snowwar-button game-tile__play" type="button" onClick={onPlay}>
+                            <button className="ui-pill ui-pill--accent ui-pill--sm" type="button" onClick={onPlay}>
                                 {localizeWithFallback('gamecenter.play_now', 'Play now')}
                             </button>
                         )}
                         {queueInfo?.canEdit && (
-                            <button className="snowwar-button snowwar-button--edit" type="button" onClick={() => startEditing()}>
+                            <button className="ui-pill ui-pill--sm" type="button" onClick={() => startEditing()}>
                                 {localizeWithFallback('snowwar.editor.build_custom', 'Build Custom Arena')}
                             </button>
                         )}
                         {showLeaderboard && (
-                            <button className="game-tile__leaderboard" type="button" onClick={() => requestLeaderboard(true, false, 0)}>
+                            <button className="ui-link" type="button" onClick={() => requestLeaderboard(true, false, 0)}>
                                 {localizeWithFallback('gamecenter.leaderboard_link', 'Leaderboard')}
                             </button>
                         )}
                     </div>
                 )}
-                {errorEntry && <div className="game-tile__error">{localizeWithFallback(errorEntry[0], errorEntry[1])}</div>}
             </div>
         </div>
     );

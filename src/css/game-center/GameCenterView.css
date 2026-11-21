@@ -1,135 +1,84 @@
 @charset "UTF-8";
-/* Game center overlay + SnowWar arena styles.
+/* Game center window (flat, on the theme tokens) + SnowWar arena styles.
    Loaded via src/index.tsx like every other stylesheet — note that
    src/components/index.scss is NOT part of the build (dead file). */
-.game-center-main {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 18px;
-  padding: 72px 24px 24px;
-  overflow-y: auto;
-  background: radial-gradient(circle at 50% 20%, #1d3247 0%, #0b141d 70%);
-  color: #fff;
-}
-
-.game-center-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  width: min(100%, 900px);
-}
-.game-center-header__title {
-  font-weight: 700;
-  font-size: 20px;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
-}
-.game-center-header__close {
-  width: 28px;
-  height: 28px;
-  border: none;
-  border-radius: 6px;
-  background: #b9322a;
-  color: #fff;
-  font-size: 16px;
-  line-height: 1;
-  cursor: pointer;
-}
-.game-center-header__close:hover {
-  background: #d24138;
+.nitro-game-center .nitro-game-center__content {
+  padding: 12px !important;
 }
 
 .game-tile-grid {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 16px;
-  width: min(100%, 900px);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 10px;
 }
 
 .game-tile {
-  width: 275px;
-  height: 250px;
   display: flex;
   flex-direction: column;
-  border: 2px solid #4b7ea1;
-  border-radius: 10px;
+  min-width: 0;
   overflow: hidden;
-  background: #1c323f;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  border-radius: var(--ui-radius-card);
+  background: var(--ui-pane);
+  box-shadow: var(--ui-pane-glow);
+  color: var(--ui-text);
+  font-family: var(--ui-font);
 }
 .game-tile__banner {
-  height: 132px;
+  height: 96px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
+  background-color: var(--ui-surface-muted);
   background-size: cover;
   background-position: center;
 }
 .game-tile__logo {
-  max-width: 85%;
-  max-height: 112px;
+  max-width: 80%;
+  max-height: 76px;
   object-fit: contain;
 }
 .game-tile__body {
   flex: 1;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px;
-  padding: 8px 12px 10px;
-  text-align: center;
+  gap: 6px;
+  padding: 10px 12px 12px;
 }
 .game-tile__title {
-  font-weight: 700;
-  font-size: 15px;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.2;
 }
 .game-tile__desc {
-  font-size: 11px;
+  color: var(--ui-text-muted);
+  font-size: 11.5px;
   line-height: 1.35;
-  opacity: 0.8;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.game-tile__play {
-  position: relative;
-}
 .game-tile__actions {
-  /* Play now and Build Custom Arena sit side by side; stacking them pushed
-     the green editor button off the card's bottom edge. */
   display: flex;
-  flex-direction: row;
   flex-wrap: wrap;
-  justify-content: center;
   align-items: center;
-  gap: 6px;
-}
-.game-tile__leaderboard {
-  border: 0;
-  padding: 0;
-  background: none;
-  color: #8ed5ff;
-  font-size: 11px;
-  text-decoration: underline;
-  cursor: pointer;
+  gap: 6px 10px;
+  margin-top: auto;
+  padding-top: 4px;
 }
 .game-tile__queue {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: 6px;
-  font-size: 13px;
+  font-size: 12px;
+  font-weight: 700;
 }
 .game-tile__error {
-  color: #ff8d85;
-  font-size: 12px;
+  color: var(--ui-danger);
+  font-size: 11.5px;
+  font-weight: 700;
 }
 
 .game-center-stage {

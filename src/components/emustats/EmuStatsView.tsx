@@ -1,6 +1,7 @@
 import { AddLinkEventTracker, GetSessionDataManager, ILinkEventTracker, RemoveLinkEventTracker } from '@olympus/renderer';
 import { CSSProperties, FC, MouseEvent as ReactMouseEvent, ReactNode, useEffect, useMemo, useState } from 'react';
 import {
+    EMU_STATS_ATTENTION,
     EmuStatsMemoryPoint,
     EmuStatsRoomRow,
     EmuStatsSnapshot,
@@ -18,6 +19,9 @@ const t = (key: string, fallback: string) => localizeWithFallback(key, fallback)
 type EmuStatsSection = 'overview' | 'system' | 'wiredInsights' | 'users' | 'rooms' | 'wired';
 
 const REFRESH_INTERVAL_MS = 2_500;
+
+const statusLabel = (status: string): string =>
+    status === EMU_STATS_ATTENTION ? t('emustats.stato_attenzione', 'Da controllare') : t('emustats.stato_regolare', 'Regolare');
 
 const formatDateTime = (value: number): string => {
     if (!value) return '-';
@@ -517,7 +521,7 @@ export const EmuStatsView: FC<{}> = () => {
                         <div className="nitro-emustats__overview-cards">
                             <MetricCard title={t('emustats.tempo_di_attivita', 'Tempo di attività')} accent="var(--ui-primary)" value={formatUptime(overview.uptimeSeconds)} />
                             <MetricCard title={t('emustats.ultimo_aggiornamento', 'Ultimo aggiornamento')} accent="var(--ui-success)" value={formatDateTime(overview.lastRefreshEpochMs)} />
-                            <MetricCard title={t('emustats.stato_gui', 'Stato GUI')} accent="var(--ui-accent-strong)" value={overview.guiStatus} />
+                            <MetricCard title={t('emustats.stato_gui', 'Stato GUI')} accent="var(--ui-accent-strong)" value={statusLabel(overview.guiStatus)} />
                             <MetricCard
                                 title={t('emustats.memoria', 'Memoria')}
                                 value={formatMemory(overview.memoryUsedMb, overview.memoryMaxMb)}
@@ -581,8 +585,8 @@ export const EmuStatsView: FC<{}> = () => {
                                 <p>{t('emustats.vista_in_tempo_reale_su', "Vista in tempo reale su salute, attività e prestazioni Wired dell'emulatore.")}</p>
                             </div>
                             {overview && (
-                                <div className="nitro-emustats__status-pill" data-status={overview.guiStatus.toLowerCase().replace(/\s+/g, '-')}>
-                                    {overview.guiStatus}
+                                <div className="nitro-emustats__status-pill" data-status={overview.guiStatus}>
+                                    {statusLabel(overview.guiStatus)}
                                 </div>
                             )}
                         </div>

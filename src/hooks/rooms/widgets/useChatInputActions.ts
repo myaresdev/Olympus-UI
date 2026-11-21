@@ -233,6 +233,10 @@ export const useChatInputActions = () => {
                     case ':wired':
                         CreateLinkEvent('wired-tools/toggle');
                         return null;
+                    case ':emustats':
+                        if (GetSessionDataManager().isModerator) CreateLinkEvent('emustats/toggle');
+
+                        return null;
                 }
             }
 

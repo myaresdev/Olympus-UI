@@ -1,4 +1,4 @@
-import { AvailableCommandsEvent, GetCommunication } from '@olympus/renderer';
+import { AvailableCommandsEvent, GetCommunication, GetSessionDataManager } from '@olympus/renderer';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CommandDefinition, LocalizeText } from '../../../api';
 import { createNitroStore } from '../../../state/createNitroStore';
@@ -42,6 +42,11 @@ const CLIENT_COMMANDS: { key: string; descriptionKey: string }[] = [
     // Info
     { key: 'client', descriptionKey: 'chatcmd.client.info' },
     { key: 'olympus', descriptionKey: 'chatcmd.client.info' }
+];
+
+// Intercepted for moderators only: the popover lists them to nobody else.
+const STAFF_CLIENT_COMMANDS: { key: string; descriptionKey: string }[] = [
+    { key: 'emustats', descriptionKey: 'chatcmd.client.emustats' }
 ];
 
 /**
@@ -117,7 +122,9 @@ export const useChatCommandSelector = (chatValue: string) => {
             if (!byKey.has(cmd.key)) byKey.set(cmd.key, cmd);
         }
 
-        for (const clientCmd of CLIENT_COMMANDS) {
+        const clientCommands = GetSessionDataManager()?.isModerator ? [...CLIENT_COMMANDS, ...STAFF_CLIENT_COMMANDS] : CLIENT_COMMANDS;
+
+        for (const clientCmd of clientCommands) {
             if (byKey.has(clientCmd.key)) continue;
             byKey.set(clientCmd.key, { key: clientCmd.key, description: LocalizeText(clientCmd.descriptionKey) });
         }

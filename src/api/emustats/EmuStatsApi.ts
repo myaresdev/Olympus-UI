@@ -1,5 +1,9 @@
-import { GetConfiguration } from '@olympus/renderer';
-import { getAccessToken } from '../auth';
+import { EmuStatsData, EmuStatsEvent, EmuStatsRequestComposer } from '@olympus/renderer';
+import { awaitNitroResponse } from '../nitro-query/createNitroQuery';
+import { localizeWithFallback } from '../utils/localizeWithFallback';
+
+export const EMU_STATS_HEALTHY = 'healthy';
+export const EMU_STATS_ATTENTION = 'attention-needed';
 
 export interface EmuStatsOverview {
     uptimeSeconds: number;
@@ -120,65 +124,142 @@ export interface EmuStatsSnapshot {
     garbageCollector: EmuStatsGarbageCollector;
 }
 
-const interpolate = (value: string): string => {
-    try {
-        return GetConfiguration().interpolate(value);
-    } catch {
-        return value;
-    }
-};
-
-const getUrl = (): string => {
-    const configured = GetConfiguration().getValue<string>('emustats.endpoint', '${api.url}/api/emustats');
-
-    return interpolate(configured);
-};
-
-const buildHeaders = (): Record<string, string> => {
-    const headers: Record<string, string> = {
-        Accept: 'application/json',
-        'X-Requested-With': 'NitroEmuStats'
-    };
-
-    const token = getAccessToken();
-
-    if (token) headers.Authorization = `Bearer ${token}`;
-
-    return headers;
-};
+const REPLY_TIMEOUT_MS = 5000;
+const MEMORY_ATTENTION_PERCENT = 90;
 
 let cacheValue: EmuStatsSnapshot = null;
+let pending: Promise<EmuStatsSnapshot> = null;
 
-const parseJson = async <T>(response: Response): Promise<T> => {
-    const text = await response.text();
+const percent = (value: number, total: number): number => (total > 0 ? Math.round((value * 1000) / total) / 10 : 0);
 
-    if (!text) return {} as T;
+/* Arcturus times neither wired stacks nor room cycles and counts no packets:
+   those fields stay 0, everything else is what the plugin measured. */
+export const toEmuStatsSnapshot = (data: EmuStatsData): EmuStatsSnapshot => {
+    const cap = Math.max(1, data.wiredCapPerSecond);
+    const sampledAt = data.serverTimeSeconds * 1000;
+    const memoryUsagePercent = percent(data.memoryUsedMb, data.memoryMaxMb);
+    const heavyWiredRooms = data.wired.filter((room) => room.heavy).length;
+    const needsAttention = memoryUsagePercent >= MEMORY_ATTENTION_PERCENT || data.poolWaiting > 0 || !data.schedulerRunning || heavyWiredRooms > 0;
 
-    try {
-        return JSON.parse(text) as T;
-    } catch {
-        throw new Error('Invalid emulator stats response.');
-    }
+    return {
+        overview: {
+            uptimeSeconds: data.uptimeSeconds,
+            lastRefreshEpochMs: sampledAt,
+            guiStatus: needsAttention ? EMU_STATS_ATTENTION : EMU_STATS_HEALTHY,
+            memoryUsedMb: data.memoryUsedMb,
+            memoryMaxMb: data.memoryMaxMb,
+            memoryAllocatedMb: data.memoryAllocatedMb,
+            memoryUsagePercent,
+            cpuLoadPercent: data.cpuLoadPermille / 10,
+            activeOsThreads: data.threads,
+            connectedPlayers: data.players,
+            loadedRooms: data.loadedRooms,
+            wiredTickables: 0,
+            peakPlayers: data.peakPlayers,
+            activeWebSocketSessions: data.sessions,
+            peakWebSocketSessions: data.peakSessions,
+            averageRoomCycleMs: 0,
+            worstRoomCycleMs: 0,
+            worstRoomCycleRoomId: 0,
+            worstRoomCycleRoomName: '-',
+            delayedEventsPending: 0,
+            overloadedWiredRooms: data.wired.filter((room) => room.stacksPerSecond >= cap).length,
+            heavyWiredRooms,
+            wiredActivityPerSecond: data.wired.reduce((total, room) => total + room.stacksPerSecond, 0)
+        },
+        memoryHistory: data.memoryHistory.map((point) => ({
+            timestamp: point.timestampSeconds * 1000,
+            usedMb: point.usedMb,
+            maxMb: point.maxMb,
+            usagePercent: percent(point.usedMb, point.maxMb)
+        })),
+        users: data.users,
+        rooms: data.rooms.map((room) => ({ ...room, tickables: 0, cpuMs: 0, estimatedRamKb: 0, thread: '-' })),
+        wired: data.wired.map((room) => ({
+            roomId: room.roomId,
+            averageTickMs: 0,
+            peakTickMs: 0,
+            usagePercent: Math.round(percent(room.stacksPerSecond, cap)),
+            delayedEventsPending: 0,
+            overloaded: room.stacksPerSecond >= cap,
+            heavy: room.heavy
+        })),
+        wiredTopRooms: data.wired.map((room) => ({
+            roomId: room.roomId,
+            name: room.name,
+            usagePercent: Math.round(percent(room.stacksPerSecond, cap)),
+            averageTickMs: 0,
+            peakTickMs: 0,
+            delayedEventsPending: 0,
+            activityPerSecond: room.stacksPerSecond,
+            heavy: room.heavy
+        })),
+        databasePool: {
+            activeConnections: data.poolActive,
+            idleConnections: data.poolIdle,
+            totalConnections: data.poolTotal,
+            waitingThreads: data.poolWaiting,
+            maxConnections: data.poolMax
+        },
+        scheduler: {
+            queuedTasks: data.schedulerQueued,
+            activeThreads: data.schedulerActive,
+            poolSize: data.schedulerPoolSize,
+            completedTasks: data.schedulerCompleted,
+            running: data.schedulerRunning
+        },
+        network: {
+            incomingPacketsPerSecond: 0,
+            outgoingPacketsPerSecond: 0,
+            incomingKilobytesPerSecond: 0,
+            outgoingKilobytesPerSecond: 0,
+            totalIncomingPackets: 0,
+            totalOutgoingPackets: 0
+        },
+        garbageCollector: {
+            totalCollections: data.gcCollections,
+            totalCollectionTimeMs: data.gcTimeMs,
+            collectionsSinceLastSample: data.gcCollectionsSinceLastSample,
+            lastObservedPauseMs: data.gcTimeSinceLastSampleMs,
+            sampledAtEpochMs: sampledAt
+        }
+    };
 };
 
-export const fetchEmuStats = async (force = false): Promise<EmuStatsSnapshot> => {
-    if (!force && cacheValue) return cacheValue;
+const request = async (): Promise<EmuStatsSnapshot> => {
+    let data: EmuStatsData = null;
 
-    const response = await fetch(getUrl(), {
-        method: 'GET',
-        credentials: 'include',
-        headers: buildHeaders()
-    });
-
-    const payload = await parseJson<EmuStatsSnapshot & { error?: string }>(response);
-
-    if (!response.ok) {
-        throw new Error(payload?.error || `Request failed (${response.status}).`);
+    try {
+        data = await awaitNitroResponse<EmuStatsEvent, EmuStatsData>({
+            request: () => new EmuStatsRequestComposer(),
+            parser: EmuStatsEvent,
+            select: (event) => event.getParser().data,
+            timeoutMs: REPLY_TIMEOUT_MS
+        });
+    } catch {
+        throw new Error(localizeWithFallback('emustats.senza_risposta', "L'emulatore non ha risposto alla richiesta delle statistiche."));
     }
 
-    cacheValue = payload;
+    if (!data) throw new Error(localizeWithFallback('emustats.non_autorizzato', 'Non hai i permessi per vedere le statistiche.'));
 
-    return payload;
+    cacheValue = toEmuStatsSnapshot(data);
+
+    return cacheValue;
+};
+
+/* Served by the Olympus plugin over the game socket (header 9470): the window polls,
+   so a request still waiting for its reply is shared instead of doubled. */
+export const fetchEmuStats = async (force = false): Promise<EmuStatsSnapshot> => {
+    if (!force && cacheValue) return cacheValue;
+    if (pending) return pending;
+
+    pending = request();
+
+    try {
+        return await pending;
+    } finally {
+        pending = null;
+    }
 };
 
 export const getCachedEmuStats = (): EmuStatsSnapshot => {

@@ -27,6 +27,14 @@ describe('CLIENT_COMMANDS', () => {
         }
     });
 
+    it('offers and runs :emustats for moderators only', () => {
+        const staff = selector.slice(selector.indexOf('const STAFF_CLIENT_COMMANDS'), selector.indexOf('interface ChatCommandStore'));
+
+        expect(staff).toContain("{ key: 'emustats', descriptionKey: 'chatcmd.client.emustats' }");
+        expect(selector).toContain('GetSessionDataManager()?.isModerator ? [...CLIENT_COMMANDS, ...STAFF_CLIENT_COMMANDS] : CLIENT_COMMANDS');
+        expect(actions).toMatch(/case ':emustats':\s+if \(GetSessionDataManager\(\)\.isModerator\) CreateLinkEvent\('emustats\/toggle'\);/);
+    });
+
     it('has an Italian label for every description key', () => {
         const texts = JSON.parse(readFileSync(resolve(__dirname, '../../../../../atomcms/public/nitro-assets/gamedata/UITexts.json'), 'utf8'));
 

@@ -1,6 +1,7 @@
 import { AddLinkEventTracker, Game2GetAccountGameStatusMessageComposer, GetGameStatusMessageComposer, ILinkEventTracker, RemoveLinkEventTracker } from '@olympus/renderer';
 import { useEffect } from 'react';
 import { LocalizeText, SendMessageComposer } from '../../api';
+import { NitroCardContentView, NitroCardHeaderView, NitroCardView } from '../../common';
 import { useGameCenter } from '../../hooks';
 import { GameStageView } from './views/GameStageView';
 import { GameTileView } from './views/GameTileView';
@@ -12,7 +13,7 @@ const localizeWithFallback = (key: string, fallback: string) =>
 };
 
 export const GameCenterView = () => {
-    const { isVisible, setIsVisible, games, selectedGame, accountStatus } = useGameCenter();
+    const { isVisible, setIsVisible, games, selectedGame, accountStatus, gameURL } = useGameCenter();
 
     useEffect(() => {
         const toggleGameCenter = () => {
@@ -46,16 +47,20 @@ export const GameCenterView = () => {
 
     if (!isVisible || !games || !accountStatus) return;
 
+    // A game running in the stage frame owns the screen: the list would float over it.
     return (
-        <div className="game-center-main">
-            <div className="game-center-header">
-                <div className="game-center-header__title">{localizeWithFallback('gamecenter.game_list_title', 'Choose a game')}</div>
-                <button className="game-center-header__close" type="button" onClick={() => setIsVisible(false)}>&times;</button>
-            </div>
-            <div className="game-tile-grid">
-                {games.map((game) => <GameTileView key={game.gameId} game={game} />)}
-            </div>
+        <>
+            {!gameURL && (
+                <NitroCardView className="nitro-game-center ui-flat w-[640px]" isResizable={false} theme="primary-slim" uniqueKey="game-center">
+                    <NitroCardHeaderView headerText={localizeWithFallback('gamecenter.game_list_title', 'Choose a game')} onCloseClick={() => setIsVisible(false)} />
+                    <NitroCardContentView classNames={['nitro-game-center__content']}>
+                        <div className="game-tile-grid">
+                            {games.map((game) => <GameTileView key={game.gameId} game={game} />)}
+                        </div>
+                    </NitroCardContentView>
+                </NitroCardView>
+            )}
             <GameStageView />
-        </div>
+        </>
     );
 };

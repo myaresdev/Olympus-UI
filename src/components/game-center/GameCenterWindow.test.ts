@@ -53,11 +53,35 @@ describe('game center window', () => {
     });
 
     it('uses the shared pills instead of the SnowWar buttons', () => {
-        expect(tile).toContain('className="ui-pill ui-pill--accent" type="button" onClick={onPlay}');
+        expect(tile).toContain("className={`ui-pill ui-pill--accent${(blockSeconds > 0) ? ' game-tile__play--blocked' : ''}`}");
+        expect(tile).toContain("localizeWithFallback('gamecenter.play_now', 'Play now')");
+        expect(tile).toContain('className="ui-pill" type="button" onClick={() => setInstructionsOpen(true)}');
         expect(tile).toContain('className="ui-pill ui-pill--danger" type="button" onClick={() => leaveQueue()}');
         expect(tile).toContain('className="ui-pill" type="button" onClick={() => requestLeaderboard(true, false, 0)}');
         expect(tile).toContain("localizeWithFallback('gamecenter.leaderboard', 'Leaderboard')");
         expect(tile).not.toContain('snowwar-button');
+        expect(tile).not.toContain('game-tile__link');
+    });
+
+    it('shows the games left, the token offers and the leave block inside the flat tile', () => {
+        expect(tile).toContain('className="ui-inline ui-inline--between game-tile__games-left"');
+        expect(tile).toContain('<span className="ui-eyebrow">{localizeWithFallback(\'snowwar.buy_more_games\', \'Buy more games:\')}</span>');
+        expect(tile).toContain('className="ui-link game-tile__vip"');
+        expect(tile).toContain('disabled={blockSeconds > 0}');
+        expect(rule('.game-tile__games-left-count')).toContain('color: var(--ui-primary);');
+        expect(rule('.game-tile__games-left-count--red')).toContain('color: var(--ui-danger);');
+        // The token bitmaps are the original 52x62 art, one screen pixel per pixel.
+        expect(rule('.game-tile__token')).toMatch(/width: 52px;[^}]*height: 62px;/);
+        expect(rule('.game-tile__token')).toContain('image-rendering: pixelated;');
+    });
+
+    it('opens the how-to-play pages inside the card, in place of the list', () => {
+        expect(view).toContain("case 'show':");
+        expect(view).toContain('{instructionsOpen ? (');
+        expect(view).toContain('<SnowWarInstructionsView />');
+        expect(read('src/components/game-center/views/snowwar/SnowWarInstructionsView.tsx')).toContain('className="ui-pill snowwar-instructions__back"');
+        expect(rule('.snowwar-instructions')).toContain('background: var(--ui-pane);');
+        expect(rule('.snowwar-instructions')).toContain('font-family: var(--ui-font);');
     });
 
     it('lists the games that cannot be played yet as rows, by name and without artwork', () => {

@@ -62,7 +62,7 @@
 	"room.zoom.enabled": true,
 	"room.zoom.out.native_sprites": false,
 	"habbicons.enabled": true,
-	"habbicons.asset.root": "/habbicons",
+	"habbicons.asset.root": "habbicons",
 	"habbicons.asset.hash": "default",
 	"timezone.settings": "Europe/Amsterdam",
 	"youtube.publish.disabled": false,

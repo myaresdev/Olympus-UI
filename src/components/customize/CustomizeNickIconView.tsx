@@ -101,7 +101,8 @@ export const CustomizeNickIconView: FC<{}> = () => {
     const [customPrefixFontPricePoints, setCustomPrefixFontPricePoints] = useState(0);
     const [customPrefixFontPointsType, setCustomPrefixFontPointsType] = useState(0);
     const [customPrefixText, setCustomPrefixText] = useState('');
-    const [customPrefixColor, setCustomPrefixColor] = useState('#FFFFFF');
+    // White disappears on a chat bubble and on the inventory tile: start from a colour of the safe palette.
+    const [customPrefixColor, setCustomPrefixColor] = useState(PRESET_COLORS[0]);
     const [customPrefixIcon, setCustomPrefixIcon] = useState('');
     const [customPrefixEffect, setCustomPrefixEffect] = useState('');
     const [customPrefixFont, setCustomPrefixFont] = useState('');

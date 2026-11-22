@@ -99,14 +99,15 @@ describe('customize identity window: refused purchase', () => {
 
     afterEach(cleanup);
 
-    it('sends the trimmed prefix with its colour, emoji, effect and font', () => {
+    it('sends the trimmed prefix in a colour of the safe palette when none was picked', () => {
         openCustomPrefix();
         fireEvent.click(screen.getByText('Compra il prefisso'));
 
         const sent: Array<{ values: unknown[] }> = mocks.sendMessage.mock.calls.map(([composer]) => composer);
         const composer = sent.find((candidate) => candidate instanceof PurchasePrefixComposer);
 
-        expect(composer.values).toEqual(['VIP', '#FFFFFF', '', '', '']);
+        // White was the starting colour: the prefix just bought could not be read on a light surface.
+        expect(composer.values).toEqual(['VIP', '#D62828', '', '', '']);
     });
 
     it('stays open and says why, through the list the server sends right after', () => {

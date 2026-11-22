@@ -1,6 +1,17 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { BattlePassContentView, battlePassClaimableLevels, battlePassDaysLeft, battlePassLevel, battlePassNextTier } from './BattlePassContentView';
+import {
+    BATTLE_PASS_PAGE_SIZE,
+    BattlePassContentView,
+    battlePassClaimableTiers,
+    battlePassColumns,
+    battlePassDaysLeft,
+    battlePassLevel,
+    battlePassNextTier,
+    battlePassRailFill,
+    battlePassStartPage
+} from './BattlePassContentView';
+import { battlePassTaskDone, battlePassTaskLevelIndex } from './BattlePassTasksView';
 
 vi.mock('../../api', async (importOriginal) => {
     const actual = await importOriginal<typeof import('../../api')>();
@@ -14,16 +25,18 @@ vi.mock('../../api', async (importOriginal) => {
 
 vi.mock('../../common', () => ({
     LayoutCurrencyIcon: ({ type }: { type: number }) => <i data-testid="currency" data-type={type} />,
-    LayoutBadgeImageView: ({ badgeCode }: { badgeCode: string }) => <i data-testid="badge" data-code={badgeCode} />
+    LayoutBadgeImageView: ({ badgeCode }: { badgeCode: string }) => <i data-testid="badge" data-code={badgeCode} />,
+    LayoutAvatarImageView: ({ figure }: { figure: string }) => <i data-testid="avatar" data-figure={figure} />
 }));
 
 const tier = (
     level: number,
     rewardType: string,
     amount: number,
-    extra: Partial<{ claimable: boolean; claimed: boolean; data: string; pointsType: number }> = {}
+    extra: Partial<{ premium: boolean; claimable: boolean; claimed: boolean; data: string; pointsType: number }> = {}
 ) => ({
     level,
+    premium: false,
     xpRequired: level * 400,
     rewardType,
     amount,
@@ -34,39 +47,107 @@ const tier = (
     ...extra
 });
 
+const task = (id: number, type: string, progress: number, levels: [number, number][]) => ({
+    id,
+    type,
+    title: `Compito ${id}`,
+    description: `Descrizione ${id}`,
+    progress,
+    levels: levels.map(([goal, points]) => ({ goal, points }))
+});
+
 const now = 1_700_000_000_000;
 
 const state = {
     active: true,
     seasonId: 1,
     name: 'Stagione 1',
+    description: 'Raccogli XP e sblocca i premi.',
     endsAt: Math.floor(now / 1000) + 12 * 86400 + 60,
     xp: 1300,
     loginDays: 10,
     onlineMinutes: 300,
     xpPerLogin: 100,
     xpPerHour: 60,
+    premium: false,
     tiers: [
         tier(1, 'credits', 100, { claimed: true }),
         tier(2, 'pixels', 500, { claimable: true }),
-        tier(3, 'points', 6, { claimable: true, pointsType: 5 }),
-        tier(4, 'credits', 400),
-        tier(10, 'badge', 1, { data: 'ACH_AllTimeHotelPresence10' })
-    ]
+        tier(3, 'points', 10, { claimable: true, pointsType: 5 }),
+        tier(4, 'furni', 1, { data: 'throne' }),
+        tier(5, 'badge', 1, { data: 'ACH_AllTimeHotelPresence10' }),
+        tier(6, 'credits', 600),
+        tier(1, 'points', 5, { premium: true, pointsType: 5 }),
+        tier(6, 'credits', 900, { premium: true })
+    ],
+    tasks: [task(1, 'visit_rooms', 3, [[5, 50], [20, 100]]), task(2, 'chat', 40, [[10, 50], [40, 100]]), task(3, 'purchase', 0, [[1, 50]])]
 };
+
+const noop = { onClaim: vi.fn(), onClaimAll: vi.fn(), onLink: vi.fn() };
 
 describe('BattlePass helpers', () => {
     it('derives the level from the highest tier reached and the next one to unlock', () => {
         expect(battlePassLevel(state)).toBe(3);
         expect(battlePassNextTier(state)?.level).toBe(4);
         expect(battlePassNextTier({ ...state, xp: 99_999 })).toBeNull();
+        // Both tracks share the list: the premium reward of level 1 comes after level 6 and must not be read as the next one.
+        expect(battlePassNextTier({ ...state, xp: 0 })?.xpRequired).toBe(400);
         expect(battlePassLevel({ ...state, xp: 0 })).toBe(0);
     });
 
-    it('lists only the tiers ready to claim and rounds the days left up', () => {
-        expect(battlePassClaimableLevels(state)).toEqual([2, 3]);
+    it('lists only the tiers ready to claim, with their track, and rounds the days left up', () => {
+        expect(battlePassClaimableTiers(state).map((entry) => [entry.level, entry.premium])).toEqual([
+            [2, false],
+            [3, false]
+        ]);
         expect(battlePassDaysLeft(state, now)).toBe(13);
         expect(battlePassDaysLeft({ ...state, endsAt: 0 }, now)).toBe(0);
+    });
+
+    it('pairs the free and the premium reward of a level in one column', () => {
+        const columns = battlePassColumns(state.tiers);
+
+        expect(columns.map((column) => column.level)).toEqual([1, 2, 3, 4, 5, 6]);
+        expect(columns[0].free?.rewardType).toBe('credits');
+        expect(columns[0].premium?.rewardType).toBe('points');
+        expect(columns[1].premium).toBeNull();
+        expect(columns[5].xpRequired).toBe(2400);
+        // A level with only a premium reward still gets its node on the rail.
+        expect(battlePassColumns([tier(2, 'credits', 10, { premium: true })])).toEqual([
+            { level: 2, xpRequired: 800, free: null, premium: expect.objectContaining({ premium: true }) }
+        ]);
+    });
+
+    it('fills the rail up to the XP reached, node in the middle of its column', () => {
+        const columns = battlePassColumns(state.tiers);
+
+        // 1300 XP: a quarter of the way from level 3 (1200) to level 4 (1600).
+        expect(battlePassRailFill(columns, 1300, 0)).toBe(100);
+        expect(battlePassRailFill(columns, 1300, 2)).toBe(75);
+        expect(battlePassRailFill(columns, 1300, 3)).toBe(0);
+        expect(battlePassRailFill(columns, 1500, 2)).toBe(100);
+        expect(battlePassRailFill(columns, 1500, 3)).toBe(25);
+        expect(battlePassRailFill(columns, 0, 0)).toBe(0);
+        expect(battlePassRailFill(columns, 9999, 5)).toBe(100);
+    });
+
+    it('opens the track on the first reward to claim, else on the next level to reach', () => {
+        const columns = battlePassColumns(state.tiers);
+        const idle = battlePassColumns(state.tiers.map((entry) => ({ ...entry, claimable: false })));
+
+        expect(BATTLE_PASS_PAGE_SIZE).toBe(5);
+        expect(battlePassStartPage(columns, 2100)).toBe(0);
+        expect(battlePassStartPage(idle, 1300)).toBe(0);
+        expect(battlePassStartPage(idle, 2100)).toBe(1);
+        expect(battlePassStartPage(idle, 9999)).toBe(1);
+        expect(battlePassStartPage([], 0)).toBe(0);
+    });
+
+    it('reads a task as done at its last goal and points at the level being worked on', () => {
+        expect(state.tasks.map(battlePassTaskDone)).toEqual([false, true, false]);
+        expect(state.tasks.map(battlePassTaskLevelIndex)).toEqual([0, 1, 0]);
+        expect(battlePassTaskLevelIndex({ ...state.tasks[0], progress: 7 })).toBe(1);
+        expect(battlePassTaskDone({ ...state.tasks[0], levels: [] })).toBe(false);
     });
 });
 
@@ -74,18 +155,21 @@ describe('BattlePassContentView', () => {
     afterEach(cleanup);
 
     it('shows the placeholder states before data and without a season', () => {
-        const { rerender } = render(<BattlePassContentView state={null} onClaim={vi.fn()} onClaimAll={vi.fn()} />);
+        const { rerender } = render(<BattlePassContentView state={null} {...noop} />);
         expect(screen.getByText('Caricamento...')).toBeInTheDocument();
 
-        rerender(<BattlePassContentView state={{ ...state, active: false }} onClaim={vi.fn()} onClaimAll={vi.fn()} />);
+        rerender(<BattlePassContentView state={{ ...state, active: false }} {...noop} />);
         expect(screen.getByText('Nessuna stagione attiva al momento.')).toBeInTheDocument();
     });
 
-    it('renders the season, level, XP sources and one card per tier with its state', () => {
-        const { container } = render(<BattlePassContentView state={state} onClaim={vi.fn()} onClaimAll={vi.fn()} />);
+    it('renders the season card with the avatar, the level and the XP sources', () => {
+        render(<BattlePassContentView state={state} figure="hd-180-1" {...noop} />);
 
         expect(screen.getByText('Stagione 1')).toBeInTheDocument();
+        expect(screen.getByText('Raccogli XP e sblocca i premi.')).toBeInTheDocument();
+        expect(screen.getByTestId('avatar').getAttribute('data-figure')).toBe('hd-180-1');
         expect(screen.getByTestId('battlepass-level').textContent).toBe('3');
+        expect(screen.getByText('1 / 8 premi riscattati')).toBeInTheDocument();
         expect(screen.getByText('+1.000 XP')).toBeInTheDocument();
         expect(screen.getByText('+300 XP')).toBeInTheDocument();
         expect(screen.getByText('5 h 0 min')).toBeInTheDocument();
@@ -94,41 +178,132 @@ describe('BattlePassContentView', () => {
         // 1300 XP sits between tier 3 (1200) and tier 4 (1600): a quarter of the way.
         expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('25');
         expect(screen.getByText('300 XP al livello 4')).toBeInTheDocument();
-
-        const cards = container.querySelectorAll('.battlepass-tier');
-        expect(cards).toHaveLength(5);
-        expect(cards[0].className).toContain('is-claimed');
-        expect(cards[1].className).toContain('is-claimable');
-        expect(cards[2].className).toContain('is-claimable');
-        expect(cards[3].className).toContain('is-locked');
-        expect(cards[4].className).toContain('is-locked');
-
-        expect(cards[0].querySelector('[data-testid="currency"]')?.getAttribute('data-type')).toBe('-1');
-        expect(cards[1].querySelector('[data-testid="currency"]')?.getAttribute('data-type')).toBe('0');
-        expect(cards[2].querySelector('[data-testid="currency"]')?.getAttribute('data-type')).toBe('5');
-        expect(cards[4].querySelector('[data-testid="badge"]')?.getAttribute('data-code')).toBe('ACH_AllTimeHotelPresence10');
-        expect(cards[3].textContent).toContain('1.600 XP');
     });
 
-    it('claims one tier or every claimable one', () => {
+    it('lays the rewards on two rows either side of the rail, five levels at a time', () => {
+        const { container } = render(<BattlePassContentView state={state} {...noop} />);
+        const track = screen.getByTestId('battlepass-track');
+
+        expect(within(track).getByText('Gratis')).toBeInTheDocument();
+        expect(within(track).getByText('Premium')).toBeInTheDocument();
+
+        const columns = [...container.querySelectorAll('.battlepass-column')];
+        expect(columns.map((column) => column.getAttribute('data-level'))).toEqual(['1', '2', '3', '4', '5']);
+        expect(container.querySelectorAll('.battlepass-node.is-reached')).toHaveLength(3);
+        expect(columns[3].querySelector('.battlepass-node__xp')?.textContent).toBe('1.600 XP');
+
+        const tiles = (index: number) => [...columns[index].querySelectorAll('.battlepass-tier')].map((tile) => tile.className);
+        expect(tiles(0)).toEqual(['battlepass-tier is-claimed', 'battlepass-tier is-locked is-premium']);
+        expect(tiles(1)).toEqual(['battlepass-tier is-claimable', 'battlepass-tier is-empty']);
+        expect(tiles(3)).toEqual(['battlepass-tier is-locked', 'battlepass-tier is-empty']);
+        // Level 1 is reached, but its premium reward stays shut without the premium pass.
+        expect(columns[0].querySelectorAll('.battlepass-tier')[1].textContent).toContain('Solo Premium');
+
+        expect(columns[0].querySelector('[data-testid="currency"]')?.getAttribute('data-type')).toBe('-1');
+        expect(columns[1].querySelector('[data-testid="currency"]')?.getAttribute('data-type')).toBe('0');
+        expect(columns[2].querySelector('[data-testid="currency"]')?.getAttribute('data-type')).toBe('5');
+        expect(columns[4].querySelector('[data-testid="badge"]')?.getAttribute('data-code')).toBe('ACH_AllTimeHotelPresence10');
+
+        const previous = screen.getByRole('button', { name: 'Premi precedenti' }) as HTMLButtonElement;
+        const next = screen.getByRole('button', { name: 'Premi successivi' }) as HTMLButtonElement;
+        expect(previous.disabled).toBe(true);
+
+        fireEvent.click(next);
+        expect([...container.querySelectorAll('.battlepass-column')].map((column) => column.getAttribute('data-level'))).toEqual(['6']);
+        expect(next.disabled).toBe(true);
+        expect(previous.disabled).toBe(false);
+    });
+
+    it('drops the premium row when the season has no premium reward', () => {
+        const free = { ...state, tiers: state.tiers.filter((entry) => !entry.premium) };
+        const { container } = render(<BattlePassContentView state={free} {...noop} />);
+
+        expect(screen.queryByText('Premium')).toBeNull();
+        expect(container.querySelector('.battlepass-premium')).toBeNull();
+        expect(container.querySelectorAll('.battlepass-column .battlepass-tier')).toHaveLength(5);
+    });
+
+    it('claims one reward of either track or every claimable one', () => {
         const onClaim = vi.fn();
         const onClaimAll = vi.fn();
-        render(<BattlePassContentView state={state} onClaim={onClaim} onClaimAll={onClaimAll} />);
+        const premium = { ...state, premium: true, tiers: state.tiers.map((entry) => (entry.premium && entry.level === 1 ? { ...entry, claimable: true } : entry)) };
+        render(<BattlePassContentView state={premium} onClaim={onClaim} onClaimAll={onClaimAll} onLink={vi.fn()} />);
 
         const claimButtons = screen.getAllByRole('button', { name: 'Riscatta' });
-        expect(claimButtons).toHaveLength(2);
-        fireEvent.click(claimButtons[1]);
-        expect(onClaim).toHaveBeenCalledWith(3);
+        expect(claimButtons).toHaveLength(3);
+        fireEvent.click(claimButtons[0]);
+        expect(onClaim).toHaveBeenLastCalledWith(1, true);
+        fireEvent.click(claimButtons[2]);
+        expect(onClaim).toHaveBeenLastCalledWith(3, false);
 
-        fireEvent.click(screen.getByRole('button', { name: 'Riscatta tutti (2)' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Riscatta tutti (3)' }));
         expect(onClaimAll).toHaveBeenCalledTimes(1);
     });
 
     it('disables the claim-all button when nothing is ready', () => {
         const idle = { ...state, tiers: state.tiers.map((entry) => ({ ...entry, claimable: false })) };
-        render(<BattlePassContentView state={idle} onClaim={vi.fn()} onClaimAll={vi.fn()} />);
+        render(<BattlePassContentView state={idle} {...noop} />);
 
         const button = screen.getByRole('button', { name: 'Riscatta tutti' }) as HTMLButtonElement;
         expect(button.disabled).toBe(true);
+    });
+
+    it('lists the tasks, filters them and shows the levels of the selected one', () => {
+        const onLink = vi.fn();
+        const { container } = render(<BattlePassContentView state={state} onClaim={vi.fn()} onClaimAll={vi.fn()} onLink={onLink} />);
+        const list = screen.getByTestId('battlepass-tasks');
+        const detail = screen.getByTestId('battlepass-task-detail');
+        const titles = () => [...list.querySelectorAll('.battlepass-task__title')].map((title) => title.textContent);
+
+        expect(screen.getByText('1 / 3 completati')).toBeInTheDocument();
+        expect(titles()).toEqual(['Compito 1', 'Compito 2', 'Compito 3']);
+        expect(list.querySelector('.battlepass-task.is-done .battlepass-task__title')?.textContent).toBe('Compito 2');
+        expect(list.querySelector('.battlepass-task')?.textContent).toContain('3 / 5');
+        expect(list.querySelector('.battlepass-task')?.textContent).toContain('+50 XP');
+
+        // The first task is selected until another is picked.
+        expect(within(detail).getByText('Compito 1')).toBeInTheDocument();
+        expect(detail.querySelectorAll('.battlepass-task-level')).toHaveLength(2);
+        expect(within(detail).getByText('Livello 2')).toBeInTheDocument();
+        fireEvent.click(within(detail).getByRole('button', { name: 'Apri il navigatore' }));
+        expect(onLink).toHaveBeenLastCalledWith('navigator/show');
+
+        fireEvent.click(within(list).getByText('Compito 3'));
+        expect(within(detail).getByText('Conta ogni acquisto fatto dal catalogo.')).toBeInTheDocument();
+        fireEvent.click(within(detail).getByRole('button', { name: 'Apri il catalogo' }));
+        expect(onLink).toHaveBeenLastCalledWith('catalog/show');
+
+        fireEvent.click(screen.getByRole('button', { name: 'Completati' }));
+        expect(titles()).toEqual(['Compito 2']);
+        expect(detail.querySelectorAll('.battlepass-task-level.is-reached')).toHaveLength(2);
+
+        fireEvent.click(screen.getByRole('button', { name: 'In corso' }));
+        expect(titles()).toEqual(['Compito 1', 'Compito 3']);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Tutti' }));
+        expect(titles()).toHaveLength(3);
+        expect(container.querySelector('.battlepass-task.is-active .battlepass-task__title')?.textContent).toBe('Compito 3');
+    });
+
+    it('says so when the season has no tasks or the filter leaves none', () => {
+        const { rerender } = render(<BattlePassContentView state={{ ...state, tasks: [] }} {...noop} />);
+        expect(screen.getByText('Questa stagione non ha compiti.')).toBeInTheDocument();
+        expect(screen.getByTestId('battlepass-task-detail').textContent).toBe('');
+
+        rerender(<BattlePassContentView state={{ ...state, tasks: [state.tasks[0]] }} {...noop} />);
+        fireEvent.click(screen.getByRole('button', { name: 'Completati' }));
+        expect(screen.getByText('Nessun compito in questo elenco.')).toBeInTheDocument();
+    });
+
+    it('sends who is not premium to the club and tells who is that the extra rewards are open', () => {
+        const onLink = vi.fn();
+        const { rerender } = render(<BattlePassContentView state={state} onClaim={vi.fn()} onClaimAll={vi.fn()} onLink={onLink} />);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Ottieni Premium' }));
+        expect(onLink).toHaveBeenCalledWith('habboUI/open/hccenter');
+
+        rerender(<BattlePassContentView state={{ ...state, premium: true }} onClaim={vi.fn()} onClaimAll={vi.fn()} onLink={onLink} />);
+        expect(screen.queryByRole('button', { name: 'Ottieni Premium' })).toBeNull();
+        expect(screen.getByText('Premium attivo: puoi riscattare anche i premi extra.')).toBeInTheDocument();
     });
 });

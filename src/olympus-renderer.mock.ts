@@ -292,6 +292,12 @@ export class ThumbnailStatusMessageEvent extends MessageEvent {}
 export class MentionReceivedEvent extends MessageEvent {}
 export class MentionsListEvent extends MessageEvent {}
 export class BattlePassEvent extends MessageEvent {}
+export class BattlePassAdminEvent extends MessageEvent {}
+export class BattlePassAdminParser {
+    static readonly LOADED = 0;
+    static readonly SAVED = 1;
+    static readonly REJECTED = 2;
+}
 
 // ---------------------------------------------------------------------------
 // Navigator event classes — MessageEvent subclasses needed by useNavigatorStore
@@ -519,7 +525,18 @@ export class RequestMentionsComposer extends StubClass {}
 export class MarkMentionsReadComposer extends StubClass {}
 export class DeleteMentionComposer extends StubClass {}
 export class RequestBattlePassComposer extends StubClass {}
-export class ClaimBattlePassTierComposer extends StubClass {}
+// Battle pass: the arguments stay observable, the tests check what the claims and the editor send.
+class BattlePassComposerStub {
+    public readonly args: unknown[];
+    constructor(...args: unknown[]) {
+        this.args = args;
+    }
+}
+export class ClaimBattlePassTierComposer extends BattlePassComposerStub {}
+export class RequestBattlePassAdminComposer extends BattlePassComposerStub {}
+export class SaveBattlePassSeasonComposer extends BattlePassComposerStub {}
+export class SaveBattlePassTiersComposer extends BattlePassComposerStub {}
+export class SaveBattlePassTasksComposer extends BattlePassComposerStub {}
 export class SendChatGifComposer extends StubClass {}
 export class SaveVoiceMessageComposer extends StubClass {}
 export class DesktopViewComposer extends StubClass {}

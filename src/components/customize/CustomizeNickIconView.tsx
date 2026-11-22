@@ -106,10 +106,12 @@ export const CustomizeNickIconView: FC<{}> = () => {
     const [customPrefixEffect, setCustomPrefixEffect] = useState('');
     const [customPrefixFont, setCustomPrefixFont] = useState('');
     const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+    const [failureMessage, setFailureMessage] = useState('');
 
-    useMessageEvent<CustomPrefixPurchaseFailedEvent>(CustomPrefixPurchaseFailedEvent, () => {
+    // The server follows a refusal with a fresh list, so the reason has to outlive that answer.
+    useMessageEvent<CustomPrefixPurchaseFailedEvent>(CustomPrefixPurchaseFailedEvent, (event) => {
         setIsLoading(false);
-        setIsVisible(false);
+        setFailureMessage(event.getParser().message || ni('failed', 'Operazione non riuscita.'));
     });
 
     useMessageEvent<UserNickIconsEvent>(UserNickIconsEvent, (event) => {
@@ -202,6 +204,7 @@ export const CustomizeNickIconView: FC<{}> = () => {
 
         setIsLoading(true);
         setHasTimedOut(false);
+        setFailureMessage('');
         SendMessageComposer(new RequestNickIconsComposer());
     }, [isVisible]);
 
@@ -303,12 +306,14 @@ export const CustomizeNickIconView: FC<{}> = () => {
 
     const refreshCustomizeData = () => {
         setIsLoading(true);
+        setFailureMessage('');
         setHasTimedOut(false);
         SendMessageComposer(new RequestNickIconsComposer());
     };
 
     const handleIconAction = (item: INickIconItem) => {
         setIsLoading(true);
+        setFailureMessage('');
 
         if (!item.owned) {
             SendMessageComposer(new PurchaseNickIconComposer(item.iconKey));
@@ -320,6 +325,7 @@ export const CustomizeNickIconView: FC<{}> = () => {
 
     const handleCombinedPrefixAction = (item: ICombinedPrefixItem) => {
         setIsLoading(true);
+        setFailureMessage('');
 
         if (item.owned) {
             SendMessageComposer(new SetActivePrefixComposer(item.active ? 0 : item.ownedPrefixId));
@@ -333,6 +339,7 @@ export const CustomizeNickIconView: FC<{}> = () => {
         if (!customPrefixIsValid) return;
 
         setIsLoading(true);
+        setFailureMessage('');
         SendMessageComposer(new PurchasePrefixComposer(customPrefixText.trim(), customPrefixColor, customPrefixIcon, customPrefixEffect, customPrefixFont));
     };
 
@@ -341,6 +348,7 @@ export const CustomizeNickIconView: FC<{}> = () => {
 
         setDisplayOrder(nextDisplayOrder);
         setIsLoading(true);
+        setFailureMessage('');
         SendMessageComposer(new SetDisplayOrderComposer(nextDisplayOrder));
     };
 
@@ -356,6 +364,12 @@ export const CustomizeNickIconView: FC<{}> = () => {
     const fontLabel = (font: { id: string; label: string }) => (font.id ? font.label : ni('font.default', 'Predefinito'));
     const ownershipLabel = (owned: boolean, active: boolean) => (owned ? (active ? ni('owned.active', 'Tuo · attivo') : ni('owned', 'Tuo')) : ni('locked', 'Da sbloccare'));
     const actionLabel = (owned: boolean, active: boolean) => (owned ? (active ? ni('action.deactivate', 'Disattiva') : ni('action.activate', 'Attiva')) : ni('action.buy', 'Compra'));
+    const isCustomPrefixTab = activeTab === 'prefix' && activePrefixSubTab === 'custom';
+    const failureAlert = !!failureMessage && (
+        <div className="ui-alert ui-alert--error" role="alert">
+            {failureMessage}
+        </div>
+    );
 
     return (
         <NitroCardView className="customize-nick-icon-window ui-flat ui-flat--brand w-[560px] max-w-[95vw]" isResizable={false} theme="primary-slim" uniqueKey="customize-nick-icons">
@@ -393,6 +407,7 @@ export const CustomizeNickIconView: FC<{}> = () => {
                         </button>
                     </div>
                 )}
+                {!isCustomPrefixTab && failureAlert}
                 <div className="ui-pane">
                     <div className="ui-inline ui-inline--between">
                         <span className="ui-pane__title">{ni('preview.title', 'Anteprima')}</span>
@@ -489,7 +504,7 @@ export const CustomizeNickIconView: FC<{}> = () => {
                                             </div>
                                             <span className="ui-tile__name">
                                                 {item.displayName || item.text}
-                                                {item.isCustom ? ' · personalizzato' : ''}
+                                                {item.isCustom ? ` · ${ni('prefix.custom.suffix', 'personalizzato')}` : ''}
                                             </span>
                                             <div className="ui-inline ui-inline--between">
                                                 <span className="ui-tile__meta">{ownershipLabel(item.owned, item.active)}</span>
@@ -525,7 +540,7 @@ export const CustomizeNickIconView: FC<{}> = () => {
                                         value={customPrefixText}
                                         onChange={(event) => setCustomPrefixText(event.target.value)}
                                     />
-                                    <span className="ui-note">
+                                    <span className="ui-note customize-nick-icon-window__counter">
                                         {customPrefixText.length}/{customPrefixMaxLength}
                                     </span>
                                 </div>
@@ -536,7 +551,7 @@ export const CustomizeNickIconView: FC<{}> = () => {
                                     </button>
                                     {!!customPrefixIcon && (
                                         <button type="button" className="ui-pill ui-pill--sm" onClick={() => setCustomPrefixIcon('')}>
-                                            Togli
+                                            {ni('prefix.emoji.remove', 'Togli')}
                                         </button>
                                     )}
                                 </div>
@@ -582,7 +597,7 @@ export const CustomizeNickIconView: FC<{}> = () => {
                                                 ))}
                                             </optgroup>
                                         </select>
-                                        <div className="ui-tile ui-tile--center min-w-[130px]">
+                                        <div className="ui-tile ui-tile--center customize-nick-icon-window__choice">
                                             <span className="ui-tile__name">
                                                 {selectedEffectOption.icon} {effectLabel(selectedEffectOption)}
                                             </span>
@@ -614,7 +629,7 @@ export const CustomizeNickIconView: FC<{}> = () => {
                                                 ))}
                                             </optgroup>
                                         </select>
-                                        <div className="ui-tile ui-tile--center min-w-[130px]">
+                                        <div className="ui-tile ui-tile--center customize-nick-icon-window__choice">
                                             <span className="ui-tile__name" style={customPrefixFontStyle}>
                                                 {fontLabel(selectedFontOption)}
                                             </span>
@@ -639,9 +654,16 @@ export const CustomizeNickIconView: FC<{}> = () => {
                                     />
                                 </div>
 
+                                {/* The reason sits by the button that was pressed: the pane is taller than the window. */}
+                                {failureAlert}
+
                                 <div className="ui-inline ui-inline--between">
                                     <div className="ui-inline ui-inline--wrap">
-                                        {customPrefixTotalCredits > 0 && <span className="ui-tile__meta">{customPrefixTotalCredits} crediti</span>}
+                                        {customPrefixTotalCredits > 0 && (
+                                            <span className="ui-tile__meta">
+                                                {customPrefixTotalCredits} {ni('price.credits', 'crediti')}
+                                            </span>
+                                        )}
                                         {customPrefixTotalPoints > 0 && (
                                             <span className="ui-tile__meta">
                                                 <LayoutCurrencyIcon type={customPrefixPointsType} />

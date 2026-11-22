@@ -596,6 +596,17 @@
     align-items: center;
 }
 
+/* .ui-note breaks anywhere, and as a flex item beside the input it shrank to one digit a line. */
+.customize-nick-icon-window__counter {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+/* The width is stated here: a Tailwind min-w-* sits in a layer and loses to .ui-tile's own min-width. */
+.customize-nick-icon-window__choice {
+    flex: 0 0 130px;
+}
+
 /* ---------- furni / user chooser (:furni, :users) ---------- */
 
 .nitro-chooser .nitro-chooser__bar {

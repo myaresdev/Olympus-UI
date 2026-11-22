@@ -124,13 +124,9 @@ const useInventoryPrefixesState = () => {
         SendMessageComposer(new DeletePrefixComposer(prefixId));
     };
 
+    // Re-read the selection from the list: the object held from before a change carries a stale `active`.
     useEffect(() => {
-        if (!prefixes || !prefixes.length) return;
-
-        setSelectedPrefix((prevValue) => {
-            if (prevValue && prefixes.find((p) => p.id === prevValue.id)) return prevValue;
-            return prefixes[0];
-        });
+        setSelectedPrefix((prevValue) => prefixes.find((p) => p.id === prevValue?.id) ?? prefixes[0] ?? null);
     }, [prefixes]);
 
     useEffect(() => {

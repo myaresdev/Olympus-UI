@@ -1,84 +1,15 @@
-import { FC, useEffect, useMemo, useState } from 'react';
-import { FaTrashAlt } from 'react-icons/fa';
-import { getPrefixEffectStyle, getPrefixFontStyle, IPrefixItem, LocalizeText, parsePrefixColors } from '../../../../api';
+import { CreateLinkEvent, GetSessionDataManager } from '@olympus/renderer';
+import { FC, useEffect, useState } from 'react';
+import { FaPaintBrush, FaTrashAlt } from 'react-icons/fa';
+import { LocalizeText, localizeWithFallback } from '../../../../api';
 import { GetNickIconUrl } from '../../../../assets/images/user_custom/nick_icons';
-import { Button } from '../../../../common';
+import { UserIdentityView } from '../../../../common';
 import { useInventoryNickIcons, useInventoryPrefixes, useNotification } from '../../../../hooks';
-import { NitroButton } from '../../../../layout';
+import { classNames, NitroButton } from '../../../../layout';
 
 type InventoryIdentityTab = 'prefixes' | 'icons';
 
-const PrefixPreview: FC<{ text: string; color: string; icon: string; effect?: string; font?: string; className?: string; textSize?: string }> = ({
-    text,
-    color,
-    icon,
-    effect = '',
-    font = '',
-    className = '',
-    textSize = 'text-sm'
-}) => {
-    const colors = parsePrefixColors(text, color);
-    const hasMultiColor = colors.length > 1 && new Set(colors).size > 1;
-    const fxStyle = getPrefixEffectStyle(effect, colors[0] || '#FFFFFF');
-    const fontStyle = getPrefixFontStyle(font);
-
-    return (
-        <span className={`font-bold ${textSize} ${className}`} style={{ ...fontStyle, ...fxStyle }}>
-            {icon && <span className="mr-0.5">{icon}</span>}
-            <span style={hasMultiColor ? { ...fontStyle, ...fxStyle } : { ...fontStyle, ...fxStyle, color: colors[0] || '#FFFFFF' }}>
-                {'{'}
-                {hasMultiColor
-                    ? [...text].map((char, i) => (
-                          <span key={i} style={{ ...fontStyle, color: colors[i] || colors[colors.length - 1], ...getPrefixEffectStyle(effect, colors[i]) }}>
-                              {char}
-                          </span>
-                      ))
-                    : text}
-                {'}'}
-            </span>
-        </span>
-    );
-};
-
-const PrefixItemView: FC<{
-    prefix: IPrefixItem;
-    isSelected: boolean;
-    onClick: () => void;
-}> = ({ prefix, isSelected, onClick }) => {
-    return (
-        <div
-            className={`flex items-center justify-center rounded-md border-2 cursor-pointer p-2 transition-colors
-                ${isSelected ? 'border-card-grid-item-active bg-card-grid-item-active' : 'border-card-grid-item-border bg-card-grid-item'}
-                ${prefix.active ? 'ring-2 ring-green-400' : ''}`}
-            onClick={onClick}
-        >
-            <PrefixPreview className="truncate" color={prefix.color} effect={prefix.effect} font={prefix.font} icon={prefix.icon} text={prefix.text} />
-        </div>
-    );
-};
-
-const NickIconItemView: FC<{
-    iconKey: string;
-    displayName: string;
-    isSelected: boolean;
-    isActive: boolean;
-    onClick: () => void;
-}> = ({ iconKey, displayName, isSelected, isActive, onClick }) => {
-    return (
-        <div
-            className={`relative flex cursor-pointer items-center justify-center rounded-md border-2 p-2 transition-colors
-                ${isSelected ? 'border-card-grid-item-active bg-card-grid-item-active' : 'border-card-grid-item-border bg-card-grid-item'}
-                ${isActive ? 'ring-2 ring-green-400' : ''}`}
-            onClick={onClick}
-        >
-            {isActive && <span className="absolute right-1 top-1 rounded bg-[#15954c] px-1 py-0.5 text-[8px] font-bold uppercase text-white">Active</span>}
-            <div className="flex flex-col items-center gap-1">
-                <img className="h-auto max-h-[28px] w-auto object-contain" src={GetNickIconUrl(iconKey)} alt={displayName || iconKey} />
-                <span className="max-w-[90px] truncate text-center text-[11px] font-bold">{displayName || iconKey}</span>
-            </div>
-        </div>
-    );
-};
+const ni = (key: string, fallback: string) => localizeWithFallback(`nickicon.${key}`, fallback);
 
 export const InventoryPrefixView: FC<{}> = () => {
     const [isVisible, setIsVisible] = useState(false);
@@ -105,16 +36,17 @@ export const InventoryPrefixView: FC<{}> = () => {
         deactivate: deactivateNickIcons = null
     } = useInventoryNickIcons();
     const { showConfirm = null } = useNotification();
-    const hasPrefixes = prefixes && prefixes.length > 0;
-    const hasNickIcons = nickIcons && nickIcons.length > 0;
-    const selectedIconUrl = useMemo(() => (selectedNickIcon ? GetNickIconUrl(selectedNickIcon.iconKey) : ''), [selectedNickIcon]);
+    const username = GetSessionDataManager()?.userName || ni('preview.name', 'Nome');
+    const iconName = (icon: { iconKey: string; displayName: string }) => icon.displayName || icon.iconKey;
 
     const attemptDeletePrefix = () => {
         if (!selectedPrefix) return;
 
+        const target = selectedPrefix;
+
         showConfirm(
-            `Are you sure you want to delete the prefix {${selectedPrefix.text}}?`,
-            () => deletePrefix(selectedPrefix.id),
+            ni('inventory.prefix.delete', "Vuoi davvero eliminare il prefisso {%prefix%}? L'azione non si può annullare.").replace('%prefix%', target.text),
+            () => deletePrefix(target.id),
             null,
             null,
             null,
@@ -141,150 +73,136 @@ export const InventoryPrefixView: FC<{}> = () => {
     }, []);
 
     return (
-        <div className="flex h-full flex-col gap-2">
-            <div className="shrink-0 rounded border border-black/10 bg-[#C9C9C9] p-1">
-                <div className="flex items-center gap-2">
-                    <button
-                        className={`rounded px-3 py-1.5 text-[11px] font-bold transition-colors ${activeTab === 'prefixes' ? 'bg-[#418db0] text-white' : 'bg-white text-black'}`}
-                        type="button"
-                        onClick={() => setActiveTab('prefixes')}
-                    >
-                        Prefixes
+        <div className="nitro-inventory-stage grid h-full grid-cols-12 gap-2">
+            <div className="nitro-inventory-grid-pane relative flex flex-col col-span-6 gap-1 overflow-hidden">
+                <div className="nitro-inventory-badge-filter">
+                    <button type="button" className={classNames('nitro-inventory-chip', activeTab === 'prefixes' && 'is-active')} onClick={() => setActiveTab('prefixes')}>
+                        {ni('inventory.tab.prefixes', 'Prefissi')} ({prefixes.length})
                     </button>
-                    <button
-                        className={`rounded px-3 py-1.5 text-[11px] font-bold transition-colors ${activeTab === 'icons' ? 'bg-[#418db0] text-white' : 'bg-white text-black'}`}
-                        type="button"
-                        onClick={() => setActiveTab('icons')}
-                    >
-                        Icons
+                    <button type="button" className={classNames('nitro-inventory-chip', activeTab === 'icons' && 'is-active')} onClick={() => setActiveTab('icons')}>
+                        {ni('inventory.tab.icons', 'Icone')} ({nickIcons.length})
+                    </button>
+                    <button type="button" className="nitro-inventory-chip nitro-inventory-chip-create" onClick={() => CreateLinkEvent('customize/show')}>
+                        <FaPaintBrush className="fa-icon text-[10px]" />
+                        <span>{ni('inventory.customize', 'Personalizza')}</span>
                     </button>
                 </div>
-            </div>
-
-            {activeTab === 'prefixes' && (
-                <div className="grid h-full grid-cols-12 gap-2">
-                    <div className="col-span-7 flex flex-col gap-1 overflow-auto pr-1">
-                        <div className="grid grid-cols-3 gap-1">
-                            {prefixes.map((prefix) => (
-                                <PrefixItemView
-                                    key={prefix.id}
-                                    isSelected={selectedPrefix?.id === prefix.id}
-                                    prefix={prefix}
-                                    onClick={() => setSelectedPrefix(prefix)}
+                {activeTab === 'prefixes' && !prefixes.length && <div className="nitro-inventory-prefix-empty">{ni('inventory.prefix.empty', 'Non hai ancora prefissi.')}</div>}
+                {activeTab === 'prefixes' && !!prefixes.length && (
+                    <div className="nitro-inventory-prefix-grid is-wide">
+                        {prefixes.map((prefix) => (
+                            <button
+                                key={prefix.id}
+                                type="button"
+                                className={classNames('nitro-inventory-tile nitro-inventory-prefix-tile', selectedPrefix?.id === prefix.id && 'is-selected')}
+                                onClick={() => setSelectedPrefix(prefix)}
+                            >
+                                <UserIdentityView
+                                    className="nitro-inventory-prefix-text"
+                                    prefixColor={prefix.color}
+                                    prefixEffect={prefix.effect}
+                                    prefixFont={prefix.font}
+                                    prefixIcon={prefix.icon}
+                                    prefixText={prefix.text}
+                                    username=""
                                 />
-                            ))}
-                        </div>
-                        {!hasPrefixes && (
-                            <div className="flex h-full items-center justify-center text-sm opacity-50">{LocalizeText('inventory.empty.title')}</div>
-                        )}
+                                {prefix.active && <span className="nitro-inventory-prefix-tag">{ni('tag.active.m', 'Attivo')}</span>}
+                            </button>
+                        ))}
                     </div>
-                    <div className="col-span-5 flex flex-col justify-between overflow-auto">
-                        {activePrefix && (
-                            <div className="flex flex-col gap-1">
-                                <span className="min-h-[1.25rem] truncate text-sm leading-5">Active prefix</span>
-                                <div className="flex items-center justify-center rounded-md border-2 border-green-400 bg-card-grid-item p-3">
-                                    <PrefixPreview
-                                        color={activePrefix.color}
-                                        effect={activePrefix.effect}
-                                        font={activePrefix.font}
-                                        icon={activePrefix.icon}
-                                        text={activePrefix.text}
-                                        textSize="text-lg"
-                                    />
-                                </div>
+                )}
+                {activeTab === 'icons' && !nickIcons.length && <div className="nitro-inventory-prefix-empty">{ni('inventory.icon.empty', 'Non hai ancora icone.')}</div>}
+                {activeTab === 'icons' && !!nickIcons.length && (
+                    <div className="nitro-inventory-prefix-grid">
+                        {nickIcons.map((icon) => (
+                            <button
+                                key={icon.id}
+                                type="button"
+                                className={classNames('nitro-inventory-tile nitro-inventory-prefix-tile', selectedNickIcon?.id === icon.id && 'is-selected')}
+                                title={iconName(icon)}
+                                onClick={() => setSelectedNickIcon(icon)}
+                            >
+                                <img className="nitro-inventory-prefix-icon" src={GetNickIconUrl(icon.iconKey)} alt={iconName(icon)} />
+                                {icon.active && <span className="nitro-inventory-prefix-tag">{ni('tag.active.f', 'Attiva')}</span>}
+                            </button>
+                        ))}
+                    </div>
+                )}
+            </div>
+            {activeTab === 'prefixes' && (
+                <div className="nitro-inventory-preview-pane flex flex-col justify-between col-span-6">
+                    <div className="flex flex-col gap-2 overflow-hidden">
+                        <span className="nitro-inventory-badge-section-title truncate">{ni('inventory.prefix.active', 'Prefisso attivo')}</span>
+                        {!!activePrefix && (
+                            <div className="nitro-inventory-prefix-stage">
+                                <UserIdentityView
+                                    prefixColor={activePrefix.color}
+                                    prefixEffect={activePrefix.effect}
+                                    prefixFont={activePrefix.font}
+                                    prefixIcon={activePrefix.icon}
+                                    prefixText={activePrefix.text}
+                                    username={username}
+                                />
                             </div>
                         )}
-                        {!activePrefix && (
-                            <div className="flex flex-col gap-1">
-                                <span className="min-h-[1.25rem] truncate text-sm leading-5">Active prefix</span>
-                                <div className="flex items-center justify-center rounded-md border-2 border-dashed border-card-grid-item-border bg-card-grid-item p-3 opacity-50">
-                                    <span className="text-sm">No active prefix</span>
-                                </div>
+                        {!activePrefix && <div className="nitro-inventory-prefix-stage is-empty">{ni('inventory.prefix.none', 'Nessun prefisso attivo')}</div>}
+                    </div>
+                    {!!selectedPrefix && (
+                        <div className="nitro-inventory-preview-copy flex flex-col gap-2">
+                            <div className="nitro-inventory-item-name nitro-inventory-badge-selected flex items-center gap-2 overflow-hidden">
+                                <UserIdentityView
+                                    prefixColor={selectedPrefix.color}
+                                    prefixEffect={selectedPrefix.effect}
+                                    prefixFont={selectedPrefix.font}
+                                    prefixIcon={selectedPrefix.icon}
+                                    prefixText={selectedPrefix.text}
+                                    username={username}
+                                />
                             </div>
-                        )}
-                        {!!selectedPrefix && (
-                            <div className="mt-2 flex flex-col gap-2">
-                                <div className="flex items-center justify-center gap-2 rounded bg-card-grid-item p-2">
-                                    <PrefixPreview
-                                        color={selectedPrefix.color}
-                                        effect={selectedPrefix.effect}
-                                        font={selectedPrefix.font}
-                                        icon={selectedPrefix.icon}
-                                        text={selectedPrefix.text}
-                                        textSize="text-lg"
-                                    />
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    <NitroButton
-                                        className="grow"
-                                        onClick={() => (selectedPrefix.active ? deactivatePrefix() : activatePrefix(selectedPrefix.id))}
-                                    >
-                                        {selectedPrefix.active ? 'Deactivate' : 'Activate'}
+                            <div className="flex items-center gap-2">
+                                <NitroButton
+                                    className={classNames('grow', selectedPrefix.active ? 'nitro-inventory-btn-sell' : 'nitro-inventory-btn-place')}
+                                    onClick={() => (selectedPrefix.active ? deactivatePrefix() : activatePrefix(selectedPrefix.id))}
+                                >
+                                    {selectedPrefix.active ? ni('action.deactivate', 'Disattiva') : ni('action.activate', 'Attiva')}
+                                </NitroButton>
+                                {!selectedPrefix.active && (
+                                    <NitroButton className="nitro-inventory-badge-action is-danger bg-danger! hover:bg-danger/80!" onClick={attemptDeletePrefix}>
+                                        <FaTrashAlt className="fa-icon" />
                                     </NitroButton>
-                                    {!selectedPrefix.active && (
-                                        <NitroButton className="bg-danger! hover:bg-danger/80! p-1" onClick={attemptDeletePrefix}>
-                                            <FaTrashAlt className="fa-icon" />
-                                        </NitroButton>
-                                    )}
-                                </div>
+                                )}
                             </div>
-                        )}
-                    </div>
+                        </div>
+                    )}
                 </div>
             )}
-
             {activeTab === 'icons' && (
-                <div className="grid h-full grid-cols-12 gap-2">
-                    <div className="col-span-7 flex flex-col gap-1 overflow-auto pr-1">
-                        <div className="grid grid-cols-3 gap-1">
-                            {nickIcons.map((icon) => (
-                                <NickIconItemView
-                                    key={icon.id}
-                                    displayName={icon.displayName}
-                                    iconKey={icon.iconKey}
-                                    isActive={!!icon.active}
-                                    isSelected={selectedNickIcon?.id === icon.id}
-                                    onClick={() => setSelectedNickIcon(icon)}
-                                />
-                            ))}
-                        </div>
-                        {!hasNickIcons && <div className="flex h-full items-center justify-center text-sm opacity-50">No purchased icons yet</div>}
-                    </div>
-                    <div className="col-span-5 flex flex-col justify-between overflow-auto">
-                        <div className="flex flex-col gap-1">
-                            <span className="min-h-[1.25rem] truncate text-sm leading-5">Active icon</span>
-                            <div
-                                className={`flex min-h-[88px] items-center justify-center rounded-md border-2 bg-card-grid-item p-3 ${activeNickIcon ? 'border-green-400' : 'border-dashed border-card-grid-item-border opacity-50'}`}
-                            >
-                                {activeNickIcon && (
-                                    <img
-                                        className="h-auto max-h-[36px] w-auto object-contain"
-                                        src={GetNickIconUrl(activeNickIcon.iconKey)}
-                                        alt={activeNickIcon.displayName || activeNickIcon.iconKey}
-                                    />
-                                )}
-                                {!activeNickIcon && <span className="text-sm">No active icon</span>}
-                            </div>
-                        </div>
-                        {!!selectedNickIcon && (
-                            <div className="mt-2 flex flex-col gap-2">
-                                <div className="flex min-h-[100px] flex-col items-center justify-center gap-2 rounded bg-card-grid-item p-3 text-center">
-                                    <img
-                                        className="h-auto max-h-[40px] w-auto object-contain"
-                                        src={selectedIconUrl}
-                                        alt={selectedNickIcon.displayName || selectedNickIcon.iconKey}
-                                    />
-                                    <span className="text-sm font-bold">{selectedNickIcon.displayName || selectedNickIcon.iconKey}</span>
-                                </div>
-                                <Button
-                                    disabled={false}
-                                    onClick={() => (selectedNickIcon.active ? deactivateNickIcon() : activateNickIcon(selectedNickIcon.id))}
-                                >
-                                    {selectedNickIcon.active ? 'Deactivate' : 'Activate'}
-                                </Button>
+                <div className="nitro-inventory-preview-pane flex flex-col justify-between col-span-6">
+                    <div className="flex flex-col gap-2 overflow-hidden">
+                        <span className="nitro-inventory-badge-section-title truncate">{ni('inventory.icon.active', 'Icona attiva')}</span>
+                        {!!activeNickIcon && (
+                            <div className="nitro-inventory-prefix-stage">
+                                <UserIdentityView nickIcon={activeNickIcon.iconKey} username={username} />
                             </div>
                         )}
+                        {!activeNickIcon && <div className="nitro-inventory-prefix-stage is-empty">{ni('inventory.icon.none', 'Nessuna icona attiva')}</div>}
                     </div>
+                    {!!selectedNickIcon && (
+                        <div className="nitro-inventory-preview-copy flex flex-col gap-2">
+                            <div className="nitro-inventory-item-name nitro-inventory-badge-selected flex items-center gap-2">
+                                <img className="nitro-inventory-prefix-icon" src={GetNickIconUrl(selectedNickIcon.iconKey)} alt="" />
+                                <span className="truncate grow">{iconName(selectedNickIcon)}</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <NitroButton
+                                    className={classNames('grow', selectedNickIcon.active ? 'nitro-inventory-btn-sell' : 'nitro-inventory-btn-place')}
+                                    onClick={() => (selectedNickIcon.active ? deactivateNickIcon() : activateNickIcon(selectedNickIcon.id))}
+                                >
+                                    {selectedNickIcon.active ? ni('action.deactivate', 'Disattiva') : ni('action.activate', 'Attiva')}
+                                </NitroButton>
+                            </div>
+                        </div>
+                    )}
                 </div>
             )}
         </div>

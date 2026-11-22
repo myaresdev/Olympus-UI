@@ -38,16 +38,9 @@ const useInventoryNickIconsState = () => {
         SendMessageComposer(new SetActiveNickIconComposer(0));
     };
 
+    // Re-read the selection from the list: the object held from before a change carries a stale `active`.
     useEffect(() => {
-        if (!nickIcons.length) {
-            setSelectedNickIcon(null);
-            return;
-        }
-
-        setSelectedNickIcon((prevValue) => {
-            if (prevValue && nickIcons.find((icon) => icon.id === prevValue.id)) return prevValue;
-            return nickIcons[0];
-        });
+        setSelectedNickIcon((prevValue) => nickIcons.find((icon) => icon.id === prevValue?.id) ?? nickIcons[0] ?? null);
     }, [nickIcons]);
 
     useEffect(() => {

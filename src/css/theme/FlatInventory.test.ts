@@ -20,6 +20,7 @@ describe('flat inventory chrome', () => {
     const petView = read('src/components/inventory/views/pet/InventoryPetView.tsx');
     const botView = read('src/components/inventory/views/bot/InventoryBotView.tsx');
     const badgeView = read('src/components/inventory/views/badge/InventoryBadgeView.tsx');
+    const prefixView = read('src/components/inventory/views/prefix/InventoryPrefixView.tsx');
     const uiConfig = read('public/configuration/ui-config.json');
     const rule = (selector: string) => css.match(new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\{([^}]+)\\}`))?.[1] ?? '';
 
@@ -233,6 +234,31 @@ describe('flat inventory chrome', () => {
         expect(badgeView).toContain("'nitro-inventory-btn-sell' : 'nitro-inventory-btn-place'");
         expect(badgeView).toContain('nitro-inventory-item-name nitro-inventory-badge-selected');
         expect(rule('.nitro-inventory-window .nitro-inventory-badge-action')).toContain('height: 42px');
+    });
+
+    it('draws the prefix tab as the badge tab, with what is worn where the slots are', () => {
+        // Same two cards and the same chips; the grey plate and its white buttons are gone.
+        expect(prefixView).toContain('nitro-inventory-stage grid h-full grid-cols-12 gap-2');
+        expect(prefixView).toContain('nitro-inventory-grid-pane');
+        expect(prefixView).toContain('nitro-inventory-preview-pane');
+        expect(prefixView).toContain("classNames('nitro-inventory-chip', activeTab === 'prefixes' && 'is-active')");
+        expect(prefixView).not.toContain('bg-card-grid-item');
+        expect(prefixView).not.toMatch(/bg-\[#|ring-green|border-green/);
+        // No English left in the markup: every label goes through the nickicon texts.
+        expect(prefixView).not.toMatch(/Active prefix|No active|Deactivate|Are you sure|No purchased|>\s*(Prefixes|Icons)\s*</);
+        // The prefix is drawn by the same component the chat and the infostand use.
+        expect(prefixView).toContain('<UserIdentityView');
+        expect(prefixView).not.toContain('PrefixPreview');
+        // The tile is the grid's own; a prefix is a word, so its tiles are wide and two a row.
+        expect(prefixView).toContain("'nitro-inventory-tile nitro-inventory-prefix-tile'");
+        expect(rule('.nitro-inventory-window .nitro-inventory-prefix-grid.is-wide')).toContain('grid-template-columns: repeat(2, minmax(0, 1fr))');
+        expect(rule('.nitro-inventory-window .nitro-inventory-prefix-grid.is-wide .nitro-inventory-prefix-tile')).toContain('aspect-ratio: auto');
+        expect(rule('.nitro-inventory-window .nitro-inventory-prefix-tile.is-selected')).toContain('inset 0 0 0 3px var(--ui-accent-strong)');
+        expect(rule('.nitro-inventory-window .nitro-inventory-prefix-stage')).toContain('radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0) 40%');
+        expect(rule('.nitro-inventory-window .nitro-inventory-prefix-stage.is-empty')).toContain('outline: 1.5px dashed');
+        // Activate is the one action, so it is the green button; the bin is the badge tab's.
+        expect(prefixView).toContain("selectedPrefix.active ? 'nitro-inventory-btn-sell' : 'nitro-inventory-btn-place'");
+        expect(prefixView).toContain('nitro-inventory-badge-action is-danger');
     });
 
     it('scales the whole card to the viewport rather than re-proportioning its pieces', () => {

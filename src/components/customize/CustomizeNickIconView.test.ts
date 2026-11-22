@@ -32,4 +32,21 @@ describe('customize identity window', () => {
         expect(view).toContain('Il server non ha risposto');
         expect(view).toContain('onClick={refreshCustomizeData}');
     });
+
+    it('keeps the counter on one line and the effect and font tiles at their width', () => {
+        // .ui-note breaks anywhere and .ui-tile states min-width: 0 outside any layer, so
+        // the counter wrapped to "0/1 5" and Tailwind's min-w-[130px] never applied.
+        expect(view).toContain('className="ui-note customize-nick-icon-window__counter"');
+        expect(view).not.toContain('min-w-[130px]');
+        expect(view.match(/ui-tile ui-tile--center customize-nick-icon-window__choice/g)).toHaveLength(2);
+        expect(css).toMatch(/\.customize-nick-icon-window__counter \{[^}]*white-space: nowrap/);
+        expect(css).toMatch(/\.customize-nick-icon-window__choice \{[^}]*flex: 0 0 130px/);
+    });
+
+    it('localizes what was still written in the markup', () => {
+        expect(view).toContain("ni('prefix.emoji.remove', 'Togli')");
+        expect(view).toContain("ni('prefix.custom.suffix', 'personalizzato')");
+        expect(view).toContain("ni('price.credits', 'crediti')");
+        expect(view).not.toMatch(/>\s*Togli\s*</);
+    });
 });

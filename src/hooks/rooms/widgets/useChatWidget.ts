@@ -256,12 +256,14 @@ const useChatWidgetState = () => {
             );
         }
 
-        chatMessage.prefixText = event.prefixText || '';
-        chatMessage.prefixColor = event.prefixColor || '';
-        chatMessage.prefixIcon = event.prefixIcon || '';
-        chatMessage.prefixEffect = event.prefixEffect || '';
-        chatMessage.prefixFont = event.prefixFont || '';
         // The Arcturus chat packet carries no identity block: fall back to what the room unit already knows.
+        const prefixSource = event.prefixText ? event : userData;
+
+        chatMessage.prefixText = prefixSource.prefixText || '';
+        chatMessage.prefixColor = prefixSource.prefixColor || '';
+        chatMessage.prefixIcon = prefixSource.prefixIcon || '';
+        chatMessage.prefixEffect = prefixSource.prefixEffect || '';
+        chatMessage.prefixFont = prefixSource.prefixFont || '';
         chatMessage.nickIcon = event.nickIcon || userData.nickIcon || '';
         chatMessage.displayOrder = event.nickIcon ? event.displayOrder : (userData.displayOrder || event.displayOrder || 'icon-prefix-name');
 

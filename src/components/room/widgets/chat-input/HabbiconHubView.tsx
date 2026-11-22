@@ -1,7 +1,7 @@
 import { FC, MouseEvent as ReactMouseEvent, useEffect, useMemo, useRef, useState } from 'react';
-import { HabbiconEntry, HabbiconSet, localizeHabbiconName, localizeWithFallback } from '../../../../api';
-import { HabbiconFavorite, HabbiconHeaderPattern, HabbiconsLogo } from '../../../../assets/images/habbicons';
-import { DraggableWindowPosition, NitroCardHeaderView, NitroCardView } from '../../../../common';
+import { HabbiconEntry, HabbiconSet, habbiconSpriteStyle, localizeHabbiconName, localizeWithFallback } from '../../../../api';
+import { HabbiconFavorite, HabbiconsLogo } from '../../../../assets/images/habbicons';
+import { DraggableWindowPosition, NitroCardContentView, NitroCardHeaderView, NitroCardView } from '../../../../common';
 
 type HabbiconHubViewProps = {
     baseUrl: string;
@@ -13,12 +13,11 @@ type HabbiconHubViewProps = {
 
 type TabMode = 'all_sets' | 'owned' | 'favourited';
 
-const spriteStyle = (entry: HabbiconEntry, baseUrl: string) => ({
-    width: Math.min(40, entry.width),
-    height: Math.min(40, entry.height),
-    backgroundImage: `url(${baseUrl}habbicons_spritesheet.png)`,
-    backgroundPosition: `-${entry.x}px -${entry.y}px`
-});
+const TABS: { id: TabMode; key: string; fallback: string }[] = [
+    { id: 'all_sets', key: 'habbicon_book.tab.all_sets', fallback: 'Tutti i set' },
+    { id: 'owned', key: 'habbicon_book.tab.owned', fallback: 'Posseduti' },
+    { id: 'favourited', key: 'habbicon_book.tab.favourited', fallback: 'Preferiti' }
+];
 
 export const HabbiconHubView: FC<HabbiconHubViewProps> = ({ baseUrl, sets, favoriteIds, onClose, onToggleFavorite }) => {
     const [tab, setTab] = useState<TabMode>('all_sets');
@@ -28,11 +27,9 @@ export const HabbiconHubView: FC<HabbiconHubViewProps> = ({ baseUrl, sets, favor
     const ownedCount = sets.reduce((total, set) => total + set.entries.length, 0);
     const completedSets = sets.filter((set) => set.entries.length > 0).length;
     const activeSet = sets.find((set) => set.id === activeSetId) || sets[0];
-    const favoriteEntries = useMemo(() => {
-        const byId = new Map(sets.flatMap((set) => set.entries).map((entry) => [entry.id, entry]));
-
-        return favoriteIds.map((id) => byId.get(id)).filter(Boolean) as HabbiconEntry[];
-    }, [favoriteIds, sets]);
+    const activeTab = TABS.find((entry) => entry.id === tab);
+    const entriesById = useMemo(() => new Map(sets.flatMap((set) => set.entries).map((entry) => [entry.id, entry])), [sets]);
+    const favoriteEntries = useMemo(() => favoriteIds.map((id) => entriesById.get(id)).filter(Boolean) as HabbiconEntry[], [entriesById, favoriteIds]);
 
     useEffect(() => {
         if (!sets.some((set) => set.id === activeSetId) && sets[0]) setActiveSetId(sets[0].id);
@@ -53,57 +50,88 @@ export const HabbiconHubView: FC<HabbiconHubViewProps> = ({ baseUrl, sets, favor
         setPopupId((current) => (current === habbiconId ? 0 : habbiconId));
     };
 
-    const popupEntry = popupId ? activeSet?.entries.find((entry) => entry.id === popupId) || favoriteEntries.find((entry) => entry.id === popupId) : null;
+    const popupEntry = popupId ? entriesById.get(popupId) : null;
     const popupFavorite = popupEntry ? favoriteIds.includes(popupEntry.id) : false;
 
+    const renderTiles = (entries: HabbiconEntry[]) =>
+        entries.map((entry) => (
+            <button
+                className={`habbicon-tile${popupId === entry.id ? ' is-active' : ''}`}
+                key={entry.id}
+                title={localizeHabbiconName(entry)}
+                type="button"
+                onClick={(event) => onTileClick(event, entry.id)}
+            >
+                <span style={habbiconSpriteStyle(entry, baseUrl)} />
+                {favoriteIds.includes(entry.id) && <img alt="" className="habbicon-tile__fav" src={HabbiconFavorite} />}
+            </button>
+        ));
+
+    const renderProgress = (count: number) => (
+        <div className="habbicon-hub-window__progress">
+            <div className="habbicon-hub-window__bar">
+                <span style={{ width: count ? '100%' : '0%' }} />
+            </div>
+            <strong>
+                {count} / {count}
+            </strong>
+        </div>
+    );
+
     return (
-        <NitroCardView classNames={['habbicon-hub-window']} isResizable={false} uniqueKey="habbicon-hub" windowPosition={DraggableWindowPosition.CENTER}>
-            <NitroCardHeaderView headerText={localizeWithFallback('habbicon_book.title', 'Habbicon Book')} onCloseClick={onClose} />
-            <div className="habbicon-hub-body">
-                <div className="habbicon-hub-header">
-                    <img alt="" className="habbicon-hub-header-pattern" src={HabbiconHeaderPattern} />
-                    <img alt="" className="habbicon-hub-logo" src={HabbiconsLogo} />
-                    <div className="habbicon-hub-header-copy">
-                        <strong>{localizeWithFallback('habbicons.hud.title', 'Habicons')}</strong>
-                        <span>{localizeWithFallback('habbicon_book.subtitle', 'Collect Habicons and complete sets.')}</span>
+        <NitroCardView
+            className="habbicon-hub-window ui-flat ui-flat--brand w-[600px] max-w-[95vw]"
+            isResizable={false}
+            theme="primary-slim"
+            uniqueKey="habbicon-hub"
+            windowPosition={DraggableWindowPosition.CENTER}
+        >
+            <NitroCardHeaderView headerText="" onCloseClick={onClose}>
+                <div className="ui-brand">
+                    <div className="ui-brand__icon">
+                        <img alt="" src={HabbiconsLogo} />
                     </div>
-                    <div className="habbicon-hub-stat owned">
-                        <span>{localizeWithFallback('habbicons.owned.description', 'Owned')}</span>
+                    <div className="ui-brand__copy">
+                        <span className="ui-brand__title">{localizeWithFallback('habbicon_book.title', 'Collezione Habbicons')}</span>
+                        <span className="ui-brand__subtitle">{localizeWithFallback('habbicon_book.subtitle', 'Colleziona i set e usa gli Habbicons nelle stanze.')}</span>
+                    </div>
+                </div>
+            </NitroCardHeaderView>
+            <div className="habbicon-hub-window__tabs" role="tablist">
+                {TABS.map((entry) => (
+                    <button
+                        aria-selected={tab === entry.id}
+                        className={`ui-pill${tab === entry.id ? ' is-active' : ''}`}
+                        key={entry.id}
+                        role="tab"
+                        type="button"
+                        onClick={() => setTab(entry.id)}
+                    >
+                        {localizeWithFallback(entry.key, entry.fallback)}
+                    </button>
+                ))}
+            </div>
+            <NitroCardContentView>
+                <div className="ui-pane habbicon-hub-window__stats">
+                    <div className="habbicon-hub-window__stat">
+                        <span className="ui-eyebrow">{localizeWithFallback('habbicons.owned.description', 'Habbicons posseduti')}</span>
                         <strong>{ownedCount}</strong>
                     </div>
-                    <div className="habbicon-hub-stat completed">
-                        <span>{localizeWithFallback('habbicon_book.sets_completed', 'Sets completed')}</span>
+                    <div className="habbicon-hub-window__stat">
+                        <span className="ui-eyebrow">{localizeWithFallback('habbicon_book.sets_completed', 'Set completati')}</span>
                         <strong>{completedSets}</strong>
                     </div>
-                    <div className="habbicon-hub-progress">
-                        <div className="habbicon-hub-progress-bar">
-                            <div className="habbicon-hub-progress-fill" style={{ width: ownedCount ? '100%' : '0%' }} />
-                        </div>
-                        <strong>
-                            {ownedCount} / {ownedCount}
-                        </strong>
-                    </div>
-                </div>
-                <div className="habbicon-hub-tabs">
-                    <button className={tab === 'all_sets' ? 'active' : ''} type="button" onClick={() => setTab('all_sets')}>
-                        {localizeWithFallback('habbicon_book.tab.all_sets', 'All sets')}
-                    </button>
-                    <button className={tab === 'owned' ? 'active' : ''} type="button" onClick={() => setTab('owned')}>
-                        {localizeWithFallback('habbicon_book.tab.owned', 'Owned')}
-                    </button>
-                    <button className={tab === 'favourited' ? 'active' : ''} type="button" onClick={() => setTab('favourited')}>
-                        {localizeWithFallback('habbicon_book.tab.favourited', 'Favourited')}
-                    </button>
+                    {renderProgress(ownedCount)}
                 </div>
                 {tab === 'all_sets' && (
-                    <div className="habbicon-hub-all-sets">
-                        <div className="habbicon-hub-rail has-classic-scrollbar">
+                    <div className="habbicon-hub-window__sets">
+                        <div className="habbicon-hub-window__rail has-classic-scrollbar">
                             {sets.map((set) => {
                                 const icon = set.entries[0];
 
                                 return (
                                     <button
-                                        className={set.id === activeSet?.id ? 'active' : ''}
+                                        className={`ui-row ui-row--click${set.id === activeSet?.id ? ' is-active' : ''}`}
                                         key={set.id}
                                         type="button"
                                         onClick={() => {
@@ -111,101 +139,53 @@ export const HabbiconHubView: FC<HabbiconHubViewProps> = ({ baseUrl, sets, favor
                                             setPopupId(0);
                                         }}
                                     >
-                                        {icon && <span style={spriteStyle(icon, baseUrl)} />}
-                                        <div>
-                                            <strong>{set.title}</strong>
-                                            <div className="habbicon-hub-rail-progress">
-                                                <div style={{ width: '100%' }} />
-                                            </div>
-                                        </div>
+                                        {icon && <span className="habbicon-hub-window__rail-icon" style={habbiconSpriteStyle(icon, baseUrl)} />}
+                                        <span className="ui-row__copy">
+                                            <span className="ui-row__title">{set.title}</span>
+                                            <span className="ui-row__desc">
+                                                {set.entries.length} / {set.entries.length}
+                                            </span>
+                                        </span>
                                     </button>
                                 );
                             })}
                         </div>
                         {activeSet && (
-                            <div className="habbicon-hub-page">
-                                <div className="habbicon-hub-page-header">
-                                    <h3>{activeSet.title}</h3>
-                                    {activeSet.description && <p>{activeSet.description}</p>}
-                                    <div className="habbicon-hub-set-progress">
-                                        <div className="habbicon-hub-set-progress-bar">
-                                            <div style={{ width: '100%' }} />
-                                        </div>
-                                        <strong>
-                                            {activeSet.entries.length} / {activeSet.entries.length}
-                                        </strong>
-                                    </div>
-                                </div>
-                                <div className="habbicon-hub-grid has-classic-scrollbar">
-                                    {activeSet.entries.map((entry) => (
-                                        <button
-                                            className={popupId === entry.id ? 'active' : ''}
-                                            key={entry.id}
-                                            type="button"
-                                            onClick={(event) => onTileClick(event, entry.id)}
-                                        >
-                                            <span style={spriteStyle(entry, baseUrl)} />
-                                            {favoriteIds.includes(entry.id) && <img alt="" className="habbicon-hub-fav" src={HabbiconFavorite} />}
-                                        </button>
-                                    ))}
-                                </div>
+                            <div className="ui-pane habbicon-hub-window__page">
+                                <span className="ui-pane__title">{activeSet.title}</span>
+                                {activeSet.description && <span className="ui-note">{activeSet.description}</span>}
+                                {renderProgress(activeSet.entries.length)}
+                                <div className="habbicon-grid has-classic-scrollbar">{renderTiles(activeSet.entries)}</div>
                             </div>
                         )}
                     </div>
                 )}
                 {tab !== 'all_sets' && (
-                    <div className="habbicon-hub-tray has-classic-scrollbar">
-                        <h3>
-                            {localizeWithFallback(
-                                tab === 'owned' ? 'habbicon_book.tab.owned' : 'habbicon_book.tab.favourited',
-                                tab === 'owned' ? 'Owned' : 'Favourited'
-                            )}
-                        </h3>
-                        <p>{localizeWithFallback('habbicon_book.tray.summary', 'Habicons you own, grouped by set.')}</p>
-                        {(tab === 'owned'
-                            ? sets
-                            : [
-                                  {
-                                      id: 'favourited',
-                                      title: localizeWithFallback('habbicon_book.tab.favourited', 'Favourited'),
-                                      description: '',
-                                      entries: favoriteEntries
-                                  }
-                              ]
-                        ).map(
+                    <div className="ui-pane habbicon-hub-window__tray has-classic-scrollbar">
+                        <span className="ui-pane__title">{localizeWithFallback(activeTab.key, activeTab.fallback)}</span>
+                        <span className="ui-note">{localizeWithFallback('habbicon_book.tray.summary', 'I tuoi Habbicons, divisi per set.')}</span>
+                        {(tab === 'owned' ? sets : [{ id: 'favourited', title: '', description: '', entries: favoriteEntries }]).map(
                             (set) =>
                                 set.entries.length > 0 && (
                                     <section key={set.id}>
-                                        <strong>{set.title}</strong>
-                                        <div className="habbicon-hub-tray-grid">
-                                            {set.entries.map((entry) => (
-                                                <button
-                                                    className={popupId === entry.id ? 'active' : ''}
-                                                    key={entry.id}
-                                                    type="button"
-                                                    onClick={(event) => onTileClick(event, entry.id)}
-                                                >
-                                                    <span style={spriteStyle(entry, baseUrl)} />
-                                                    {favoriteIds.includes(entry.id) && <img alt="" className="habbicon-hub-fav" src={HabbiconFavorite} />}
-                                                </button>
-                                            ))}
-                                        </div>
+                                        {set.title && <span className="ui-eyebrow">{set.title}</span>}
+                                        <div className="habbicon-grid">{renderTiles(set.entries)}</div>
                                     </section>
                                 )
                         )}
                     </div>
                 )}
                 {popupEntry && (
-                    <div className="habbicon-hub-popup" ref={popupRef}>
+                    <div className="habbicon-hub-window__popup" ref={popupRef}>
                         <strong>{localizeHabbiconName(popupEntry)}</strong>
-                        <button className={popupFavorite ? 'remove' : 'add'} type="button" onClick={() => onToggleFavorite(popupEntry.id)}>
+                        <button className={`ui-pill ui-pill--sm ${popupFavorite ? 'ui-pill--danger' : 'ui-pill--accent'}`} type="button" onClick={() => onToggleFavorite(popupEntry.id)}>
                             {popupFavorite
-                                ? localizeWithFallback('habbicon.favourite.remove', 'Remove from favourites')
-                                : localizeWithFallback('habbicon.favourite.add', 'Add to favourites')}
+                                ? localizeWithFallback('habbicon.favourite.remove', 'Rimuovi dai preferiti')
+                                : localizeWithFallback('habbicon.favourite.add', 'Aggiungi ai preferiti')}
                         </button>
                     </div>
                 )}
-            </div>
+            </NitroCardContentView>
         </NitroCardView>
     );
 };

@@ -3243,8 +3243,7 @@ button.swf-friends-section-header {
 }
 
 .swf-messenger-habbicon-picker,
-.swf-messenger-habbicon-scroll,
-.habbicon-selector-sections {
+.swf-messenger-habbicon-scroll {
     overflow-x: hidden !important;
 }
 

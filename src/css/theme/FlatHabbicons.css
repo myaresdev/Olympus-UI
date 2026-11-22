@@ -1,0 +1,246 @@
+/* Flat skin: habbicons. Tiles shared by the picker in the emoji bubble of the
+   chat bar (laid out in FlatChrome.css, with the other chat bar popovers) and
+   by the Collection, a brand-header window like Personalizza identità.
+   Sprites stay at their native 42px. */
+
+/* ---------- habbicon tiles (bubble and Collection) ---------- */
+
+.swf-chat-emoji-menu .habbicon-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+}
+
+.habbicon-hub-window .habbicon-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+    gap: 6px;
+}
+
+.swf-chat-emoji-menu .habbicon-tile,
+.habbicon-hub-window .habbicon-tile {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    aspect-ratio: 1;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ui-form-radius);
+    background: var(--ui-surface);
+    box-shadow: var(--ui-form-rim);
+    cursor: pointer;
+    transition: background-color .12s ease, box-shadow .12s ease;
+}
+
+.swf-chat-emoji-menu .habbicon-tile:hover,
+.habbicon-hub-window .habbicon-tile:hover {
+    background: var(--ui-pill-fill-hover);
+}
+
+.habbicon-hub-window .habbicon-tile.is-active {
+    box-shadow: var(--ui-form-rim), 0 0 0 2px var(--ui-accent);
+}
+
+.swf-chat-emoji-menu .habbicon-tile > span,
+.habbicon-hub-window .habbicon-tile > span {
+    display: block;
+    flex: 0 0 auto;
+    background-repeat: no-repeat;
+    image-rendering: pixelated;
+}
+
+.habbicon-hub-window .habbicon-tile__fav {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 14px;
+    height: 14px;
+    image-rendering: pixelated;
+}
+
+/* ---------- Collection window ---------- */
+
+.habbicon-hub-window .ui-brand__icon {
+    width: 66px;
+    height: 69px;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+}
+
+.habbicon-hub-window .ui-brand__icon > img {
+    image-rendering: pixelated;
+}
+
+.habbicon-hub-window .habbicon-hub-window__tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    padding: 0 14px 10px;
+}
+
+.habbicon-hub-window .nitro-card-content-shell {
+    position: relative;
+}
+
+.habbicon-hub-window .habbicon-hub-window__stats {
+    flex: 0 0 auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+}
+
+.habbicon-hub-window .habbicon-hub-window__stat {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.habbicon-hub-window .habbicon-hub-window__stat strong {
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.habbicon-hub-window .habbicon-hub-window__progress {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.habbicon-hub-window .habbicon-hub-window__page .habbicon-hub-window__progress {
+    flex: 0 0 auto;
+}
+
+.habbicon-hub-window .habbicon-hub-window__bar {
+    flex: 1 1 auto;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--ui-surface-muted);
+    overflow: hidden;
+}
+
+.habbicon-hub-window .habbicon-hub-window__bar > span {
+    display: block;
+    height: 100%;
+    border-radius: 3px;
+    background: var(--ui-accent);
+}
+
+.habbicon-hub-window .habbicon-hub-window__progress strong {
+    flex: 0 0 auto;
+    color: var(--ui-text-muted);
+    font-family: var(--ui-font);
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.habbicon-hub-window .habbicon-hub-window__sets {
+    display: grid;
+    grid-template-columns: 176px minmax(0, 1fr);
+    gap: 10px;
+    height: 330px;
+    min-height: 0;
+}
+
+.habbicon-hub-window .habbicon-hub-window__rail {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 0;
+    padding: 2px;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+.habbicon-hub-window .habbicon-hub-window__rail .ui-row {
+    flex: 0 0 auto;
+    min-height: 52px;
+    padding: 5px 10px 5px 6px;
+    box-shadow: var(--ui-form-rim);
+}
+
+.habbicon-hub-window .habbicon-hub-window__rail .ui-row.is-active {
+    box-shadow: var(--ui-pill-active-glow);
+}
+
+.habbicon-hub-window .habbicon-hub-window__rail .ui-row.is-active .ui-row__desc {
+    color: inherit;
+    opacity: .75;
+}
+
+.habbicon-hub-window .habbicon-hub-window__rail-icon {
+    display: block;
+    flex: 0 0 auto;
+    background-repeat: no-repeat;
+    image-rendering: pixelated;
+}
+
+.habbicon-hub-window .habbicon-hub-window__page {
+    min-height: 0;
+}
+
+.habbicon-hub-window .habbicon-hub-window__page .habbicon-grid {
+    flex: 1 1 auto;
+    align-content: start;
+    min-height: 0;
+    margin-right: -6px;
+    padding: 2px 0 2px 2px;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+.habbicon-hub-window .habbicon-hub-window__tray section {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.habbicon-hub-window .habbicon-hub-window__tray {
+    height: 330px;
+    gap: 10px;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+.habbicon-hub-window .habbicon-hub-window__popup {
+    position: absolute;
+    left: 50%;
+    bottom: 26px;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: calc(100% - 28px);
+    padding: 8px 8px 8px 14px;
+    border: 1px solid var(--ui-border);
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-glass);
+    -webkit-backdrop-filter: var(--ui-glass-blur);
+    backdrop-filter: var(--ui-glass-blur);
+    box-shadow: var(--ui-shadow-card);
+    transform: translateX(-50%);
+}
+
+.habbicon-hub-window .habbicon-hub-window__popup strong {
+    overflow: hidden;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 12.5px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.habbicon-hub-window .habbicon-hub-window__popup .ui-pill {
+    flex: 0 0 auto;
+}

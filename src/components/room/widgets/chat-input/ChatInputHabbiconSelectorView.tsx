@@ -1,18 +1,7 @@
 import { HabbiconAssetManager, UseHabbiconComposer } from '@olympus/renderer';
-import * as Popover from '@radix-ui/react-popover';
-import { FC, useEffect, useMemo, useState } from 'react';
-import {
-    HABBICON_CELL_SIZE,
-    HABBICON_GRID_COLUMNS,
-    HabbiconEntry,
-    localizeHabbiconName,
-    localizeWithFallback,
-    padHabbiconRow,
-    SendMessageComposer,
-    useHabbiconCatalog
-} from '../../../../api';
-import { UseHabbiconIcon } from '../../../../assets/images/habbicons';
-import { HabbiconHubView } from './HabbiconHubView';
+import { FC, useMemo, useState } from 'react';
+import { FaSearch, FaTimes } from 'react-icons/fa';
+import { HabbiconEntry, habbiconSpriteStyle, localizeHabbiconName, localizeWithFallback, SendMessageComposer, useHabbiconCatalog } from '../../../../api';
 
 type SelectorSection = {
     id: string;
@@ -20,40 +9,13 @@ type SelectorSection = {
     entries: HabbiconEntry[];
 };
 
-const TOP_BAR_HEIGHT = 42;
-const BOTTOM_PADDING = 6;
-const MENU_MIN_HEIGHT = 91;
-const LIST_MIN_HEIGHT = 46;
-const LIST_MAX_HEIGHT = 244;
-const SECTION_TITLE_HEIGHT = 20;
-const SECTION_SPACING = 4;
+interface ChatInputHabbiconSelectorViewProps {
+    catalog: ReturnType<typeof useHabbiconCatalog>;
+    onOpenBook: () => void;
+    onUsed: (keepOpen: boolean) => void;
+}
 
-const measureSelectorHeight = (sections: SelectorSection[]) => {
-    if (!sections.length) return { windowHeight: 138, listHeight: 88 };
-
-    let contentHeight = 0;
-
-    for (const [index, section] of sections.entries()) {
-        const rows = Math.max(1, Math.ceil(section.entries.length / HABBICON_GRID_COLUMNS));
-        const gridHeight = rows * HABBICON_CELL_SIZE + (rows - 1) * 2;
-
-        contentHeight += SECTION_TITLE_HEIGHT + gridHeight + 2;
-
-        if (index < sections.length - 1) contentHeight += SECTION_SPACING;
-    }
-
-    const listHeight = Math.min(LIST_MAX_HEIGHT, Math.max(LIST_MIN_HEIGHT, contentHeight + 2));
-
-    return {
-        listHeight,
-        windowHeight: Math.max(MENU_MIN_HEIGHT, TOP_BAR_HEIGHT + listHeight + BOTTOM_PADDING)
-    };
-};
-
-export const ChatInputHabbiconSelectorView: FC = () => {
-    const catalog = useHabbiconCatalog();
-    const [selectorVisible, setSelectorVisible] = useState(false);
-    const [bookVisible, setBookVisible] = useState(false);
+export const ChatInputHabbiconSelectorView: FC<ChatInputHabbiconSelectorViewProps> = ({ catalog, onOpenBook, onUsed }) => {
     const [search, setSearch] = useState('');
 
     const sections = useMemo<SelectorSection[]>(() => {
@@ -67,7 +29,7 @@ export const ChatInputHabbiconSelectorView: FC = () => {
                     entry.id.toString().includes(query)
             );
 
-            return matches.length ? [{ id: 'search', title: localizeWithFallback('habbicon.search.results', 'Search results'), entries: matches }] : [];
+            return matches.length ? [{ id: 'search', title: localizeWithFallback('habbicon.search.results', 'Risultati della ricerca'), entries: matches }] : [];
         }
 
         const next: SelectorSection[] = [];
@@ -75,8 +37,8 @@ export const ChatInputHabbiconSelectorView: FC = () => {
         const favorites = catalog.favoriteIds.map((id) => byId.get(id)).filter(Boolean) as HabbiconEntry[];
         const recent = catalog.recentIds.map((id) => byId.get(id)).filter(Boolean) as HabbiconEntry[];
 
-        if (favorites.length) next.push({ id: 'favorites', title: localizeWithFallback('habbicons.favourites.title', 'Favorites'), entries: favorites });
-        if (recent.length) next.push({ id: 'recent', title: localizeWithFallback('habbicon.recently.used', 'Recently used'), entries: recent });
+        if (favorites.length) next.push({ id: 'favorites', title: localizeWithFallback('habbicons.favourites.title', 'Preferiti'), entries: favorites });
+        if (recent.length) next.push({ id: 'recent', title: localizeWithFallback('habbicon.recently.used', 'Usati di recente'), entries: recent });
 
         for (const set of catalog.sets) {
             if (set.entries.length) next.push({ id: set.id, title: set.title, entries: set.entries });
@@ -85,114 +47,60 @@ export const ChatInputHabbiconSelectorView: FC = () => {
         return next;
     }, [catalog.entries, catalog.favoriteIds, catalog.recentIds, catalog.sets, search]);
 
-    const { listHeight, windowHeight } = useMemo(() => measureSelectorHeight(sections), [sections]);
-    const sheetSize = useMemo(() => {
-        let width = 0;
-        let height = 0;
-
-        for (const entry of catalog.entries) {
-            width = Math.max(width, entry.x + entry.width);
-            height = Math.max(height, entry.y + entry.height);
-        }
-
-        return { width, height };
-    }, [catalog.entries]);
-
-    useEffect(() => {
-        if (!catalog.enabled || !catalog.baseUrl) return;
-
-        void HabbiconAssetManager.getInstance().preload();
-    }, [catalog.baseUrl, catalog.enabled]);
-
-    if (!catalog.enabled || !catalog.baseUrl) return null;
-
-    const applyHabbicon = async (habbiconId: number, keepOpen = false) => {
+    const applyHabbicon = async (habbiconId: number, keepOpen: boolean) => {
         await HabbiconAssetManager.getInstance().preload();
         SendMessageComposer(new UseHabbiconComposer(habbiconId));
         catalog.noteUsed(habbiconId);
-
-        if (!keepOpen) setSelectorVisible(false);
+        onUsed(keepOpen);
     };
 
     return (
-        <Popover.Root
-            open={selectorVisible}
-            onOpenChange={(open) => {
-                setSelectorVisible(open);
-                if (!open) setSearch('');
-            }}
-        >
-            <Popover.Trigger asChild>
-                <button className="habbicon-chat-trigger" title={localizeWithFallback('habbicons.hud.title', 'Habicons')} type="button">
-                    <img alt="" src={UseHabbiconIcon} />
+        <div className="swf-chat-habbicons">
+            <div className="swf-chat-habbicons__bar">
+                <div className="ui-input-wrap">
+                    <FaSearch className="ui-input-wrap__icon" size={12} />
+                    <input
+                        className="ui-input"
+                        maxLength={24}
+                        placeholder={localizeWithFallback('generic.search', 'Cerca')}
+                        type="text"
+                        value={search}
+                        onChange={(event) => setSearch(event.target.value)}
+                    />
+                    {search && (
+                        <button aria-label={localizeWithFallback('generic.clear', 'Cancella')} className="ui-input-wrap__action" type="button" onClick={() => setSearch('')}>
+                            <FaTimes size={10} />
+                        </button>
+                    )}
+                </div>
+                <button className="ui-pill ui-pill--sm" type="button" onClick={onOpenBook}>
+                    {localizeWithFallback('habbicons.hud.get_more', 'Collezione')}
                 </button>
-            </Popover.Trigger>
-            <Popover.Portal>
-                <Popover.Content align="start" avoidCollisions={false} className="habbicon-selector-popover" side="top" sideOffset={17}>
-                    <div className="habbicon-selector-window" style={{ height: windowHeight }}>
-                        <div className="habbicon-selector-controls">
-                            <div className="habbicon-selector-search">
-                                <input maxLength={24} value={search} onChange={(event) => setSearch(event.target.value)} />
-                                {!search && <span>{localizeWithFallback('generic.search', 'Search')}</span>}
-                                {search && <button aria-label="Clear" type="button" onClick={() => setSearch('')} />}
-                            </div>
-                            <button
-                                className="habbicon-selector-book-button"
-                                type="button"
-                                onClick={() => {
-                                    setBookVisible(true);
-                                    setSelectorVisible(false);
-                                }}
-                            >
-                                {localizeWithFallback('habbicons.hud.get_more', 'Get more')}
-                            </button>
-                        </div>
-                        {sections.length > 0 ? (
-                            <div className="habbicon-selector-sections has-classic-scrollbar" style={{ height: listHeight }}>
-                                {sections.map((section) => (
-                                    <section className="habbicon-selector-section" key={section.id}>
-                                        <div className="habbicon-selector-section-title">{section.title}</div>
-                                        <div className="habbicon-selector-grid">
-                                            {padHabbiconRow(section.entries).map((entry, index) =>
-                                                entry ? (
-                                                    <button
-                                                        className="habbicon-selector-item filled"
-                                                        key={entry.id}
-                                                        title={localizeHabbiconName(entry)}
-                                                        type="button"
-                                                        onClick={(event) => void applyHabbicon(entry.id, event.shiftKey)}
-                                                    >
-                                                        <span
-                                                            style={{
-                                                                backgroundImage: `url(${catalog.baseUrl}habbicons_spritesheet.png)`,
-                                                                backgroundSize: `${(sheetSize.width * 30) / Math.max(entry.width, 1)}px ${(sheetSize.height * 30) / Math.max(entry.height, 1)}px`,
-                                                                backgroundPosition: `-${(entry.x * 30) / Math.max(entry.width, 1)}px -${(entry.y * 30) / Math.max(entry.height, 1)}px`
-                                                            }}
-                                                        />
-                                                    </button>
-                                                ) : (
-                                                    <div className="habbicon-selector-item empty" key={`empty-${section.id}-${index}`} />
-                                                )
-                                            )}
-                                        </div>
-                                    </section>
+            </div>
+            {sections.length > 0 ? (
+                <div className="swf-chat-habbicons__sections has-classic-scrollbar">
+                    {sections.map((section) => (
+                        <section key={section.id}>
+                            <span className="ui-eyebrow">{section.title}</span>
+                            <div className="habbicon-grid">
+                                {section.entries.map((entry) => (
+                                    <button
+                                        className="habbicon-tile"
+                                        key={entry.id}
+                                        title={localizeHabbiconName(entry)}
+                                        type="button"
+                                        onClick={(event) => void applyHabbicon(entry.id, event.shiftKey)}
+                                    >
+                                        <span style={habbiconSpriteStyle(entry, catalog.baseUrl)} />
+                                    </button>
                                 ))}
                             </div>
-                        ) : (
-                            <div className="habbicon-selector-empty">{localizeWithFallback('habbicons.no_habbicons', 'No Habicons')}</div>
-                        )}
-                    </div>
-                </Popover.Content>
-            </Popover.Portal>
-            {bookVisible && (
-                <HabbiconHubView
-                    baseUrl={catalog.baseUrl}
-                    favoriteIds={catalog.favoriteIds}
-                    sets={catalog.sets}
-                    onClose={() => setBookVisible(false)}
-                    onToggleFavorite={catalog.toggleFavorite}
-                />
+                        </section>
+                    ))}
+                </div>
+            ) : (
+                <span className="ui-note swf-chat-habbicons__empty">{localizeWithFallback('habbicons.no_habbicons', 'Nessun habbicon trovato')}</span>
             )}
-        </Popover.Root>
+        </div>
     );
 };

@@ -612,51 +612,6 @@
     z-index: 1;
 }
 
-.swf-chat-input .habbicon-chat-trigger {
-    position: relative;
-    width: 41px;
-    min-width: 41px;
-    height: 38px;
-    margin: 0;
-    background: transparent url('@/assets/images/chat-input-swf/sticky_note.png') 0 0 / auto no-repeat;
-}
-
-.swf-chat-input .habbicon-chat-trigger:hover {
-    transform: translateY(-1px);
-}
-
-.swf-chat-input .habbicon-chat-trigger img {
-    position: absolute;
-    left: 3px;
-    top: 3px;
-    width: auto;
-    height: auto;
-    max-width: 30px;
-    max-height: 30px;
-}
-
-.swf-chat-input .habbicon-chat-trigger::before {
-    content: '';
-    position: absolute;
-    left: 23px;
-    top: 2px;
-    width: 18px;
-    height: 15px;
-    background: url('@/assets/images/chat-input-swf/clip.png') center / auto no-repeat;
-    image-rendering: pixelated;
-}
-
-.swf-chat-input .habbicon-chat-trigger::after {
-    content: '';
-    position: absolute;
-    left: 24px;
-    top: 26px;
-    width: 12px;
-    height: 12px;
-    background: url('@/assets/images/chat-input-swf/sticky_note2.png') center / auto no-repeat;
-    image-rendering: pixelated;
-}
-
 .swf-chat-input .swf-chat-emoji-trigger {
     display: none;
     align-items: center;

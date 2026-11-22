@@ -660,10 +660,9 @@
     image-rendering: auto;
 }
 
-/* Every round control on the bar is the same white disc: style, emoji, habbicon. */
+/* Every round control on the bar is the same white disc: style, emoji. */
 .swf-chat-input .swf-chat-style-trigger,
-.swf-chat-input .swf-chat-emoji-trigger,
-.swf-chat-input .habbicon-chat-trigger {
+.swf-chat-input .swf-chat-emoji-trigger {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -681,8 +680,7 @@
 }
 
 .swf-chat-input .swf-chat-style-trigger:hover,
-.swf-chat-input .swf-chat-emoji-trigger:hover,
-.swf-chat-input .habbicon-chat-trigger:hover {
+.swf-chat-input .swf-chat-emoji-trigger:hover {
     background: var(--ui-surface-hover);
     transform: none;
 }
@@ -1081,8 +1079,7 @@
     color: var(--ui-text-muted) !important;
 }
 
-.swf-chat-input .swf-chat-emoji-trigger,
-.swf-chat-input .habbicon-chat-trigger {
+.swf-chat-input .swf-chat-emoji-trigger {
     width: 32px;
     min-width: 32px;
 }
@@ -1090,26 +1087,6 @@
 .swf-chat-input .swf-chat-emoji-trigger svg {
     width: 20px;
     height: 20px;
-}
-
-.swf-chat-input .habbicon-chat-trigger::before {
-    display: none;
-}
-
-.swf-chat-input .habbicon-chat-trigger img {
-    display: none;
-}
-
-/* Pixel heart, the habbicon mark of the mockup: an 11x10 grid drawn crisp. */
-.swf-chat-input .habbicon-chat-trigger::after {
-    content: '';
-    position: static;
-    display: block;
-    width: 18px;
-    height: 16px;
-    background: currentColor;
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 10' shape-rendering='crispEdges'%3E%3Cpath d='M1 1h3v1H1zM7 1h3v1H7zM0 2h5v1H0zM6 2h5v1H6zM0 3h11v3H0zM1 6h9v1H1zM2 7h7v1H2zM3 8h5v1H3zM4 9h3v1H4z'/%3E%3C/svg%3E") center / 18px 16px no-repeat;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 10' shape-rendering='crispEdges'%3E%3Cpath d='M1 1h3v1H1zM7 1h3v1H7zM0 2h5v1H0zM6 2h5v1H6zM0 3h11v3H0zM1 6h9v1H1zM2 7h7v1H2zM3 8h5v1H3zM4 9h3v1H4z'/%3E%3C/svg%3E") center / 18px 16px no-repeat;
 }
 
 /* ---------- chat bubble style menu ---------- */
@@ -1223,6 +1200,68 @@ em-emoji-picker {
     -webkit-backdrop-filter: var(--ui-glass-blur);
     backdrop-filter: var(--ui-glass-blur);
     box-shadow: var(--ui-shadow-card);
+}
+
+/* ---------- emoji bubble: Emoji / Habbicons pills, habbicon panel (tiles in FlatHabbicons.css) ---------- */
+
+.swf-chat-emoji-menu .swf-chat-picker-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    padding: 10px 10px 0;
+}
+
+/* the pills take 38px: both panels give them back, so the bubble never outgrows a short viewport */
+.swf-chat-emoji-menu.is-tabbed em-emoji-picker {
+    height: min(380px, calc(100vh - 188px));
+}
+
+.swf-chat-emoji-menu .swf-chat-habbicons {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: min(340px, calc(100vw - 24px));
+    height: min(380px, calc(100vh - 188px));
+    padding: 10px;
+}
+
+.swf-chat-emoji-menu .swf-chat-habbicons__bar {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 6px;
+}
+
+.swf-chat-emoji-menu .swf-chat-habbicons__bar .ui-input-wrap {
+    flex: 1 1 auto;
+}
+
+.swf-chat-emoji-menu .swf-chat-habbicons__bar .ui-pill {
+    flex: 0 0 auto;
+}
+
+.swf-chat-emoji-menu .swf-chat-habbicons__sections {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+    margin-right: -6px;
+    padding: 2px 0 2px 2px;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+.swf-chat-emoji-menu .swf-chat-habbicons__sections section {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.swf-chat-emoji-menu .swf-chat-habbicons__empty {
+    margin: auto;
+    text-align: center;
 }
 
 /* ---------- F3b: friend bar tabs ---------- */

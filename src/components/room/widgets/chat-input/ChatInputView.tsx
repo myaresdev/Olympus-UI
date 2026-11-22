@@ -8,7 +8,6 @@ import { ChatInputAttachmentView } from './ChatInputAttachmentView';
 import { ChatInputCommandSelectorView } from './ChatInputCommandSelectorView';
 import { ChatInputEmojiSelectorView } from './ChatInputEmojiSelectorView';
 import { ChatInputThemeView } from './ChatInputThemeView';
-import { ChatInputHabbiconSelectorView } from './ChatInputHabbiconSelectorView';
 import { ChatInputMentionSelectorView } from './ChatInputMentionSelectorView';
 import { ChatInputModeSwitch } from './ChatInputModeSwitch';
 import { ChatInputStyleSelectorView } from './ChatInputStyleSelectorView';
@@ -428,7 +427,6 @@ export const ChatInputView: FC<{}> = (props) => {
             <ChatInputAttachmentView chatStyleId={chatStyleId} />
             <ChatInputEmojiSelectorView addChatEmoji={addChatEmoji} />
             <ChatInputThemeView />
-            <ChatInputHabbiconSelectorView />
         </div>,
         portalTarget
     );

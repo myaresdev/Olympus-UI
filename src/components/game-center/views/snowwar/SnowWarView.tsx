@@ -1,25 +1,11 @@
 import { FC, useEffect } from 'react';
-import { LocalizeText } from '../../../../api';
 import { useGameCenter, useSnowWar } from '../../../../hooks';
 import { SnowWarArenaView } from './SnowWarArenaView';
+import { localizeWithFallback, SNOWWAR_ERROR_IDLE_WARNING, snowWarErrorText } from './SnowWarErrorTexts';
 import { SnowWarLeaderboardView } from './SnowWarLeaderboardView';
 import { SnowWarLobbyView } from './SnowWarLobbyView';
 import { SnowWarResultsView } from './SnowWarResultsView';
 import { SnowWarTeamsView } from './SnowWarTeamsView';
-
-const localizeWithFallback = (key: string, fallback: string) =>
-{
-    const text = LocalizeText(key);
-    return text && text !== key ? text : fallback;
-};
-
-const ERROR_TEXTS: Record<number, [string, string]> = {
-    1: ['snowwar.error.queue_full', 'The queue is full, try again soon!'],
-    2: ['snowwar.error.already_in_game', 'You are already in a game.'],
-    3: ['snowwar.error.not_enough_players', 'Not enough players to start.'],
-    4: ['snowwar.error.no_tickets', 'You have no games left.'],
-    5: ['snowwar.error.internal', 'Something went wrong, try again.'],
-};
 
 /**
  * SnowWar top-level overlay. Mounted in MainView (independent of the game
@@ -37,7 +23,8 @@ export const SnowWarView: FC = () =>
         if (queueExpired) setGameCenterVisible(true);
     }, [queueExpired, setGameCenterVisible]);
 
-    if (leaderboard.isOpen) return <SnowWarLeaderboardView />;
+    // Never over a match: from loading on the arena owns the screen.
+    if (leaderboard.isOpen && (phase === 'idle' || phase === 'queued' || phase === 'lobby')) return <SnowWarLeaderboardView />;
 
     if (queueExpired)
     {
@@ -52,8 +39,7 @@ export const SnowWarView: FC = () =>
     {
         // While the game center hub is open its SnowWar tile shows the error.
         if (!errorCode || gameCenterVisible) return null;
-        const [key, fallback] = ERROR_TEXTS[errorCode] ?? ERROR_TEXTS[5];
-        return <div className="snowwar-toast snowwar-toast--error">{localizeWithFallback(key, fallback)}</div>;
+        return <div className="snowwar-toast snowwar-toast--error">{snowWarErrorText(errorCode)}</div>;
     }
 
     // From joining the queue through the lobby countdown: the pre-match
@@ -68,8 +54,10 @@ export const SnowWarView: FC = () =>
         );
     }
 
-    // Match found: full-screen "Get ready!" splash until the arena takes over.
-    if (phase === 'loading' || phase === 'preparing')
+    // Match found: the AIR loading window while the arena loads. From the
+    // stage start (preparing) the arena itself shows, with the AIR counter,
+    // as GameArenaView does.
+    if (phase === 'loading')
     {
         return (
             <div className="snowwar-overlay">
@@ -81,6 +69,8 @@ export const SnowWarView: FC = () =>
     return (
         <div className="snowwar-overlay">
             <SnowWarArenaView />
+            {(phase === 'playing') && (errorCode === SNOWWAR_ERROR_IDLE_WARNING) &&
+                <div className="snowwar-toast snowwar-toast--error" role="alert">{snowWarErrorText(errorCode)}</div>}
             {phase === 'results' && <SnowWarResultsView />}
         </div>
     );

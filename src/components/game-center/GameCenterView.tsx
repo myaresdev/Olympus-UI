@@ -6,6 +6,7 @@ import { NitroCardContentView, NitroCardHeaderView, NitroCardView } from '../../
 import { useGameCenter } from '../../hooks';
 import { GameStageView } from './views/GameStageView';
 import { GameTileView } from './views/GameTileView';
+import { SnowWarInstructionsView } from './views/snowwar/SnowWarInstructionsView';
 
 const localizeWithFallback = (key: string, fallback: string) =>
 {
@@ -17,7 +18,7 @@ const localizeWithFallback = (key: string, fallback: string) =>
 const PLAYABLE_GAME = 'snowwar';
 
 export const GameCenterView = () => {
-    const { isVisible, setIsVisible, games, selectedGame, accountStatus, gameURL } = useGameCenter();
+    const { isVisible, setIsVisible, games, selectedGame, accountStatus, gameURL, instructionsOpen } = useGameCenter();
 
     useEffect(() => {
         const toggleGameCenter = () => {
@@ -31,6 +32,9 @@ export const GameCenterView = () => {
                 switch (value[1]) {
                     case 'toggle':
                         toggleGameCenter();
+                        break;
+                    case 'show':
+                        setIsVisible(true);
                         break;
                 }
             },
@@ -61,25 +65,31 @@ export const GameCenterView = () => {
                 <NitroCardView className="nitro-game-center ui-flat w-[470px]" isResizable={false} theme="primary-slim" uniqueKey="game-center">
                     <NitroCardHeaderView headerText={localizeWithFallback('gamecenter.game_list_title', 'Choose a game')} onCloseClick={() => setIsVisible(false)} />
                     <NitroCardContentView classNames={['nitro-game-center__content']}>
-                        {playable.map((game) => <GameTileView key={game.gameId} game={game} />)}
-                        {upcoming.length > 0 && <span className="ui-eyebrow">{localizeWithFallback('gamecenter.coming_soon', 'Coming soon!')}</span>}
-                        {upcoming.map((game) => {
-                            const tagline = localizeWithFallback(`gamecenter.${game.gameNameId}.description_title`, '');
-                            const name = localizeWithFallback(`gamecenter.${game.gameNameId}.name`, tagline || game.gameNameId);
-                            const description = localizeWithFallback(`gamecenter.${game.gameNameId}.description_content`, (tagline !== name) ? tagline : '');
+                        {instructionsOpen ? (
+                            <SnowWarInstructionsView />
+                        ) : (
+                            <>
+                                {playable.map((game) => <GameTileView key={game.gameId} game={game} />)}
+                                {upcoming.length > 0 && <span className="ui-eyebrow">{localizeWithFallback('gamecenter.coming_soon', 'Coming soon!')}</span>}
+                                {upcoming.map((game) => {
+                                    const tagline = localizeWithFallback(`gamecenter.${game.gameNameId}.description_title`, '');
+                                    const name = localizeWithFallback(`gamecenter.${game.gameNameId}.name`, tagline || game.gameNameId);
+                                    const description = localizeWithFallback(`gamecenter.${game.gameNameId}.description_content`, (tagline !== name) ? tagline : '');
 
-                            return (
-                                <div key={game.gameId} className="ui-row ui-row--muted game-center-upcoming">
-                                    <span className="ui-row__icon">
-                                        <FaGamepad />
-                                    </span>
-                                    <span className="ui-row__copy">
-                                        <span className="ui-row__title">{name}</span>
-                                        {description && <span className="ui-row__desc">{description}</span>}
-                                    </span>
-                                </div>
-                            );
-                        })}
+                                    return (
+                                        <div key={game.gameId} className="ui-row ui-row--muted game-center-upcoming">
+                                            <span className="ui-row__icon">
+                                                <FaGamepad />
+                                            </span>
+                                            <span className="ui-row__copy">
+                                                <span className="ui-row__title">{name}</span>
+                                                {description && <span className="ui-row__desc">{description}</span>}
+                                            </span>
+                                        </div>
+                                    );
+                                })}
+                            </>
+                        )}
                     </NitroCardContentView>
                 </NitroCardView>
             )}

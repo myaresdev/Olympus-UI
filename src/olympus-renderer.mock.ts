@@ -332,6 +332,9 @@ export class OfficialRoomEntryData {
     static TYPE_FOLDER = 4;
 }
 export class GetOfficialRoomsMessageComposer extends StubClass {}
+export class JoinQueueMessageComposer extends StubClass {}
+export class PurchaseSnowWarGameTokensOfferComposer extends StubClass {}
+export class Game2GetAccountGameStatusMessageComposer extends StubClass {}
 export class ChangeQueueMessageComposer extends StubClass {}
 export class GetBadgeInfoComposer extends StubClass {}
 export class GetBadgeLeaderboardComposer extends StubClass {}

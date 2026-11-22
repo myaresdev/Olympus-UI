@@ -1,5 +1,6 @@
 import { AddLinkEventTracker, Game2GetAccountGameStatusMessageComposer, GetGameStatusMessageComposer, ILinkEventTracker, RemoveLinkEventTracker } from '@olympus/renderer';
 import { useEffect } from 'react';
+import { FaGamepad } from 'react-icons/fa';
 import { LocalizeText, SendMessageComposer } from '../../api';
 import { NitroCardContentView, NitroCardHeaderView, NitroCardView } from '../../common';
 import { useGameCenter } from '../../hooks';
@@ -11,6 +12,9 @@ const localizeWithFallback = (key: string, fallback: string) =>
     const text = LocalizeText(key);
     return text && text !== key ? text : fallback;
 };
+
+// The one game this client can run; the rest of the server's list is announced only.
+const PLAYABLE_GAME = 'snowwar';
 
 export const GameCenterView = () => {
     const { isVisible, setIsVisible, games, selectedGame, accountStatus, gameURL } = useGameCenter();
@@ -47,16 +51,35 @@ export const GameCenterView = () => {
 
     if (!isVisible || !games || !accountStatus) return;
 
+    const playable = games.filter((game) => game.gameNameId === PLAYABLE_GAME);
+    const upcoming = games.filter((game) => game.gameNameId !== PLAYABLE_GAME);
+
     // A game running in the stage frame owns the screen: the list would float over it.
     return (
         <>
             {!gameURL && (
-                <NitroCardView className="nitro-game-center ui-flat w-[640px]" isResizable={false} theme="primary-slim" uniqueKey="game-center">
+                <NitroCardView className="nitro-game-center ui-flat w-[470px]" isResizable={false} theme="primary-slim" uniqueKey="game-center">
                     <NitroCardHeaderView headerText={localizeWithFallback('gamecenter.game_list_title', 'Choose a game')} onCloseClick={() => setIsVisible(false)} />
                     <NitroCardContentView classNames={['nitro-game-center__content']}>
-                        <div className="game-tile-grid">
-                            {games.map((game) => <GameTileView key={game.gameId} game={game} />)}
-                        </div>
+                        {playable.map((game) => <GameTileView key={game.gameId} game={game} />)}
+                        {upcoming.length > 0 && <span className="ui-eyebrow">{localizeWithFallback('gamecenter.coming_soon', 'Coming soon!')}</span>}
+                        {upcoming.map((game) => {
+                            const tagline = localizeWithFallback(`gamecenter.${game.gameNameId}.description_title`, '');
+                            const name = localizeWithFallback(`gamecenter.${game.gameNameId}.name`, tagline || game.gameNameId);
+                            const description = localizeWithFallback(`gamecenter.${game.gameNameId}.description_content`, (tagline !== name) ? tagline : '');
+
+                            return (
+                                <div key={game.gameId} className="ui-row ui-row--muted game-center-upcoming">
+                                    <span className="ui-row__icon">
+                                        <FaGamepad />
+                                    </span>
+                                    <span className="ui-row__copy">
+                                        <span className="ui-row__title">{name}</span>
+                                        {description && <span className="ui-row__desc">{description}</span>}
+                                    </span>
+                                </div>
+                            );
+                        })}
                     </NitroCardContentView>
                 </NitroCardView>
             )}

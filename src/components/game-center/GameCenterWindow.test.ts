@@ -30,7 +30,7 @@ describe('game center window', () => {
         expect(css).toContain('.game-center-stage {');
     });
 
-    it('draws the tiles on the theme tokens, with no colour of its own', () => {
+    it('draws the tile on the theme tokens, with no colour of its own', () => {
         expect(rule('.game-tile')).toContain('background: var(--ui-pane);');
         expect(rule('.game-tile')).toContain('box-shadow: var(--ui-pane-glow);');
         expect(rule('.game-tile__desc')).toContain('color: var(--ui-text-muted);');
@@ -38,15 +38,35 @@ describe('game center window', () => {
         expect(hub).not.toMatch(/#[0-9a-f]{3,8}\b/i);
     });
 
-    it('uses the shared pills and link instead of the SnowWar buttons', () => {
-        expect(tile).toContain('className="ui-pill ui-pill--accent ui-pill--sm" type="button" onClick={onPlay}');
-        expect(tile).toContain('className="ui-pill ui-pill--danger ui-pill--sm" type="button" onClick={() => leaveQueue()}');
-        expect(tile).toContain('className="ui-link" type="button" onClick={() => requestLeaderboard(true, false, 0)}');
+    it('shows the SnowStorm artwork pixel for pixel', () => {
+        const banner = rule('.game-tile__banner');
+
+        expect(view).toContain('ui-flat w-[470px]');
+        expect(banner).toContain("bg_vista_2.png') center top 116px / 444px 187px no-repeat");
+        expect(banner).toContain("bg_sunshine.png') center top / 569px 144px no-repeat");
+        expect(banner).toContain("bg_sky.png') left top / auto 158px repeat-x");
+        expect(banner).toContain('image-rendering: pixelated;');
+        expect(tile).toContain("import snowStormLogo from '../../../assets/images/snowstorm/original/snowstorm_logo.png'");
+        expect(tile).toContain('height={83} src={snowStormLogo} width={308}');
+        expect(rule('.game-tile__logo')).toContain('max-width: none;');
+        expect(rule('.game-tile__desc')).not.toContain('line-clamp');
+    });
+
+    it('uses the shared pills instead of the SnowWar buttons', () => {
+        expect(tile).toContain('className="ui-pill ui-pill--accent" type="button" onClick={onPlay}');
+        expect(tile).toContain('className="ui-pill ui-pill--danger" type="button" onClick={() => leaveQueue()}');
+        expect(tile).toContain('className="ui-pill" type="button" onClick={() => requestLeaderboard(true, false, 0)}');
+        expect(tile).toContain("localizeWithFallback('gamecenter.leaderboard', 'Leaderboard')");
         expect(tile).not.toContain('snowwar-button');
     });
 
-    it('hides a logo the hotel does not have', () => {
-        expect(tile).toContain('onError={() => setLogoMissing(true)}');
-        expect(tile).toContain('{!logoMissing && (');
+    it('lists the games that cannot be played yet as rows, by name and without artwork', () => {
+        expect(view).toContain("const PLAYABLE_GAME = 'snowwar';");
+        expect(view).toContain('{playable.map((game) => <GameTileView key={game.gameId} game={game} />)}');
+        expect(view).toContain('className="ui-row ui-row--muted game-center-upcoming"');
+        expect(view).toContain('localizeWithFallback(`gamecenter.${game.gameNameId}.name`');
+        expect(view).not.toContain('<img');
+        expect(view).not.toContain('game-tile-grid');
+        expect(css).not.toContain('.game-tile-grid');
     });
 });

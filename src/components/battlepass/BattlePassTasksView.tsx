@@ -1,0 +1,237 @@
+import { IBattlePassTask } from '@olympus/renderer';
+import { FC, useState } from 'react';
+import { IconType } from 'react-icons';
+import { FaCheck, FaCommentDots, FaCrown, FaDoorOpen, FaHandPaper, FaHeart, FaLightbulb, FaMusic, FaShoppingBag, FaStar } from 'react-icons/fa';
+import { localizeWithFallback } from '../../api';
+
+export interface BattlePassTasksViewProps {
+    tasks: IBattlePassTask[];
+    premium: boolean;
+    hasPremiumTrack: boolean;
+    onLink: (link: string) => void;
+}
+
+// Italian groups thousands only from five digits unless asked: 1000 next to 10.000.
+export const formatBattlePassNumber = (value: number): string => value.toLocaleString('it-IT', { useGrouping: true });
+
+type TaskFilter = 'all' | 'progress' | 'done';
+
+interface TaskKind {
+    icon: IconType;
+    tip: { key: string; fallback: string };
+    action: { key: string; fallback: string } | null;
+    link: string;
+}
+
+const NAVIGATOR = { key: 'battlepass.task.action.navigator', fallback: 'Apri il navigatore' };
+const NAVIGATOR_LINK = 'navigator/show';
+
+const TASK_KINDS: Record<string, TaskKind> = {
+    visit_rooms: {
+        icon: FaDoorOpen,
+        tip: { key: 'battlepass.task.tip.visit_rooms', fallback: 'Conta ogni stanza diversa in cui entri: la stessa stanza vale una volta per sessione.' },
+        action: NAVIGATOR,
+        link: NAVIGATOR_LINK
+    },
+    chat: {
+        icon: FaCommentDots,
+        tip: { key: 'battlepass.task.tip.chat', fallback: 'Conta ogni messaggio detto o urlato in una stanza. Sussurri e comandi non contano.' },
+        action: NAVIGATOR,
+        link: NAVIGATOR_LINK
+    },
+    dance: {
+        icon: FaMusic,
+        tip: { key: 'battlepass.task.tip.dance', fallback: 'In una stanza clicca sul tuo avatar e scegli un ballo.' },
+        action: NAVIGATOR,
+        link: NAVIGATOR_LINK
+    },
+    wave: {
+        icon: FaHandPaper,
+        tip: { key: 'battlepass.task.tip.wave', fallback: 'In una stanza clicca sul tuo avatar e scegli Saluta.' },
+        action: NAVIGATOR,
+        link: NAVIGATOR_LINK
+    },
+    respect: {
+        icon: FaHeart,
+        tip: { key: 'battlepass.task.tip.respect', fallback: 'In una stanza clicca su un altro utente e dagli rispetto.' },
+        action: NAVIGATOR,
+        link: NAVIGATOR_LINK
+    },
+    purchase: {
+        icon: FaShoppingBag,
+        tip: { key: 'battlepass.task.tip.purchase', fallback: 'Conta ogni acquisto fatto dal catalogo.' },
+        action: { key: 'battlepass.task.action.catalog', fallback: 'Apri il catalogo' },
+        link: 'catalog/show'
+    }
+};
+
+const UNKNOWN_KIND: TaskKind = {
+    icon: FaStar,
+    tip: { key: 'battlepass.task.tip.unknown', fallback: 'Completa il compito per ottenere XP.' },
+    action: null,
+    link: ''
+};
+
+export const battlePassTaskDone = (task: IBattlePassTask): boolean => task.levels.length > 0 && task.progress >= task.levels[task.levels.length - 1].goal;
+
+// The level being worked on: the first goal not reached yet, the last one when all are.
+export const battlePassTaskLevelIndex = (task: IBattlePassTask): number => {
+    const index = task.levels.findIndex((level) => task.progress < level.goal);
+
+    return index < 0 ? task.levels.length - 1 : index;
+};
+
+const percent = (progress: number, goal: number): number => (goal > 0 ? Math.round(Math.min(1, progress / goal) * 100) : 0);
+
+export const BattlePassTasksView: FC<BattlePassTasksViewProps> = ({ tasks, premium, hasPremiumTrack, onLink }) => {
+    const [filter, setFilter] = useState<TaskFilter>('all');
+    const [selectedId, setSelectedId] = useState<number | null>(null);
+
+    const doneCount = tasks.filter(battlePassTaskDone).length;
+    const shown = tasks.filter((task) => filter === 'all' || (filter === 'done') === battlePassTaskDone(task));
+    const selected = shown.find((task) => task.id === selectedId) ?? shown[0] ?? null;
+    const selectedKind = selected ? (TASK_KINDS[selected.type] ?? UNKNOWN_KIND) : null;
+    const SelectedIcon = selectedKind?.icon;
+
+    const filters: { id: TaskFilter; label: string }[] = [
+        { id: 'all', label: localizeWithFallback('battlepass.tasks.filter.all', 'Tutti') },
+        { id: 'progress', label: localizeWithFallback('battlepass.tasks.filter.progress', 'In corso') },
+        { id: 'done', label: localizeWithFallback('battlepass.tasks.filter.done', 'Completati') }
+    ];
+
+    return (
+        <div className="battlepass-bottom">
+            <section className="battlepass-tasks">
+                <div className="battlepass-tasks__head">
+                    <span className="battlepass-tasks__title">{localizeWithFallback('battlepass.tasks.title', 'Compiti')}</span>
+                    <span className="battlepass-tasks__count">
+                        {localizeWithFallback(
+                            'battlepass.tasks.completed',
+                            '%count% / %total% completati',
+                            ['count', 'total'],
+                            [String(doneCount), String(tasks.length)]
+                        )}
+                    </span>
+                </div>
+                <div className="ui-pill-row">
+                    {filters.map((entry) => (
+                        <button
+                            key={entry.id}
+                            type="button"
+                            className={`ui-pill ui-pill--sm${filter === entry.id ? ' is-active' : ''}`}
+                            aria-pressed={filter === entry.id}
+                            onClick={() => setFilter(entry.id)}
+                        >
+                            {entry.label}
+                        </button>
+                    ))}
+                </div>
+                <div className="battlepass-tasks__list has-classic-scrollbar" data-testid="battlepass-tasks">
+                    {shown.length === 0 && (
+                        <div className="battlepass-empty">
+                            {tasks.length === 0
+                                ? localizeWithFallback('battlepass.tasks.none', 'Questa stagione non ha compiti.')
+                                : localizeWithFallback('battlepass.tasks.empty', 'Nessun compito in questo elenco.')}
+                        </div>
+                    )}
+                    {shown.map((task) => {
+                        const Icon = (TASK_KINDS[task.type] ?? UNKNOWN_KIND).icon;
+                        const done = battlePassTaskDone(task);
+                        const level = task.levels[battlePassTaskLevelIndex(task)];
+                        const goal = level?.goal ?? 0;
+
+                        return (
+                            <button
+                                key={task.id}
+                                type="button"
+                                className={`battlepass-task${selected?.id === task.id ? ' is-active' : ''}${done ? ' is-done' : ''}`}
+                                aria-pressed={selected?.id === task.id}
+                                onClick={() => setSelectedId(task.id)}
+                            >
+                                <span className="battlepass-task__icon">
+                                    <Icon />
+                                </span>
+                                <span className="battlepass-task__copy">
+                                    <span className="battlepass-task__title">{task.title}</span>
+                                    {task.description && <span className="battlepass-task__desc">{task.description}</span>}
+                                    <span className="battlepass-task__meter">
+                                        <span className="battlepass-bar battlepass-bar--sm">
+                                            <span className="battlepass-bar__fill" style={{ width: `${percent(task.progress, goal)}%` }} />
+                                        </span>
+                                        <span className="battlepass-task__progress">
+                                            {formatBattlePassNumber(Math.min(task.progress, goal))} / {formatBattlePassNumber(goal)}
+                                        </span>
+                                    </span>
+                                </span>
+                                <span className="battlepass-task__points">{done ? <FaCheck /> : `+${formatBattlePassNumber(level?.points ?? 0)} XP`}</span>
+                            </button>
+                        );
+                    })}
+                </div>
+                {hasPremiumTrack && (
+                    <div className={`battlepass-premium${premium ? ' is-active' : ''}`}>
+                        <FaCrown className="battlepass-premium__icon" />
+                        <span className="battlepass-premium__text">
+                            {premium
+                                ? localizeWithFallback('battlepass.premium.active', 'Premium attivo: puoi riscattare anche i premi extra.')
+                                : localizeWithFallback('battlepass.premium.upsell', 'Con Habbo Club riscatti anche i premi del binario Premium.')}
+                        </span>
+                        {!premium && (
+                            <button type="button" className="ui-pill ui-pill--sm ui-pill--accent" onClick={() => onLink('habboUI/open/hccenter')}>
+                                {localizeWithFallback('battlepass.premium.get', 'Ottieni Premium')}
+                            </button>
+                        )}
+                    </div>
+                )}
+            </section>
+
+            <section className="battlepass-detail" data-testid="battlepass-task-detail">
+                {selected && selectedKind && SelectedIcon && (
+                    <>
+                        <div className="battlepass-detail__head">
+                            <span className="battlepass-task__icon battlepass-task__icon--lg">
+                                <SelectedIcon />
+                            </span>
+                            <div className="battlepass-task__copy">
+                                <span className="battlepass-detail__title">{selected.title}</span>
+                                {selected.description && <span className="battlepass-task__desc">{selected.description}</span>}
+                            </div>
+                        </div>
+
+                        <span className="battlepass-detail__label">{localizeWithFallback('battlepass.task.levels', 'Livelli')}</span>
+                        <div className="battlepass-detail__levels">
+                            {selected.levels.map((level, index) => {
+                                const reached = selected.progress >= level.goal;
+
+                                return (
+                                    <div key={level.goal} className={`battlepass-task-level${reached ? ' is-reached' : ''}`}>
+                                        <span className="battlepass-task-level__name">
+                                            {localizeWithFallback('battlepass.task.level', 'Livello %level%', ['level'], [String(index + 1)])}
+                                        </span>
+                                        <span className="battlepass-bar battlepass-bar--sm">
+                                            <span className="battlepass-bar__fill" style={{ width: `${percent(selected.progress, level.goal)}%` }} />
+                                        </span>
+                                        <span className="battlepass-task__progress">
+                                            {formatBattlePassNumber(Math.min(selected.progress, level.goal))} / {formatBattlePassNumber(level.goal)}
+                                        </span>
+                                        <span className="battlepass-task__points">{reached ? <FaCheck /> : `+${formatBattlePassNumber(level.points)} XP`}</span>
+                                    </div>
+                                );
+                            })}
+                        </div>
+
+                        <div className="battlepass-tip">
+                            <FaLightbulb className="battlepass-tip__icon" />
+                            <span className="battlepass-tip__text">{localizeWithFallback(selectedKind.tip.key, selectedKind.tip.fallback)}</span>
+                            {selectedKind.action && (
+                                <button type="button" className="ui-pill ui-pill--sm" onClick={() => onLink(selectedKind.link)}>
+                                    {localizeWithFallback(selectedKind.action.key, selectedKind.action.fallback)}
+                                </button>
+                            )}
+                        </div>
+                    </>
+                )}
+            </section>
+        </div>
+    );
+};

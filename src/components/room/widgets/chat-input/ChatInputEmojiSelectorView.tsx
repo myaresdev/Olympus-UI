@@ -1,15 +1,38 @@
+import { HabbiconAssetManager } from '@olympus/renderer';
 import * as Popover from '@radix-ui/react-popover';
-import { FC, useState } from 'react';
+import { FC, useEffect, useState } from 'react';
+import { useHabbiconCatalog } from '../../../../api';
 import { LazyEmojiPicker } from '../../../../common/LazyEmojiPicker';
 import { ChatInputBubbleTail } from './ChatInputBubbleTail';
+import { ChatInputHabbiconSelectorView } from './ChatInputHabbiconSelectorView';
+import { HabbiconHubView } from './HabbiconHubView';
 
 interface ChatInputEmojiSelectorViewProps {
     addChatEmoji: (emoji: string) => void;
 }
 
+type PickerMode = 'emoji' | 'habbicons';
+
+const PICKER_MODES: { id: PickerMode; label: string }[] = [
+    { id: 'emoji', label: 'Emoji' },
+    { id: 'habbicons', label: 'Habbicons' }
+];
+
 export const ChatInputEmojiSelectorView: FC<ChatInputEmojiSelectorViewProps> = (props) => {
     const { addChatEmoji = null } = props;
+    const catalog = useHabbiconCatalog();
     const [selectorVisible, setSelectorVisible] = useState(false);
+    const [bookVisible, setBookVisible] = useState(false);
+    const [mode, setMode] = useState<PickerMode>('emoji');
+    const hasHabbicons = catalog.enabled && !!catalog.baseUrl;
+    const activeMode = hasHabbicons ? mode : 'emoji';
+    const triggerLabel = hasHabbicons ? 'Emoji / Habbicons' : 'Emoji';
+
+    useEffect(() => {
+        if (!hasHabbicons) return;
+
+        void HabbiconAssetManager.getInstance().preload();
+    }, [hasHabbicons]);
 
     const handleEmojiSelect = (emoji: any) => {
         addChatEmoji(emoji.native);
@@ -19,7 +42,7 @@ export const ChatInputEmojiSelectorView: FC<ChatInputEmojiSelectorViewProps> = (
     return (
         <Popover.Root open={selectorVisible} onOpenChange={setSelectorVisible}>
             <Popover.Trigger asChild>
-                <button type="button" className="swf-chat-emoji-trigger cursor-pointer select-none" aria-label="Emoji" title="Emoji">
+                <button type="button" className="swf-chat-emoji-trigger cursor-pointer select-none" aria-label={triggerLabel} title={triggerLabel}>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                         <circle cx="12" cy="12" r="9" />
                         <path d="M8.5 14.5c.9 1.2 2.1 1.8 3.5 1.8s2.6-.6 3.5-1.8" />
@@ -30,17 +53,55 @@ export const ChatInputEmojiSelectorView: FC<ChatInputEmojiSelectorViewProps> = (
             </Popover.Trigger>
             <Popover.Portal>
                 <Popover.Content
-                    className="swf-chat-bubble swf-chat-emoji-menu is-align-end"
+                    className={`swf-chat-bubble swf-chat-emoji-menu ui-flat is-align-end${hasHabbicons ? ' is-tabbed' : ''}`}
                     side="top"
                     align="end"
                     sideOffset={10}
                     collisionPadding={12}
                     arrowPadding={16}
                 >
-                    <LazyEmojiPicker onEmojiSelect={handleEmojiSelect} />
+                    {hasHabbicons && (
+                        <div className="swf-chat-picker-tabs" role="tablist">
+                            {PICKER_MODES.map((entry) => (
+                                <button
+                                    aria-selected={activeMode === entry.id}
+                                    className={`ui-pill ui-pill--sm${activeMode === entry.id ? ' is-active' : ''}`}
+                                    key={entry.id}
+                                    role="tab"
+                                    type="button"
+                                    onClick={() => setMode(entry.id)}
+                                >
+                                    {entry.label}
+                                </button>
+                            ))}
+                        </div>
+                    )}
+                    {activeMode === 'emoji' ? (
+                        <LazyEmojiPicker onEmojiSelect={handleEmojiSelect} />
+                    ) : (
+                        <ChatInputHabbiconSelectorView
+                            catalog={catalog}
+                            onOpenBook={() => {
+                                setBookVisible(true);
+                                setSelectorVisible(false);
+                            }}
+                            onUsed={(keepOpen) => {
+                                if (!keepOpen) setSelectorVisible(false);
+                            }}
+                        />
+                    )}
                     <ChatInputBubbleTail />
                 </Popover.Content>
             </Popover.Portal>
+            {bookVisible && hasHabbicons && (
+                <HabbiconHubView
+                    baseUrl={catalog.baseUrl}
+                    favoriteIds={catalog.favoriteIds}
+                    sets={catalog.sets}
+                    onClose={() => setBookVisible(false)}
+                    onToggleFavorite={catalog.toggleFavorite}
+                />
+            )}
         </Popover.Root>
     );
 };

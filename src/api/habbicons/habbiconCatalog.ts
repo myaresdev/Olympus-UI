@@ -81,6 +81,13 @@ const getCategory = (name: string) => {
     return prefix || 'habbicons';
 };
 
+export const habbiconSpriteStyle = (entry: HabbiconEntry, baseUrl: string) => ({
+    width: entry.width,
+    height: entry.height,
+    backgroundImage: `url(${baseUrl}habbicons_spritesheet.png)`,
+    backgroundPosition: `-${entry.x}px -${entry.y}px`
+});
+
 export const padHabbiconRow = <T>(entries: T[]): (T | null)[] => {
     const remainder = entries.length % HABBICON_GRID_COLUMNS;
 

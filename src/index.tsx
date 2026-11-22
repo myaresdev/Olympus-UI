@@ -33,7 +33,6 @@ import './css/emustats/EmuStatsView.css';
 import './css/chat/Chats.css';
 import './css/chat/ChatHistoryView.css';
 import './css/chat/ChatInputMentionSelectorView.css';
-import './css/chat/ChatInputHabbiconSelectorView.css';
 import './css/mentions/MentionToasts.css';
 
 import './css/common/Buttons.css';
@@ -122,6 +121,7 @@ import './css/theme/FlatClientControls.css';
 import './css/theme/FlatUserSettings.css';
 import './css/theme/FlatWordFilter.css';
 import './css/theme/FlatMentions.css';
+import './css/theme/FlatHabbicons.css';
 import './css/theme/FlatBattlePass.css';
 import './css/theme/FlatAchievements.css';
 import './css/theme/FlatAvatarPicker.css';

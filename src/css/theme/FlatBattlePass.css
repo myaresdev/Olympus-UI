@@ -15,6 +15,7 @@
     --bp-rail: 10px;
     --bp-node-dot: 24px;
     --bp-tile: 64px;
+    --bp-nav-h: 40px;
     --bp-bottom-h: 338px;
     /* Violet is not in the theme: it is mixed from primary and danger along the hue wheel, so it follows the mode. */
     --bp-premium: color-mix(in oklch, var(--ui-primary) 68%, var(--ui-danger));
@@ -363,11 +364,11 @@
 .battlepass-window .battlepass-track__nav {
     display: inline-flex;
     width: 26px;
-    height: 40px;
+    height: var(--bp-nav-h);
     flex: 0 0 auto;
     align-items: center;
     justify-content: center;
-    margin-top: calc(var(--bp-band-h) + (var(--bp-rail-h) - 40px) / 2);
+    margin-top: calc(var(--bp-band-h) + (var(--bp-rail-h) - var(--bp-nav-h)) / 2);
     padding: 0;
     border: 0;
     background: transparent;
@@ -1294,7 +1295,9 @@
 
 /* ---------- narrow screens: one column, the body scrolls ---------- */
 
-@media (max-width: 720px) {
+/* On touch the card is as wide as the screen, and beside the season card the five
+   columns need 860px: a tablet held upright stacks too. */
+@media (max-width: 720px), (pointer: coarse) and (max-width: 859px), (hover: none) and (max-width: 859px) {
     .battlepass-window .battlepass-top,
     .battlepass-window .battlepass-bottom {
         display: flex;
@@ -1330,6 +1333,225 @@
 
     .battlepass-window .battlepass-footer {
         flex-wrap: wrap;
+    }
+}
+
+/* ---------- touch ---------- */
+
+/* useWindowFitZoom scales a window down to the smallest size it declares. With none, the
+   860px card was zoomed whole to the height of a phone (0.55 held sideways, 0.43 upright)
+   and nothing in it could be read: at this floor it fills the screen at zoom 1. */
+@media (pointer: coarse), (hover: none) {
+    .nitro-card-shell.battlepass-window {
+        --bp-header-h: 52px;
+        --bp-nav-h: 48px;
+        min-width: 320px;
+        min-height: 320px;
+    }
+
+    .battlepass-window .nitro-card-header-shell .nitro-card-close-button {
+        top: 6px !important;
+    }
+
+    /* One scroll, the body's: a list that scrolls inside a page that scrolls traps the thumb. */
+    .battlepass-window .battlepass-tasks,
+    .battlepass-window .battlepass-detail {
+        height: auto;
+    }
+
+    .battlepass-window .battlepass-tasks__list,
+    .battlepass-window .battlepass-detail__levels {
+        max-height: none;
+        flex: 0 0 auto;
+        overflow: visible;
+    }
+
+    .battlepass-window .battlepass-track__nav {
+        width: 40px;
+        font-size: 28px;
+    }
+
+    .battlepass-window .battlepass-tier__claim {
+        bottom: -14px;
+        height: 28px;
+        padding: 0 12px;
+        font-size: 11.5px;
+    }
+
+    .battlepass-window .battlepass-premium__cta {
+        height: 38px;
+        font-size: 12.5px;
+    }
+
+    .battlepass-window .battlepass-claim-all {
+        height: 42px;
+        font-size: 13.5px;
+    }
+
+    /* Reading text a size up: a phone is held further than its pixels suggest. */
+    .battlepass-window .battlepass-season__description,
+    .battlepass-window .battlepass-season__collected,
+    .battlepass-window .battlepass-task__desc,
+    .battlepass-window .battlepass-premium__text,
+    .battlepass-window .battlepass-tip__text,
+    .battlepass-window .battlepass-detail__label {
+        font-size: 12.5px;
+    }
+
+    .battlepass-window .battlepass-season__ends,
+    .battlepass-window .battlepass-level__next,
+    .battlepass-window .battlepass-task__progress,
+    .battlepass-window .battlepass-stat__label {
+        font-size: 11.5px;
+    }
+
+    .battlepass-window .battlepass-season__ends {
+        height: 22px;
+    }
+
+    .battlepass-window .battlepass-tasks__title,
+    .battlepass-window .battlepass-detail__title {
+        font-size: 16px;
+    }
+
+    .battlepass-window .battlepass-task__title,
+    .battlepass-window .battlepass-task__points {
+        font-size: 14px;
+    }
+
+    .battlepass-window .battlepass-tip__title {
+        font-size: 13.5px;
+    }
+
+    .battlepass-window .battlepass-task-level {
+        grid-template-columns: 68px minmax(0, 1fr) auto auto;
+        padding-top: 7px;
+        padding-bottom: 7px;
+    }
+
+    .battlepass-window .battlepass-task-level__name {
+        font-size: 13px;
+    }
+
+    .battlepass-window .battlepass-tasks__count,
+    .battlepass-window .battlepass-stat__xp,
+    .battlepass-window .battlepass-footer__rules {
+        font-size: 12px;
+    }
+}
+
+/* A phone held upright: five columns share about 300px. The tiles shrink, the band
+   labels keep little more than their emblem and the page arrows drop under the track.
+   After the touch block, whose sizes it trims. */
+@media (max-width: 520px) {
+    .nitro-card-shell.battlepass-window {
+        --bp-band-h: 76px;
+        --bp-tile: 48px;
+    }
+
+    .battlepass-window .battlepass-track {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0 36px;
+        padding: 10px 6px 6px;
+    }
+
+    .battlepass-window .battlepass-track__body {
+        order: -1;
+        flex: 1 0 100%;
+        grid-template-columns: 46px minmax(0, 1fr);
+    }
+
+    .battlepass-window .battlepass-track__nav {
+        margin-top: 0;
+    }
+
+    .battlepass-window .battlepass-track__emblem {
+        width: 28px;
+        height: 28px;
+        font-size: 13px;
+    }
+
+    .battlepass-window .battlepass-track__caption {
+        font-size: 9px;
+    }
+
+    .battlepass-window .battlepass-track__note {
+        display: none;
+    }
+
+    .battlepass-window .battlepass-tier__currency {
+        width: 22px;
+        height: 22px;
+    }
+
+    .battlepass-window .battlepass-tier__badge {
+        width: 32px;
+        height: 32px;
+    }
+
+    .battlepass-window .battlepass-tier__furni {
+        max-width: 38px;
+        max-height: 38px;
+    }
+
+    .battlepass-window .battlepass-tier__gift {
+        font-size: 20px;
+    }
+
+    .battlepass-window .battlepass-tier__count,
+    .battlepass-window .battlepass-tier__mark {
+        right: -5px;
+        height: 18px;
+        font-size: 9px;
+    }
+
+    .battlepass-window .battlepass-tier__count {
+        top: -5px;
+        min-width: 18px;
+        padding: 0 4px;
+    }
+
+    .battlepass-window .battlepass-tier__mark {
+        bottom: -5px;
+        width: 18px;
+    }
+
+    /* Lower and slimmer than on a wide screen: on a 48px tile it would sit on the amount. */
+    .battlepass-window .battlepass-tier__claim {
+        bottom: -16px;
+        height: 26px;
+        padding: 0 6px;
+        font-size: 10px;
+    }
+
+    /* The button takes a line of its own instead of squeezing the sentence beside it. */
+    .battlepass-window .battlepass-premium,
+    .battlepass-window .battlepass-tip {
+        flex-wrap: wrap;
+    }
+
+    .battlepass-window .battlepass-premium__text,
+    .battlepass-window .battlepass-tip__copy {
+        flex-basis: 150px;
+    }
+
+    .battlepass-window .battlepass-premium__cta,
+    .battlepass-window .battlepass-tip .ui-pill {
+        margin-left: auto;
+    }
+
+    .battlepass-window .battlepass-stats {
+        flex: 1 1 100%;
+        flex-direction: column;
+    }
+
+    .battlepass-window .battlepass-stat {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+
+    .battlepass-window .battlepass-claim-all {
+        flex: 1 1 100%;
     }
 }
 

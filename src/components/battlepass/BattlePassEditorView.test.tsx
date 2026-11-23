@@ -305,6 +305,37 @@ describe('BattlePassEditorView', () => {
         expect(screen.getByRole('status').textContent).toBe('Ogni compito deve avere un titolo.');
     });
 
+    it('offers every task type the server counts and names the goal after what the type measures', () => {
+        render(<BattlePassEditorView admin={loaded} onClose={vi.fn()} />);
+        openTab('Compiti');
+
+        const row = screen.getByTestId('battlepass-editor-task');
+        const select = within(row).getByLabelText('Tipo di compito') as HTMLSelectElement;
+
+        // Same names as BattlePassTask.TYPES in the plugin, which refuses any other.
+        expect([...select.options].map((option) => option.value).sort()).toEqual([
+            'achievement',
+            'add_friend',
+            'chat',
+            'dance',
+            'login_days',
+            'online_time',
+            'photo',
+            'purchase',
+            'respect',
+            'trade',
+            'visit_rooms',
+            'vote_room',
+            'wave'
+        ]);
+
+        change(select, 'online_time');
+        expect(within(row).getAllByLabelText('Minuti')).toHaveLength(2);
+        change(select, 'login_days');
+        expect(within(row).getAllByLabelText('Giorni')).toHaveLength(2);
+        expect(within(row).queryByLabelText('Obiettivo')).toBeNull();
+    });
+
     it('keeps what was typed when the server rejects the save', () => {
         const { rerender } = render(<BattlePassEditorView admin={loaded} onClose={vi.fn()} />);
 

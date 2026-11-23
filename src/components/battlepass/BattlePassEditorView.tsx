@@ -79,14 +79,36 @@ const REWARD_TYPES: ({ value: string } & TextRow)[] = [
     { key: 'battlepass.editor.reward.type.furni', fallback: 'Furni', value: 'furni' }
 ];
 
-const TASK_TYPES: ({ value: string } & TextRow)[] = [
+const GOAL: TextRow = { key: 'battlepass.editor.task.goal', fallback: 'Obiettivo' };
+
+// The goal is a plain count, except for the types that measure days or minutes.
+const TASK_TYPES: ({ value: string; goal?: TextRow } & TextRow)[] = [
     { key: 'battlepass.editor.task.type.visit_rooms', fallback: 'Visitare stanze', value: 'visit_rooms' },
     { key: 'battlepass.editor.task.type.chat', fallback: 'Scrivere in chat', value: 'chat' },
     { key: 'battlepass.editor.task.type.dance', fallback: 'Ballare', value: 'dance' },
     { key: 'battlepass.editor.task.type.wave', fallback: 'Salutare', value: 'wave' },
     { key: 'battlepass.editor.task.type.respect', fallback: 'Dare rispetto', value: 'respect' },
-    { key: 'battlepass.editor.task.type.purchase', fallback: 'Comprare dal catalogo', value: 'purchase' }
+    { key: 'battlepass.editor.task.type.purchase', fallback: 'Comprare dal catalogo', value: 'purchase' },
+    {
+        key: 'battlepass.editor.task.type.login_days',
+        fallback: 'Accedere in giorni diversi',
+        value: 'login_days',
+        goal: { key: 'battlepass.editor.task.goal.days', fallback: 'Giorni' }
+    },
+    {
+        key: 'battlepass.editor.task.type.online_time',
+        fallback: 'Restare online',
+        value: 'online_time',
+        goal: { key: 'battlepass.editor.task.goal.minutes', fallback: 'Minuti' }
+    },
+    { key: 'battlepass.editor.task.type.add_friend', fallback: 'Accettare amicizie', value: 'add_friend' },
+    { key: 'battlepass.editor.task.type.trade', fallback: 'Scambiare furni', value: 'trade' },
+    { key: 'battlepass.editor.task.type.photo', fallback: 'Comprare foto', value: 'photo' },
+    { key: 'battlepass.editor.task.type.vote_room', fallback: 'Votare stanze', value: 'vote_room' },
+    { key: 'battlepass.editor.task.type.achievement', fallback: 'Raggiungere traguardi', value: 'achievement' }
 ];
+
+const goalLabel = (type: string): string => label(TASK_TYPES.find((entry) => entry.value === type)?.goal ?? GOAL);
 
 const SEASON_PLANNED: TextRow = { key: 'battlepass.editor.season.planned', fallback: 'in programma' };
 const SEASON_RUNNING: TextRow = { key: 'battlepass.editor.season.running', fallback: 'in corso' };
@@ -334,7 +356,6 @@ const TasksTab: FC<RowsTabProps<TaskRow>> = ({ rows, newKey, onChange, onSave })
     const typeLabel = localizeWithFallback('battlepass.editor.task.type', 'Tipo di compito');
     const titleLabel = localizeWithFallback('battlepass.editor.task.title', 'Titolo');
     const descriptionLabel = localizeWithFallback('battlepass.editor.task.description', 'Descrizione');
-    const goalLabel = localizeWithFallback('battlepass.editor.task.goal', 'Obiettivo');
     const pointsLabel = localizeWithFallback('battlepass.editor.task.points', 'XP');
 
     const update = (key: number, patch: Partial<TaskRow>) => onChange(rows.map((row) => (row.key === key ? { ...row, ...patch } : row)));
@@ -402,7 +423,7 @@ const TasksTab: FC<RowsTabProps<TaskRow>> = ({ rows, newKey, onChange, onSave })
                                         {localizeWithFallback('battlepass.task.level', 'Livello %level%', ['level'], [String(index + 1)])}
                                     </span>
                                     <label className="battlepass-editor__inline">
-                                        <span>{goalLabel}</span>
+                                        <span>{goalLabel(task.type)}</span>
                                         <NumberInput value={level.goal} onChange={(goal) => updateLevel(task, level.key, { goal })} />
                                     </label>
                                     <label className="battlepass-editor__inline">

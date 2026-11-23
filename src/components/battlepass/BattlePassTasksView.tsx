@@ -1,7 +1,25 @@
 import { IBattlePassTask } from '@olympus/renderer';
 import { FC, useState } from 'react';
 import { IconType } from 'react-icons';
-import { FaCheck, FaClipboardList, FaCommentDots, FaCrown, FaDoorOpen, FaHandPaper, FaHeart, FaMusic, FaShoppingBag, FaStar } from 'react-icons/fa';
+import {
+    FaCalendarCheck,
+    FaCamera,
+    FaCheck,
+    FaClipboardList,
+    FaClock,
+    FaCommentDots,
+    FaCrown,
+    FaDoorOpen,
+    FaExchangeAlt,
+    FaHandPaper,
+    FaHeart,
+    FaMusic,
+    FaShoppingBag,
+    FaStar,
+    FaThumbsUp,
+    FaTrophy,
+    FaUserPlus
+} from 'react-icons/fa';
 import { localizeWithFallback } from '../../api';
 import frankImage from '../../assets/images/notifications/frank.gif';
 
@@ -22,6 +40,7 @@ interface TaskKind {
     tip: { key: string; fallback: string };
     action: { key: string; fallback: string } | null;
     link: string;
+    unit?: { key: string; fallback: string };
 }
 
 const NAVIGATOR = { key: 'battlepass.task.action.navigator', fallback: 'Apri il navigatore' };
@@ -63,6 +82,49 @@ const TASK_KINDS: Record<string, TaskKind> = {
         tip: { key: 'battlepass.task.tip.purchase', fallback: 'Conta ogni acquisto fatto dal catalogo.' },
         action: { key: 'battlepass.task.action.catalog', fallback: 'Apri il catalogo' },
         link: 'catalog/show'
+    },
+    login_days: {
+        icon: FaCalendarCheck,
+        tip: { key: 'battlepass.task.tip.login_days', fallback: "Conta ogni giorno in cui entri in hotel, dall'inizio della stagione." },
+        action: null,
+        link: ''
+    },
+    online_time: {
+        icon: FaClock,
+        tip: { key: 'battlepass.task.tip.online_time', fallback: "Conta i minuti passati in hotel dall'inizio della stagione." },
+        action: null,
+        link: '',
+        unit: { key: 'battlepass.task.unit.minutes', fallback: 'min' }
+    },
+    add_friend: {
+        icon: FaUserPlus,
+        tip: { key: 'battlepass.task.tip.add_friend', fallback: "Conta ogni richiesta di amicizia che accetti mentre l'altro utente è online." },
+        action: { key: 'battlepass.task.action.friends', fallback: 'Apri gli amici' },
+        link: 'friends/show'
+    },
+    trade: {
+        icon: FaExchangeAlt,
+        tip: { key: 'battlepass.task.tip.trade', fallback: 'Conta ogni scambio concluso in cui passa di mano almeno un furni.' },
+        action: NAVIGATOR,
+        link: NAVIGATOR_LINK
+    },
+    photo: {
+        icon: FaCamera,
+        tip: { key: 'battlepass.task.tip.photo', fallback: 'Conta ogni foto comprata dalla fotocamera.' },
+        action: NAVIGATOR,
+        link: NAVIGATOR_LINK
+    },
+    vote_room: {
+        icon: FaThumbsUp,
+        tip: { key: 'battlepass.task.tip.vote_room', fallback: 'Conta ogni stanza a cui dai un voto: ogni stanza si vota una volta sola.' },
+        action: NAVIGATOR,
+        link: NAVIGATOR_LINK
+    },
+    achievement: {
+        icon: FaTrophy,
+        tip: { key: 'battlepass.task.tip.achievement', fallback: 'Conta ogni livello di traguardo che raggiungi.' },
+        action: { key: 'battlepass.task.action.achievements', fallback: 'Apri i traguardi' },
+        link: 'achievements/show'
     }
 };
 
@@ -83,6 +145,12 @@ export const battlePassTaskLevelIndex = (task: IBattlePassTask): number => {
 };
 
 const percent = (progress: number, goal: number): number => (goal > 0 ? Math.round(Math.min(1, progress / goal) * 100) : 0);
+
+const progressText = (progress: number, goal: number, kind: TaskKind): string => {
+    const text = `${formatBattlePassNumber(Math.min(progress, goal))} / ${formatBattlePassNumber(goal)}`;
+
+    return kind.unit ? `${text} ${localizeWithFallback(kind.unit.key, kind.unit.fallback)}` : text;
+};
 
 const TaskPoints: FC<{ points: number; done: boolean }> = ({ points, done }) => (
     <span className="battlepass-task__points">
@@ -154,7 +222,8 @@ export const BattlePassTasksView: FC<BattlePassTasksViewProps> = ({ tasks, premi
                         </div>
                     )}
                     {shown.map((task) => {
-                        const Icon = (TASK_KINDS[task.type] ?? UNKNOWN_KIND).icon;
+                        const kind = TASK_KINDS[task.type] ?? UNKNOWN_KIND;
+                        const Icon = kind.icon;
                         const done = battlePassTaskDone(task);
                         const level = task.levels[battlePassTaskLevelIndex(task)];
                         const goal = level?.goal ?? 0;
@@ -177,9 +246,7 @@ export const BattlePassTasksView: FC<BattlePassTasksViewProps> = ({ tasks, premi
                                         <span className="battlepass-bar battlepass-bar--sm">
                                             <span className="battlepass-bar__fill" style={{ width: `${percent(task.progress, goal)}%` }} />
                                         </span>
-                                        <span className="battlepass-task__progress">
-                                            {formatBattlePassNumber(Math.min(task.progress, goal))} / {formatBattlePassNumber(goal)}
-                                        </span>
+                                        <span className="battlepass-task__progress">{progressText(task.progress, goal, kind)}</span>
                                     </span>
                                 </span>
                                 <TaskPoints points={level?.points ?? 0} done={done} />
@@ -235,9 +302,7 @@ export const BattlePassTasksView: FC<BattlePassTasksViewProps> = ({ tasks, premi
                                         <span className="battlepass-bar battlepass-bar--sm">
                                             <span className="battlepass-bar__fill" style={{ width: `${percent(selected.progress, level.goal)}%` }} />
                                         </span>
-                                        <span className="battlepass-task__progress">
-                                            {formatBattlePassNumber(Math.min(selected.progress, level.goal))} / {formatBattlePassNumber(level.goal)}
-                                        </span>
+                                        <span className="battlepass-task__progress">{progressText(selected.progress, level.goal, selectedKind)}</span>
                                         <TaskPoints points={level.points} done={reached} />
                                     </div>
                                 );

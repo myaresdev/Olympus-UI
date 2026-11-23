@@ -6,6 +6,7 @@ import {
     battlePassClaimableTiers,
     battlePassColumns,
     battlePassDaysLeft,
+    battlePassFurniReward,
     battlePassLevel,
     battlePassNextTier,
     battlePassRailFill,
@@ -22,6 +23,19 @@ vi.mock('../../api', async (importOriginal) => {
             (parameters ?? []).reduce((text, name, index) => text.replace(`%${name}%`, replacements[index]), fallback)
     };
 });
+
+// Furni data as the hotel serves it: one floor item and one wall item, anything else is unknown.
+vi.mock('@olympus/renderer', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('@olympus/renderer')>()),
+    GetSessionDataManager: () => ({
+        getFloorItemDataByName: (name: string) => (name === 'throne' ? { id: 230, name: 'Trono' } : null),
+        getWallItemDataByName: (name: string) => (name === 'poster' ? { id: 4001, name: 'Poster' } : null)
+    }),
+    GetRoomEngine: () => ({
+        getFurnitureFloorIconUrl: (id: number) => `floor/${id}.png`,
+        getFurnitureWallIconUrl: (id: number) => `wall/${id}.png`
+    })
+}));
 
 vi.mock('../../common', () => ({
     LayoutCurrencyIcon: ({ type }: { type: number }) => <i data-testid="currency" data-type={type} />,
@@ -143,6 +157,12 @@ describe('BattlePass helpers', () => {
         expect(battlePassStartPage([], 0)).toBe(0);
     });
 
+    it('turns the items_base name of a furni reward into its icon and name, floor before wall', () => {
+        expect(battlePassFurniReward('throne')).toEqual({ iconUrl: 'floor/230.png', name: 'Trono' });
+        expect(battlePassFurniReward('poster')).toEqual({ iconUrl: 'wall/4001.png', name: 'Poster' });
+        expect(battlePassFurniReward('missing')).toBeNull();
+    });
+
     it('reads a task as done at its last goal and points at the level being worked on', () => {
         expect(state.tasks.map(battlePassTaskDone)).toEqual([false, true, false]);
         expect(state.tasks.map(battlePassTaskLevelIndex)).toEqual([0, 1, 0]);
@@ -190,19 +210,34 @@ describe('BattlePassContentView', () => {
         const columns = [...container.querySelectorAll('.battlepass-column')];
         expect(columns.map((column) => column.getAttribute('data-level'))).toEqual(['1', '2', '3', '4', '5']);
         expect(container.querySelectorAll('.battlepass-node.is-reached')).toHaveLength(3);
-        expect(columns[3].querySelector('.battlepass-node__xp')?.textContent).toBe('1.600 XP');
+        // The XP scale runs under the track, one value per level.
+        expect(columns.map((column) => column.querySelector('.battlepass-column__xp')?.textContent)).toEqual([
+            '400 XP',
+            '800 XP',
+            '1.200 XP',
+            '1.600 XP',
+            '2.000 XP'
+        ]);
 
         const tiles = (index: number) => [...columns[index].querySelectorAll('.battlepass-tier')].map((tile) => tile.className);
         expect(tiles(0)).toEqual(['battlepass-tier is-claimed', 'battlepass-tier is-locked is-premium']);
         expect(tiles(1)).toEqual(['battlepass-tier is-claimable', 'battlepass-tier is-empty']);
         expect(tiles(3)).toEqual(['battlepass-tier is-locked', 'battlepass-tier is-empty']);
         // Level 1 is reached, but its premium reward stays shut without the premium pass.
-        expect(columns[0].querySelectorAll('.battlepass-tier')[1].textContent).toContain('Solo Premium');
+        expect(within(columns[0].querySelectorAll<HTMLElement>('.battlepass-tier')[1]).getByLabelText('Solo Premium')).toHaveClass('is-lock');
+        expect(within(columns[0].querySelectorAll<HTMLElement>('.battlepass-tier')[0]).getByLabelText('Riscattato')).toHaveClass('is-claimed');
+        // The free track has no lock: a reward not reached yet is only dimmed.
+        expect(columns[3].querySelector('.battlepass-tier__mark')).toBeNull();
 
         expect(columns[0].querySelector('[data-testid="currency"]')?.getAttribute('data-type')).toBe('-1');
         expect(columns[1].querySelector('[data-testid="currency"]')?.getAttribute('data-type')).toBe('0');
         expect(columns[2].querySelector('[data-testid="currency"]')?.getAttribute('data-type')).toBe('5');
         expect(columns[4].querySelector('[data-testid="badge"]')?.getAttribute('data-code')).toBe('ACH_AllTimeHotelPresence10');
+        // A furni shows its own icon and is named in the tooltip with the XP it takes.
+        expect(columns[3].querySelector('.battlepass-tier__furni')?.getAttribute('src')).toBe('floor/230.png');
+        expect(columns[3].querySelector('.battlepass-tier')?.getAttribute('title')).toBe('Trono · 1.600 XP');
+        expect(columns[4].querySelector('.battlepass-tier')?.getAttribute('title')).toBe('Badge · 2.000 XP');
+        expect(columns[0].querySelector('.battlepass-tier')?.getAttribute('title')).toBe('400 XP');
 
         const previous = screen.getByRole('button', { name: 'Premi precedenti' }) as HTMLButtonElement;
         const next = screen.getByRole('button', { name: 'Premi successivi' }) as HTMLButtonElement;
@@ -212,6 +247,20 @@ describe('BattlePassContentView', () => {
         expect([...container.querySelectorAll('.battlepass-column')].map((column) => column.getAttribute('data-level'))).toEqual(['6']);
         expect(next.disabled).toBe(true);
         expect(previous.disabled).toBe(false);
+    });
+
+    it('falls back to the gift for a furni the hotel does not know and counts the copies', () => {
+        const tiers = [tier(1, 'furni', 3, { data: 'missing' }), tier(2, 'furni', 2, { data: 'poster' }), tier(3, 'furni', 1, { data: 'throne' })];
+        const { container } = render(<BattlePassContentView state={{ ...state, tiers }} {...noop} />);
+        const tiles = [...container.querySelectorAll('.battlepass-tier')];
+
+        expect(tiles[0].querySelector('.battlepass-tier__furni')).toBeNull();
+        expect(tiles[0].querySelector('.battlepass-tier__gift')).not.toBeNull();
+        expect(tiles[0].getAttribute('title')).toBe('Furni · 400 XP');
+        expect(tiles[0].querySelector('.battlepass-tier__count')?.textContent).toBe('×3');
+        expect(tiles[1].querySelector('.battlepass-tier__furni')?.getAttribute('src')).toBe('wall/4001.png');
+        expect(tiles[1].querySelector('.battlepass-tier__count')?.textContent).toBe('×2');
+        expect(tiles[2].querySelector('.battlepass-tier__count')).toBeNull();
     });
 
     it('drops the premium row when the season has no premium reward', () => {
@@ -265,6 +314,12 @@ describe('BattlePassContentView', () => {
         expect(within(detail).getByText('Compito 1')).toBeInTheDocument();
         expect(detail.querySelectorAll('.battlepass-task-level')).toHaveLength(2);
         expect(within(detail).getByText('Livello 2')).toBeInTheDocument();
+        // 3 of 5: the first level is the one being worked on, none is reached yet.
+        expect([...detail.querySelectorAll('.battlepass-task-level')].map((level) => level.className)).toEqual([
+            'battlepass-task-level is-current',
+            'battlepass-task-level'
+        ]);
+        expect(within(detail).getByText('Suggerimento')).toBeInTheDocument();
         fireEvent.click(within(detail).getByRole('button', { name: 'Apri il navigatore' }));
         expect(onLink).toHaveBeenLastCalledWith('navigator/show');
 
@@ -276,6 +331,7 @@ describe('BattlePassContentView', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Completati' }));
         expect(titles()).toEqual(['Compito 2']);
         expect(detail.querySelectorAll('.battlepass-task-level.is-reached')).toHaveLength(2);
+        expect(detail.querySelector('.battlepass-task-level.is-current')).toBeNull();
 
         fireEvent.click(screen.getByRole('button', { name: 'In corso' }));
         expect(titles()).toEqual(['Compito 1', 'Compito 3']);
@@ -304,6 +360,8 @@ describe('BattlePassContentView', () => {
 
         rerender(<BattlePassContentView state={{ ...state, premium: true }} onClaim={vi.fn()} onClaimAll={vi.fn()} onLink={onLink} />);
         expect(screen.queryByRole('button', { name: 'Ottieni Premium' })).toBeNull();
+        // The locks come off the premium rewards with the pass.
+        expect(screen.queryByLabelText('Solo Premium')).toBeNull();
         expect(screen.getByText('Premium attivo: puoi riscattare anche i premi extra.')).toBeInTheDocument();
     });
 });

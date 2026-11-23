@@ -1,8 +1,9 @@
 import { IBattlePassTask } from '@olympus/renderer';
 import { FC, useState } from 'react';
 import { IconType } from 'react-icons';
-import { FaCheck, FaCommentDots, FaCrown, FaDoorOpen, FaHandPaper, FaHeart, FaLightbulb, FaMusic, FaShoppingBag, FaStar } from 'react-icons/fa';
+import { FaCheck, FaClipboardList, FaCommentDots, FaCrown, FaDoorOpen, FaHandPaper, FaHeart, FaMusic, FaShoppingBag, FaStar } from 'react-icons/fa';
 import { localizeWithFallback } from '../../api';
+import frankImage from '../../assets/images/notifications/frank.gif';
 
 export interface BattlePassTasksViewProps {
     tasks: IBattlePassTask[];
@@ -83,6 +84,18 @@ export const battlePassTaskLevelIndex = (task: IBattlePassTask): number => {
 
 const percent = (progress: number, goal: number): number => (goal > 0 ? Math.round(Math.min(1, progress / goal) * 100) : 0);
 
+const TaskPoints: FC<{ points: number; done: boolean }> = ({ points, done }) => (
+    <span className="battlepass-task__points">
+        {done ? (
+            <FaCheck />
+        ) : (
+            <>
+                +{formatBattlePassNumber(points)} <small>XP</small>
+            </>
+        )}
+    </span>
+);
+
 export const BattlePassTasksView: FC<BattlePassTasksViewProps> = ({ tasks, premium, hasPremiumTrack, onLink }) => {
     const [filter, setFilter] = useState<TaskFilter>('all');
     const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -91,6 +104,7 @@ export const BattlePassTasksView: FC<BattlePassTasksViewProps> = ({ tasks, premi
     const shown = tasks.filter((task) => filter === 'all' || (filter === 'done') === battlePassTaskDone(task));
     const selected = shown.find((task) => task.id === selectedId) ?? shown[0] ?? null;
     const selectedKind = selected ? (TASK_KINDS[selected.type] ?? UNKNOWN_KIND) : null;
+    const selectedLevel = selected ? battlePassTaskLevelIndex(selected) : -1;
     const SelectedIcon = selectedKind?.icon;
 
     const filters: { id: TaskFilter; label: string }[] = [
@@ -103,28 +117,33 @@ export const BattlePassTasksView: FC<BattlePassTasksViewProps> = ({ tasks, premi
         <div className="battlepass-bottom">
             <section className="battlepass-tasks">
                 <div className="battlepass-tasks__head">
-                    <span className="battlepass-tasks__title">{localizeWithFallback('battlepass.tasks.title', 'Compiti')}</span>
-                    <span className="battlepass-tasks__count">
-                        {localizeWithFallback(
-                            'battlepass.tasks.completed',
-                            '%count% / %total% completati',
-                            ['count', 'total'],
-                            [String(doneCount), String(tasks.length)]
-                        )}
+                    <span className="battlepass-tasks__emblem">
+                        <FaClipboardList />
                     </span>
-                </div>
-                <div className="ui-pill-row">
-                    {filters.map((entry) => (
-                        <button
-                            key={entry.id}
-                            type="button"
-                            className={`ui-pill ui-pill--sm${filter === entry.id ? ' is-active' : ''}`}
-                            aria-pressed={filter === entry.id}
-                            onClick={() => setFilter(entry.id)}
-                        >
-                            {entry.label}
-                        </button>
-                    ))}
+                    <div className="battlepass-tasks__heading">
+                        <span className="battlepass-tasks__title">{localizeWithFallback('battlepass.tasks.title', 'Compiti')}</span>
+                        <span className="battlepass-tasks__count">
+                            {localizeWithFallback(
+                                'battlepass.tasks.completed',
+                                '%count% / %total% completati',
+                                ['count', 'total'],
+                                [String(doneCount), String(tasks.length)]
+                            )}
+                        </span>
+                    </div>
+                    <div className="ui-pill-row">
+                        {filters.map((entry) => (
+                            <button
+                                key={entry.id}
+                                type="button"
+                                className={`ui-pill ui-pill--sm${filter === entry.id ? ' is-active' : ''}`}
+                                aria-pressed={filter === entry.id}
+                                onClick={() => setFilter(entry.id)}
+                            >
+                                {entry.label}
+                            </button>
+                        ))}
+                    </div>
                 </div>
                 <div className="battlepass-tasks__list has-classic-scrollbar" data-testid="battlepass-tasks">
                     {shown.length === 0 && (
@@ -163,21 +182,23 @@ export const BattlePassTasksView: FC<BattlePassTasksViewProps> = ({ tasks, premi
                                         </span>
                                     </span>
                                 </span>
-                                <span className="battlepass-task__points">{done ? <FaCheck /> : `+${formatBattlePassNumber(level?.points ?? 0)} XP`}</span>
+                                <TaskPoints points={level?.points ?? 0} done={done} />
                             </button>
                         );
                     })}
                 </div>
                 {hasPremiumTrack && (
                     <div className={`battlepass-premium${premium ? ' is-active' : ''}`}>
-                        <FaCrown className="battlepass-premium__icon" />
+                        <span className="battlepass-premium__icon">
+                            <FaCrown />
+                        </span>
                         <span className="battlepass-premium__text">
                             {premium
                                 ? localizeWithFallback('battlepass.premium.active', 'Premium attivo: puoi riscattare anche i premi extra.')
                                 : localizeWithFallback('battlepass.premium.upsell', 'Con Habbo Club riscatti anche i premi del binario Premium.')}
                         </span>
                         {!premium && (
-                            <button type="button" className="ui-pill ui-pill--sm ui-pill--accent" onClick={() => onLink('habboUI/open/hccenter')}>
+                            <button type="button" className="battlepass-premium__cta" onClick={() => onLink('habboUI/open/hccenter')}>
                                 {localizeWithFallback('battlepass.premium.get', 'Ottieni Premium')}
                             </button>
                         )}
@@ -204,7 +225,10 @@ export const BattlePassTasksView: FC<BattlePassTasksViewProps> = ({ tasks, premi
                                 const reached = selected.progress >= level.goal;
 
                                 return (
-                                    <div key={level.goal} className={`battlepass-task-level${reached ? ' is-reached' : ''}`}>
+                                    <div
+                                        key={level.goal}
+                                        className={`battlepass-task-level${reached ? ' is-reached' : index === selectedLevel ? ' is-current' : ''}`}
+                                    >
                                         <span className="battlepass-task-level__name">
                                             {localizeWithFallback('battlepass.task.level', 'Livello %level%', ['level'], [String(index + 1)])}
                                         </span>
@@ -214,15 +238,18 @@ export const BattlePassTasksView: FC<BattlePassTasksViewProps> = ({ tasks, premi
                                         <span className="battlepass-task__progress">
                                             {formatBattlePassNumber(Math.min(selected.progress, level.goal))} / {formatBattlePassNumber(level.goal)}
                                         </span>
-                                        <span className="battlepass-task__points">{reached ? <FaCheck /> : `+${formatBattlePassNumber(level.points)} XP`}</span>
+                                        <TaskPoints points={level.points} done={reached} />
                                     </div>
                                 );
                             })}
                         </div>
 
                         <div className="battlepass-tip">
-                            <FaLightbulb className="battlepass-tip__icon" />
-                            <span className="battlepass-tip__text">{localizeWithFallback(selectedKind.tip.key, selectedKind.tip.fallback)}</span>
+                            <img alt="" className="battlepass-tip__frank" src={frankImage} />
+                            <div className="battlepass-tip__copy">
+                                <span className="battlepass-tip__title">{localizeWithFallback('battlepass.task.tip.title', 'Suggerimento')}</span>
+                                <span className="battlepass-tip__text">{localizeWithFallback(selectedKind.tip.key, selectedKind.tip.fallback)}</span>
+                            </div>
                             {selectedKind.action && (
                                 <button type="button" className="ui-pill ui-pill--sm" onClick={() => onLink(selectedKind.link)}>
                                     {localizeWithFallback(selectedKind.action.key, selectedKind.action.fallback)}

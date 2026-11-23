@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { measureWindowFitZoom } from '../../common/card/useWindowFitZoom';
 
 /**
  * The Battle Pass in the flat skin, laid out like Habbo's reward track: season
@@ -91,6 +92,39 @@ describe('flat battle pass', () => {
         expect(rule('.battlepass-window .battlepass-top,\n    .battlepass-window .battlepass-bottom', narrow)).toContain('flex-direction: column;');
         expect(rule('.battlepass-window .battlepass-top,\n.battlepass-window .battlepass-bottom')).toContain('flex: 0 0 auto;');
         expect(rule('.battlepass-window .nitro-card-content-shell')).toContain('min-height: 0;');
+    });
+
+    it('fills a phone at zoom 1 instead of being scaled down to its height', () => {
+        const touch = body.slice(body.indexOf('@media (pointer: coarse), (hover: none)'));
+        const floor = rule('.nitro-card-shell.battlepass-window', touch);
+        const width = Number(floor.match(/min-width: (\d+)px;/)?.[1]);
+        const height = Number(floor.match(/min-height: (\d+)px;/)?.[1]);
+
+        // useWindowFitZoom fits the smallest size a card declares. With none it fitted the card
+        // as drawn for a monitor: 860x755 on a phone held sideways came out at 0.55.
+        expect(measureWindowFitZoom(860, 755, 951, 435)).toBe(0.55);
+        expect(measureWindowFitZoom(width, height, 951, 435)).toBe(1);
+        expect(measureWindowFitZoom(width, height, 360, 640)).toBe(1);
+        // One scroll, the body's: the lists grow with their rows.
+        expect(rule('.battlepass-window .battlepass-tasks__list,\n    .battlepass-window .battlepass-detail__levels', touch)).toContain('overflow: visible;');
+        expect(rule('.battlepass-window .battlepass-tasks,\n    .battlepass-window .battlepass-detail', touch)).toContain('height: auto;');
+        expect(rule('.battlepass-window .battlepass-tier__claim', touch)).toContain('height: 28px;');
+        // Beside the season card the five columns need the full 860px: narrower touch screens stack.
+        expect(body).toContain('@media (max-width: 720px), (pointer: coarse) and (max-width: 859px), (hover: none) and (max-width: 859px) {');
+    });
+
+    it('fits the five columns on a phone held upright', () => {
+        const uprightAt = body.indexOf('@media (max-width: 520px)');
+        const upright = body.slice(uprightAt);
+
+        // It trims sizes the touch block sets, so it has to come after it.
+        expect(uprightAt).toBeGreaterThan(body.indexOf('@media (pointer: coarse), (hover: none)'));
+        expect(rule('.nitro-card-shell.battlepass-window', upright)).toContain('--bp-tile: 48px;');
+        // The page arrows leave the sides of the track for a row under it.
+        expect(rule('.battlepass-window .battlepass-track', upright)).toContain('flex-wrap: wrap;');
+        expect(rule('.battlepass-window .battlepass-track__body', upright)).toContain('order: -1;');
+        expect(rule('.battlepass-window .battlepass-track__nav', upright)).toContain('margin-top: 0;');
+        expect(rule('.battlepass-window .battlepass-track__nav')).toContain('margin-top: calc(var(--bp-band-h) + (var(--bp-rail-h) - var(--bp-nav-h)) / 2);');
     });
 
     it('frames the avatar, whose image box is wider than the card slot', () => {

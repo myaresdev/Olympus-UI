@@ -1,8 +1,9 @@
-import { AvailableCommandsEvent, GetCommunication, GetSessionDataManager } from '@olympus/renderer';
+import { AvailableCommandsEvent, GetCommunication } from '@olympus/renderer';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CommandDefinition, LocalizeText } from '../../../api';
 import { createNitroStore } from '../../../state/createNitroStore';
 import { useMessageEvent } from '../../events';
+import { useHasPermission } from '../../session';
 import { getCommandsMatchingPrefix } from './useChatCommandSelector.helpers';
 
 // Client-only commands are static; safe to keep at module scope. The
@@ -99,6 +100,7 @@ ensureGlobalListener();
 export const useChatCommandSelector = (chatValue: string) => {
     const serverCommands = useChatCommandStore((s) => s.serverCommands);
     const setServerCommands = useChatCommandStore((s) => s.setServerCommands);
+    const canSeeEmuStats = useHasPermission('acc_modtool_room_info');
     const [selectedIndex, setSelectedIndex] = useState(0);
     const [dismissed, setDismissed] = useState(false);
 
@@ -122,7 +124,7 @@ export const useChatCommandSelector = (chatValue: string) => {
             if (!byKey.has(cmd.key)) byKey.set(cmd.key, cmd);
         }
 
-        const clientCommands = GetSessionDataManager()?.isModerator ? [...CLIENT_COMMANDS, ...STAFF_CLIENT_COMMANDS] : CLIENT_COMMANDS;
+        const clientCommands = canSeeEmuStats ? [...CLIENT_COMMANDS, ...STAFF_CLIENT_COMMANDS] : CLIENT_COMMANDS;
 
         for (const clientCmd of clientCommands) {
             if (byKey.has(clientCmd.key)) continue;
@@ -130,7 +132,7 @@ export const useChatCommandSelector = (chatValue: string) => {
         }
 
         return [...byKey.values()].sort((a, b) => a.key.localeCompare(b.key));
-    }, [serverCommands]);
+    }, [serverCommands, canSeeEmuStats]);
 
     const filterText = useMemo(() => {
         if (!chatValue.startsWith(':') || chatValue.includes(' ')) return '';

@@ -50,6 +50,11 @@ const STAFF_CLIENT_COMMANDS: { key: string; descriptionKey: string }[] = [
     { key: 'emustats', descriptionKey: 'chatcmd.client.emustats' }
 ];
 
+// Intercepted only for who holds the permission the plugin checks on every badge manager packet.
+const BADGE_ADMIN_CLIENT_COMMANDS: { key: string; descriptionKey: string }[] = [
+    { key: 'badges', descriptionKey: 'chatcmd.client.badges' }
+];
+
 /**
  * Server-pushed command cache. Lives in a Zustand store (instead of
  * module-level `let` variables) so the React Compiler can analyze the
@@ -101,6 +106,7 @@ export const useChatCommandSelector = (chatValue: string) => {
     const serverCommands = useChatCommandStore((s) => s.serverCommands);
     const setServerCommands = useChatCommandStore((s) => s.setServerCommands);
     const canSeeEmuStats = useHasPermission('acc_modtool_room_info');
+    const canManageBadges = useHasPermission('acc_badges_manage');
     const [selectedIndex, setSelectedIndex] = useState(0);
     const [dismissed, setDismissed] = useState(false);
 
@@ -125,14 +131,15 @@ export const useChatCommandSelector = (chatValue: string) => {
         }
 
         const clientCommands = canSeeEmuStats ? [...CLIENT_COMMANDS, ...STAFF_CLIENT_COMMANDS] : CLIENT_COMMANDS;
+        const offeredCommands = canManageBadges ? [...clientCommands, ...BADGE_ADMIN_CLIENT_COMMANDS] : clientCommands;
 
-        for (const clientCmd of clientCommands) {
+        for (const clientCmd of offeredCommands) {
             if (byKey.has(clientCmd.key)) continue;
             byKey.set(clientCmd.key, { key: clientCmd.key, description: LocalizeText(clientCmd.descriptionKey) });
         }
 
         return [...byKey.values()].sort((a, b) => a.key.localeCompare(b.key));
-    }, [serverCommands, canSeeEmuStats]);
+    }, [serverCommands, canSeeEmuStats, canManageBadges]);
 
     const filterText = useMemo(() => {
         if (!chatValue.startsWith(':') || chatValue.includes(' ')) return '';

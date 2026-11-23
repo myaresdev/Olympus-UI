@@ -1,0 +1,124 @@
+/* Gestione badge (:badges): staff window with the badge list, the rarity picker and the upload. */
+
+.nitro-card-shell.badge-admin-window {
+    width: 640px;
+}
+
+.badge-admin-window .badge-admin__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 216px;
+    gap: 10px;
+    min-height: 0;
+}
+
+.badge-admin-window .badge-admin__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+    align-content: start;
+    gap: 6px;
+    height: 372px;
+    padding: 2px;
+    overflow: auto;
+}
+
+.badge-admin-window .badge-admin__tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    padding: 6px 4px;
+    border: 0;
+    border-radius: var(--ui-form-radius);
+    background: var(--ui-surface);
+    box-shadow: var(--ui-form-rim);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    cursor: pointer;
+}
+
+.badge-admin-window .badge-admin__tile:hover {
+    background: var(--ui-surface-muted);
+}
+
+.badge-admin-window .badge-admin__tile.is-active {
+    box-shadow: var(--ui-form-rim), 0 0 0 2px var(--ui-accent);
+}
+
+.badge-admin-window .badge-admin__code {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.badge-admin-window .badge-admin__rarity {
+    padding: 1px 7px;
+    border: 1px solid transparent;
+    border-radius: var(--ui-radius-pill);
+    font-size: 9.5px;
+    font-weight: 800;
+    line-height: 1.3;
+}
+
+.badge-admin-window .badge-admin__detail {
+    align-self: start;
+}
+
+/* The full code, selectable: a long one wraps instead of being cut like on the tiles. */
+.badge-admin-window .badge-admin__code-value {
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: var(--ui-surface-muted);
+    color: var(--ui-text);
+    font-size: 12px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+    user-select: all;
+}
+
+.badge-admin-window .badge-admin__dot {
+    flex: 0 0 auto;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+}
+
+.badge-admin-window .badge-admin__load-error {
+    align-items: center;
+    justify-content: space-between;
+}
+
+.badge-admin-window .badge-admin__upload-preview {
+    flex: 0 0 auto;
+    width: 64px;
+    height: 64px;
+    padding: 0;
+}
+
+.badge-admin-window .badge-admin__upload-preview > img {
+    width: 40px;
+    height: 40px;
+    image-rendering: pixelated;
+}
+
+/* Without a declared minimum, useWindowFitZoom shrinks the desktop size to fit a touch screen. */
+@media (pointer: coarse), (hover: none) {
+    .nitro-card-shell.badge-admin-window {
+        min-width: 320px;
+        min-height: 320px;
+    }
+}
+
+@media (max-width: 560px) {
+    .badge-admin-window .badge-admin__body {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .badge-admin-window .badge-admin__grid {
+        height: 228px;
+    }
+}

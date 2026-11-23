@@ -341,6 +341,27 @@ describe('BattlePassContentView', () => {
         expect(container.querySelector('.battlepass-task.is-active .battlepass-task__title')?.textContent).toBe('Compito 3');
     });
 
+    it('shows the unit of a timed task and opens the window each kind of task needs', () => {
+        const onLink = vi.fn();
+        const tasks = [task(1, 'online_time', 45, [[60, 50], [120, 100]]), task(2, 'login_days', 3, [[7, 100]]), task(3, 'achievement', 0, [[5, 100]])];
+
+        render(<BattlePassContentView state={{ ...state, tasks }} onClaim={vi.fn()} onClaimAll={vi.fn()} onLink={onLink} />);
+
+        const list = screen.getByTestId('battlepass-tasks');
+        const detail = screen.getByTestId('battlepass-task-detail');
+        const progress = (root: Element) => [...root.querySelectorAll('.battlepass-task__progress')].map((entry) => entry.textContent);
+
+        expect(progress(list)).toEqual(['45 / 60 min', '3 / 7', '0 / 5']);
+        expect(progress(detail)).toEqual(['45 / 60 min', '45 / 120 min']);
+        // Time and logins count on their own: there is no window to send the player to.
+        expect(within(detail).queryByRole('button')).toBeNull();
+
+        fireEvent.click(within(list).getByText('Compito 3'));
+        expect(within(detail).getByText('Conta ogni livello di traguardo che raggiungi.')).toBeInTheDocument();
+        fireEvent.click(within(detail).getByRole('button', { name: 'Apri i traguardi' }));
+        expect(onLink).toHaveBeenLastCalledWith('achievements/show');
+    });
+
     it('says so when the season has no tasks or the filter leaves none', () => {
         const { rerender } = render(<BattlePassContentView state={{ ...state, tasks: [] }} {...noop} />);
         expect(screen.getByText('Questa stagione non ha compiti.')).toBeInTheDocument();

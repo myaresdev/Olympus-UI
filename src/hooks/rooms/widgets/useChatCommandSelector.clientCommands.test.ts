@@ -27,12 +27,15 @@ describe('CLIENT_COMMANDS', () => {
         }
     });
 
-    it('offers and runs :emustats for moderators only', () => {
+    it('offers and runs :emustats only with the permission the plugin asks for', () => {
         const staff = selector.slice(selector.indexOf('const STAFF_CLIENT_COMMANDS'), selector.indexOf('interface ChatCommandStore'));
 
         expect(staff).toContain("{ key: 'emustats', descriptionKey: 'chatcmd.client.emustats' }");
-        expect(selector).toContain('GetSessionDataManager()?.isModerator ? [...CLIENT_COMMANDS, ...STAFF_CLIENT_COMMANDS] : CLIENT_COMMANDS');
-        expect(actions).toMatch(/case ':emustats':\s+if \(GetSessionDataManager\(\)\.isModerator\) CreateLinkEvent\('emustats\/toggle'\);/);
+        expect(selector).toContain("const canSeeEmuStats = useHasPermission('acc_modtool_room_info');");
+        expect(selector).toContain('canSeeEmuStats ? [...CLIENT_COMMANDS, ...STAFF_CLIENT_COMMANDS] : CLIENT_COMMANDS');
+        expect(selector).toContain('[serverCommands, canSeeEmuStats]');
+        expect(actions).toContain("const canSeeEmuStats = useHasPermission('acc_modtool_room_info');");
+        expect(actions).toMatch(/case ':emustats':\s+if \(canSeeEmuStats\) CreateLinkEvent\('emustats\/toggle'\);/);
     });
 
     it('has an Italian label for every description key', () => {

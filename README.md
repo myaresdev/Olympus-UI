@@ -96,7 +96,7 @@ Olympus-UI is an HTML5 client for Habbo retros derived from Nitro React (via Oct
 - Collapsible room tools panel (zoom, settings, history, link) anchored at mid-height.
 - Room info, room photo and room settings in flat; settings and ban list reachable by enabled ranks.
 - Builders Tool with seven tabs: Move (position/rotation with d-pad), Height, Opacity, Size (25-300 %), Tile (offset), Colour (tint), Avatar (walking height). Styles saved per item by the plugin and rebroadcast; "Whole room" scope.
-- Wired Tools (wired settings, runtime monitor, user variables, inspect, move) restricted to the `olympus.wired.rank_name` rank (default `Founder`).
+- Wired Tools (wired settings, runtime monitor, user variables, inspect, move) restricted to the ranks holding `acc_wired_tools`.
 - Flat, responsive Mod Tools (eleven windows); staff buttons working without the permission map, which Arcturus 3.5.5 does not send.
 - Room queue with status, official rooms in the navigator, remove background / paint, underpass, 2D/3D floorplan, camera speed, delete furni from inventory (the bin packet had no handler on Arcturus).
 - Navigator: Explore / Mine / categories / saved searches sidebar, pill tabs, tiled results, flat room creator with native-size layouts.
@@ -115,7 +115,7 @@ Olympus-UI is an HTML5 client for Habbo retros derived from Nitro React (via Oct
 - Badge display with owners and rarity; rare values from the plugin.
 
 **Hotel view**
-- Landing editable from the client (Founder rank): background scene, five content slots, movable Hall of Fame, polls with reset, community goal (metric, target, deadline, reward) with server-computed progress.
+- Landing editable from the client (`acc_hotelview_edit`): background scene, five content slots, movable Hall of Fame, polls with reset, community goal (metric, target, deadline, reward) with server-computed progress.
 - Hotel name from `ui-config.json` (`hotel.name`); `:olympus` / `:about` / `:info` window with version and credits; loading page with configurable logo and background.
 
 **Client controls**
@@ -223,7 +223,7 @@ Olympus-UI è un client HTML5 per Habbo retro derivato da Nitro React (via Octan
 - Pannello strumenti stanza (zoom, impostazioni, cronologia, link) a scomparsa, ancorato a metà altezza.
 - Info stanza, foto stanza e impostazioni stanza in flat; impostazioni e lista bannati accessibili ai rank abilitati.
 - Builders Tool a sette tab: Sposta (posizione/rotazione con pad), Altezza, Opacità, Misura (25-300 %), Casella (offset), Colore (tinta), Avatar (altezza di cammino). Stili salvati per item dal plugin e ritrasmessi; ambito «Tutta la stanza».
-- Wired Tools (impostazioni wired, monitor runtime, variabili utente, inspect, move) riservati al rank `olympus.wired.rank_name` (default `Founder`).
+- Wired Tools (impostazioni wired, monitor runtime, variabili utente, inspect, move) riservati ai rank con `acc_wired_tools`.
 - Mod Tools flat e responsive (undici finestre); tasti staff funzionanti anche senza la mappa permessi, che Arcturus 3.5.5 non invia.
 - Coda stanza con stato, stanze ufficiali nel navigatore, rimuovi sfondo / pittura, underpass, floorplan 2D/3D, velocità camera, elimina furni dall'inventario (il pacchetto del cestino non aveva handler su Arcturus).
 - Navigatore: sidebar Esplora / Le mie / categorie / ricerche salvate, tab a pill, risultati a tile, creatore stanza flat con layout a dimensione nativa.
@@ -242,7 +242,7 @@ Olympus-UI è un client HTML5 per Habbo retro derivato da Nitro React (via Octan
 - Badge display con proprietari e rarità; valori rari dal plugin.
 
 **Hotel view**
-- Landing modificabile dal client (rank Founder): scena di sfondo, cinque slot di contenuto, Hall of Fame spostabile, votazioni con reset, obiettivo di comunità (metrica, target, scadenza, premio) con progresso calcolato dal server.
+- Landing modificabile dal client (`acc_hotelview_edit`): scena di sfondo, cinque slot di contenuto, Hall of Fame spostabile, votazioni con reset, obiettivo di comunità (metrica, target, scadenza, premio) con progresso calcolato dal server.
 - Nome hotel da `ui-config.json` (`hotel.name`); finestra `:olympus` / `:about` / `:info` con versione e crediti; pagina di caricamento con logo e sfondo configurabili.
 
 **Controlli del client**

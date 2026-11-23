@@ -17,6 +17,7 @@ import {
 import { useCallback } from 'react';
 import { ChatMessageTypeEnum, GetClubMemberLevel, GetConfigurationValue, LocalizeText, SendMessageComposer } from '../../../api';
 import { useNotification } from '../../notification';
+import { useHasPermission } from '../../session';
 import { useTranslation } from '../../translation';
 import { useRoom } from '../useRoom';
 
@@ -39,6 +40,7 @@ export const useChatInputActions = () => {
     const { showNitroAlert = null, showConfirm = null } = useNotification();
     const { settings, translateOutgoing, enqueueOutgoingTranslation } = useTranslation();
     const { roomSession = null } = useRoom();
+    const canSeeEmuStats = useHasPermission('acc_modtool_room_info');
 
     const sendChat = useCallback(
         (text: string, chatType: number, recipientName: string = '', styleId: number = 0) => {
@@ -234,7 +236,7 @@ export const useChatInputActions = () => {
                         CreateLinkEvent('wired-tools/toggle');
                         return null;
                     case ':emustats':
-                        if (GetSessionDataManager().isModerator) CreateLinkEvent('emustats/toggle');
+                        if (canSeeEmuStats) CreateLinkEvent('emustats/toggle');
 
                         return null;
                 }
@@ -286,7 +288,7 @@ export const useChatInputActions = () => {
 
             return null;
         },
-        [roomSession, settings, translateOutgoing, enqueueOutgoingTranslation, showConfirm, showNitroAlert]
+        [roomSession, settings, translateOutgoing, enqueueOutgoingTranslation, showConfirm, showNitroAlert, canSeeEmuStats]
     );
 
     return { sendChat };

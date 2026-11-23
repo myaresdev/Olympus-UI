@@ -363,6 +363,25 @@ export class GramPublishTextComposer extends StubClass {}
 export class GetGramProfileComposer extends StubClass {}
 export class GramFollowComposer extends StubClass {}
 export class HabboSearchComposer extends StubClass {}
+export class BadgeAdminPageEvent extends MessageEvent {}
+export class BadgeAdminResultEvent extends MessageEvent {}
+export const BADGE_ADMIN_ACTION_RARITY = 0;
+export const BADGE_ADMIN_ACTION_UPLOAD = 1;
+export class BadgeAdminRequestComposer extends StubClass {
+    constructor(public readonly query: string, public readonly filter: string, public readonly page: number) {
+        super();
+    }
+}
+export class BadgeAdminSetRarityComposer extends StubClass {
+    constructor(public readonly badgeCode: string, public readonly rarity: string) {
+        super();
+    }
+}
+export class BadgeAdminUploadComposer extends StubClass {
+    constructor(public readonly badgeCode: string, public readonly png: Uint8Array) {
+        super();
+    }
+}
 export class CustomBadgesEvent extends MessageEvent {}
 export class CustomBadgeResultEvent extends MessageEvent {}
 export class CustomBadgeTextsEvent extends MessageEvent {}

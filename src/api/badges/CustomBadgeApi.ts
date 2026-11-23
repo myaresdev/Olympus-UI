@@ -72,7 +72,7 @@ const toRecord = (badge: ICustomBadgeInfo): CustomBadgeRecord => ({
     url: customBadgeUrl(badge.badgeId)
 });
 
-const base64ToBytes = (base64: string): Uint8Array => {
+export const base64ToBytes = (base64: string): Uint8Array => {
     const clean = base64.replace(/^data:[^,]*,/, '');
     const binary = window.atob(clean);
     const bytes = new Uint8Array(binary.length);

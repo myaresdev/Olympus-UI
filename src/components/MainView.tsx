@@ -16,6 +16,7 @@ import { GoogleAdsView } from './ads/GoogleAdsView';
 import { AvatarEditorView } from './avatar-editor';
 import { AvatarEffectsView } from './avatar-effects';
 import { BadgeCreatorView } from './badge-creator';
+import { BadgeAdminView } from './badge-admin/BadgeAdminView';
 import { BadgeLeaderboardView } from './badge-leaderboard/BadgeLeaderboardView';
 import { BattlePassView } from './battlepass/BattlePassView';
 import { BuildersToolView } from './builders-tool/BuildersToolView';
@@ -194,6 +195,7 @@ export const MainView: FC<{}> = (props) => {
             <WidgetErrorBoundary name="AvatarEditorView"><AvatarEditorView /></WidgetErrorBoundary>
             <WidgetErrorBoundary name="BadgeCreatorView"><BadgeCreatorView /></WidgetErrorBoundary>
             <WidgetErrorBoundary name="BadgeLeaderboardView"><BadgeLeaderboardView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="BadgeAdminView"><BadgeAdminView /></WidgetErrorBoundary>
             <WidgetErrorBoundary name="EmuStatsView"><EmuStatsView /></WidgetErrorBoundary>
             <WidgetErrorBoundary name="AvatarEffectsView"><AvatarEffectsView /></WidgetErrorBoundary>
             <WidgetErrorBoundary name="HandItemsView"><HandItemsView /></WidgetErrorBoundary>

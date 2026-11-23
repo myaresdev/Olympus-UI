@@ -41,6 +41,7 @@ export const useChatInputActions = () => {
     const { settings, translateOutgoing, enqueueOutgoingTranslation } = useTranslation();
     const { roomSession = null } = useRoom();
     const canSeeEmuStats = useHasPermission('acc_modtool_room_info');
+    const canManageBadges = useHasPermission('acc_badges_manage');
 
     const sendChat = useCallback(
         (text: string, chatType: number, recipientName: string = '', styleId: number = 0) => {
@@ -239,6 +240,10 @@ export const useChatInputActions = () => {
                         if (canSeeEmuStats) CreateLinkEvent('emustats/toggle');
 
                         return null;
+                    case ':badges':
+                        if (canManageBadges) CreateLinkEvent('badge-admin/toggle');
+
+                        return null;
                 }
             }
 
@@ -288,7 +293,7 @@ export const useChatInputActions = () => {
 
             return null;
         },
-        [roomSession, settings, translateOutgoing, enqueueOutgoingTranslation, showConfirm, showNitroAlert, canSeeEmuStats]
+        [roomSession, settings, translateOutgoing, enqueueOutgoingTranslation, showConfirm, showNitroAlert, canSeeEmuStats, canManageBadges]
     );
 
     return { sendChat };

@@ -24,6 +24,7 @@ import './css/habbo/HabboTheme.css';
 import './css/index.css';
 
 import './css/backgrounds/BackgroundsView.css';
+import './css/badges/BadgeAdminView.css';
 import './css/badges/BadgeLeaderboardView.css';
 import './css/catalog/CatalogView.css';
 import './css/catalog/CatalogExperience.css';

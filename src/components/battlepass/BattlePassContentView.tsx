@@ -1,6 +1,6 @@
-import { IBattlePassState, IBattlePassTier } from '@olympus/renderer';
+import { GetRoomEngine, GetSessionDataManager, IBattlePassState, IBattlePassTier } from '@olympus/renderer';
 import { FC, useMemo, useState } from 'react';
-import { FaCheck, FaChevronLeft, FaChevronRight, FaCrown, FaGift, FaLock } from 'react-icons/fa';
+import { FaAngleDoubleLeft, FaAngleDoubleRight, FaCalendarCheck, FaCheck, FaClock, FaCrown, FaGift, FaLock } from 'react-icons/fa';
 import { localizeWithFallback } from '../../api';
 import { LayoutAvatarImageView, LayoutBadgeImageView, LayoutCurrencyIcon } from '../../common';
 import { BattlePassTasksView, formatBattlePassNumber } from './BattlePassTasksView';
@@ -20,6 +20,11 @@ export interface BattlePassColumn {
     xpRequired: number;
     free: IBattlePassTier | null;
     premium: IBattlePassTier | null;
+}
+
+export interface BattlePassFurniReward {
+    iconUrl: string;
+    name: string;
 }
 
 const DAY_SECONDS = 86400;
@@ -101,6 +106,18 @@ export const battlePassStartPage = (columns: BattlePassColumn[], xp: number): nu
     return Math.floor(index / BATTLE_PASS_PAGE_SIZE);
 };
 
+// A furni reward travels as its items_base name: the furni data turns it into the icon and the name shown.
+export const battlePassFurniReward = (className: string): BattlePassFurniReward | null => {
+    const session = GetSessionDataManager();
+    const floor = session.getFloorItemDataByName(className);
+
+    if (floor) return { iconUrl: GetRoomEngine().getFurnitureFloorIconUrl(floor.id), name: floor.name };
+
+    const wall = session.getWallItemDataByName(className);
+
+    return wall ? { iconUrl: GetRoomEngine().getFurnitureWallIconUrl(wall.id), name: wall.name } : null;
+};
+
 const rewardCurrencyType = (tier: IBattlePassTier): number | null => {
     switch (tier.rewardType) {
         case 'credits':
@@ -114,7 +131,7 @@ const rewardCurrencyType = (tier: IBattlePassTier): number | null => {
     }
 };
 
-const TierReward: FC<{ tier: IBattlePassTier }> = ({ tier }) => {
+const TierReward: FC<{ tier: IBattlePassTier; furni: BattlePassFurniReward | null }> = ({ tier, furni }) => {
     const currencyType = rewardCurrencyType(tier);
 
     if (currencyType !== null) {
@@ -126,59 +143,63 @@ const TierReward: FC<{ tier: IBattlePassTier }> = ({ tier }) => {
         );
     }
 
-    if (tier.rewardType === 'badge') {
-        return (
-            <>
-                <LayoutBadgeImageView badgeCode={tier.data} classNames={['battlepass-tier__badge']} />
-                <span className="battlepass-tier__amount">{localizeWithFallback('battlepass.reward.badge', 'Badge')}</span>
-            </>
-        );
-    }
+    if (tier.rewardType === 'badge') return <LayoutBadgeImageView badgeCode={tier.data} classNames={['battlepass-tier__badge']} />;
 
     return (
         <>
-            <FaGift className="battlepass-tier__gift" />
-            <span className="battlepass-tier__amount">{tier.amount > 1 ? `×${tier.amount}` : localizeWithFallback('battlepass.reward.furni', 'Furni')}</span>
+            {furni?.iconUrl ? <img alt="" className="battlepass-tier__furni" src={furni.iconUrl} /> : <FaGift className="battlepass-tier__gift" />}
+            {tier.amount > 1 && <span className="battlepass-tier__count">×{tier.amount}</span>}
         </>
     );
 };
 
 interface TierTileProps {
     tier: IBattlePassTier | null;
-    column: BattlePassColumn;
     xp: number;
     premiumUser: boolean;
     onClaim: (level: number, premium: boolean) => void;
 }
 
-const TierTile: FC<TierTileProps> = ({ tier, column, xp, premiumUser, onClaim }) => {
+const TierTile: FC<TierTileProps> = ({ tier, xp, premiumUser, onClaim }) => {
+    const furniName = tier?.rewardType === 'furni' ? tier.data : '';
+    const furni = useMemo(() => (furniName ? battlePassFurniReward(furniName) : null), [furniName]);
+
     if (!tier) return <div className="battlepass-tier is-empty" aria-hidden="true" />;
 
     const reached = xp >= tier.xpRequired;
     const status = tier.claimed ? 'claimed' : tier.claimable ? 'claimable' : reached && (premiumUser || !tier.premium) ? 'unlocked' : 'locked';
+    const premiumOnly = tier.premium && !premiumUser && !tier.claimed;
+    const rewardName =
+        tier.rewardType === 'badge'
+            ? localizeWithFallback('battlepass.reward.badge', 'Badge')
+            : tier.rewardType === 'furni'
+              ? furni?.name || localizeWithFallback('battlepass.reward.furni', 'Furni')
+              : '';
+    const xpLabel = `${formatBattlePassNumber(tier.xpRequired)} XP`;
 
     return (
-        <div className={`battlepass-tier is-${status}${tier.premium ? ' is-premium' : ''}`} data-level={tier.level}>
+        <div
+            className={`battlepass-tier is-${status}${tier.premium ? ' is-premium' : ''}`}
+            data-level={tier.level}
+            title={rewardName ? `${rewardName} · ${xpLabel}` : xpLabel}
+        >
             <div className="battlepass-tier__reward">
-                <TierReward tier={tier} />
+                <TierReward tier={tier} furni={furni} />
             </div>
             {status === 'claimed' && (
-                <span className="battlepass-tier__state">
-                    <FaCheck /> {localizeWithFallback('battlepass.claimed', 'Riscattato')}
+                <span className="battlepass-tier__mark is-claimed" role="img" aria-label={localizeWithFallback('battlepass.claimed', 'Riscattato')}>
+                    <FaCheck />
+                </span>
+            )}
+            {premiumOnly && (
+                <span className="battlepass-tier__mark is-lock" role="img" aria-label={localizeWithFallback('battlepass.premium.only', 'Solo Premium')}>
+                    <FaLock />
                 </span>
             )}
             {status === 'claimable' && (
                 <button type="button" className="battlepass-tier__claim" onClick={() => onClaim(tier.level, tier.premium)}>
                     {localizeWithFallback('battlepass.claim', 'Riscatta')}
                 </button>
-            )}
-            {status === 'locked' && (
-                <span className="battlepass-tier__state">
-                    <FaLock />
-                    {reached
-                        ? localizeWithFallback('battlepass.premium.only', 'Solo Premium')
-                        : tier.xpRequired !== column.xpRequired && `${formatBattlePassNumber(tier.xpRequired)} XP`}
-                </span>
             )}
         </div>
     );
@@ -222,12 +243,13 @@ const BattlePassSeasonView: FC<BattlePassContentViewProps & { state: IBattlePass
                         )}
                         <div className="battlepass-season__copy">
                             <span className="battlepass-season__name">{state.name}</span>
+                            {state.description && <p className="battlepass-season__description">{state.description}</p>}
                             <span className="battlepass-season__ends">
+                                <FaClock />
                                 {daysLeft === 1
                                     ? localizeWithFallback('battlepass.ends.one', 'Termina domani')
                                     : localizeWithFallback('battlepass.ends', 'Termina tra %days% giorni', ['days'], [String(daysLeft)])}
                             </span>
-                            {state.description && <p className="battlepass-season__description">{state.description}</p>}
                         </div>
                     </div>
 
@@ -283,14 +305,32 @@ const BattlePassSeasonView: FC<BattlePassContentViewProps & { state: IBattlePass
                                 disabled={currentPage === 0}
                                 onClick={() => setPage(currentPage - 1)}
                             >
-                                <FaChevronLeft />
+                                <FaAngleDoubleLeft />
                             </button>
                             <div className={`battlepass-track__body${hasPremiumTrack ? ' has-premium' : ''}`}>
-                                <span className="battlepass-track__label">{localizeWithFallback('battlepass.track.free', 'Gratis')}</span>
+                                <div className="battlepass-track__labels">
+                                    <div className="battlepass-track__label">
+                                        <span className="battlepass-track__emblem">
+                                            <FaGift />
+                                        </span>
+                                        <span className="battlepass-track__caption">{localizeWithFallback('battlepass.track.free', 'Gratis')}</span>
+                                    </div>
+                                    {hasPremiumTrack && (
+                                        <div className="battlepass-track__label is-premium">
+                                            <span className="battlepass-track__emblem">
+                                                <FaCrown />
+                                            </span>
+                                            <span className="battlepass-track__caption">{localizeWithFallback('battlepass.track.premium', 'Premium')}</span>
+                                            <span className="battlepass-track__note">
+                                                {localizeWithFallback('battlepass.track.premium.extra', 'Premi extra')}
+                                            </span>
+                                        </div>
+                                    )}
+                                </div>
                                 <div className="battlepass-track__columns">
                                     {visibleColumns.map((column, index) => (
                                         <div key={column.level} className="battlepass-column" data-level={column.level}>
-                                            <TierTile tier={column.free} column={column} xp={state.xp} premiumUser={state.premium} onClaim={onClaim} />
+                                            <TierTile tier={column.free} xp={state.xp} premiumUser={state.premium} onClaim={onClaim} />
                                             <div className={`battlepass-node${state.xp >= column.xpRequired ? ' is-reached' : ''}`}>
                                                 <div className="battlepass-node__rail">
                                                     <div
@@ -299,20 +339,12 @@ const BattlePassSeasonView: FC<BattlePassContentViewProps & { state: IBattlePass
                                                     />
                                                 </div>
                                                 <span className="battlepass-node__dot">{column.level}</span>
-                                                <span className="battlepass-node__xp">{formatBattlePassNumber(column.xpRequired)} XP</span>
                                             </div>
-                                            {hasPremiumTrack && (
-                                                <TierTile tier={column.premium} column={column} xp={state.xp} premiumUser={state.premium} onClaim={onClaim} />
-                                            )}
+                                            {hasPremiumTrack && <TierTile tier={column.premium} xp={state.xp} premiumUser={state.premium} onClaim={onClaim} />}
+                                            <span className="battlepass-column__xp">{formatBattlePassNumber(column.xpRequired)} XP</span>
                                         </div>
                                     ))}
                                 </div>
-                                {hasPremiumTrack && (
-                                    <span className="battlepass-track__label is-premium">
-                                        {state.premium ? <FaCrown /> : <FaLock />}
-                                        {localizeWithFallback('battlepass.track.premium', 'Premium')}
-                                    </span>
-                                )}
                             </div>
                             <button
                                 type="button"
@@ -321,7 +353,7 @@ const BattlePassSeasonView: FC<BattlePassContentViewProps & { state: IBattlePass
                                 disabled={currentPage >= pageCount - 1}
                                 onClick={() => setPage(currentPage + 1)}
                             >
-                                <FaChevronRight />
+                                <FaAngleDoubleRight />
                             </button>
                         </>
                     )}
@@ -333,11 +365,13 @@ const BattlePassSeasonView: FC<BattlePassContentViewProps & { state: IBattlePass
             <div className="battlepass-footer">
                 <div className="battlepass-stats">
                     <div className="battlepass-stat">
+                        <FaCalendarCheck className="battlepass-stat__icon" />
                         <span className="battlepass-stat__value">{state.loginDays}</span>
                         <span className="battlepass-stat__label">{localizeWithFallback('battlepass.stat.logins', 'accessi giornalieri')}</span>
                         <span className="battlepass-stat__xp">+{formatBattlePassNumber(loginXp)} XP</span>
                     </div>
                     <div className="battlepass-stat">
+                        <FaClock className="battlepass-stat__icon" />
                         <span className="battlepass-stat__value">{onlineHours > 0 ? `${onlineHours} h ${onlineRest} min` : `${onlineRest} min`}</span>
                         <span className="battlepass-stat__label">{localizeWithFallback('battlepass.stat.online', 'tempo online')}</span>
                         <span className="battlepass-stat__xp">+{formatBattlePassNumber(onlineXp)} XP</span>

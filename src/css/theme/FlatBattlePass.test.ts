@@ -4,8 +4,9 @@ import { describe, expect, it } from 'vitest';
 
 /**
  * The Battle Pass in the flat skin, laid out like Habbo's reward track: season
- * card and track on top, tasks and their detail below, the editor in a window
- * of its own. Everything is drawn with the theme variables.
+ * card and track on one sky-tinted stage, a free band and a premium band either
+ * side of the rail, tasks and their detail below, the editor in a window of its
+ * own. Everything is drawn with the theme variables.
  */
 describe('flat battle pass', () => {
     const read = (path: string) => readFileSync(join(process.cwd(), path), 'utf8').replace(/\r\n/g, '\n');
@@ -14,6 +15,7 @@ describe('flat battle pass', () => {
     const entry = read('src/index.tsx');
     const rule = (selector: string, sheet = body) => sheet.match(new RegExp(`(?<!,)\n\\s*${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\{([^}]+)\\}`))?.[1] ?? '';
     const narrow = body.slice(body.indexOf('@media (max-width: 720px)'));
+    const keyframes = /@keyframes\s+([\w-]+)\s*\{(?:[^{}]*\{[^{}]*\})*\s*\}/g;
 
     it('loads after the flat primitives it builds on', () => {
         const stylesheets = [...entry.matchAll(/import '([^']+\.css)'/g)].map((match) => match[1]);
@@ -25,6 +27,7 @@ describe('flat battle pass', () => {
 
     it('touches nothing outside its two windows', () => {
         const selectors = body
+            .replace(keyframes, '')
             .replace(/@media[^{]+\{/g, '')
             .split('}')
             .flatMap((block) => block.split('{')[0].split(','))
@@ -36,6 +39,11 @@ describe('flat battle pass', () => {
         for (const selector of selectors) {
             expect(selector, selector).toMatch(/^\.(nitro-card-shell\.)?battlepass-(editor-)?window( |$)|^\.battlepass-header-(brand|title)$/);
         }
+
+        // Keyframes are global names: they carry the prefix the selectors get from the window class.
+        const animations = [...body.matchAll(keyframes)].map((match) => match[1]);
+
+        expect(animations).toEqual(['battlepass-twinkle', 'battlepass-sheen', 'battlepass-pop', 'battlepass-pulse']);
     });
 
     it('takes every colour from the theme', () => {
@@ -44,6 +52,30 @@ describe('flat battle pass', () => {
         expect(body).not.toMatch(/calc\(100d?v[wh]/);
         expect(rule('.battlepass-window .battlepass-node.is-reached .battlepass-node__dot')).toContain('background: var(--ui-accent);');
         expect(rule('.battlepass-window .battlepass-tier.is-claimed')).toContain('var(--ui-success)');
+        // Premium violet is mixed from two theme colours, so light and dark mode each get their own.
+        expect(rule('.nitro-card-shell.battlepass-window')).toContain('--bp-premium: color-mix(in oklch, var(--ui-primary) 68%, var(--ui-danger));');
+    });
+
+    it('runs a free band and a premium band behind the rewards, each tied to the rail', () => {
+        expect(rule('.battlepass-window .battlepass-track__body::before')).toContain('var(--ui-accent-soft)');
+        expect(rule('.battlepass-window .battlepass-track__body.has-premium::after')).toContain('top: calc(var(--bp-band-h) + var(--bp-rail-h));');
+        expect(rule('.battlepass-window .battlepass-track__body.has-premium::after')).toContain('var(--bp-premium)');
+        expect(rule('.battlepass-window .battlepass-tier')).toContain('width: var(--bp-tile);');
+        expect(rule('.battlepass-window .battlepass-tier::after')).toContain('top: 100%;');
+        expect(rule('.battlepass-window .battlepass-tier.is-premium::after')).toContain('bottom: 100%;');
+        // The node is drawn over the connectors, the empty slot keeps the column's height.
+        expect(rule('.battlepass-window .battlepass-node')).toContain('z-index: 1;');
+        expect(rule('.battlepass-window .battlepass-tier.is-empty')).toContain('visibility: hidden;');
+    });
+
+    it('stops every animation for who asked for less motion', () => {
+        const still = body.slice(body.indexOf('@media (prefers-reduced-motion: reduce)'));
+        const animated = [...body.matchAll(/\n(\.[^\n{]+) \{[^}]*\banimation: battlepass-/g)].map((match) => match[1]);
+
+        expect(animated.length).toBeGreaterThanOrEqual(4);
+        expect(still).toContain('animation: none;');
+
+        for (const selector of animated) expect(still, selector).toContain(selector);
     });
 
     it('puts the season card beside the track and the tasks beside their detail', () => {

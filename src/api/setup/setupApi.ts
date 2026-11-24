@@ -1,6 +1,6 @@
 import { GetConfiguration } from '@olympus/renderer';
 
-export type SetupOverrides = { renderer: Record<string, unknown>; ui: Record<string, unknown> };
+export type SetupOverrides = { renderer: Record<string, unknown>; ui: Record<string, unknown>; assets?: { dir: string } };
 
 export interface SetupState {
     completed: boolean;
@@ -21,11 +21,13 @@ export interface SetupState {
     };
     emulator: { version: string; 'ws.port': number; tls: boolean };
     /** `dir` is absent when the emulator does not host that part itself. */
-    assets: { present: boolean; dir?: string | null };
+    assets: { present: boolean; dir?: string | null; folder?: string | null; 'badges.usable'?: boolean };
     ui: { dir?: string | null; 'configuration.dir': string };
 }
 
 export type ProbeResult = { url: string; ok: boolean; status?: number; error?: string };
+
+export type AssetsFolderCheck = { dir: string; ok: boolean; error?: string };
 
 export class SetupApiError extends Error {
     constructor(
@@ -108,6 +110,10 @@ export const saveSetup = (overrides: SetupOverrides, token = ''): Promise<void> 
 export const resetSetup = (token = ''): Promise<void> => request<{ ok: boolean }>('/api/setup/reset', token, { method: 'POST' }).then(() => undefined);
 
 export const probeUrl = (url: string, token = ''): Promise<ProbeResult> => request<ProbeResult>(`/api/setup/probe?url=${encodeURIComponent(url)}`, token);
+
+/** Whether badges can be written below this assets folder, as seen from the emulator's machine. */
+export const checkAssetsFolder = (dir: string, token = ''): Promise<AssetsFolderCheck> =>
+    request<AssetsFolderCheck>(`/api/setup/assets-folder?dir=${encodeURIComponent(dir)}`, token);
 
 /** Proposed config as the plugin serves it (template + discovered values), to be completed client-side. */
 export const getProposedConfig = (name: 'renderer-config.json' | 'ui-config.json'): Promise<Record<string, unknown>> =>

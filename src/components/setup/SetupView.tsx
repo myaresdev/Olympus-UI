@@ -49,7 +49,7 @@ export const SetupView: FC<SetupViewProps> = ({ reopened = false, onClose }) => 
     const [step, setStep] = useState<Step>('emulator');
     const [token, setToken] = useState('');
     const [tokenRefused, setTokenRefused] = useState(false);
-    const [answers, setAnswers] = useState<SetupAnswers>({ socketUrl: '', assetsUrl: '', hotelName: '' });
+    const [answers, setAnswers] = useState<SetupAnswers>({ socketUrl: '', assetsUrl: '', assetsDir: '', hotelName: '' });
     const [saving, setSaving] = useState(false);
     const [saved, setSaved] = useState(false);
     const [saveError, setSaveError] = useState<string | null>(null);
@@ -115,7 +115,9 @@ export const SetupView: FC<SetupViewProps> = ({ reopened = false, onClose }) => 
                         state={state}
                         token={token}
                         assetsUrl={answers.assetsUrl}
+                        assetsDir={answers.assetsDir}
                         onChange={(assetsUrl) => setAnswers({ ...answers, assetsUrl })}
+                        onDirChange={(assetsDir) => setAnswers({ ...answers, assetsDir })}
                         onTokenRefused={() => setTokenRefused(true)}
                     />
                 );
@@ -124,6 +126,7 @@ export const SetupView: FC<SetupViewProps> = ({ reopened = false, onClose }) => 
             case 'summary': {
                 const socketUrl = answers.socketUrl.trim() || detected.socketUrl;
                 const assetsUrl = answers.assetsUrl.trim() || detected.assetsUrl;
+                const assetsDir = state.assets.dir ? '' : answers.assetsDir.trim();
                 const hotelName = answers.hotelName.trim();
                 const badge = (changed: boolean) => (
                     <span className={classNames('setup-badge', changed && 'setup-badge--accent')}>
@@ -144,6 +147,13 @@ export const SetupView: FC<SetupViewProps> = ({ reopened = false, onClose }) => 
                                 <dd className="setup-mono">{assetsUrl}</dd>
                                 {badge(assetsUrl !== detected.assetsUrl)}
                             </div>
+                            {assetsDir && (
+                                <div className="setup-fact">
+                                    <dt>{setupText('setup.summary.assets.dir')}</dt>
+                                    <dd className="setup-mono">{assetsDir}</dd>
+                                    {badge(assetsDir !== detected.assetsDir)}
+                                </div>
+                            )}
                             <div className="setup-fact">
                                 <dt>{setupText('setup.step.hotel')}</dt>
                                 <dd>{hotelName || <em>{setupText('setup.summary.unchanged')}</em>}</dd>

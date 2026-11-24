@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { buildSetupConfig, completeConfig, defaultAnswers, rendererAssetKeys } from './buildSetupConfig';
+import {
+    buildSetupConfig,
+    completeConfig,
+    defaultAnswers,
+    ipHeaderChoices,
+    PROXY_IP_HEADERS,
+    rendererAssetKeys,
+    siteDirAfterAssetsDir,
+    siteDirFromAssetsDir
+} from './buildSetupConfig';
 import type { SetupState } from './setupApi';
 
 const state: SetupState = {
@@ -29,6 +38,8 @@ describe('buildSetupConfig', () => {
             socketUrl: 'ws://localhost:2096',
             assetsUrl: 'http://localhost:8080/nitro-assets',
             assetsDir: '',
+            siteDir: '',
+            ipHeader: '',
             hotelName: ''
         });
     });
@@ -38,13 +49,13 @@ describe('buildSetupConfig', () => {
     });
 
     it('ignores blank answers and a trailing slash on the assets url', () => {
-        const answers = { socketUrl: '  ', assetsUrl: 'http://localhost:8080/nitro-assets/', assetsDir: '  ', hotelName: '   ' };
+        const answers = { ...defaultAnswers(state), socketUrl: '  ', assetsUrl: 'http://localhost:8080/nitro-assets/', assetsDir: '  ', siteDir: '  ', hotelName: '   ' };
 
         expect(buildSetupConfig(state, answers)).toEqual({ renderer: {}, ui: {} });
     });
 
     it('overrides socket.url and the hotel name', () => {
-        const answers = { socketUrl: 'wss://hotel.example.com:2096', assetsUrl: state.discovered['assets.url'], assetsDir: '', hotelName: ' Olympus ' };
+        const answers = { ...defaultAnswers(state), socketUrl: 'wss://hotel.example.com:2096', hotelName: ' Olympus ' };
 
         expect(buildSetupConfig(state, answers)).toEqual({
             renderer: { 'socket.url': 'wss://hotel.example.com:2096' },
@@ -85,6 +96,101 @@ describe('assets folder on disk', () => {
         const hosted: SetupState = { ...state, assets: { present: true, dir: '/opt/assets', folder: '/opt/assets', 'badges.usable': false } };
 
         expect(buildSetupConfig(hosted, defaultAnswers(hosted)).assets).toEqual({ dir: '/opt/assets' });
+    });
+});
+
+describe('website folder on disk', () => {
+    const asked: SetupState = { ...state, site: { folder: null, usable: false } };
+    const configured: SetupState = { ...state, site: { folder: '/srv/www', usable: true } };
+
+    it('sends the folder the user typed', () => {
+        const answers = { ...defaultAnswers(asked), siteDir: ' /srv/www ' };
+
+        expect(buildSetupConfig(asked, answers).site).toEqual({ dir: '/srv/www' });
+    });
+
+    it('starts from the folder user content is already saved in and leaves it alone', () => {
+        expect(defaultAnswers(configured).siteDir).toBe('/srv/www');
+        expect(buildSetupConfig(configured, defaultAnswers(configured))).toEqual({ renderer: {}, ui: {} });
+    });
+
+    it('sends a known folder again while user content cannot be written yet', () => {
+        const unusable: SetupState = { ...state, site: { folder: '/srv/www', usable: false } };
+
+        expect(buildSetupConfig(unusable, defaultAnswers(unusable)).site).toEqual({ dir: '/srv/www' });
+    });
+
+    it('is not sent to a plugin that does not ask for it', () => {
+        expect(buildSetupConfig(state, { ...defaultAnswers(state), siteDir: '/srv/www' })).toEqual({ renderer: {}, ui: {} });
+    });
+
+    it('reads the website folder from an assets folder kept inside it', () => {
+        expect(siteDirFromAssetsDir(' /srv/www/nitro-assets/ ')).toBe('/srv/www');
+        expect(siteDirFromAssetsDir('C:\\hotel\\public\\Nitro-Assets')).toBe('C:\\hotel\\public');
+        expect(siteDirFromAssetsDir('/opt/assets')).toBe('');
+    });
+
+    it('follows the assets folder until the user types a folder of their own', () => {
+        const following = { ...defaultAnswers(asked), assetsDir: '/srv/www/nitro-assets', siteDir: '/srv/www' };
+        const typed = { ...following, siteDir: '/var/www/site/public' };
+
+        expect(siteDirAfterAssetsDir(defaultAnswers(asked), '/srv/www/nitro-assets')).toBe('/srv/www');
+        expect(siteDirAfterAssetsDir(following, '/home/hotel/public/nitro-assets')).toBe('/home/hotel/public');
+        expect(siteDirAfterAssetsDir(typed, '/home/hotel/public/nitro-assets')).toBe('/var/www/site/public');
+    });
+});
+
+describe('behind a proxy', () => {
+    const withProxy = (ipHeader: string, seen: string[] = []): SetupState => ({
+        ...state,
+        proxy: { 'ip.header': ipHeader, 'ip.headers.seen': seen, 'public.url': '' }
+    });
+
+    it('proposes the header found on the request and sends it', () => {
+        const proxied = withProxy('', ['CF-Connecting-IP', 'X-Forwarded-For']);
+
+        expect(defaultAnswers(proxied).ipHeader).toBe('CF-Connecting-IP');
+        expect(buildSetupConfig(proxied, defaultAnswers(proxied)).proxy).toEqual({ 'ip.header': 'CF-Connecting-IP' });
+    });
+
+    it('keeps the header already in use', () => {
+        const configured = withProxy('X-Real-IP', ['CF-Connecting-IP']);
+
+        expect(defaultAnswers(configured).ipHeader).toBe('X-Real-IP');
+        expect(buildSetupConfig(configured, defaultAnswers(configured))).toEqual({ renderer: {}, ui: {} });
+    });
+
+    it('clears the header when players connect directly', () => {
+        const configured = withProxy('X-Real-IP');
+
+        expect(buildSetupConfig(configured, { ...defaultAnswers(configured), ipHeader: '' }).proxy).toEqual({ 'ip.header': '' });
+    });
+
+    it('tells the emulator the address the browser reached it at', () => {
+        const direct = withProxy('');
+
+        expect(buildSetupConfig(direct, defaultAnswers(direct), 'https://hotel.example.com:8088/').proxy).toEqual({
+            'public.url': 'https://hotel.example.com:8088'
+        });
+    });
+
+    it('says nothing when the emulator already sees that address', () => {
+        const direct = withProxy('');
+
+        expect(buildSetupConfig(direct, defaultAnswers(direct), 'http://LOCALHOST:8088/')).toEqual({ renderer: {}, ui: {} });
+        expect(buildSetupConfig(direct, defaultAnswers(direct))).toEqual({ renderer: {}, ui: {} });
+    });
+
+    it('leaves a plugin without these settings alone', () => {
+        const answers = { ...defaultAnswers(state), ipHeader: 'X-Real-IP' };
+
+        expect(buildSetupConfig(state, answers, 'https://hotel.example.com')).toEqual({ renderer: {}, ui: {} });
+    });
+
+    it('offers a custom header next to the usual ones', () => {
+        expect(ipHeaderChoices('')).toEqual(PROXY_IP_HEADERS);
+        expect(ipHeaderChoices('X-Real-IP')).toEqual(PROXY_IP_HEADERS);
+        expect(ipHeaderChoices('Fly-Client-IP')).toEqual([...PROXY_IP_HEADERS, 'Fly-Client-IP']);
     });
 });
 

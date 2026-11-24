@@ -8,11 +8,13 @@ import {
     defaultAnswers,
     getProposedConfig,
     getSetupState,
+    reachedEmulatorBase,
     type SetupAnswers,
     SetupApiError,
     type SetupState,
     saveSetup,
-    setupText
+    setupText,
+    siteDirAfterAssetsDir
 } from '../../api/setup';
 import { classNames } from '../../layout/classNames';
 import { LoadingScene } from '../loading/LoadingScene';
@@ -49,7 +51,7 @@ export const SetupView: FC<SetupViewProps> = ({ reopened = false, onClose }) => 
     const [step, setStep] = useState<Step>('emulator');
     const [token, setToken] = useState('');
     const [tokenRefused, setTokenRefused] = useState(false);
-    const [answers, setAnswers] = useState<SetupAnswers>({ socketUrl: '', assetsUrl: '', assetsDir: '', hotelName: '' });
+    const [answers, setAnswers] = useState<SetupAnswers>({ socketUrl: '', assetsUrl: '', assetsDir: '', siteDir: '', ipHeader: '', hotelName: '' });
     const [saving, setSaving] = useState(false);
     const [saved, setSaved] = useState(false);
     const [saveError, setSaveError] = useState<string | null>(null);
@@ -63,7 +65,7 @@ export const SetupView: FC<SetupViewProps> = ({ reopened = false, onClose }) => 
             .catch((error: Error) => setLoadError(error.message));
     }, [reopened]);
 
-    const overrides = useMemo(() => (state ? buildSetupConfig(state, answers) : { renderer: {}, ui: {} }), [state, answers]);
+    const overrides = useMemo(() => (state ? buildSetupConfig(state, answers, reachedEmulatorBase()) : { renderer: {}, ui: {} }), [state, answers]);
     const detected = useMemo(() => (state ? (reopened ? currentAnswers(defaultAnswers(state)) : defaultAnswers(state)) : null), [state, reopened]);
     const stepIndex = STEPS.indexOf(step);
     const locked = !!state && state.auth.required && !token;
@@ -108,7 +110,15 @@ export const SetupView: FC<SetupViewProps> = ({ reopened = false, onClose }) => 
 
         switch (step) {
             case 'emulator':
-                return <SetupEmulatorStep state={state} socketUrl={answers.socketUrl} onChange={(socketUrl) => setAnswers({ ...answers, socketUrl })} />;
+                return (
+                    <SetupEmulatorStep
+                        state={state}
+                        socketUrl={answers.socketUrl}
+                        ipHeader={answers.ipHeader}
+                        onChange={(socketUrl) => setAnswers({ ...answers, socketUrl })}
+                        onIpHeaderChange={(ipHeader) => setAnswers({ ...answers, ipHeader })}
+                    />
+                );
             case 'assets':
                 return (
                     <SetupAssetsStep
@@ -116,8 +126,10 @@ export const SetupView: FC<SetupViewProps> = ({ reopened = false, onClose }) => 
                         token={token}
                         assetsUrl={answers.assetsUrl}
                         assetsDir={answers.assetsDir}
+                        siteDir={answers.siteDir}
                         onChange={(assetsUrl) => setAnswers({ ...answers, assetsUrl })}
-                        onDirChange={(assetsDir) => setAnswers({ ...answers, assetsDir })}
+                        onDirChange={(assetsDir) => setAnswers({ ...answers, assetsDir, siteDir: siteDirAfterAssetsDir(answers, assetsDir) })}
+                        onSiteDirChange={(siteDir) => setAnswers({ ...answers, siteDir })}
                         onTokenRefused={() => setTokenRefused(true)}
                     />
                 );
@@ -127,6 +139,9 @@ export const SetupView: FC<SetupViewProps> = ({ reopened = false, onClose }) => 
                 const socketUrl = answers.socketUrl.trim() || detected.socketUrl;
                 const assetsUrl = answers.assetsUrl.trim() || detected.assetsUrl;
                 const assetsDir = state.assets.dir ? '' : answers.assetsDir.trim();
+                const siteDir = state.site ? answers.siteDir.trim() : '';
+                const ipHeader = answers.ipHeader.trim();
+                const publicUrl = overrides.proxy?.['public.url'];
                 const hotelName = answers.hotelName.trim();
                 const badge = (changed: boolean) => (
                     <span className={classNames('setup-badge', changed && 'setup-badge--accent')}>
@@ -152,6 +167,27 @@ export const SetupView: FC<SetupViewProps> = ({ reopened = false, onClose }) => 
                                     <dt>{setupText('setup.summary.assets.dir')}</dt>
                                     <dd className="setup-mono">{assetsDir}</dd>
                                     {badge(assetsDir !== detected.assetsDir)}
+                                </div>
+                            )}
+                            {siteDir && (
+                                <div className="setup-fact">
+                                    <dt>{setupText('setup.summary.site.dir')}</dt>
+                                    <dd className="setup-mono">{siteDir}</dd>
+                                    {badge(siteDir !== detected.siteDir)}
+                                </div>
+                            )}
+                            {state.proxy && (
+                                <div className="setup-fact">
+                                    <dt>{setupText('setup.summary.proxy.ip')}</dt>
+                                    <dd>{ipHeader || setupText('setup.proxy.ip.direct')}</dd>
+                                    {badge(ipHeader !== state.proxy['ip.header'])}
+                                </div>
+                            )}
+                            {publicUrl && (
+                                <div className="setup-fact">
+                                    <dt>{setupText('setup.summary.public.url')}</dt>
+                                    <dd className="setup-mono">{publicUrl}</dd>
+                                    {badge(true)}
                                 </div>
                             )}
                             <div className="setup-fact">

@@ -21,6 +21,8 @@ export const answersFromConfig = (read: (key: string) => unknown, detected: Setu
         socketUrl: text('socket.url') || detected.socketUrl,
         assetsUrl: (ASSET_BUNDLE_SUFFIX.test(assetUrl) ? assetUrl.replace(ASSET_BUNDLE_SUFFIX, '') : '') || detected.assetsUrl,
         assetsDir: detected.assetsDir,
+        siteDir: detected.siteDir,
+        ipHeader: detected.ipHeader,
         hotelName: text('hotel.name')
     };
 };

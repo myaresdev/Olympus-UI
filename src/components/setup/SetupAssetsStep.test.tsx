@@ -4,16 +4,22 @@ import { type SetupState, setupText } from '../../api/setup';
 import { SetupAssetsStep } from './SetupAssetsStep';
 
 const checkAssetsFolder = vi.fn();
+const checkSiteFolder = vi.fn();
 
 vi.mock('../../api/setup', async () => {
     const actual = await vi.importActual<typeof import('../../api/setup')>('../../api/setup');
 
-    return { ...actual, checkAssetsFolder: (dir: string, token: string) => checkAssetsFolder(dir, token) };
+    return {
+        ...actual,
+        checkAssetsFolder: (dir: string, token: string) => checkAssetsFolder(dir, token),
+        checkSiteFolder: (dir: string, token: string) => checkSiteFolder(dir, token)
+    };
 });
 
 afterEach(() => {
     cleanup();
     checkAssetsFolder.mockReset();
+    checkSiteFolder.mockReset();
 });
 
 const state: SetupState = {
@@ -33,8 +39,9 @@ const state: SetupState = {
     ui: { 'configuration.dir': '/opt/arcturus/plugins/olympus-ui' }
 };
 
-const renderStep = (stepState: SetupState, assetsDir = '/srv/www/nitro-assets') => {
+const renderStep = (stepState: SetupState, assetsDir = '/srv/www/nitro-assets', siteDir = '/srv/www') => {
     const onDirChange = vi.fn();
+    const onSiteDirChange = vi.fn();
 
     render(
         <SetupAssetsStep
@@ -42,18 +49,20 @@ const renderStep = (stepState: SetupState, assetsDir = '/srv/www/nitro-assets') 
             token="token"
             assetsUrl="http://localhost:8080/nitro-assets"
             assetsDir={assetsDir}
+            siteDir={siteDir}
             onChange={vi.fn()}
             onDirChange={onDirChange}
+            onSiteDirChange={onSiteDirChange}
             onTokenRefused={vi.fn()}
         />
     );
 
-    return onDirChange;
+    return { onDirChange, onSiteDirChange };
 };
 
 describe('SetupAssetsStep', () => {
     it('asks for the folder on disk when the site serves the assets', () => {
-        const onDirChange = renderStep(state);
+        const { onDirChange } = renderStep(state);
         const field = screen.getByLabelText(setupText('setup.assets.dir.label'));
 
         expect(field).toHaveValue('/srv/www/nitro-assets');
@@ -88,5 +97,63 @@ describe('SetupAssetsStep', () => {
 
         expect(await screen.findByText(setupText('setup.assets.dir.fail.badge_folder_unusable'))).toBeInTheDocument();
         expect(screen.getByText(setupText('setup.assets.dir.status.fail'))).toBeInTheDocument();
+    });
+});
+
+describe('SetupAssetsStep website folder', () => {
+    const asked: SetupState = { ...state, site: { folder: null, usable: false } };
+
+    it('asks for the website folder next to the assets folder', () => {
+        const { onSiteDirChange } = renderStep(asked);
+        const field = screen.getByLabelText(setupText('setup.site.dir.label'));
+
+        expect(field).toHaveValue('/srv/www');
+
+        fireEvent.change(field, { target: { value: '/var/www/site/public' } });
+
+        expect(onSiteDirChange).toHaveBeenCalledWith('/var/www/site/public');
+    });
+
+    it('still asks for it when the emulator hosts the assets', () => {
+        renderStep({ ...asked, assets: { present: true, dir: '/opt/assets', folder: '/opt/assets', 'badges.usable': true } });
+
+        expect(screen.getByLabelText(setupText('setup.site.dir.label'))).toBeInTheDocument();
+        expect(screen.queryByLabelText(setupText('setup.assets.dir.label'))).toBeNull();
+    });
+
+    it('does not ask a plugin that cannot store it', () => {
+        renderStep(state);
+
+        expect(screen.queryByLabelText(setupText('setup.site.dir.label'))).toBeNull();
+        expect(screen.queryByRole('button', { name: setupText('setup.site.dir.test') })).toBeNull();
+    });
+
+    it('reports a website folder that can take photos and voice messages', async () => {
+        checkSiteFolder.mockResolvedValue({ dir: '/srv/www', ok: true });
+        renderStep(asked, '/srv/www/nitro-assets', ' /srv/www ');
+
+        fireEvent.click(screen.getByRole('button', { name: setupText('setup.site.dir.test') }));
+
+        expect(await screen.findByText(setupText('setup.site.dir.status.ok'))).toBeInTheDocument();
+        expect(checkSiteFolder).toHaveBeenCalledWith('/srv/www', 'token');
+        expect(checkAssetsFolder).not.toHaveBeenCalled();
+    });
+
+    it('explains why a website folder cannot take them', async () => {
+        checkSiteFolder.mockResolvedValue({ dir: '/srv/www', ok: false, error: 'usercontent_unwritable' });
+        renderStep(asked);
+
+        fireEvent.click(screen.getByRole('button', { name: setupText('setup.site.dir.test') }));
+
+        expect(await screen.findByText(setupText('setup.site.dir.fail.usercontent_unwritable'))).toBeInTheDocument();
+    });
+
+    it('says when the website folder is not on the emulator machine', async () => {
+        checkSiteFolder.mockResolvedValue({ dir: '/srv/www', ok: false, error: 'folder_not_found' });
+        renderStep(asked);
+
+        fireEvent.click(screen.getByRole('button', { name: setupText('setup.site.dir.test') }));
+
+        expect(await screen.findByText(setupText('setup.assets.dir.fail.folder_not_found'))).toBeInTheDocument();
     });
 });

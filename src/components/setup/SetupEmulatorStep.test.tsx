@@ -3,7 +3,18 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { type SetupState, setupText } from '../../api/setup';
 import { SetupEmulatorStep } from './SetupEmulatorStep';
 
-afterEach(cleanup);
+const testWebSocket = vi.fn();
+
+vi.mock('../../api/setup', async () => {
+    const actual = await vi.importActual<typeof import('../../api/setup')>('../../api/setup');
+
+    return { ...actual, testWebSocket: (url: string) => testWebSocket(url) };
+});
+
+afterEach(() => {
+    cleanup();
+    testWebSocket.mockReset();
+});
 
 const state: SetupState = {
     completed: false,
@@ -37,6 +48,30 @@ const renderStep = (stepState: SetupState, ipHeader = '') => {
 
     return onIpHeaderChange;
 };
+
+describe('SetupEmulatorStep connection', () => {
+    it('reports an emulator that answers next to the address', async () => {
+        testWebSocket.mockResolvedValue(true);
+        renderStep(state);
+
+        fireEvent.click(screen.getByRole('button', { name: setupText('setup.emulator.test') }));
+
+        expect(await screen.findByText(setupText('setup.status.ok'))).toBeInTheDocument();
+        expect(testWebSocket).toHaveBeenCalledWith('wss://hotel.example.com:2096');
+        expect(screen.getByText(setupText('setup.emulator.socket.hint'))).toBeInTheDocument();
+    });
+
+    it('explains a missing answer in place of the hint', async () => {
+        testWebSocket.mockResolvedValue(false);
+        renderStep(state);
+
+        fireEvent.click(screen.getByRole('button', { name: setupText('setup.emulator.test') }));
+
+        expect(await screen.findByText(setupText('setup.emulator.test.fail'))).toBeInTheDocument();
+        expect(screen.getByText(setupText('setup.status.fail'))).toBeInTheDocument();
+        expect(screen.queryByText(setupText('setup.emulator.socket.hint'))).toBeNull();
+    });
+});
 
 describe('SetupEmulatorStep player address', () => {
     const proxied: SetupState = { ...state, proxy: { 'ip.header': '', 'ip.headers.seen': ['CF-Connecting-IP'], 'public.url': '' } };

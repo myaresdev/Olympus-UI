@@ -77,6 +77,13 @@ describe('SetupAssetsStep', () => {
 
         expect(screen.queryByLabelText(setupText('setup.assets.dir.label'))).toBeNull();
         expect(screen.queryByRole('button', { name: setupText('setup.assets.dir.test') })).toBeNull();
+        expect(screen.getByText('/opt/assets')).toBeInTheDocument();
+    });
+
+    it('leaves the source out when the site serves the assets', () => {
+        renderStep(state);
+
+        expect(screen.queryByText(setupText('setup.assets.source'))).toBeNull();
     });
 
     it('reports a folder that holds the badges and can be written', async () => {
@@ -97,6 +104,8 @@ describe('SetupAssetsStep', () => {
 
         expect(await screen.findByText(setupText('setup.assets.dir.fail.badge_folder_unusable'))).toBeInTheDocument();
         expect(screen.getByText(setupText('setup.assets.dir.status.fail'))).toBeInTheDocument();
+        expect(screen.queryByText(setupText('setup.assets.dir.hint'))).toBeNull();
+        expect(screen.getByText(setupText('setup.assets.hint'))).toBeInTheDocument();
     });
 });
 
@@ -134,7 +143,8 @@ describe('SetupAssetsStep website folder', () => {
 
         fireEvent.click(screen.getByRole('button', { name: setupText('setup.site.dir.test') }));
 
-        expect(await screen.findByText(setupText('setup.site.dir.status.ok'))).toBeInTheDocument();
+        expect(await screen.findByText(setupText('setup.assets.dir.status.ok'))).toBeInTheDocument();
+        expect(screen.getByText(setupText('setup.site.dir.hint'))).toBeInTheDocument();
         expect(checkSiteFolder).toHaveBeenCalledWith('/srv/www', 'token');
         expect(checkAssetsFolder).not.toHaveBeenCalled();
     });

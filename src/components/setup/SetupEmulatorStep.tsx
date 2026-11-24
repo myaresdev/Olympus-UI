@@ -1,6 +1,6 @@
 import { FC, useState } from 'react';
 import { ipHeaderChoices, type SetupState, setupText, testWebSocket } from '../../api/setup';
-import { SetupProbeRow } from './SetupProbeRow';
+import { type SetupCheck, SetupCheckedField } from './SetupCheckedField';
 
 interface SetupEmulatorStepProps {
     state: SetupState;
@@ -12,12 +12,19 @@ interface SetupEmulatorStepProps {
 
 export const SetupEmulatorStep: FC<SetupEmulatorStepProps> = ({ state, socketUrl, ipHeader, onChange, onIpHeaderChange }) => {
     const [testing, setTesting] = useState(false);
-    const [result, setResult] = useState<boolean | null>(null);
+    const [result, setResult] = useState<SetupCheck>(null);
 
     const runTest = async () => {
         setTesting(true);
         setResult(null);
-        setResult(await testWebSocket(socketUrl.trim()));
+
+        const reachable = await testWebSocket(socketUrl.trim());
+
+        setResult(
+            reachable
+                ? { ok: true, text: setupText('setup.status.ok') }
+                : { ok: false, text: setupText('setup.status.fail'), error: setupText('setup.emulator.test.fail') }
+        );
         setTesting(false);
     };
 
@@ -34,31 +41,21 @@ export const SetupEmulatorStep: FC<SetupEmulatorStepProps> = ({ state, socketUrl
                     <dt>WebSocket</dt>
                     <dd>{`${state.emulator.tls ? 'wss' : 'ws'} · ${setupText('setup.fact.port', { port: state.emulator['ws.port'] })}`}</dd>
                 </div>
-                <SetupProbeRow
-                    label={setupText('setup.tile.connection')}
-                    status={result === null ? 'idle' : result ? 'ok' : 'fail'}
-                    text={setupText(result === null ? 'setup.status.untested' : result ? 'setup.status.ok' : 'setup.status.fail')}
-                    action={testing ? setupText('setup.emulator.testing') : setupText('setup.emulator.test')}
-                    disabled={testing || !socketUrl.trim()}
-                    onAction={() => void runTest()}
-                />
             </dl>
-            <div className="setup-field">
-                <label htmlFor="setup-socket-url">{setupText('setup.emulator.socket.label')}</label>
-                <input
-                    id="setup-socket-url"
-                    className="setup-input setup-input--mono"
-                    type="text"
-                    spellCheck={false}
-                    value={socketUrl}
-                    onChange={(event) => {
-                        setResult(null);
-                        onChange(event.target.value);
-                    }}
-                />
-                <span className="setup-hint">{setupText('setup.emulator.socket.hint')}</span>
-            </div>
-            {result === false && <div className="setup-alert setup-alert--error">{setupText('setup.emulator.test.fail')}</div>}
+            <SetupCheckedField
+                id="setup-socket-url"
+                label={setupText('setup.emulator.socket.label')}
+                hint={setupText('setup.emulator.socket.hint')}
+                value={socketUrl}
+                check={result}
+                action={setupText(testing ? 'setup.emulator.testing' : 'setup.emulator.test')}
+                busy={testing}
+                onChange={(value) => {
+                    setResult(null);
+                    onChange(value);
+                }}
+                onCheck={() => void runTest()}
+            />
             {state.proxy && (
                 <div className="setup-field">
                     <label htmlFor="setup-ip-header">{setupText('setup.proxy.ip.label')}</label>

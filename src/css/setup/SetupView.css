@@ -458,9 +458,30 @@
     gap: 8px;
 }
 
-.setup-field > label {
+.setup-field > label,
+.setup-field__head > label {
     font-size: 13px;
     font-weight: 600;
+}
+
+/* Label, outcome of the check and the button that runs it, on one line. */
+.setup-field__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    min-height: 26px;
+}
+
+.setup-field__head > label {
+    margin-right: auto;
+}
+
+.setup-field__head > .setup-probe {
+    display: flex;
+    font-size: 12.5px;
+    font-weight: 500;
+    white-space: nowrap;
 }
 
 .setup-input {
@@ -499,6 +520,10 @@
 .setup-hint {
     color: var(--s-muted);
     font-size: 13px;
+}
+
+.setup-hint--error {
+    color: #991b1b;
 }
 
 .setup-form {
@@ -685,6 +710,12 @@
     font-size: 13px;
 }
 
+.setup-btn--xs {
+    height: 26px;
+    padding: 0 12px;
+    font-size: 12px;
+}
+
 .setup-actions {
     display: flex;
     justify-content: flex-start;
@@ -869,8 +900,32 @@
     }
 }
 
+/* The column never scrolls: on a short window every step gives up air instead. */
 @media (max-height: 600px) {
     .setup-side__lead {
         display: none;
+    }
+
+    .setup-main__scroll {
+        padding-top: 20px;
+        padding-bottom: 20px;
+    }
+
+    .setup-content {
+        gap: 12px;
+    }
+
+    .setup-fact {
+        min-height: 38px;
+        padding-top: 4px;
+        padding-bottom: 4px;
+    }
+
+    .setup-field {
+        gap: 6px;
+    }
+
+    .setup-input {
+        height: 38px;
     }
 }

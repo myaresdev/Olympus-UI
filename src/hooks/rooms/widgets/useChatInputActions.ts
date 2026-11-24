@@ -240,7 +240,7 @@ export const useChatInputActions = () => {
                         if (canSeeEmuStats) CreateLinkEvent('emustats/toggle');
 
                         return null;
-                    case ':badges':
+                    case ':badgeslist':
                         if (canManageBadges) CreateLinkEvent('badge-admin/toggle');
 
                         return null;

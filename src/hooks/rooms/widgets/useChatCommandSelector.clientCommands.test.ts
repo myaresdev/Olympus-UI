@@ -38,14 +38,14 @@ describe('CLIENT_COMMANDS', () => {
         expect(actions).toMatch(/case ':emustats':\s+if \(canSeeEmuStats\) CreateLinkEvent\('emustats\/toggle'\);/);
     });
 
-    it('offers and runs :badges only with the permission the plugin asks for', () => {
+    it('offers and runs :badgeslist only with the permission the plugin asks for', () => {
         const admin = selector.slice(selector.indexOf('const BADGE_ADMIN_CLIENT_COMMANDS'), selector.indexOf('interface ChatCommandStore'));
 
-        expect(admin).toContain("{ key: 'badges', descriptionKey: 'chatcmd.client.badges' }");
+        expect(admin).toContain("{ key: 'badgeslist', descriptionKey: 'chatcmd.client.badges' }");
         expect(selector).toContain("const canManageBadges = useHasPermission('acc_badges_manage');");
         expect(selector).toContain('canManageBadges ? [...clientCommands, ...BADGE_ADMIN_CLIENT_COMMANDS] : clientCommands');
         expect(actions).toContain("const canManageBadges = useHasPermission('acc_badges_manage');");
-        expect(actions).toMatch(/case ':badges':\s+if \(canManageBadges\) CreateLinkEvent\('badge-admin\/toggle'\);/);
+        expect(actions).toMatch(/case ':badgeslist':\s+if \(canManageBadges\) CreateLinkEvent\('badge-admin\/toggle'\);/);
     });
 
     it('has an Italian label for every description key', () => {

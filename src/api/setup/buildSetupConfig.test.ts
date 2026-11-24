@@ -25,7 +25,12 @@ const state: SetupState = {
 
 describe('buildSetupConfig', () => {
     it('precompiles the answers from the discovered values', () => {
-        expect(defaultAnswers(state)).toEqual({ socketUrl: 'ws://localhost:2096', assetsUrl: 'http://localhost:8080/nitro-assets', hotelName: '' });
+        expect(defaultAnswers(state)).toEqual({
+            socketUrl: 'ws://localhost:2096',
+            assetsUrl: 'http://localhost:8080/nitro-assets',
+            assetsDir: '',
+            hotelName: ''
+        });
     });
 
     it('sends nothing when the user keeps the discovered values', () => {
@@ -33,13 +38,13 @@ describe('buildSetupConfig', () => {
     });
 
     it('ignores blank answers and a trailing slash on the assets url', () => {
-        const answers = { socketUrl: '  ', assetsUrl: 'http://localhost:8080/nitro-assets/', hotelName: '   ' };
+        const answers = { socketUrl: '  ', assetsUrl: 'http://localhost:8080/nitro-assets/', assetsDir: '  ', hotelName: '   ' };
 
         expect(buildSetupConfig(state, answers)).toEqual({ renderer: {}, ui: {} });
     });
 
     it('overrides socket.url and the hotel name', () => {
-        const answers = { socketUrl: 'wss://hotel.example.com:2096', assetsUrl: state.discovered['assets.url'], hotelName: ' Olympus ' };
+        const answers = { socketUrl: 'wss://hotel.example.com:2096', assetsUrl: state.discovered['assets.url'], assetsDir: '', hotelName: ' Olympus ' };
 
         expect(buildSetupConfig(state, answers)).toEqual({
             renderer: { 'socket.url': 'wss://hotel.example.com:2096' },
@@ -59,6 +64,27 @@ describe('buildSetupConfig', () => {
             'sounds.url': 'https://cdn.example.com/client/sounds/%sample%.mp3'
         });
         expect(rendererAssetKeys('https://cdn.example.com/client')).toEqual(rendererAssetKeys('https://cdn.example.com/client/'));
+    });
+});
+
+describe('assets folder on disk', () => {
+    const configured: SetupState = { ...state, assets: { present: false, folder: '/srv/www/nitro-assets', 'badges.usable': true } };
+
+    it('sends the folder the user typed', () => {
+        const answers = { ...defaultAnswers(state), assetsDir: ' /srv/www/nitro-assets ' };
+
+        expect(buildSetupConfig(state, answers).assets).toEqual({ dir: '/srv/www/nitro-assets' });
+    });
+
+    it('starts from the folder the badges are already written to and leaves it alone', () => {
+        expect(defaultAnswers(configured).assetsDir).toBe('/srv/www/nitro-assets');
+        expect(buildSetupConfig(configured, defaultAnswers(configured))).toEqual({ renderer: {}, ui: {} });
+    });
+
+    it('sends a known folder again while badges cannot be written yet', () => {
+        const hosted: SetupState = { ...state, assets: { present: true, dir: '/opt/assets', folder: '/opt/assets', 'badges.usable': false } };
+
+        expect(buildSetupConfig(hosted, defaultAnswers(hosted)).assets).toEqual({ dir: '/opt/assets' });
     });
 });
 

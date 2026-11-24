@@ -242,7 +242,7 @@ describe('BadgeAdminView', () => {
 
         fireEvent.click(screen.getByRole('button', { name: 'Carica nuovo' }));
 
-        expect(screen.getByText('Caricamento non disponibile: sul server la cartella dei distintivi manca o non è scrivibile. Va indicata in emulator_settings, chiave olympus.badges.custom.dir.')).toBeInTheDocument();
+        expect(screen.getByText('Caricamento non disponibile: sul server la cartella dei distintivi manca o non è scrivibile. Si indica in Impostazioni → Riconfigura hotel.')).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Carica' })).toBeNull();
     });
 });

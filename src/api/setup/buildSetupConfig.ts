@@ -3,6 +3,7 @@ import type { SetupOverrides, SetupState } from './setupApi';
 export interface SetupAnswers {
     socketUrl: string;
     assetsUrl: string;
+    assetsDir: string;
     hotelName: string;
 }
 
@@ -25,6 +26,7 @@ export const rendererAssetKeys = (assetsUrl: string): Record<string, string> => 
 export const defaultAnswers = (state: SetupState): SetupAnswers => ({
     socketUrl: state.discovered.renderer['socket.url'] ?? '',
     assetsUrl: state.discovered['assets.url'] ?? '',
+    assetsDir: state.assets.folder ?? '',
     hotelName: ''
 });
 
@@ -34,7 +36,9 @@ export const buildSetupConfig = (state: SetupState, answers: SetupAnswers): Setu
     const ui: Record<string, unknown> = {};
     const socketUrl = answers.socketUrl.trim();
     const assetsUrl = stripTrailingSlash(answers.assetsUrl);
+    const assetsDir = answers.assetsDir.trim();
     const hotelName = answers.hotelName.trim();
+    const overrides: SetupOverrides = { renderer, ui };
 
     if (socketUrl && socketUrl !== state.discovered.renderer['socket.url']) renderer['socket.url'] = socketUrl;
 
@@ -42,7 +46,9 @@ export const buildSetupConfig = (state: SetupState, answers: SetupAnswers): Setu
 
     if (hotelName) ui['hotel.name'] = hotelName;
 
-    return { renderer, ui };
+    if (assetsDir && (assetsDir !== (state.assets.folder ?? '') || !state.assets['badges.usable'])) overrides.assets = { dir: assetsDir };
+
+    return overrides;
 };
 
 /** What the plugin would write: proposal + overrides, flagged as completed. */

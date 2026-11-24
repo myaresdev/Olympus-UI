@@ -20,6 +20,7 @@ export const answersFromConfig = (read: (key: string) => unknown, detected: Setu
     return {
         socketUrl: text('socket.url') || detected.socketUrl,
         assetsUrl: (ASSET_BUNDLE_SUFFIX.test(assetUrl) ? assetUrl.replace(ASSET_BUNDLE_SUFFIX, '') : '') || detected.assetsUrl,
+        assetsDir: detected.assetsDir,
         hotelName: text('hotel.name')
     };
 };

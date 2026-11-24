@@ -57,7 +57,7 @@ const FILTERS: ({ id: BadgeAdminFilter } & TextRow)[] = [
 const ERRORS: Record<string, TextRow> = {
     invalid_code: { key: 'badgeadmin.error.invalid_code', fallback: 'Il codice ammette solo lettere, cifre e trattino basso, al massimo 32 caratteri.' },
     code_taken: { key: 'badgeadmin.error.code_taken', fallback: 'Esiste già un distintivo con questo codice.' },
-    not_configured: { key: 'badgeadmin.error.not_configured', fallback: 'La cartella dei distintivi non è configurata sul server.' },
+    not_configured: { key: 'badgeadmin.error.not_configured', fallback: 'La cartella dei distintivi manca o non è scrivibile sul server (emulator_settings, chiave olympus.badges.custom.dir).' },
     write_failed: { key: 'badgeadmin.error.write_failed', fallback: 'Il server non è riuscito a salvare il file.' },
     too_large: { key: 'badgeadmin.error.too_large', fallback: 'Il file pesa troppo.' },
     invalid_image: { key: 'badgeadmin.error.invalid_image', fallback: 'Il file non è un PNG o un GIF leggibile.' },
@@ -422,7 +422,7 @@ export const BadgeAdminView: FC<{}> = () => {
                 )}
                 {tab === 'upload' && page && !page.uploadEnabled && (
                     <div className="ui-alert ui-alert--warning">
-                        {t('badgeadmin.upload.disabled', 'Caricamento non disponibile: la cartella dei distintivi non è configurata sul server.')}
+                        {t('badgeadmin.upload.disabled', 'Caricamento non disponibile: sul server la cartella dei distintivi manca o non è scrivibile. Va indicata in emulator_settings, chiave olympus.badges.custom.dir.')}
                     </div>
                 )}
                 {tab === 'upload' && page?.uploadEnabled && (

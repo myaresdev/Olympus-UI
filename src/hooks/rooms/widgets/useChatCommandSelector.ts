@@ -52,7 +52,7 @@ const STAFF_CLIENT_COMMANDS: { key: string; descriptionKey: string }[] = [
 
 // Intercepted only for who holds the permission the plugin checks on every badge manager packet.
 const BADGE_ADMIN_CLIENT_COMMANDS: { key: string; descriptionKey: string }[] = [
-    { key: 'badges', descriptionKey: 'chatcmd.client.badges' }
+    { key: 'badgeslist', descriptionKey: 'chatcmd.client.badges' }
 ];
 
 /**

@@ -1,4 +1,4 @@
-import { FC, HTMLAttributes, ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { FC, HTMLAttributes, ReactNode, RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { FaChevronLeft, FaChevronRight } from 'react-icons/fa';
 import { mobileSheetText } from './mobileSheetItems';
 
@@ -10,17 +10,9 @@ export const scrollArrowState = (scrollLeft: number, scrollWidth: number, client
     right: scrollLeft + clientWidth < scrollWidth - 1
 });
 
-type MobileSheetScrollerProps = {
-    className?: string;
-    trackClassName: string;
-    trackProps?: HTMLAttributes<HTMLDivElement>;
-    children: ReactNode;
-};
-
-/* A row that scrolls sideways by touch and, where the content overflows, by two
-   arrows that page it; the arrows only appear on the side that has more to show. */
-export const MobileSheetScroller: FC<MobileSheetScrollerProps> = ({ className = '', trackClassName, trackProps = {}, children }) => {
-    const trackRef = useRef<HTMLDivElement>(null);
+/* The arrows of a row that scrolls sideways, and the step they page it by. `watch` is
+   whatever replaces the row's children, so the size observer follows the new ones. */
+export const useScrollArrows = (trackRef: RefObject<HTMLElement | null>, watch?: unknown) => {
     const [arrows, setArrows] = useState<ArrowState>({ left: false, right: false });
 
     const update = useCallback(() => {
@@ -31,7 +23,7 @@ export const MobileSheetScroller: FC<MobileSheetScrollerProps> = ({ className = 
         const next = scrollArrowState(track.scrollLeft, track.scrollWidth, track.clientWidth);
 
         setArrows((prev) => (prev.left === next.left && prev.right === next.right ? prev : next));
-    }, []);
+    }, [trackRef]);
 
     useLayoutEffect(update);
 
@@ -46,15 +38,34 @@ export const MobileSheetScroller: FC<MobileSheetScrollerProps> = ({ className = 
         Array.from(track.children).forEach((child) => observer.observe(child));
 
         return () => observer.disconnect();
-    }, [update, children]);
+    }, [update, trackRef, watch]);
 
-    const page = (direction: -1 | 1) => {
-        const track = trackRef.current;
+    const page = useCallback(
+        (direction: -1 | 1) => {
+            const track = trackRef.current;
 
-        if (!track) return;
+            if (!track) return;
 
-        track.scrollBy({ left: direction * Math.round(track.clientWidth * 0.7), behavior: 'smooth' });
-    };
+            track.scrollBy({ left: direction * Math.round(track.clientWidth * 0.7), behavior: 'smooth' });
+        },
+        [trackRef]
+    );
+
+    return { arrows, update, page };
+};
+
+type MobileSheetScrollerProps = {
+    className?: string;
+    trackClassName: string;
+    trackProps?: HTMLAttributes<HTMLDivElement>;
+    children: ReactNode;
+};
+
+/* A row that scrolls sideways by touch and, where the content overflows, by two
+   arrows that page it; the arrows only appear on the side that has more to show. */
+export const MobileSheetScroller: FC<MobileSheetScrollerProps> = ({ className = '', trackClassName, trackProps = {}, children }) => {
+    const trackRef = useRef<HTMLDivElement>(null);
+    const { arrows, update, page } = useScrollArrows(trackRef, children);
 
     return (
         <div className={`mobile-sheet__scroller ${className} ${arrows.left ? 'has-left' : ''} ${arrows.right ? 'has-right' : ''}`}>

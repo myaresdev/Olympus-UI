@@ -112,6 +112,17 @@ export const ToolbarView: FC<{ isInRoom: boolean }> = (props) => {
     const { requests = [] } = useFriends();
     const { iconState = MessengerIconState.HIDDEN } = useMessenger();
     const { unreadCount: mentionsUnread = 0 } = useMentionsSnapshot();
+    // The mobile chips are strings built inside a memo: a language pack that lands later must rebuild them.
+    const [localizationVersion, setLocalizationVersion] = useState(0);
+
+    useEffect(() => {
+        const refreshLocalization = () => setLocalizationVersion((value) => value + 1);
+
+        window.addEventListener('nitro-localization-updated', refreshLocalization);
+
+        return () => window.removeEventListener('nitro-localization-updated', refreshLocalization);
+    }, []);
+
     const mentionsEnabled = useMemo(() => GetConfigurationValue<boolean>('mentions_ui.enabled', true), []);
     const buildersClubEnabled = useMemo(
         () => GetConfigurationValue<boolean>('buildersclub.enabled', GetConfigurationValue<boolean>('toolbar.buildersclub.enabled', true)),
@@ -387,6 +398,7 @@ export const ToolbarView: FC<{ isInRoom: boolean }> = (props) => {
                 : [],
         [
             touchLayout,
+            localizationVersion,
             isInRoom,
             storiesEnabled,
             fortuneWheelEnabled,

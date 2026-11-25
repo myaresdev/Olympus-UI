@@ -111,14 +111,14 @@ export const MobileSheetNavigator: FC<{ onVisit: () => void }> = ({ onVisit }) =
                 <input
                     type="search"
                     className="mobile-sheet__search"
-                    placeholder={localizeWithFallback('navigator.filter.input.placeholder', 'Cerca stanze, proprietari, tag…')}
+                    placeholder={mobileSheetText('mobile.sheet.rooms.search', 'Cerca stanze, proprietari, tag…')}
                     value={draft}
                     enterKeyHint="search"
                     onChange={(event) => setDraft(event.target.value)}
                 />
                 {query && (
                     <button type="button" className="mobile-sheet__nav-clear" onClick={clear}>
-                        {mobileSheetText('generic.cancel', 'Annulla')}
+                        {mobileSheetText('mobile.sheet.cancel', 'Annulla')}
                     </button>
                 )}
             </form>
@@ -144,7 +144,7 @@ export const MobileSheetNavigator: FC<{ onVisit: () => void }> = ({ onVisit }) =
                     })}
                 </MobileSheetScroller>
             )}
-            {!visible && <p className="mobile-sheet__empty">{mobileSheetText('generic.loading', 'Caricamento...')}</p>}
+            {!visible && <p className="mobile-sheet__empty">{mobileSheetText('mobile.sheet.loading', 'Caricamento…')}</p>}
             {visible && !visible.length && <p className="mobile-sheet__empty">{mobileSheetText('mobile.sheet.rooms.none', 'Nessuna stanza')}</p>}
             {visible?.map((list) => (
                 <section key={list.code || list.data} className="mobile-sheet__section">

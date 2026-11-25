@@ -31,6 +31,7 @@ import {
     exchangeSsoTicketForAccessToken,
     GetRememberLogin,
     GetUIVersion,
+    localizeWithFallback,
     persistAccessTokenFromPayload,
     SendMessageComposer,
     StoreRememberLoginFromPayload,
@@ -171,7 +172,7 @@ export const App: FC<{}> = (props) => {
 
         const baseUrl = window.location.origin + '/';
         setHomeUrl(baseUrl);
-        setErrorMessage("La sessione è scaduta.\nAccedi di nuovo per entrare nell'hotel.");
+        setErrorMessage(localizeWithFallback('loading.error.session_expired', "La sessione è scaduta.\nAccedi di nuovo per entrare nell'hotel."));
         setIsReady(false);
         setShowLogin(false);
         setIsEnteringHotel(false);

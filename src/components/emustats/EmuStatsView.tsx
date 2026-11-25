@@ -121,7 +121,7 @@ const MemoryChart: FC<{ history: EmuStatsMemoryPoint[] }> = ({ history }) => {
                     <p>{t('emustats.storico_recente_del_processo_dell', "Storico recente del processo dell'emulatore.")}</p>
                 </div>
                 <div className="nitro-emustats__chart-meta">
-                    <span>Picco {chart.peak} MB</span>
+                    <span>{localizeWithFallback('emustats.picco_mb', 'Picco %peak% MB', ['peak'], [String(chart.peak)])}</span>
                     <strong>{chart.latest} MB</strong>
                 </div>
             </div>
@@ -203,7 +203,7 @@ const StatsTable = <TRow extends object>({
                     {rows.length === 0 && (
                         <tr>
                             <td colSpan={columns.length} className="nitro-emustats__table-empty">
-                                Nessun dato al momento.
+                                {t('emustats.nessun_dato_al_momento', 'Nessun dato al momento.')}
                             </td>
                         </tr>
                     )}
@@ -313,7 +313,12 @@ const SystemSection: FC<{ snapshot: EmuStatsSnapshot }> = ({ snapshot }) => {
                         { label: t('emustats.stanza_peggiore', 'Stanza peggiore'), value: formatRoomLabel(overview.worstRoomCycleRoomId, overview.worstRoomCycleRoomName) },
                         {
                             label: t('emustats.sessioni_websocket', 'Sessioni WebSocket'),
-                            value: `${formatCompactNumber(overview.activeWebSocketSessions)} / ${formatCompactNumber(overview.peakWebSocketSessions)} picco`
+                            value: localizeWithFallback(
+                                'emustats.sessioni_picco',
+                                '%active% / %peak% picco',
+                                ['active', 'peak'],
+                                [formatCompactNumber(overview.activeWebSocketSessions), formatCompactNumber(overview.peakWebSocketSessions)]
+                            )
                         }
                     ]}
                     columns={1}
@@ -525,7 +530,7 @@ export const EmuStatsView: FC<{}> = () => {
                             <MetricCard
                                 title={t('emustats.memoria', 'Memoria')}
                                 value={formatMemory(overview.memoryUsedMb, overview.memoryMaxMb)}
-                                subtitle={`${overview.memoryAllocatedMb} MB allocati`}
+                                subtitle={localizeWithFallback('emustats.mb_allocati', '%mb% MB allocati', ['mb'], [String(overview.memoryAllocatedMb)])}
                             />
                             <MetricCard title={t('emustats.carico_cpu', 'Carico CPU')} value={formatCpu(overview.cpuLoadPercent)} />
                             <MetricCard title={t('emustats.thread_di_sistema_attivi', 'Thread di sistema attivi')} value={String(overview.activeOsThreads)} />
@@ -536,7 +541,7 @@ export const EmuStatsView: FC<{}> = () => {
                             <MetricCard
                                 title={t('emustats.sessioni_ws', 'Sessioni WS')}
                                 value={`${overview.activeWebSocketSessions} / ${overview.peakWebSocketSessions}`}
-                                subtitle="attuali / picco"
+                                subtitle={t('emustats.attuali_picco', 'attuali / picco')}
                             />
                             <MetricCard title={t('emustats.ciclo_medio_stanze', 'Ciclo medio stanze')} value={formatMs(overview.averageRoomCycleMs)} />
                         </div>
@@ -573,9 +578,9 @@ export const EmuStatsView: FC<{}> = () => {
                         </nav>
                         <div className="nitro-emustats__sidebar-footer">
                             <button className="ui-pill ui-pill--accent ui-pill--wide" onClick={() => setVersion((value) => value + 1)} type="button">
-                                Aggiorna ora
+                                {t('emustats.aggiorna_ora', 'Aggiorna ora')}
                             </button>
-                            <p>Aggiornamento automatico ogni {REFRESH_INTERVAL_MS / 1000} s</p>
+                            <p>{localizeWithFallback('emustats.aggiornamento_automatico', 'Aggiornamento automatico ogni %seconds% s', ['seconds'], [String(REFRESH_INTERVAL_MS / 1000)])}</p>
                         </div>
                     </aside>
                     <section className="nitro-emustats__main">

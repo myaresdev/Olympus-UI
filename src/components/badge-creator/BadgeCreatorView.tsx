@@ -278,7 +278,7 @@ export const BadgeCreatorView: FC<{}> = () => {
             const loaded = await loadGridFromUrl(badge.url);
             setGrid(loaded);
         } catch (err) {
-            setError((err as Error)?.message || 'Impossibile caricare il distintivo.');
+            setError((err as Error)?.message || t('badgecreator.error.load', 'Impossibile caricare il distintivo.'));
             setGrid(emptyGrid());
         }
     }, []);
@@ -445,7 +445,7 @@ export const BadgeCreatorView: FC<{}> = () => {
             refreshCustomBadgeTexts();
             resetEditor();
         } catch (err) {
-            setError((err as Error)?.message || 'Impossibile salvare il distintivo.');
+            setError((err as Error)?.message || t('badgecreator.error.save', 'Impossibile salvare il distintivo.'));
         } finally {
             setSubmitting(false);
         }
@@ -462,7 +462,7 @@ export const BadgeCreatorView: FC<{}> = () => {
                         await refresh();
                         refreshCustomBadgeTexts();
                     } catch (err) {
-                        setError((err as Error)?.message || 'Impossibile eliminare il distintivo.');
+                        setError((err as Error)?.message || t('badgecreator.error.delete', 'Impossibile eliminare il distintivo.'));
                     }
                 },
                 null,

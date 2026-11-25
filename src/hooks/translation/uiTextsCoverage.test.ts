@@ -71,7 +71,6 @@ const STANDARD_EXTERNAL_TEXT_KEYS = new Set([
     'memenu.settings.wired_whisper_read_disable',
     'navigator.createroom.create',
     'navigator.filter.input.placeholder',
-    'navigator.roominfo.camera.button',
     'navigator.roomsettings.chat.bubbles.width.normal',
     'navigator.roomsettings.chat.bubbles.width.thin',
     'navigator.roomsettings.chat.bubbles.width.wide',

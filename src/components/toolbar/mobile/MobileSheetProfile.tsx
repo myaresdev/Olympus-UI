@@ -69,7 +69,7 @@ export const MobileSheetProfile: FC<{ onAction: () => void; peer?: AvatarInfoUse
     if (!card) return null;
 
     const slots = Array.from({ length: GetConfigurationValue<number>('user.badges.max.slots', 8) }, (_, index) => card.badges[index] ?? null);
-    const emptyMotto = peer ? '' : mobileSheetText('infostand.motto.change', 'Scrivi un motto');
+    const emptyMotto = peer ? '' : mobileSheetText('mobile.sheet.profile.motto_empty', 'Scrivi un motto');
 
     const open = (action: () => void) => {
         onAction();

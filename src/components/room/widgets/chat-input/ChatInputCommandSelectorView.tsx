@@ -29,7 +29,7 @@ export const ChatInputCommandSelectorView: FC<ChatInputCommandSelectorViewProps>
         <div className="chat-input-command-popover">
             <div className="chat-input-command-popover-header">
                 <span className="chat-input-command-popover-header-dot" aria-hidden />
-                <span>Comandi</span>
+                <span>{localizeWithFallback('chat.input.commands.title', 'Comandi')}</span>
                 <span className="chat-input-command-popover-header-hint">{localizeWithFallback('chat.input.commands.filter_hint', 'Scrivi per filtrare')}</span>
             </div>
             <div ref={listRef} className="chat-input-command-popover-list chat-input-command-grid">

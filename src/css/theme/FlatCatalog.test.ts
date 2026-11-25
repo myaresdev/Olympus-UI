@@ -490,14 +490,34 @@ describe('flat catalog chrome', () => {
         const phone = css.slice(start, css.indexOf('\n}', start));
 
         expect(phone).toMatch(/\.nitro-card-shell\.nitro-catalog-window \{[^}]*--catalog-tabs-h: 60px/);
-        // The rail spans the screen and the tabs share it.
-        expect(phone).toMatch(/\.nitro-catalog-window \.nitro-catalog-tabs-rail \{[^}]*width: 100%/);
+        // The rail spans the screen and the tabs share it; with more tabs than room it is as wide as they are.
+        expect(phone).toMatch(/\.nitro-catalog-window \.nitro-catalog-tabs-rail \{[^}]*width: max-content;[^}]*min-width: 100%;[^}]*max-width: none/);
         // Four classes: NitroCardView.css sets the phone tab type with four.
-        expect(phone).toMatch(/\.nitro-card-shell\.nitro-catalog-window \.nitro-catalog-tabs-shell \.nitro-card-tab-item \{[^}]*flex: 1 1 0px/);
+        expect(phone).toMatch(/\.nitro-card-shell\.nitro-catalog-window \.nitro-catalog-tabs-shell \.nitro-card-tab-item \{[^}]*flex: 1 0 auto/);
         // Equal segments with the icon and label centred in each, under the thumb.
         expect(phone).toMatch(/\.nitro-card-tab-item \{[^}]*justify-content: center !important/);
         expect(phone).toMatch(/\.nitro-card-tab-item \{[^}]*height: 40px !important/);
         expect(phone).toMatch(/\.nitro-card-tab-item \{[^}]*font-size: 13\.5px/);
+    });
+
+    it('scrolls the phone tabs it cannot fit instead of cutting them', () => {
+        const start = css.indexOf('@media (max-width: 640px), (orientation: landscape) and (max-height: 520px) {');
+        const phone = css.slice(start, css.indexOf('\n}', start));
+        const catalogStart = catalogViewCss.indexOf('@media (max-width: 640px), (orientation: landscape) and (max-height: 520px) {');
+        const catalogPhone = catalogViewCss.slice(catalogStart, catalogViewCss.indexOf('\n}', catalogStart));
+
+        // Five tabs sharing a 364px rail came out 68px each, narrower than "Front Page" by 32px:
+        // centred in a box that clips, the icon went on one side and the label on the other.
+        expect(phone).not.toContain('flex: 1 1 0px');
+        expect(catalogPhone).toMatch(/\.nitro-catalog-tabs-shell \{[^}]*overflow-x: auto/);
+        // The desktop strip is anchored to the right: overflowing, it would spill where no scroll reaches.
+        expect(phone).toMatch(/\.nitro-catalog-window \.nitro-catalog-tabs-shell \{[^}]*justify-content: flex-start/);
+        expect(phone).toMatch(/\.nitro-catalog-window \.nitro-catalog-tabs-shell \{[^}]*scrollbar-width: none/);
+        // useCatalogWindowWidth marks a strip wider than its shell: on a phone that must not shrink the tabs back.
+        expect(phone).toContain('.nitro-card-shell.nitro-catalog-window .nitro-catalog-tabs-shell.is-condensed .nitro-card-tab-item,');
+        expect(phone).toContain('.nitro-catalog-window .nitro-catalog-tabs-shell.is-condensed .nitro-catalog-tabs-rail,');
+        // A category chosen while half off the screen comes back into view.
+        expect(catalogView).toContain("shell.scrollWidth > shell.clientWidth) chosen.scrollIntoView({ block: 'nearest', inline: 'nearest' });");
     });
 
     it('gives a landscape phone the preview first and one tile row', () => {

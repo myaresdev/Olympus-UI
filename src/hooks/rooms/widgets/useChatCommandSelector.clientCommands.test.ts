@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 const read = (relative: string) => readFileSync(resolve(__dirname, relative), 'utf8');
 const selector = read('./useChatCommandSelector.ts');
 const actions = read('./useChatInputActions.ts');
+const picker = read('../../../components/room/widgets/chat-input/ChatInputEmojiSelectorView.tsx');
 
 const clientKeys = [ ...selector.matchAll(/\{ key: '([a-z]+)', descriptionKey: '([a-z.]+)' \}/g) ].map((m) => ({ key: m[1], descriptionKey: m[2] }));
 const interceptedKeys = new Set([ ...actions.matchAll(/case ':([a-z]+)':/g) ].map((m) => m[1]));
@@ -52,6 +53,16 @@ describe('CLIENT_COMMANDS', () => {
         expect(actions).toContain("const command = typed === `:${HotelIconsCommand()}` ? ':habbicon' : typed;");
         expect(actions).toContain('switch (command) {');
         expect(selector).toContain('const key = clientCmd.key === DEFAULT_ICONS_COMMAND ? HotelIconsCommand() : clientCmd.key;');
+    });
+
+    it('opens the picker when the Habbicon command has no id the sheet knows', () => {
+        // Typed bare, as the popover offers it, the command sent nothing and showed nothing; an id the
+        // sheet lacks was relayed by the server and drawn by nobody.
+        expect(actions).toMatch(
+            /case ':habbicon': \{[\s\S]*?if \(HabbiconAssetManager\.getInstance\(\)\.getRuntimeAsset\(habbiconId\)\) SendMessageComposer\(new UseHabbiconComposer\(habbiconId\)\);\s+else CreateLinkEvent\('habbicons\/show'\);/
+        );
+        expect(picker).toContain("eventUrlPrefix: 'habbicons/'");
+        expect(picker).toContain("if (url.split('/')[1] !== 'show') return;");
     });
 
     it('has an Italian label for every description key', () => {

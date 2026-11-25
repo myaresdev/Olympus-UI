@@ -94,6 +94,12 @@ const CatalogViewInner: FC<{}> = () => {
 
         place();
 
+        // Only a phone strip overflows, and there it scrolls (CatalogView.css): the chosen category comes back into view.
+        const shell = tabsShellRef.current;
+        const chosen = rail.querySelector<HTMLElement>('.nitro-card-tab-item-active:not(.nitro-catalog-admin-tab)');
+
+        if (shell && chosen?.scrollIntoView && shell.scrollWidth > shell.clientWidth) chosen.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+
         if (typeof ResizeObserver === 'undefined') return;
 
         const observer = new ResizeObserver(place);

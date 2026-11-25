@@ -1,6 +1,6 @@
 import { AvailableCommandsEvent, GetCommunication } from '@olympus/renderer';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { CommandDefinition, LocalizeText } from '../../../api';
+import { CommandDefinition, DEFAULT_ICONS_COMMAND, HotelIconsCommand, LocalizeText } from '../../../api';
 import { createNitroStore } from '../../../state/createNitroStore';
 import { useMessageEvent } from '../../events';
 import { useHasPermission } from '../../session';
@@ -134,8 +134,10 @@ export const useChatCommandSelector = (chatValue: string) => {
         const offeredCommands = canManageBadges ? [...clientCommands, ...BADGE_ADMIN_CLIENT_COMMANDS] : clientCommands;
 
         for (const clientCmd of offeredCommands) {
-            if (byKey.has(clientCmd.key)) continue;
-            byKey.set(clientCmd.key, { key: clientCmd.key, description: LocalizeText(clientCmd.descriptionKey) });
+            const key = clientCmd.key === DEFAULT_ICONS_COMMAND ? HotelIconsCommand() : clientCmd.key;
+
+            if (byKey.has(key)) continue;
+            byKey.set(key, { key, description: LocalizeText(clientCmd.descriptionKey) });
         }
 
         return [...byKey.values()].sort((a, b) => a.key.localeCompare(b.key));

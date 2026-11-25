@@ -15,7 +15,7 @@ import {
     UseHabbiconComposer
 } from '@olympus/renderer';
 import { useCallback } from 'react';
-import { ChatMessageTypeEnum, GetClubMemberLevel, GetConfigurationValue, LocalizeText, SendMessageComposer } from '../../../api';
+import { ChatMessageTypeEnum, GetClubMemberLevel, GetConfigurationValue, HotelIconsCommand, LocalizeText, SendMessageComposer } from '../../../api';
 import { useNotification } from '../../notification';
 import { useHasPermission } from '../../session';
 import { useTranslation } from '../../translation';
@@ -68,7 +68,10 @@ export const useChatInputActions = () => {
                     }
                 }
 
-                switch (firstPart.toLowerCase()) {
+                const typed = firstPart.toLowerCase();
+                const command = typed === `:${HotelIconsCommand()}` ? ':habbicon' : typed;
+
+                switch (command) {
                     case ':shake':
                         RoomShakingEffect.init(2500, 5000);
                         RoomShakingEffect.turnVisualizationOn();

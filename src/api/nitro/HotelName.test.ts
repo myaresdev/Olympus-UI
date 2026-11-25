@@ -17,7 +17,7 @@ vi.mock('@olympus/renderer', () => ({
     })
 }));
 
-import { ApplyHotelNameToTexts, BrandText, BrandTextMap, GetHotelName, HotelAppName } from './HotelName';
+import { ApplyHotelNameToTexts, BrandText, BrandTextMap, GetHotelName, HotelAppName, HotelIconsCommand } from './HotelName';
 
 describe('hotel name', () => {
     beforeEach(() => {
@@ -58,13 +58,13 @@ describe('hotel name', () => {
         expect(BrandTextMap(new Map([['p', '%hotel%gram']])).get('p')).toBe('Bobbagram');
     });
 
-    it('names the Habbicons after the hotel, leaving the command, paths and keys alone', () => {
+    it('names the Habbicons after the hotel, leaving paths and keys alone', () => {
         expect(BrandText('Habbicons')).toBe('Habbicons');
         mocks.config.set('hotel.name', 'Olympus');
         expect(BrandText('Habbicons')).toBe('Olympusicons');
         expect(BrandText('Ti ha inviato un habbicon')).toBe('Ti ha inviato un Olympusicon');
         expect(BrandText('NUOVO IN HABBO: Habbicons! Colleziona i set di Habbicon.')).toBe('NUOVO IN HABBO: Olympusicons! Colleziona i set di Olympusicon.');
-        expect(BrandText('Usa un Habbicon (:habbicon <id>)')).toBe('Usa un Olympusicon (:habbicon <id>)');
+        expect(BrandText('Usa un Habbicon (:habbicon <id>)')).toBe('Usa un Olympusicon (:olympusicon <id>)');
         expect(BrandText('/habbicons/default/habbicons.json')).toBe('/habbicons/default/habbicons.json');
         expect(BrandText('habbicon.search.results %habbicon_name%')).toBe('habbicon.search.results %habbicon_name%');
         expect(BrandText('Ik ben Habbiconisch')).toBe('Ik ben Habbiconisch');
@@ -80,6 +80,17 @@ describe('hotel name', () => {
         expect(BrandText('Habbo: i tuoi Habbicons')).toBe('OLYMPUS: i tuoi Olympusicons');
         mocks.config.set('hotel.name', 'HabboX');
         expect(BrandText('Habbicon')).toBe('HabboXicon');
+    });
+
+    it('names the Habbicon command after the hotel, in lower case and without spaces', () => {
+        expect(HotelIconsCommand()).toBe('habbicon');
+        expect(BrandText('Usa un Habbicon (:habbicon <id>)')).toBe('Usa un Habbicon (:habbicon <id>)');
+        mocks.config.set('hotel.name', 'OLYMPUS');
+        expect(HotelIconsCommand()).toBe('olympusicon');
+        expect(BrandText('Scrivi :HABBICON 3 oppure :habbicon.')).toBe('Scrivi :olympusicon 3 oppure :olympusicon.');
+        expect(BrandText(':habbicons')).toBe(':habbicons');
+        expect(HotelIconsCommand('My Hotel')).toBe('myhotelicon');
+        expect(HotelIconsCommand('***')).toBe('habbicon');
     });
 
     it('names the phone apps after the hotel', () => {

@@ -520,6 +520,25 @@ describe('flat catalog chrome', () => {
         expect(catalogView).toContain("shell.scrollWidth > shell.clientWidth) chosen.scrollIntoView({ block: 'nearest', inline: 'nearest' });");
     });
 
+    it('marks a phone strip that scrolls with an arrow on each side that has more', () => {
+        const start = css.indexOf('@media (max-width: 640px), (orientation: landscape) and (max-height: 520px) {');
+        const phone = css.slice(start, css.indexOf('\n}', start));
+
+        expect(catalogView).toContain('<CatalogTabsScroller shellRef={tabsShellRef}>');
+        // The desktop strip never scrolls: there the wrapper must not become a row of the card, nor the arrows show.
+        expect(rule('.nitro-catalog-window .nitro-catalog-tabs-scroller')).toContain('display: contents');
+        expect(rule('.nitro-catalog-window .nitro-catalog-tabs-arrow')).toContain('display: none');
+        expect(css.indexOf('.nitro-catalog-window .nitro-catalog-tabs-arrow {')).toBeLessThan(start);
+        // On a phone it is the box the arrows are placed in, and takes the strip's row.
+        expect(phone).toMatch(/\.nitro-catalog-window \.nitro-catalog-tabs-scroller \{[^}]*display: block;[^}]*position: relative;[^}]*flex: 0 0 auto/);
+        expect(phone).toMatch(/\.nitro-catalog-window \.nitro-catalog-tabs-arrow \{[^}]*position: absolute;[^}]*display: flex/);
+        // A finger needs more than the 22px of an icon well.
+        expect(phone).toMatch(/\.nitro-catalog-window \.nitro-catalog-tabs-arrow \{[^}]*width: 32px;[^}]*height: 32px/);
+        // The strip fades out under an arrow, and a category brought into view stops short of it.
+        expect(phone).toMatch(/\.nitro-catalog-window \.nitro-catalog-tabs-scroller\.has-right \{[^}]*--catalog-tabs-fade-r: 52px/);
+        expect(phone).toMatch(/\.nitro-catalog-window \.nitro-catalog-tabs-shell \{[^}]*scroll-padding-inline: 44px;[^}]*mask-image: linear-gradient/);
+    });
+
     it('gives a landscape phone the preview first and one tile row', () => {
         const start = css.indexOf('@media (orientation: landscape) and (max-height: 520px) and (min-width: 641px) {');
         const phone = css.slice(start, css.indexOf('\n}', start));

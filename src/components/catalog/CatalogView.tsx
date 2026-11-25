@@ -8,6 +8,7 @@ import { useCatalogActions, useCatalogData, useCatalogUiState, useHasPermission,
 import { CatalogStudioProvider } from './admin/studio/CatalogStudioProvider';
 import { CatalogAdminProvider, useCatalogAdmin } from './CatalogAdminContext';
 import { getCatalogHeaderDescription } from './catalogLocalization.helpers';
+import { CatalogTabsScroller } from './CatalogTabsScroller';
 import { parseCatalogTabLabel, useCatalogWindowWidth } from './useCatalogWindowWidth';
 import { CatalogAdminManagerView } from './views/admin/CatalogAdminManagerView';
 import { CatalogAdminOfferEditView } from './views/admin/CatalogAdminOfferEditView';
@@ -261,54 +262,56 @@ const CatalogViewInner: FC<{}> = () => {
                             ))}
                         </div>
                     </div>
-                    <NitroCardTabsView classNames={['nitro-catalog-tabs-shell']} innerRef={tabsShellRef} justifyContent="start">
-                        <div ref={tabsRailRef} className="nitro-catalog-tabs-rail">
-                            {tabThumb && (
-                                <span
-                                    aria-hidden
-                                    className="nitro-catalog-tabs-thumb"
-                                    style={{ top: tabThumb.top, width: tabThumb.width, height: tabThumb.height, transform: `translateX(${tabThumb.left}px)` }}
-                                />
-                            )}
-                            {rootNode &&
-                                rootNode.children.length > 0 &&
-                                rootNode.children.map((child, index) => {
-                                    if (!child.isVisible) return null;
+                    <CatalogTabsScroller shellRef={tabsShellRef}>
+                        <NitroCardTabsView classNames={['nitro-catalog-tabs-shell']} innerRef={tabsShellRef} justifyContent="start">
+                            <div ref={tabsRailRef} className="nitro-catalog-tabs-rail">
+                                {tabThumb && (
+                                    <span
+                                        aria-hidden
+                                        className="nitro-catalog-tabs-thumb"
+                                        style={{ top: tabThumb.top, width: tabThumb.width, height: tabThumb.height, transform: `translateX(${tabThumb.left}px)` }}
+                                    />
+                                )}
+                                {rootNode &&
+                                    rootNode.children.length > 0 &&
+                                    rootNode.children.map((child, index) => {
+                                        if (!child.isVisible) return null;
 
-                                    // Arcturus appends the page id to staff captions (CatalogPagesListComposer):
-                                    // a debugging hint, not a count, so it only shows while editing.
-                                    const pageId = parseCatalogTabLabel(child.localization).count;
+                                        // Arcturus appends the page id to staff captions (CatalogPagesListComposer):
+                                        // a debugging hint, not a count, so it only shows while editing.
+                                        const pageId = parseCatalogTabLabel(child.localization).count;
 
-                                    return (
-                                        <NitroCardTabsItemView
-                                            key={`${child.pageId}-${child.pageName}-${index}`}
-                                            isActive={child.isActive}
-                                            title={child.localization}
-                                            onClick={() => {
-                                                if (searchResult) setSearchResult(null);
+                                        return (
+                                            <NitroCardTabsItemView
+                                                key={`${child.pageId}-${child.pageName}-${index}`}
+                                                isActive={child.isActive}
+                                                title={child.localization}
+                                                onClick={() => {
+                                                    if (searchResult) setSearchResult(null);
 
-                                                activateNode(child);
-                                            }}
-                                        >
-                                            <div className="flex items-center gap-2">
-                                                {child.iconId > 0 && (
-                                                    <span className="nitro-catalog-tab-icon-well">
-                                                        <CatalogIconView icon={child.iconId} className="nitro-catalog-tab-icon" />
-                                                    </span>
-                                                )}
-                                                <span className="nitro-catalog-tab-label">{getSwfTabLabel(child.localization)}</span>
-                                                {adminMode && pageId !== null && <span className="nitro-catalog-tab-id">#{pageId}</span>}
-                                            </div>
-                                        </NitroCardTabsItemView>
-                                    );
-                                })}
-                            {isMod && (
-                                <NitroCardTabsItemView classNames={['nitro-catalog-admin-tab']} isActive={adminMode} onClick={() => setAdminMode(!adminMode)}>
-                                    <FaCog className={`text-[11px] ${adminMode ? 'animate-spin' : ''}`} style={adminMode ? { animationDuration: '3s' } : {}} />
-                                </NitroCardTabsItemView>
-                            )}
-                        </div>
-                    </NitroCardTabsView>
+                                                    activateNode(child);
+                                                }}
+                                            >
+                                                <div className="flex items-center gap-2">
+                                                    {child.iconId > 0 && (
+                                                        <span className="nitro-catalog-tab-icon-well">
+                                                            <CatalogIconView icon={child.iconId} className="nitro-catalog-tab-icon" />
+                                                        </span>
+                                                    )}
+                                                    <span className="nitro-catalog-tab-label">{getSwfTabLabel(child.localization)}</span>
+                                                    {adminMode && pageId !== null && <span className="nitro-catalog-tab-id">#{pageId}</span>}
+                                                </div>
+                                            </NitroCardTabsItemView>
+                                        );
+                                    })}
+                                {isMod && (
+                                    <NitroCardTabsItemView classNames={['nitro-catalog-admin-tab']} isActive={adminMode} onClick={() => setAdminMode(!adminMode)}>
+                                        <FaCog className={`text-[11px] ${adminMode ? 'animate-spin' : ''}`} style={adminMode ? { animationDuration: '3s' } : {}} />
+                                    </NitroCardTabsItemView>
+                                )}
+                            </div>
+                        </NitroCardTabsView>
+                    </CatalogTabsScroller>
                     <div className={`nitro-catalog-standard-header ${currentType === CatalogType.BUILDER ? 'is-builder' : ''}`}>
                         <div
                             className="nitro-catalog-standard-header-bg"

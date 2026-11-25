@@ -242,6 +242,17 @@
     flex: 0 1 auto;
 }
 
+/* Only a phone strip scrolls (further down): anywhere else the wrapper that
+   CatalogTabsScroller puts around the strip is no box at all, and its arrows
+   stay out. */
+.nitro-catalog-window .nitro-catalog-tabs-scroller {
+    display: contents;
+}
+
+.nitro-catalog-window .nitro-catalog-tabs-arrow {
+    display: none;
+}
+
 /* The selection: one accent pill that glides to the clicked tab. CatalogView sets
    its box from the tab's offsets, so it is as tall as a 32px desktop tab or a
    40px touch one without a second rule here. */
@@ -611,15 +622,68 @@
         --catalog-tabs-h: 60px;
     }
 
+    /* A strip that scrolls with nothing to say so looks like a strip with three
+       categories. The wrapper becomes the box the two arrows are placed in and
+       takes the strip's row in the card; each arrow shows only on a side that
+       has more, and the strip fades out under it. */
+    .nitro-catalog-window .nitro-catalog-tabs-scroller {
+        --catalog-tabs-fade-l: 0px;
+        --catalog-tabs-fade-r: 0px;
+        display: block;
+        position: relative;
+        flex: 0 0 auto;
+        min-width: 0;
+    }
+
+    .nitro-catalog-window .nitro-catalog-tabs-scroller.has-left {
+        --catalog-tabs-fade-l: 52px;
+    }
+
+    .nitro-catalog-window .nitro-catalog-tabs-scroller.has-right {
+        --catalog-tabs-fade-r: 52px;
+    }
+
+    /* Centred on the rail, not on the strip, which keeps 12px under it. */
+    .nitro-catalog-window .nitro-catalog-tabs-arrow {
+        position: absolute;
+        top: calc((var(--catalog-tabs-h) - 12px) / 2);
+        z-index: 2;
+        display: flex;
+        width: 32px;
+        height: 32px;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: var(--ui-accent);
+        background-image: var(--ui-pill-active-fill);
+        color: var(--ui-accent-text);
+        box-shadow: var(--ui-pill-active-glow);
+        font-size: 12px;
+        transform: translateY(-50%);
+    }
+
+    .nitro-catalog-window .nitro-catalog-tabs-arrow.is-left {
+        left: 6px;
+    }
+
+    .nitro-catalog-window .nitro-catalog-tabs-arrow.is-right {
+        right: 6px;
+    }
+
     /* Anchored to the right edge, a strip wider than the screen would spill to
        the left, where no scroll reaches. A classic scrollbar would take its
-       height out of the fixed 60px and cut the pills. */
+       height out of the fixed 60px and cut the pills. The scroll padding keeps
+       a category brought into view clear of the arrow beside it. */
     .nitro-catalog-window .nitro-catalog-tabs-shell {
         padding: 0 12px 12px !important;
         justify-content: flex-start;
-        scroll-padding-inline: 16px;
+        scroll-padding-inline: 44px;
         scrollbar-width: none;
         -ms-overflow-style: none;
+        mask-image: linear-gradient(90deg, transparent 0, black var(--catalog-tabs-fade-l), black calc(100% - var(--catalog-tabs-fade-r)), transparent 100%);
+        -webkit-mask-image: linear-gradient(90deg, transparent 0, black var(--catalog-tabs-fade-l), black calc(100% - var(--catalog-tabs-fade-r)), transparent 100%);
     }
 
     .nitro-catalog-window .nitro-catalog-tabs-shell::-webkit-scrollbar {

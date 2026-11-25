@@ -404,7 +404,7 @@ export const CustomizeNickIconView: FC<{}> = () => {
                     <div className="ui-alert ui-alert--error">
                         <span className="ui-inline__grow">{ni('timeout', 'Il server non ha risposto. Icone e prefissi non sono disponibili.')}</span>
                         <button type="button" className="ui-pill ui-pill--sm" onClick={refreshCustomizeData}>
-                            Riprova
+                            {localizeWithFallback('generic.retry', 'Riprova')}
                         </button>
                     </div>
                 )}
@@ -441,7 +441,7 @@ export const CustomizeNickIconView: FC<{}> = () => {
                                     <div className="ui-tile__art">
                                         <img src={GetNickIconUrl(item.iconKey)} alt={item.iconKey} />
                                     </div>
-                                    <span className="ui-tile__name">{item.displayName || `Icona #${item.iconKey}`}</span>
+                                    <span className="ui-tile__name">{item.displayName || ni('icon.unnamed', 'Icona #%id%').replace('%id%', String(item.iconKey))}</span>
                                     <span className="ui-tile__meta">{ownershipLabel(item.owned, item.active)}</span>
                                     <span className="ui-tile__meta">
                                         <LayoutCurrencyIcon type={item.pointsType} />
@@ -638,7 +638,7 @@ export const CustomizeNickIconView: FC<{}> = () => {
                                         </div>
                                     </div>
                                     {!!customPrefixFont && (
-                                        <span className="ui-field__hint">I caratteri premium hanno un costo aggiuntivo rispetto al prefisso.</span>
+                                        <span className="ui-field__hint">{ni('prefix.font.premium_note', 'I caratteri premium hanno un costo aggiuntivo rispetto al prefisso.')}</span>
                                     )}
                                 </div>
 

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { MobileSheetContext, buildMobileSheetGroups, countMobileSheetBadges } from './mobileSheetItems';
 
 vi.mock('../../../api', () => ({
-    LocalizeText: (key: string) => (key === 'navigator.createroom.create' ? 'Crea stanza' : key)
+    LocalizeText: (key: string) => (key === 'mobile.sheet.create_room' ? 'Crea stanza' : key)
 }));
 
 const actions: MobileSheetContext['actions'] = {

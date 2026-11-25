@@ -139,12 +139,12 @@ export const MobileSheetSocial: FC<{ onAction: () => void }> = ({ onAction }) =>
                         <FaRegCommentDots />
                     </button>
                     {friend.online && (
-                        <button type="button" className="mobile-sheet__friend-act" disabled={!canFollow} aria-label={mobileSheetText('friendlist.tip.follow', 'Segui')} onClick={() => canFollow && act(() => followFriend(friend))}>
+                        <button type="button" className="mobile-sheet__friend-act" disabled={!canFollow} aria-label={mobileSheetText('mobile.sheet.friends.follow', 'Segui')} onClick={() => canFollow && act(() => followFriend(friend))}>
                             <FaLocationArrow />
                         </button>
                     )}
                     {canInvite && (
-                        <button type="button" className={`mobile-sheet__friend-act ${isInviting ? 'is-active' : ''}`} aria-label={mobileSheetText('friendlist.tip.invite', 'Invita')} onClick={() => toggleInvite(friend)}>
+                        <button type="button" className={`mobile-sheet__friend-act ${isInviting ? 'is-active' : ''}`} aria-label={mobileSheetText('mobile.sheet.friends.invite', 'Invita')} onClick={() => toggleInvite(friend)}>
                             <FaPaperPlane />
                         </button>
                     )}
@@ -161,7 +161,7 @@ export const MobileSheetSocial: FC<{ onAction: () => void }> = ({ onAction }) =>
                             onChange={(event) => setInviteText(event.target.value)}
                         />
                         <button type="submit" className="mobile-sheet__friend-go" disabled={!inviteText.trim().length}>
-                            {mobileSheetText('friendlist.invite.send', 'Invia')}
+                            {mobileSheetText('mobile.sheet.friends.invite_send', 'Invia')}
                         </button>
                     </form>
                 )}
@@ -194,8 +194,8 @@ export const MobileSheetSocial: FC<{ onAction: () => void }> = ({ onAction }) =>
                                         <span className="mobile-sheet__friend-where">{mobileSheetText('friendlist.dock.request', 'Vuole essere tuo amico')}</span>
                                     </span>
                                 </span>
-                                <button type="button" className="mobile-sheet__friend-go" onClick={() => requestResponse(request.id, true)}>{mobileSheetText('friendlist.request_accept', 'Accetta')}</button>
-                                <button type="button" className="mobile-sheet__friend-go is-muted" onClick={() => requestResponse(request.id, false)}>{mobileSheetText('friendlist.request_decline', 'Rifiuta')}</button>
+                                <button type="button" className="mobile-sheet__friend-go" onClick={() => requestResponse(request.id, true)}>{mobileSheetText('mobile.sheet.friends.accept', 'Accetta')}</button>
+                                <button type="button" className="mobile-sheet__friend-go is-muted" onClick={() => requestResponse(request.id, false)}>{mobileSheetText('mobile.sheet.friends.decline', 'Rifiuta')}</button>
                             </li>
                         ))}
                     </ul>

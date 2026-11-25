@@ -668,7 +668,7 @@ export const BuildersToolView: FC<{}> = () => {
                                             <DirectionPad step={offsetStep} unit="%" onMove={nudgeOffset} />
                                         </section>
                                         <section className="nitro-builders-tool__group nitro-builders-tool__group--start">
-                                            <span className="nitro-builders-tool__group-title">Passo</span>
+                                            <span className="nitro-builders-tool__group-title">{bt('offset.step', 'Passo')}</span>
                                             <div className="nitro-builders-tool__presets">
                                                 {OFFSET_STEPS.map((step) => (
                                                     <button
@@ -805,7 +805,7 @@ export const BuildersToolView: FC<{}> = () => {
                                                     className="nitro-builders-tool__pill"
                                                     onClick={() => setWalkHeight(parseFloat(walkDraft))}
                                                 >
-                                                    Imposta
+                                                    {bt('walk.set', 'Imposta')}
                                                 </button>
                                                 <button
                                                     type="button"

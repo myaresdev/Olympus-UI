@@ -76,7 +76,18 @@ describe('flat avatar editor', () => {
         expect(editorView).toContain('setPage(AVATAR_EDITOR_FAVOURITES_PAGE)');
         expect(editorView).toContain('setPage(AvatarEditorFigureCategory.WARDROBE)');
         expect(rule('.nitro-avatar-editor__category.is-active')).toContain('background-image: var(--ui-pill-active-fill);');
-        expect(rule('.nitro-avatar-editor__subcategory.is-active::before')).toContain('background: var(--ui-accent);');
+        expect(rule('.nitro-avatar-editor__subcategory.is-active')).toContain('background: color-mix(in srgb, var(--ui-paper) 85%, transparent);');
+    });
+
+    it('draws each sub-category with its icon in both sidebars, lined up with the category labels', () => {
+        const icon = rule('.nitro-avatar-editor__subcategory .nitro-avatar-editor__subcategory-icon');
+
+        expect(icon).not.toContain('display: none');
+        // Same box width as the category icons, so the two lists of labels share a left edge.
+        expect(icon).toContain('width: 44px;');
+        expect(rule('.nitro-avatar-editor__subcategory .nitro-avatar-editor__subcategory-icon img')).toContain('object-fit: none;');
+        expect(css).not.toContain('.nitro-avatar-editor__subcategory::before');
+        expect(css).not.toContain('.nitro-avatar-editor__subcategory.is-active::before');
     });
 
     it('counts the articles and filters them by New and HC', () => {
@@ -107,6 +118,17 @@ describe('flat avatar editor', () => {
         expect(rule('.nitro-avatar-editor__color-swatch')).toContain('border-radius: 50%;');
         expect(rule('.nitro-avatar-editor__swatch')).toContain('border-radius: 50%;');
         expect(rule('.nitro-avatar-editor__swatch.is-selected')).toContain('var(--ui-accent)');
+    });
+
+    it('fills the colour block: three whole rows of swatches, the hue slider on the last line', () => {
+        // 3px padding + three 24px rows + two 6px gaps + 3px padding.
+        expect(rule('.nitro-avatar-editor__swatches')).toContain('max-height: 90px;');
+        expect(rule('.nitro-avatar-editor__swatches')).toContain('gap: 6px;');
+        expect(rule('.nitro-avatar-editor__swatches')).toContain('padding: 3px;');
+        expect(rule('.nitro-avatar-editor__swatch')).toContain('height: 24px;');
+        expect(rule('.nitro-avatar-editor__color-palette')).toContain('align-self: stretch;');
+        expect(rule('.nitro-avatar-editor__color-palette')).toContain('justify-content: space-between;');
+        expect(rule('.nitro-avatar-editor__hue')).toContain('margin: 0 0 4px;');
     });
 
     it('keeps the exact picked colour without adding a swatch to the palette', () => {

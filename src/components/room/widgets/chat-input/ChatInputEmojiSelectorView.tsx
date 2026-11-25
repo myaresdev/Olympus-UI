@@ -1,4 +1,4 @@
-import { HabbiconAssetManager } from '@olympus/renderer';
+import { AddLinkEventTracker, HabbiconAssetManager, ILinkEventTracker, RemoveLinkEventTracker } from '@olympus/renderer';
 import * as Popover from '@radix-ui/react-popover';
 import { FC, useEffect, useState } from 'react';
 import { BrandText, useHabbiconCatalog } from '../../../../api';
@@ -32,6 +32,25 @@ export const ChatInputEmojiSelectorView: FC<ChatInputEmojiSelectorViewProps> = (
         if (!hasHabbicons) return;
 
         void HabbiconAssetManager.getInstance().preload();
+    }, [hasHabbicons]);
+
+    // The Habbicon chat command lands here when it has no id to send (useChatInputActions).
+    useEffect(() => {
+        if (!hasHabbicons) return;
+
+        const linkTracker: ILinkEventTracker = {
+            linkReceived: (url: string) => {
+                if (url.split('/')[1] !== 'show') return;
+
+                setMode('habbicons');
+                setSelectorVisible(true);
+            },
+            eventUrlPrefix: 'habbicons/'
+        };
+
+        AddLinkEventTracker(linkTracker);
+
+        return () => RemoveLinkEventTracker(linkTracker);
     }, [hasHabbicons]);
 
     const handleEmojiSelect = (emoji: any) => {

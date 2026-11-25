@@ -5,6 +5,7 @@ import {
     GetRoomEngine,
     GetSessionDataManager,
     GetTicker,
+    HabbiconAssetManager,
     HabboClubLevelEnum,
     RoomControllerLevel,
     RoomRotatingEffect,
@@ -126,7 +127,9 @@ export const useChatInputActions = () => {
                     case ':habbicon': {
                         const habbiconId = parseInt(secondPart);
 
-                        if (Number.isFinite(habbiconId) && habbiconId > 0) SendMessageComposer(new UseHabbiconComposer(habbiconId));
+                        // The ids are positions in the hotel's sheet and nobody knows them: without one the sheet has, the picker opens.
+                        if (HabbiconAssetManager.getInstance().getRuntimeAsset(habbiconId)) SendMessageComposer(new UseHabbiconComposer(habbiconId));
+                        else CreateLinkEvent('habbicons/show');
 
                         return null;
                     }

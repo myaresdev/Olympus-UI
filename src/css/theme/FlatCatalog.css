@@ -602,7 +602,8 @@
 
 /* On a phone the strip is the only navigation wide enough to tap: taller pills
    that share the row instead of huddling at its left. They grow but never
-   shrink, so a strip with more tabs than room still scrolls (CatalogView.css).
+   shrink, so a strip with more tabs than room scrolls sideways (CatalogView.css)
+   instead of cutting every tab down to an equal slice.
    NitroCardView.css sets the phone tab type at 12px with four classes, so the
    pill rule here carries four too. */
 @media (max-width: 640px), (orientation: landscape) and (max-height: 520px) {
@@ -610,20 +611,39 @@
         --catalog-tabs-h: 60px;
     }
 
+    /* Anchored to the right edge, a strip wider than the screen would spill to
+       the left, where no scroll reaches. A classic scrollbar would take its
+       height out of the fixed 60px and cut the pills. */
     .nitro-catalog-window .nitro-catalog-tabs-shell {
         padding: 0 12px 12px !important;
+        justify-content: flex-start;
+        scroll-padding-inline: 16px;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
     }
 
-    /* The rail spans the screen and the categories share it. */
+    .nitro-catalog-window .nitro-catalog-tabs-shell::-webkit-scrollbar {
+        display: none;
+    }
+
+    /* The rail spans the screen, or its tabs when they need more. is-condensed
+       is the desktop answer to a strip that does not fit: here it scrolls. */
+    .nitro-catalog-window .nitro-catalog-tabs-shell.is-condensed .nitro-catalog-tabs-rail,
     .nitro-catalog-window .nitro-catalog-tabs-rail {
         display: flex;
-        width: 100%;
+        flex: 0 0 auto;
+        width: max-content;
+        min-width: 100%;
+        max-width: none;
     }
 
     /* Grown to share the rail, a tab keeps its icon and label together in its
-       middle: left-aligned they drifted away from the thumb. */
+       middle: left-aligned they drifted away from the thumb. It never gives up
+       width of its own: a `1 1 0px` basis squeezed five tabs into 68px each,
+       and the centred content lost its icon on one side, its label on the other. */
+    .nitro-card-shell.nitro-catalog-window .nitro-catalog-tabs-shell.is-condensed .nitro-card-tab-item,
     .nitro-card-shell.nitro-catalog-window .nitro-catalog-tabs-shell .nitro-card-tab-item {
-        flex: 1 1 0px;
+        flex: 1 0 auto;
         justify-content: center !important;
         height: 40px !important;
         min-height: 40px !important;

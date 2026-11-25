@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ChatInputEmojiSelectorView } from './ChatInputEmojiSelectorView';
 
@@ -10,7 +10,8 @@ const mocks = vi.hoisted(() => ({
     brand: (text: string) => text,
     catalog: null as any,
     preload: vi.fn(async () => {}),
-    sendMessage: vi.fn()
+    sendMessage: vi.fn(),
+    trackers: [] as { eventUrlPrefix: string; linkReceived: (url: string) => void }[]
 }));
 
 vi.mock('@olympus/renderer', () => {
@@ -21,7 +22,12 @@ vi.mock('@olympus/renderer', () => {
         }
     }
 
-    return { HabbiconAssetManager: { getInstance: () => ({ preload: mocks.preload }) }, UseHabbiconComposer };
+    return {
+        AddLinkEventTracker: (tracker: (typeof mocks.trackers)[number]) => mocks.trackers.push(tracker),
+        HabbiconAssetManager: { getInstance: () => ({ preload: mocks.preload }) },
+        RemoveLinkEventTracker: (tracker: (typeof mocks.trackers)[number]) => mocks.trackers.splice(mocks.trackers.indexOf(tracker), 1),
+        UseHabbiconComposer
+    };
 });
 vi.mock('../../../../api', () => ({
     BrandText: (text: string) => mocks.brand(text),
@@ -170,6 +176,29 @@ describe('chat bar emoji / habbicons bubble', () => {
 
         expect(addChatEmoji).toHaveBeenCalledWith('😀');
         expect(q('.swf-chat-emoji-menu')).toBeNull();
+    });
+
+    it('opens on the Habbicons pill when the chat command asks for the picker', () => {
+        render(<ChatInputEmojiSelectorView addChatEmoji={vi.fn()} />);
+
+        expect(mocks.trackers.map((tracker) => tracker.eventUrlPrefix)).toEqual(['habbicons/']);
+        expect(q('.swf-chat-emoji-menu')).toBeNull();
+
+        act(() => mocks.trackers[0].linkReceived('habbicons/show'));
+
+        expect(tab('Habbicons')).toHaveAttribute('aria-selected', 'true');
+        expect(all('.habbicon-tile')).toHaveLength(5);
+    });
+
+    it('stops listening for the command once it is gone, and never listens with habbicons off', () => {
+        const view = render(<ChatInputEmojiSelectorView addChatEmoji={vi.fn()} />);
+
+        view.unmount();
+        expect(mocks.trackers).toHaveLength(0);
+
+        mocks.catalog = { ...mocks.catalog, enabled: false };
+        render(<ChatInputEmojiSelectorView addChatEmoji={vi.fn()} />);
+        expect(mocks.trackers).toHaveLength(0);
     });
 
     it('stays a plain emoji bubble when habbicons are switched off', () => {

@@ -9,6 +9,17 @@ const HOTEL_NAME_PATTERN = /\bHabbos?\b/g;
 // Texts that need the hotel name inside a compound (the phone apps) spell it out as %hotel%.
 const HOTEL_PLACEHOLDER = /%hotel%/g;
 
+// "Habbicons" become "<hotel>icons" wherever a text names them. The word after ':', '/' or '.'
+// is the :habbicon command, an asset path or a text key, and stays as it is.
+const HOTEL_ICONS_PATTERN = /(^|[^\w:/.])Habbicon(s?)(?!\w|\.\w)/gi;
+
+// An all-caps hotel name reads as a typo inside a compound: OLYMPUS gives Olympusicons, not OLYMPUSicons.
+const compoundStem = (hotelName: string): string => {
+    const allCaps = hotelName.length > 1 && hotelName === hotelName.toUpperCase() && hotelName !== hotelName.toLowerCase();
+
+    return allCaps ? hotelName.charAt(0) + hotelName.slice(1).toLowerCase() : hotelName;
+};
+
 export function GetHotelName(): string {
     const name = GetConfigurationValue<string>('hotel.name', DEFAULT_HOTEL_NAME);
 
@@ -32,7 +43,11 @@ export function HotelAppName(app: HotelApp, hotelName: string = GetHotelName()):
 const brand = (text: string, hotelName: string): string => {
     const named = text.replace(HOTEL_PLACEHOLDER, hotelName);
 
-    return hotelName === DEFAULT_HOTEL_NAME ? named : named.replace(HOTEL_NAME_PATTERN, hotelName);
+    if (hotelName === DEFAULT_HOTEL_NAME) return named;
+
+    const stem = compoundStem(hotelName);
+
+    return named.replace(HOTEL_NAME_PATTERN, hotelName).replace(HOTEL_ICONS_PATTERN, (_match, before: string, plural: string) => `${before}${stem}icon${plural}`);
 };
 
 export function BrandText(text: string, hotelName: string = GetHotelName()): string {

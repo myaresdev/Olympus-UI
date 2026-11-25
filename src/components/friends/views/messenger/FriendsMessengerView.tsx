@@ -1,6 +1,6 @@
 import { AddLinkEventTracker, FollowFriendMessageComposer, GetSessionDataManager, ILinkEventTracker, RemoveLinkEventTracker } from '@olympus/renderer';
 import { FC, KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react';
-import { GetUserProfile, HotelAppName, localizeWithFallback, LocalizeText, MessengerFriend, MessengerThread, MessengerThreadChat, ReportType, SendMessageComposer, useHabbiconCatalog } from '../../../../api';
+import { BrandText, GetUserProfile, HotelAppName, localizeWithFallback, LocalizeText, MessengerFriend, MessengerThread, MessengerThreadChat, ReportType, SendMessageComposer, useHabbiconCatalog } from '../../../../api';
 import { HabbiconsDmIcon } from '../../../../assets/images/habbicons';
 import { DraggableWindow, DraggableWindowPosition, LayoutAvatarImageView } from '../../../../common';
 import { useWindowFitZoom } from '../../../../common/card/useWindowFitZoom';
@@ -67,7 +67,7 @@ export const previewText = (thread: MessengerThread, ownUserId: number): string 
 
     if (!chat) return '';
 
-    const body = chat.message.startsWith(HABBICON_PREFIX) ? localizeWithFallback('messenger.preview.habbicon', 'Habbicon') : chat.message;
+    const body = chat.message.startsWith(HABBICON_PREFIX) ? localizeWithFallback('messenger.preview.habbicon', BrandText('Habbicon')) : chat.message;
 
     return chat.senderId === ownUserId ? localizeWithFallback('messenger.preview.you', 'Tu: %MESSAGE%', ['MESSAGE'], [body]) : body;
 };

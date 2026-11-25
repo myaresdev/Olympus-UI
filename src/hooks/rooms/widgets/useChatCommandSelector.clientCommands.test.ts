@@ -48,6 +48,12 @@ describe('CLIENT_COMMANDS', () => {
         expect(actions).toMatch(/case ':badgeslist':\s+if \(canManageBadges\) CreateLinkEvent\('badge-admin\/toggle'\);/);
     });
 
+    it('runs and lists the Habbicon command under the hotel name', () => {
+        expect(actions).toContain("const command = typed === `:${HotelIconsCommand()}` ? ':habbicon' : typed;");
+        expect(actions).toContain('switch (command) {');
+        expect(selector).toContain('const key = clientCmd.key === DEFAULT_ICONS_COMMAND ? HotelIconsCommand() : clientCmd.key;');
+    });
+
     it('has an Italian label for every description key', () => {
         const texts = JSON.parse(readFileSync(resolve(__dirname, '../../../../../atomcms/public/nitro-assets/gamedata/UITexts.json'), 'utf8'));
 

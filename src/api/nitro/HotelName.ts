@@ -9,9 +9,13 @@ const HOTEL_NAME_PATTERN = /\bHabbos?\b/g;
 // Texts that need the hotel name inside a compound (the phone apps) spell it out as %hotel%.
 const HOTEL_PLACEHOLDER = /%hotel%/g;
 
-// "Habbicons" become "<hotel>icons" wherever a text names them. The word after ':', '/' or '.'
-// is the :habbicon command, an asset path or a text key, and stays as it is.
+// "Habbicons" become "<hotel>icons" wherever a text names them. The word after '/' or '.' is an
+// asset path or a text key and stays as it is; after ':' it is the command, renamed on its own.
 const HOTEL_ICONS_PATTERN = /(^|[^\w:/.])Habbicon(s?)(?!\w|\.\w)/gi;
+
+export const DEFAULT_ICONS_COMMAND = 'habbicon';
+
+const ICONS_COMMAND_PATTERN = /:habbicon(?!\w)/gi;
 
 // An all-caps hotel name reads as a typo inside a compound: OLYMPUS gives Olympusicons, not OLYMPUSicons.
 const compoundStem = (hotelName: string): string => {
@@ -40,6 +44,15 @@ export function HotelAppName(app: HotelApp, hotelName: string = GetHotelName()):
     }
 }
 
+/** The chat command follows the hotel: ":olympusicon" for a hotel called Olympus. ":habbicon" keeps working. */
+export function HotelIconsCommand(hotelName: string = GetHotelName()): string {
+    if (hotelName === DEFAULT_HOTEL_NAME) return DEFAULT_ICONS_COMMAND;
+
+    const stem = hotelName.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+
+    return stem ? `${stem}icon` : DEFAULT_ICONS_COMMAND;
+}
+
 const brand = (text: string, hotelName: string): string => {
     const named = text.replace(HOTEL_PLACEHOLDER, hotelName);
 
@@ -47,7 +60,10 @@ const brand = (text: string, hotelName: string): string => {
 
     const stem = compoundStem(hotelName);
 
-    return named.replace(HOTEL_NAME_PATTERN, hotelName).replace(HOTEL_ICONS_PATTERN, (_match, before: string, plural: string) => `${before}${stem}icon${plural}`);
+    return named
+        .replace(HOTEL_NAME_PATTERN, hotelName)
+        .replace(HOTEL_ICONS_PATTERN, (_match, before: string, plural: string) => `${before}${stem}icon${plural}`)
+        .replace(ICONS_COMMAND_PATTERN, `:${HotelIconsCommand(hotelName)}`);
 };
 
 export function BrandText(text: string, hotelName: string = GetHotelName()): string {

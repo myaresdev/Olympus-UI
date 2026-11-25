@@ -1904,7 +1904,7 @@
     "groupforum.message.restore": "Ripristina messaggio",
     "groupforum.thread.load_more": "Carica altri messaggi",
     "groupforum.thread.locked": "Argomento bloccato: non si possono aggiungere risposte",
-    "habbicon_book.tray.summary": "Gli Habicon che possiedi, raggruppati per set.",
+    "habbicon_book.tray.summary": "Gli Habbicon che possiedi, raggruppati per set.",
     "hand.items.badge.active": "in mano",
     "hand.items.count": "%count% oggetti",
     "hand.items.count.filtered": "%shown% di %total%",

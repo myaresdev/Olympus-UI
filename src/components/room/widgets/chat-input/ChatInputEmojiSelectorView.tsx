@@ -1,7 +1,7 @@
 import { HabbiconAssetManager } from '@olympus/renderer';
 import * as Popover from '@radix-ui/react-popover';
 import { FC, useEffect, useState } from 'react';
-import { useHabbiconCatalog } from '../../../../api';
+import { BrandText, useHabbiconCatalog } from '../../../../api';
 import { LazyEmojiPicker } from '../../../../common/LazyEmojiPicker';
 import { ChatInputBubbleTail } from './ChatInputBubbleTail';
 import { ChatInputHabbiconSelectorView } from './ChatInputHabbiconSelectorView';
@@ -26,7 +26,7 @@ export const ChatInputEmojiSelectorView: FC<ChatInputEmojiSelectorViewProps> = (
     const [mode, setMode] = useState<PickerMode>('emoji');
     const hasHabbicons = catalog.enabled && !!catalog.baseUrl;
     const activeMode = hasHabbicons ? mode : 'emoji';
-    const triggerLabel = hasHabbicons ? 'Emoji / Habbicons' : 'Emoji';
+    const triggerLabel = hasHabbicons ? `Emoji / ${BrandText('Habbicons')}` : 'Emoji';
 
     useEffect(() => {
         if (!hasHabbicons) return;
@@ -71,7 +71,7 @@ export const ChatInputEmojiSelectorView: FC<ChatInputEmojiSelectorViewProps> = (
                                     type="button"
                                     onClick={() => setMode(entry.id)}
                                 >
-                                    {entry.label}
+                                    {BrandText(entry.label)}
                                 </button>
                             ))}
                         </div>

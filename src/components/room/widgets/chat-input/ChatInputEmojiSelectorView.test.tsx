@@ -7,6 +7,7 @@ const DUCKS = [entry(28, 'duck_duck'), entry(29, 'duck_happy')];
 const FRANKS = [entry(60, 'frank_wave')];
 
 const mocks = vi.hoisted(() => ({
+    brand: (text: string) => text,
     catalog: null as any,
     preload: vi.fn(async () => {}),
     sendMessage: vi.fn()
@@ -23,6 +24,7 @@ vi.mock('@olympus/renderer', () => {
     return { HabbiconAssetManager: { getInstance: () => ({ preload: mocks.preload }) }, UseHabbiconComposer };
 });
 vi.mock('../../../../api', () => ({
+    BrandText: (text: string) => mocks.brand(text),
     habbiconSpriteStyle: () => ({}),
     localizeHabbiconName: (item: { nameKey: string }) => ({ duck_duck: 'Anatroccolo', duck_happy: 'Anatroccolo Felice', frank_wave: 'Frank Saluta' })[item.nameKey],
     localizeWithFallback: (_key: string, fallback: string) => fallback,
@@ -51,6 +53,7 @@ const open = (addChatEmoji = vi.fn()) => {
 };
 
 beforeEach(() => {
+    mocks.brand = (text: string) => text;
     mocks.catalog = {
         enabled: true,
         baseUrl: '/habbicons/default/',
@@ -80,6 +83,14 @@ describe('chat bar emoji / habbicons bubble', () => {
         expect(q('.emoji-picker-stub')).not.toBeNull();
         expect(q('.swf-chat-habbicons')).toBeNull();
         expect(q('.swf-chat-emoji-menu')).toHaveClass('swf-chat-bubble', 'ui-flat', 'is-tabbed');
+    });
+
+    it('names the pill and the button after the hotel', () => {
+        mocks.brand = (text: string) => text.replace('Habbicons', 'Olympusicons');
+        open();
+
+        expect(all('.swf-chat-picker-tabs [role="tab"]').map((button) => button.textContent)).toEqual(['Emoji', 'Olympusicons']);
+        expect(q('.swf-chat-emoji-trigger')).toHaveAttribute('aria-label', 'Emoji / Olympusicons');
     });
 
     it('swaps the content when Habbicons is chosen: favourites, recent, then one section per set', () => {

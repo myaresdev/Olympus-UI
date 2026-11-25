@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { GetConfigurationValue } from '../nitro/GetConfigurationValue';
+import { BrandText } from '../nitro/HotelName';
 import { localizeWithFallback } from '../utils/localizeWithFallback';
 
 export type HabbiconEntry = {
@@ -59,7 +60,7 @@ export const getHabbiconsBaseUrl = () => {
 };
 
 export const formatHabbiconName = (nameKey: string, id: number) => {
-    if (!nameKey) return `Habbicon ${id}`;
+    if (!nameKey) return `${BrandText('Habbicon')} ${id}`;
 
     return nameKey
         .split('_')

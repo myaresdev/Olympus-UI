@@ -60,12 +60,9 @@ describe('SnowWar official arena artwork', () => {
         expect(css).toMatch(/\.snowwar-avatar__name\s*\{[^}]*top: -37px;/s);
     });
 
-    it('builds the weekly and all-time leaderboard from the official AIR artwork', () => {
-        // Bundled AIR bitmaps; the selected tab is the black one (AIR enableThisWeekButton / enableAllTimeButton).
-        expect(leaderboard).toContain("asset('leaderboard_bg')");
-        expect(leaderboard).toContain("asset('leaderboard_highlighter')");
-        expect(leaderboard).toContain("'left_black' : 'left_blue'");
-        expect(leaderboard).toContain("'right_black' : 'right_blue'");
+    it('keeps the leaderboard a flat theme card with the AIR table rules, off the AIR artwork', () => {
+        expect(leaderboard).not.toContain('SNOWWAR_AIR_ASSETS');
+        expect(leaderboard).toContain('nitro-snowwar-leaderboard ui-flat');
         expect(leaderboard).toContain('getLeaderboardTarget(action, leaderboard)');
         expect(gameTile).toContain("GetConfigurationValue<boolean>('games.highscores.enabled', true)");
     });

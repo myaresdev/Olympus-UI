@@ -53,9 +53,10 @@ import { GetCommunication, NitroEventType } from '@olympus/renderer';
 import type { ConnectionStatePhase } from '@olympus/renderer';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { registerSharedHook, useSharedHook } from '@/state/useSharedHook';
-import { CreateRoomSession, PlaySound, SendMessageComposer, SoundNames, TryVisitRoom } from '../../api';
+import { CreateRoomSession, GetRoomSession, PlaySound, SendMessageComposer, SoundNames, TryVisitRoom, VisitDesktop } from '../../api';
 import {
     consumeSnowWarReturnRoom,
+    setSnowWarReturnRoom,
     SNOWWAR_EVENT_CREATE_SNOWBALL,
     SNOWWAR_EVENT_DELETE_OBJECT,
     SNOWWAR_EVENT_HIT,
@@ -279,6 +280,17 @@ const useDeadlineTicker = (active: boolean, deadlineRef: { current: number | nul
     }, [active, deadlineRef, setSeconds]);
 };
 
+// The arena replaces the room on screen; the hub, the queue and the lobby do not.
+const leaveRoomForArena = (): void =>
+{
+    const roomId = GetRoomSession()?.roomId;
+
+    // A rematch starts with no room session left: keep the room stored before the first match.
+    if (roomId) setSnowWarReturnRoom(roomId);
+
+    VisitDesktop();
+};
+
 export const useSnowWarState = () =>
 {
     const [phase, setPhase] = useState<SnowWarPhase>('idle');
@@ -458,6 +470,7 @@ export const useSnowWarState = () =>
 
     const onInitArena = useCallback(() =>
     {
+        leaveRoomForArena();
         SNOWWAR_SIMULATION.reset();
         setResults(null);
         setRematchedUserIds([]);
@@ -813,6 +826,7 @@ export const useSnowWarState = () =>
     {
         // Server verifies acc_snowwar_arena_build and removes us from the running
         // game/queue; we keep the level snapshot and edit it in place.
+        leaveRoomForArena();
         editingRef.current = true;
         setEditing(true);
         SendMessageComposer(new SnowWarEditRoomComposer());

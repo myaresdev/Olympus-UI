@@ -6,8 +6,6 @@ import {
     JumpBy,
     Motions,
     NitroToolbarAnimateIconEvent,
-    PerkAllowancesMessageEvent,
-    PerkEnum,
     Queue,
     Wait,
     YouTubeRoomSettingsEvent
@@ -15,11 +13,9 @@ import {
 import { motion, Variants } from 'framer-motion';
 import { CSSProperties, FC, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
-    DispatchUiEvent,
     GetConfigurationValue,
     getHousekeepingExternalUrl,
     isHousekeepingEnabled,
-    LocalizeText,
     localizeWithFallback,
     MessengerIconState,
     OpenMessengerChat,
@@ -32,7 +28,7 @@ import memenuCircleImg from '../../assets/images/toolbar/air/memenu-circle.png';
 import { Flex, LayoutAvatarImageView, LayoutItemCountView } from '../../common';
 import { PearPhoneIcons } from '../../common/phone/PearPhoneIcons';
 import { closePearPhone, getPearPhoneApp, openPearPhoneApp } from '../../state/pearPhone';
-import { GuideToolEvent, SoundboardRoomMessageEvent } from '../../events';
+import { SoundboardRoomMessageEvent } from '../../events';
 import {
     useAchievements,
     useBuildHeight,
@@ -98,7 +94,6 @@ export const ToolbarView: FC<{ isInRoom: boolean }> = (props) => {
     const [radialOpen, setRadialOpen] = useState(false);
     const [faceFactor, setFaceFactor] = useState(() => resolveDockScale(window.innerHeight, window.devicePixelRatio).faceFactor);
     const [dockLayout, setDockLayout] = useState<BottomDockLayout>({ chatRaised: false, chatBottom: 7 });
-    const [useGuideTool, setUseGuideTool] = useState(false);
     const [youtubeEnabled, setYoutubeEnabled] = useState(false);
     const [soundboardPulse, setSoundboardPulse] = useState(false);
     const soundboardPulseTimerRef = useRef<number | null>(null);
@@ -421,10 +416,6 @@ export const ToolbarView: FC<{ isInRoom: boolean }> = (props) => {
         ]
     );
 
-    useMessageEvent<PerkAllowancesMessageEvent>(PerkAllowancesMessageEvent, (event) => {
-        setUseGuideTool(event.getParser().isAllowed(PerkEnum.USE_GUIDE_TOOL));
-    });
-
     useNitroEvent<NitroToolbarAnimateIconEvent>(NitroToolbarAnimateIconEvent.ANIMATE_ICON, (event) => {
         const animationIconToToolbar = (iconName: string, image: HTMLImageElement, x: number, y: number) => {
             const target = document.body.getElementsByClassName(iconName)[0] as HTMLElement;
@@ -553,32 +544,6 @@ export const ToolbarView: FC<{ isInRoom: boolean }> = (props) => {
                         <img src={memenuCircleImg} alt="" className="tb-memenu-circle" />
                         {!radialOpen && hubUnseenCount > 0 && <LayoutItemCountView skin="flat" count={hubUnseenCount} className="tb-hub-badge" />}
                     </motion.div>
-                    <motion.div variants={itemVariants} className="tb-slot">
-                        <ToolbarItemView
-                            icon="me-badge-creator"
-                            title={localizeWithFallback('toolbar.icon.label.badge_creator', 'Badge creator')}
-                            onClick={() => CreateLinkEvent('badge-creator/toggle')}
-                            className="tb-icon"
-                        />
-                    </motion.div>
-                    <motion.div variants={itemVariants} className="tb-slot">
-                        <ToolbarItemView
-                            icon="me-forums"
-                            title={localizeWithFallback('toolbar.icon.label.forums', 'Forums')}
-                            onClick={() => CreateLinkEvent('groupforum/toggle')}
-                            className="tb-icon"
-                        />
-                    </motion.div>
-                    {GetConfigurationValue('guides.enabled') && useGuideTool && (
-                        <motion.div variants={itemVariants} className="tb-slot">
-                            <ToolbarItemView
-                                icon="me-helper-tool"
-                                title={LocalizeText('guide.help.guide.tool.title')}
-                                onClick={() => DispatchUiEvent(new GuideToolEvent(GuideToolEvent.TOGGLE_GUIDE_TOOL))}
-                                className="tb-icon"
-                            />
-                        </motion.div>
-                    )}
                     {isInRoom && showToolbarButton && (
                         <motion.div variants={itemVariants} className="tb-slot tb-slot-tall">
                             <ToolbarItemView icon="wired-tools" onClick={openMonitor} className="tb-icon" />

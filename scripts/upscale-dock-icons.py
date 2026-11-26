@@ -28,8 +28,6 @@ DOCK_ICONS = {
     'catalog': 'air/shop.png',
     'buildersclub': 'air/buildersclub.png',
     'inventory': 'air/inventory.png',
-    'me-forums': 'icons/me-menu/forums.png',
-    'me-helper-tool': 'icons/me-menu/helper-tool.png',
     'wired-tools': 'air/wired.png',
     'soundboard': 'icons/soundboard.png',
     'modtools': 'icons/modtools.png',

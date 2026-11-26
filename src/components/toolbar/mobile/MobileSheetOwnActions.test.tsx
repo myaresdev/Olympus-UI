@@ -23,6 +23,8 @@ vi.mock('@olympus/renderer', () => ({
     RoomSessionDanceEvent: { RSDE_DANCE: 'RSDE_DANCE' }
 }));
 
+vi.mock('../../../events', () => ({ GuideToolEvent: class {} }));
+
 vi.mock('../../../api', () => ({
     GetCanStandUp: () => false,
     GetConfigurationValue: (_key: string, fallback: unknown) => fallback,
@@ -50,6 +52,7 @@ vi.mock('../../../hooks', () => ({
             sendSignMessage: mocks.sendSignMessage
         }
     }),
+    useSessionInfo: () => ({ canUseGuideTool: false }),
     useWiredTools: () => ({ openInspectionForUser: vi.fn(), showInspectButton: false })
 }));
 
@@ -62,7 +65,7 @@ describe('own avatar actions in the mobile sheet', () => {
         render(<MobileSheetOwnActions onClose={vi.fn()} />);
 
         expect(discs()).toEqual(['infostand.link.expressions', 'widget.memenu.dance', 'infostand.show.signs', 'widget.memenu.myclothes', 'widget.memenu.effects', 'Handitem']);
-        expect(rows()).toEqual(['Custom nickname', 'Badge leaderboard', 'widget.avatar.decorate']);
+        expect(rows()).toEqual(['Custom nickname', 'Badge leaderboard', 'Badge creator', 'Forums', 'widget.avatar.decorate']);
         expect(document.querySelector('.mobile-sheet__peer-title')).toBeNull();
     });
 

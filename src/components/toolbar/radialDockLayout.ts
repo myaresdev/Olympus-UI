@@ -27,8 +27,6 @@ export const RADIAL_SEAT_ORDER: string[] = [
     'pearphone',
     'fortune-wheel',
     'buildersclub',
-    'me-badge-creator',
-    'me-forums',
     'progression',
     'game',
     'stories',
@@ -36,14 +34,13 @@ export const RADIAL_SEAT_ORDER: string[] = [
     'youtube',
     'soundboard',
     'buildheight',
-    'me-helper-tool',
     'modtools',
     'housekeeping'
 ];
 
 /* Permission-gated icons. They always open a ring of their own past the base rings, so
    the base icons sit on the same seats for a user who does not see them. */
-export const RADIAL_OUTER_SEATS: string[] = ['me-helper-tool', 'modtools', 'housekeeping'];
+export const RADIAL_OUTER_SEATS: string[] = ['modtools', 'housekeeping'];
 
 /* Hand-tuned overrides keyed by the seat the formula produces, so they follow the position
    and not whichever icon happens to sit there. A seat that stops existing drops its tweak. */

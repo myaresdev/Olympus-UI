@@ -117,6 +117,7 @@ export const RoomObjectType = makeEnumProxy('RoomObjectType');
 export const RoomObjectVariable = makeEnumProxy('RoomObjectVariable');
 export const RoomTradingLevelEnum = makeEnumProxy('RoomTradingLevelEnum');
 export const HabboClubLevelEnum = makeEnumProxy('HabboClubLevelEnum');
+export const PerkEnum = makeEnumProxy('PerkEnum');
 export const FurnitureType = makeEnumProxy('FurnitureType');
 export const PetType = makeEnumProxy('PetType');
 export const AvatarFigurePartType = makeEnumProxy('AvatarFigurePartType');
@@ -446,6 +447,7 @@ export class PetLevelNotificationEvent extends MessageEvent {}
 export class PetReceivedMessageEvent extends MessageEvent {}
 export class RespectReceivedEvent extends MessageEvent {}
 export class RoomEnterEvent extends MessageEvent {}
+export class PerkAllowancesMessageEvent extends MessageEvent {}
 export class SimpleAlertMessageEvent extends MessageEvent {}
 export class UserBannedMessageEvent extends MessageEvent {}
 export class WiredRewardResultMessageEvent extends MessageEvent {
@@ -972,6 +974,9 @@ export class WeeklyCompetitiveFriendsLeaderboardEvent extends MessageEvent {}
 
 export class SnowWarLoadStageReadyComposer extends StubClass {}
 export class SnowWarEditRoomComposer extends StubClass {}
+export class GetGameListMessageComposer extends StubClass {}
+export class Game2CheckGameDirectoryStatusMessageComposer extends StubClass {}
+export class GetSnowWarGameTokensOfferComposer extends StubClass {}
 export class SnowWarExitGameComposer extends StubClass {}
 export class SnowWarWalkComposer extends StubClass {}
 export class SnowWarThrowAtLocationComposer extends StubClass {}

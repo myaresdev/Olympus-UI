@@ -20,7 +20,7 @@ import {
 
 type Layout = ReturnType<typeof resolveRadialDockLayout>;
 
-/* What the staff sees in a room on the default config: eleven base icons plus the three gated ones. */
+/* What the staff sees in a room on the default config: nine base icons plus the two gated ones. */
 const MOD_IN_ROOM = [
     'habbo',
     'rooms',
@@ -29,11 +29,8 @@ const MOD_IN_ROOM = [
     'pearphone',
     'fortune-wheel',
     'buildersclub',
-    'me-badge-creator',
-    'me-forums',
     'progression',
     'game',
-    'me-helper-tool',
     'modtools',
     'housekeeping'
 ];
@@ -107,7 +104,7 @@ describe('radial dock layout', () => {
         const layout = modInRoom();
 
         /* Rings are chains resting on the one inside, so their radius wobbles; the band tells them apart. */
-        const ringOf = (radius: number) => (radius < 90 ? 1 : radius < 145 ? 2 : radius < 185 ? 3 : 4);
+        const ringOf = (radius: number) => (radius < 90 ? 1 : radius < 145 ? 2 : 3);
 
         expect(RADIAL_SEAT_ORDER.filter((name) => MOD_IN_ROOM.includes(name))).toEqual(MOD_IN_ROOM);
         expect(MOD_IN_ROOM.map((name, index) => `${name}@${ringOf(layout.slots[index].radius)}`)).toEqual([
@@ -118,13 +115,10 @@ describe('radial dock layout', () => {
             'pearphone@2',
             'fortune-wheel@2',
             'buildersclub@2',
-            'me-badge-creator@2',
-            'me-forums@2',
             'progression@2',
-            'game@3',
-            'me-helper-tool@4',
-            'modtools@4',
-            'housekeeping@4'
+            'game@2',
+            'modtools@3',
+            'housekeeping@3'
         ]);
 
         /* The first ring hugs the hub: 8px for every size, so the 44px circles sit 4px closer than the 52px ones. */
@@ -238,7 +232,8 @@ describe('radial dock layout', () => {
         const icons = [...fan.matchAll(/icon="([a-z0-9-]+)"/g)].map((match) => match[1]);
 
         expect(icons).toContain('game');
-        expect(icons).toEqual(expect.arrayContaining(['me-badge-creator', 'me-forums', 'me-helper-tool']));
+        /* Badge creator, group forums and the guide tool are entries of the menu over the own avatar. */
+        expect(icons.filter((icon) => icon.startsWith('me-'))).toEqual([]);
         expect(icons.filter((icon) => !RADIAL_SEAT_ORDER.includes(icon))).toEqual([]);
         expect(source).not.toContain('ToolbarMeView');
         /* `toolbar.icon.label.*` is not in every hotel pack: the tooltip must not show the raw key. */

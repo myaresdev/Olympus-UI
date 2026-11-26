@@ -1,23 +1,18 @@
 import { FC, useEffect, useState } from 'react';
-import { applySnowWarPlural, GetConfigurationValue, getLoopFrame, getOfficialTeamReference, GetSessionDataManager, LocalizeText } from '../../../../api';
+import { applySnowWarPlural, getLoopFrame, getOfficialTeamReference, GetSessionDataManager, localizeWithFallback, SNOWWAR_ARENA_TEAM_COLORS } from '../../../../api';
 import { SNOWWAR_AIR_ASSETS } from '../../../../assets/images/snowstorm/air';
 import snowStormLogo from '../../../../assets/images/snowstorm/original/snowstorm_logo.png';
 import { LayoutAvatarImageView } from '../../../../common';
 import { useSnowWar } from '../../../../hooks';
+import { getSnowWarImageLibraryUrl } from './SnowWarAssetUrls';
 import { SnowWarSkillStars } from './SnowWarSkillStars';
 import { SnowWarStrokeText } from './SnowWarStrokeText';
 
-// Red = team 0, Blue = team 1 (matches the arena's TEAM_COLORS ordering).
+// Red = team 0, Blue = team 1.
 const TEAMS = [
-    { id: 0, color: '#e64545', glow: 'rgba(230, 69, 69, 0.45)', nameKey: 'snowwar.team.red', nameFallback: 'Red Team', dir: 2 },
-    { id: 1, color: '#4577e6', glow: 'rgba(69, 119, 230, 0.45)', nameKey: 'snowwar.team.blue', nameFallback: 'Blue Team', dir: 4 },
+    { id: 0, color: SNOWWAR_ARENA_TEAM_COLORS[0], glow: 'rgba(230, 69, 69, 0.45)', nameKey: 'snowwar.team.red', nameFallback: 'Red Team', dir: 2 },
+    { id: 1, color: SNOWWAR_ARENA_TEAM_COLORS[1], glow: 'rgba(69, 119, 230, 0.45)', nameKey: 'snowwar.team.blue', nameFallback: 'Blue Team', dir: 4 },
 ];
-
-const localizeWithFallback = (key: string, fallback: string) =>
-{
-    const text = LocalizeText(key);
-    return text && text !== key ? text : fallback;
-};
 
 // AIR status texts with their plural / position parameters.
 const localizeSnowWarCount = (key: string, parameter: string, value: number, fallback: string) =>
@@ -29,9 +24,7 @@ const getArenaPreviewUrl = (arenaId: number, official: boolean) =>
     const bundled = official ? SNOWWAR_AIR_ASSETS[`arena_${arenaId}_preview`] : null;
     if (bundled) return bundled;
 
-    const imageLibraryUrl = GetConfigurationValue<string>('image.library.url', '');
-    const baseUrl = imageLibraryUrl && !imageLibraryUrl.endsWith('/') ? `${imageLibraryUrl}/` : imageLibraryUrl;
-    return `${baseUrl}snowstorm_client/arena_${official ? arenaId : 1}_preview.png`;
+    return getSnowWarImageLibraryUrl(`arena_${official ? arenaId : 1}_preview.png`);
 };
 
 /**

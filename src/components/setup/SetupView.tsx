@@ -13,6 +13,7 @@ import {
     SetupApiError,
     type SetupState,
     saveSetup,
+    setupSaveFailure,
     setupText,
     siteDirAfterAssetsDir
 } from '../../api/setup';
@@ -203,9 +204,7 @@ export const SetupView: FC<SetupViewProps> = ({ reopened = false, onClose }) => 
                         {!state.writable && <div className="setup-alert setup-alert--warning">{setupText('setup.summary.readonly')}</div>}
                         {saved && <div className="setup-alert setup-alert--ok">{setupText('setup.reopen.saved')}</div>}
                         {saveError && (
-                            <div className="setup-alert setup-alert--error">
-                                {setupText(tokenRefused ? 'setup.error.token' : 'setup.error.save', { error: saveError })}
-                            </div>
+                            <div className="setup-alert setup-alert--error">{tokenRefused ? setupText('setup.error.token') : setupSaveFailure(saveError)}</div>
                         )}
                     </>
                 );

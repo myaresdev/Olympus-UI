@@ -15,27 +15,25 @@ export interface SnowWarGamesLeftStatus {
     showCounter: boolean;
     /** AIR paints the number red with 0 games left, blue otherwise. */
     counterTone: 'red' | 'blue';
-    /** Play button caption: `snowwar.play` or, with 0 games left, `catalog.vip.buy.title`. */
-    playLabelKey: 'snowwar.play' | 'catalog.vip.buy.title';
     /** Whether pressing play starts a game (else it opens the "get more games" offer). */
     canStart: boolean;
 }
 
 /**
  * GamesMainViewController.checkGameAmountStatus / GameEndingViewController.
- * updateGamesLeft: the counter region, its colour and the play caption for a
- * given amount of free games (`-1` = unlimited).
+ * updateGamesLeft: the counter region and its colour for a given amount of
+ * free games (`-1` = unlimited).
  */
 export const getGamesLeftStatus = (freeGamesLeft: number, hasUnlimitedGames = freeGamesLeft === SNOWWAR_UNLIMITED_GAMES): SnowWarGamesLeftStatus => {
     if (hasUnlimitedGames || freeGamesLeft < 0) {
-        return { showCounter: false, counterTone: 'blue', playLabelKey: 'snowwar.play', canStart: true };
+        return { showCounter: false, counterTone: 'blue', canStart: true };
     }
 
     if (freeGamesLeft === 0) {
-        return { showCounter: true, counterTone: 'red', playLabelKey: 'catalog.vip.buy.title', canStart: false };
+        return { showCounter: true, counterTone: 'red', canStart: false };
     }
 
-    return { showCounter: true, counterTone: 'blue', playLabelKey: 'snowwar.play', canStart: true };
+    return { showCounter: true, counterTone: 'blue', canStart: true };
 };
 
 /** AIR INSTRUCTION_ASSETS / INSTRUCTION_FRAME_COUNTS: five animated pages, one text key each. */
@@ -137,6 +135,9 @@ export const SNOWWAR_TEAM_COLORS: Record<1 | 2, string> = {
     1: '#1077ac', // AIR getTeamColor(1) = 0xFF1077AC (blue; also the games-left digit colour)
     2: '#fd6859' // AIR getTeamColor(2) = 0xFFFD6859 (red)
 };
+
+/** Name tags, lobby markers and team panels, by packet team id: 0 red, 1 blue, then the extra teams. */
+export const SNOWWAR_ARENA_TEAM_COLORS: readonly string[] = ['#e64545', '#4577e6', '#3fb550', '#e6c245'];
 
 /** AIR getNeutralTeamColor() = 0x7D8A9A. */
 export const SNOWWAR_NEUTRAL_COLOR = '#7d8a9a';

@@ -91,6 +91,16 @@ describe('FloorplanOptionsPanel', () => {
         expect(dispatch).toHaveBeenCalledWith({ type: 'SET_AMBIENT', ambient: { ...ambient, fixed: { ...ambient.fixed, brightness: 90 } }, source: 'local' });
     });
 
+    it('names the door and wall-height buttons through the editor texts', () => {
+        const state = { ...initialState, door: { x: 0, y: 0, dir: 2 as const } };
+        const { getByTestId, getByLabelText } = render(<FloorplanOptionsPanel state={state} dispatch={vi.fn()} />);
+        expect(getByTestId('entry-dir-prev').getAttribute('title')).toBe('Rotate left');
+        expect(getByTestId('entry-dir').getAttribute('title')).toBe('Direction 2/7 (click to rotate)');
+        expect(getByTestId('entry-dir-next').getAttribute('title')).toBe('Rotate right');
+        expect(getByLabelText('Lower the walls')).toBeTruthy();
+        expect(getByLabelText('Raise the walls')).toBeTruthy();
+    });
+
     it('wall height stepper clamps to the allowed range', () => {
         const dispatch = vi.fn();
         const { getByTestId } = render(<FloorplanOptionsPanel state={{ ...initialState, wallHeight: 3 }} dispatch={dispatch} />);

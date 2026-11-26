@@ -12,6 +12,7 @@ import {
 import { FC, useEffect, useRef, useState } from 'react';
 import { FaPlus, FaTrash } from 'react-icons/fa';
 import { localizeWithFallback, SendMessageComposer } from '../../api';
+import { formatBattlePassNumber } from './BattlePassTasksView';
 import { NitroCardContentView, NitroCardHeaderView, NitroCardView } from '../../common';
 
 export interface BattlePassAdminData {
@@ -29,6 +30,8 @@ type EditorTab = 'season' | 'rewards' | 'tasks';
 interface TextRow {
     key: string;
     fallback: string;
+    parameters?: string[];
+    replacements?: string[];
 }
 
 interface Notice extends TextRow {
@@ -61,6 +64,8 @@ interface TaskRow extends Omit<IBattlePassTaskEdit, 'levels'> {
 const MAX_TIERS = 200;
 const MAX_TASKS = 40;
 const MAX_TASK_LEVELS = 10;
+const MAX_NUMBER = 1_000_000;
+const MAX_FURNI_AMOUNT = 50;
 const NAME_LENGTH = 64;
 const TEXT_LENGTH = 255;
 const NEW_SEASON_DAYS = 30;
@@ -121,7 +126,21 @@ const REJECTED: Notice = {
     fallback: 'Il server ha rifiutato il salvataggio: nessuna modifica applicata. Controlla i dati e riprova.'
 };
 
-const label = (row: TextRow): string => localizeWithFallback(row.key, row.fallback);
+const TOO_BIG: TextRow = {
+    key: 'battlepass.editor.problem.max',
+    fallback: 'XP, quantità, obiettivi e punti non possono superare %max%.',
+    parameters: ['max'],
+    replacements: [formatBattlePassNumber(MAX_NUMBER)]
+};
+
+const TOO_MANY_FURNI: TextRow = {
+    key: 'battlepass.editor.problem.furni_amount',
+    fallback: 'Un premio furni può dare al massimo %max% copie.',
+    parameters: ['max'],
+    replacements: [String(MAX_FURNI_AMOUNT)]
+};
+
+const label = (row: TextRow): string => localizeWithFallback(row.key, row.fallback, row.parameters, row.replacements);
 
 const pad = (value: number): string => String(value).padStart(2, '0');
 
@@ -163,6 +182,8 @@ export const battlePassTiersProblem = (tiers: IBattlePassTierEdit[]): TextRow | 
 
     for (const tier of tiers) {
         if (tier.level < 1) return { key: 'battlepass.editor.problem.level', fallback: 'Ogni premio deve stare su un livello da 1 in su.' };
+        if (tier.xpRequired > MAX_NUMBER || tier.amount > MAX_NUMBER) return TOO_BIG;
+        if (tier.rewardType === 'furni' && tier.amount > MAX_FURNI_AMOUNT) return TOO_MANY_FURNI;
 
         const named = tier.rewardType === 'badge' || tier.rewardType === 'furni';
 
@@ -188,6 +209,8 @@ export const battlePassTasksProblem = (tasks: IBattlePassTaskEdit[]): TextRow | 
         if (!goals.length || goals.some((goal) => goal < 1) || new Set(goals).size !== goals.length) {
             return { key: 'battlepass.editor.problem.goals', fallback: 'In ogni compito gli obiettivi devono essere almeno 1 e diversi tra loro.' };
         }
+
+        if (task.levels.some((level) => level.goal > MAX_NUMBER || level.points > MAX_NUMBER)) return TOO_BIG;
     }
 
     return null;
@@ -206,15 +229,17 @@ const toInt = (value: string): number => Math.max(0, Math.floor(Number(value)) |
 interface NumberInputProps {
     label?: string;
     value: number;
+    max?: number;
     disabled?: boolean;
     onChange: (value: number) => void;
 }
 
-const NumberInput: FC<NumberInputProps> = ({ label: name, value, disabled = false, onChange }) => (
+const NumberInput: FC<NumberInputProps> = ({ label: name, value, max, disabled = false, onChange }) => (
     <input
         type="number"
         className="ui-input"
         min={0}
+        max={max}
         aria-label={name}
         value={value}
         disabled={disabled}
@@ -293,12 +318,17 @@ const RewardsTab: FC<RowsTabProps<TierRow>> = ({ rows, newKey, onChange, onSave 
                                     <option value="free">{localizeWithFallback('battlepass.track.free', 'Gratis')}</option>
                                     <option value="premium">{localizeWithFallback('battlepass.track.premium', 'Premium')}</option>
                                 </select>
-                                <NumberInput label={xpLabel} value={row.xpRequired} onChange={(xpRequired) => update(row.key, { xpRequired })} />
+                                <NumberInput label={xpLabel} value={row.xpRequired} max={MAX_NUMBER} onChange={(xpRequired) => update(row.key, { xpRequired })} />
                                 <select
                                     className="ui-select"
                                     aria-label={typeLabel}
                                     value={row.rewardType}
-                                    onChange={(event) => update(row.key, { rewardType: event.target.value })}
+                                    onChange={(event) => {
+                                        const rewardType = event.target.value;
+
+                                        // A furni reward has a cap of its own: the amount follows the type back into range.
+                                        update(row.key, rewardType === 'furni' ? { rewardType, amount: Math.min(row.amount, MAX_FURNI_AMOUNT) } : { rewardType });
+                                    }}
                                 >
                                     {REWARD_TYPES.map((type) => (
                                         <option key={type.value} value={type.value}>
@@ -309,6 +339,7 @@ const RewardsTab: FC<RowsTabProps<TierRow>> = ({ rows, newKey, onChange, onSave 
                                 <NumberInput
                                     label={amountLabel}
                                     value={row.amount}
+                                    max={row.rewardType === 'furni' ? MAX_FURNI_AMOUNT : MAX_NUMBER}
                                     disabled={row.rewardType === 'badge'}
                                     onChange={(amount) => update(row.key, { amount })}
                                 />
@@ -424,11 +455,11 @@ const TasksTab: FC<RowsTabProps<TaskRow>> = ({ rows, newKey, onChange, onSave })
                                     </span>
                                     <label className="battlepass-editor__inline">
                                         <span>{goalLabel(task.type)}</span>
-                                        <NumberInput value={level.goal} onChange={(goal) => updateLevel(task, level.key, { goal })} />
+                                        <NumberInput value={level.goal} max={MAX_NUMBER} onChange={(goal) => updateLevel(task, level.key, { goal })} />
                                     </label>
                                     <label className="battlepass-editor__inline">
                                         <span>{pointsLabel}</span>
-                                        <NumberInput value={level.points} onChange={(points) => updateLevel(task, level.key, { points })} />
+                                        <NumberInput value={level.points} max={MAX_NUMBER} onChange={(points) => updateLevel(task, level.key, { points })} />
                                     </label>
                                     <RemoveButton
                                         disabled={task.levels.length === 1}
@@ -600,7 +631,7 @@ export const BattlePassEditorView: FC<BattlePassEditorViewProps> = ({ admin, onC
             <NitroCardHeaderView headerText={localizeWithFallback('battlepass.editor.title', 'Gestione Battle Pass')} onCloseClick={onClose} />
             <NitroCardContentView gap={1}>
                 {!admin ? (
-                    <div className="battlepass-empty">{localizeWithFallback('battlepass.loading', 'Caricamento...')}</div>
+                    <div className="battlepass-empty">{localizeWithFallback('battlepass.loading', 'Caricamento…')}</div>
                 ) : (
                     <>
                         <label className="ui-field">

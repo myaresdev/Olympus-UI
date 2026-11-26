@@ -1194,6 +1194,8 @@ em-emoji-picker {
 /* glass panel like the other chat bar popovers; emoji-mart's own #root background is made
    transparent by the style sheet LazyEmojiPicker injects into the shadow root */
 .swf-chat-emoji-menu {
+    /* One height for the emoji picker and the habbicon panel: the bubble keeps its size between the two pills. */
+    --swf-chat-picker-h: min(380px, calc(100vh - 188px));
     z-index: 1070;
     border-radius: var(--ui-radius-card);
     background: var(--ui-glass);
@@ -1213,7 +1215,7 @@ em-emoji-picker {
 
 /* the pills take 38px: both panels give them back, so the bubble never outgrows a short viewport */
 .swf-chat-emoji-menu.is-tabbed em-emoji-picker {
-    height: min(380px, calc(100vh - 188px));
+    height: var(--swf-chat-picker-h);
 }
 
 .swf-chat-emoji-menu .swf-chat-habbicons {
@@ -1221,7 +1223,7 @@ em-emoji-picker {
     flex-direction: column;
     gap: 8px;
     width: min(340px, calc(100vw - 24px));
-    height: min(380px, calc(100vh - 188px));
+    height: var(--swf-chat-picker-h);
     padding: 10px;
 }
 

@@ -176,7 +176,7 @@ describe('BattlePassContentView', () => {
 
     it('shows the placeholder states before data and without a season', () => {
         const { rerender } = render(<BattlePassContentView state={null} {...noop} />);
-        expect(screen.getByText('Caricamento...')).toBeInTheDocument();
+        expect(screen.getByText('Caricamento…')).toBeInTheDocument();
 
         rerender(<BattlePassContentView state={{ ...state, active: false }} {...noop} />);
         expect(screen.getByText('Nessuna stagione attiva al momento.')).toBeInTheDocument();
@@ -384,5 +384,17 @@ describe('BattlePassContentView', () => {
         // The locks come off the premium rewards with the pass.
         expect(screen.queryByLabelText('Solo Premium')).toBeNull();
         expect(screen.getByText('Premium attivo: puoi riscattare anche i premi extra.')).toBeInTheDocument();
+    });
+    it('says the season is over once its end has passed, instead of counting zero days', () => {
+        const seconds = Math.floor(Date.now() / 1000);
+        const { rerender } = render(<BattlePassContentView state={{ ...state, endsAt: seconds - 60 }} {...noop} />);
+
+        expect(screen.getByText('Stagione terminata')).toBeInTheDocument();
+
+        rerender(<BattlePassContentView state={{ ...state, endsAt: seconds + 3600 }} {...noop} />);
+        expect(screen.getByText('Termina domani')).toBeInTheDocument();
+
+        rerender(<BattlePassContentView state={{ ...state, endsAt: seconds + 3 * 86400 - 3600 }} {...noop} />);
+        expect(screen.getByText('Termina tra 3 giorni')).toBeInTheDocument();
     });
 });

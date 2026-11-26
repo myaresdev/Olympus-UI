@@ -581,7 +581,6 @@
     "chatcmd.client.shake": "Secouer la salle",
     "chatcmd.client.rotate": "Pivoter la salle",
     "chatcmd.client.zoom": "Zoom avant/arrière",
-    "chatcmd.client.flip": "Réinitialiser le zoom",
     "chatcmd.client.iddqd": "Retourner la salle",
     "chatcmd.client.screenshot": "Capture de la salle",
     "chatcmd.client.togglefps": "Afficher/Masquer les FPS",

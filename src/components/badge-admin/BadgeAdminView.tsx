@@ -11,6 +11,8 @@ import {
     BadgeRarityKey,
     badgeCodeFromFileName,
     CopyToClipboard,
+    CUSTOM_BADGE_HEIGHT,
+    CUSTOM_BADGE_WIDTH,
     fetchBadgeAdminPage,
     isValidBadgeCode,
     localizeWithFallback,
@@ -26,6 +28,8 @@ type AdminTab = 'list' | 'upload';
 interface TextRow {
     key: string;
     fallback: string;
+    parameters?: string[];
+    replacements?: string[];
 }
 
 interface Notice {
@@ -54,14 +58,27 @@ const FILTERS: ({ id: BadgeAdminFilter } & TextRow)[] = [
     { id: 'owned', key: 'badgeadmin.filter.owned', fallback: 'Posseduti' }
 ];
 
+const BADGE_SIZE_PARAMETERS = ['width', 'height'];
+const BADGE_SIZE_REPLACEMENTS = [String(CUSTOM_BADGE_WIDTH), String(CUSTOM_BADGE_HEIGHT)];
+
 const ERRORS: Record<string, TextRow> = {
-    invalid_code: { key: 'badgeadmin.error.invalid_code', fallback: 'Il codice ammette solo lettere, cifre e trattino basso, al massimo 32 caratteri.' },
+    invalid_code: {
+        key: 'badgeadmin.error.invalid_code',
+        fallback: 'Il codice ammette solo lettere, cifre e trattino basso, al massimo %max% caratteri.',
+        parameters: ['max'],
+        replacements: [String(BADGE_ADMIN_MAX_CODE_LENGTH)]
+    },
     code_taken: { key: 'badgeadmin.error.code_taken', fallback: 'Esiste già un distintivo con questo codice.' },
     not_configured: { key: 'badgeadmin.error.not_configured', fallback: 'La cartella dei distintivi manca o non è scrivibile sul server: si indica in Impostazioni → Riconfigura hotel.' },
     write_failed: { key: 'badgeadmin.error.write_failed', fallback: 'Il server non è riuscito a salvare il file.' },
     too_large: { key: 'badgeadmin.error.too_large', fallback: 'Il file pesa troppo.' },
     invalid_image: { key: 'badgeadmin.error.invalid_image', fallback: 'Il file non è un PNG o un GIF leggibile.' },
-    wrong_dimensions: { key: 'badgeadmin.error.wrong_dimensions', fallback: 'Il distintivo deve misurare al massimo 40×40 pixel.' },
+    wrong_dimensions: {
+        key: 'badgeadmin.error.wrong_dimensions',
+        fallback: 'Il distintivo deve misurare al massimo %width%×%height% pixel.',
+        parameters: BADGE_SIZE_PARAMETERS,
+        replacements: BADGE_SIZE_REPLACEMENTS
+    },
     invalid_rarity: { key: 'badgeadmin.error.invalid_rarity', fallback: 'Rarità non riconosciuta.' },
     unknown_badge: { key: 'badgeadmin.error.unknown_badge', fallback: 'Questo distintivo non esiste più.' },
     database: { key: 'badgeadmin.error.database', fallback: 'Il server non è riuscito a salvare la rarità.' }
@@ -78,10 +95,9 @@ const RARITY_FALLBACKS: Record<BadgeRarityKey, string> = {
     unique: 'Unico'
 };
 
-const t = (key: string, fallback: string, parameters: string[] = null, replacements: string[] = null) =>
-    localizeWithFallback(key, fallback, parameters, replacements);
+const t = localizeWithFallback;
 
-const rowText = (row: TextRow) => localizeWithFallback(row.key, row.fallback);
+const rowText = (row: TextRow) => localizeWithFallback(row.key, row.fallback, row.parameters, row.replacements);
 
 const errorText = (error: unknown) => rowText(ERRORS[(error as BadgeAdminError)?.code] ?? GENERIC_ERROR);
 
@@ -430,7 +446,9 @@ export const BadgeAdminView: FC<{}> = () => {
                         <p className="ui-note">
                             {t(
                                 'badgeadmin.upload.hint',
-                                'PNG o GIF fino a 40×40 pixel; un GIF animato viene salvato fermo. Il codice identifica il distintivo e dopo non si cambia.'
+                                'PNG o GIF fino a %width%×%height% pixel; un GIF animato viene salvato fermo. Il codice identifica il distintivo e dopo non si cambia.',
+                                BADGE_SIZE_PARAMETERS,
+                                BADGE_SIZE_REPLACEMENTS
                             )}
                         </p>
                         <div className="ui-inline">

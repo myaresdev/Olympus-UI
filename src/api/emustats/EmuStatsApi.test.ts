@@ -63,8 +63,8 @@ describe('EmuStatsApi', () => {
         });
         expect(snapshot.memoryHistory).toEqual([ { timestamp: 1_799_999_998_000, usedMb: 128, maxMb: 1024, usagePercent: 12.5 } ]);
         expect(snapshot.users).toEqual([ { id: 1, username: 'TestUser', rank: 'Owner', credits: 500, roomId: 12 } ]);
-        expect(snapshot.rooms).toEqual([ { roomId: 12, name: 'Caffè', players: 3, items: 80, tickables: 0, cpuMs: 0, estimatedRamKb: 0, thread: '-' } ]);
-        expect(snapshot.wiredTopRooms).toEqual([ { roomId: 12, name: 'Caffè', usagePercent: 25, averageTickMs: 0, peakTickMs: 0, delayedEventsPending: 0, activityPerSecond: 125, heavy: false } ]);
+        expect(snapshot.rooms).toEqual([ { roomId: 12, name: 'Caffè', players: 3, items: 80 } ]);
+        expect(snapshot.wiredTopRooms).toEqual([ { roomId: 12, name: 'Caffè', usagePercent: 25, activityPerSecond: 125, heavy: false } ]);
         expect(snapshot.wired[0]).toMatchObject({ roomId: 12, usagePercent: 25, overloaded: false, heavy: false });
         expect(snapshot.databasePool).toEqual({ activeConnections: 1, idleConnections: 9, totalConnections: 10, waitingThreads: 0, maxConnections: 50 });
         expect(snapshot.scheduler).toEqual({ queuedTasks: 7, activeThreads: 2, poolSize: 8, completedTasks: 900, running: true });

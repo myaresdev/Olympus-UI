@@ -1,4 +1,4 @@
-import { Game2GetAccountGameStatusMessageComposer } from '@olympus/renderer';
+import { GetGameStatusMessageComposer } from '@olympus/renderer';
 import { FC, useEffect, useMemo, useState } from 'react';
 import {
     CreateLinkEvent,
@@ -7,7 +7,7 @@ import {
     getOfficialTeamReference,
     getRematchButton,
     getResultHeadline,
-    LocalizeText,
+    localizeWithFallback,
     SendMessageComposer,
     SNOWWAR_TEAM_COLORS,
     snowWarDeadlineFromSeconds,
@@ -19,11 +19,6 @@ import type { SnowWarResultPlayer } from '../../../../hooks/game-center/useSnowW
 import { getSnowWarFigure } from './SnowWarAvatarView';
 import { SnowWarSkillStars } from './SnowWarSkillStars';
 import { SnowWarStrokeText } from './SnowWarStrokeText';
-
-const localizeWithFallback = (key: string, fallback: string) => {
-    const text = LocalizeText(key);
-    return text && text !== key ? text : fallback;
-};
 
 /** AIR getTeamPlayerDirection: blue (reference 1) faces 2, red (reference 2) faces 4. */
 const getTeamDirection = (teamReference: 1 | 2) => (teamReference === 1 ? 2 : 4);
@@ -44,10 +39,12 @@ export const SnowWarResultsView: FC = () => {
     const unlimited = accountStatus?.hasUnlimitedGames ?? true;
 
     // AIR GameEndingViewController: a limited account re-reads its free games
-    // (Game2GetAccountGameStatus for game type 0) as soon as the results open.
+    // for game type 0 as soon as the results open. The server answers the
+    // account status to header 3171 (GetGameStatusMessageComposer here), as
+    // the hub does; header 11 only returns the maintenance flag.
     useEffect(() => {
         if (!results || unlimited) return;
-        SendMessageComposer(new Game2GetAccountGameStatusMessageComposer(0));
+        SendMessageComposer(new GetGameStatusMessageComposer(0));
     }, [results, unlimited]);
 
     // Rematch countdown: a wall-clock deadline from the packet's seconds, so
@@ -128,7 +125,7 @@ export const SnowWarResultsView: FC = () => {
 
         return (
             <div key={player.userId} className={`snowwar-results__player snowwar-results__player--team-${teamReference}`}>
-                <div className="snowwar-results__player-image">{renderAvatar(player, teamId)}</div>
+                <div className={`snowwar-results__player-image snowwar-results__player-image--team-${teamReference}`}>{renderAvatar(player, teamId)}</div>
                 <div className="snowwar-results__player-data">
                     <div className="snowwar-results__player-name">{player.name}</div>
                     {player.skillLevel !== undefined && <SnowWarSkillStars skillLevel={player.skillLevel} teamReference={teamReference} />}

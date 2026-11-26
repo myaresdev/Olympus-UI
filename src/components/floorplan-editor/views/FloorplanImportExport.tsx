@@ -3,6 +3,7 @@ import { LocalizeText } from '../../../api';
 import { NitroCardContentView, NitroCardHeaderView, NitroCardView } from '../../../common';
 import { parseTilemap, serializeTilemap } from '../state/encoding';
 import { FloorplanAction, FloorplanState } from '../state/types';
+import { floorplanText as text } from './floorplanText';
 
 type Props = {
     state: FloorplanState;
@@ -44,11 +45,11 @@ export const FloorplanImportExport: FC<Props> = ({ state, dispatch, onClose, onS
                 <textarea className="nitro-floorplan-editor__textarea" value={raw} onChange={(e) => setRaw(e.target.value)} />
                 <div className="nitro-floorplan-editor__actions">
                     <button type="button" className="nitro-floorplan-editor__pill" data-testid="import-revert" onClick={revert}>
-                        <span>Revert</span>
+                        <span>{text('import.revert', 'Revert')}</span>
                     </button>
                     <div className="nitro-floorplan-editor__actions-end">
                         <button type="button" className="nitro-floorplan-editor__pill" data-testid="import-load" onClick={load}>
-                            <span>Load</span>
+                            <span>{text('import.load', 'Load')}</span>
                         </button>
                         <button type="button" className="nitro-floorplan-editor__pill nitro-floorplan-editor__pill--accent" data-testid="import-save" onClick={save}>
                             <span>{LocalizeText('floor.plan.editor.save')}</span>

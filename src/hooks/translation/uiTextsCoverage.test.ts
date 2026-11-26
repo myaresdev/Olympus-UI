@@ -103,13 +103,6 @@ const STANDARD_EXTERNAL_TEXT_KEYS = new Set([
     'toolbar.chat.settings.mode',
     'toolbar.chat.settings.scroll_speed',
     'toolbar.chat.settings.title',
-    'toolbar.icon.label.achievements',
-    'toolbar.icon.label.exitroom.home',
-    'toolbar.icon.label.exitroom.hotelview',
-    'toolbar.icon.label.games',
-    'toolbar.icon.label.inventory',
-    'toolbar.icon.label.messenger',
-    'toolbar.icon.label.stories',
     'widget.memenu.settings.title',
     'widget.memenu.settings.volume',
     'widget.memenu.settings.volume.furni',
@@ -271,6 +264,17 @@ describe('UITexts coverage', () => {
         const drift = Object.keys(en).filter((key) => placeholders(en[key]) !== placeholders(itPack[key]));
 
         expect(drift).toEqual([]);
+    });
+
+    it('has a title and an explanation for every disconnect reason', () => {
+        // ReconnectView builds these keys from the reason, so the scan above cannot see them.
+        const reasons = [...read('src/components/reconnect/ReconnectView.tsx').matchAll(/^\s+(\w+): \{ title: /gm)].map((match) => match[1]);
+        const missing = reasons
+            .flatMap((reason) => [`disconnected.${reason}`, `disconnected.info.${reason}`])
+            .filter((key) => !(key in en) || !(key in itPack));
+
+        expect(reasons).toContain('generic');
+        expect(missing).toEqual([]);
     });
 
     it('has no empty values', () => {

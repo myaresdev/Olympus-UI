@@ -323,15 +323,19 @@
   letter-spacing: 0.5px;
 }
 .snowwar-leaderboard__avatar {
-  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 44px;
   height: 40px;
   overflow: hidden;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
 }
 .snowwar-leaderboard__avatar .avatar-image {
-  position: absolute;
-  top: -16px;
-  left: -14px;
+  position: relative;
   transform-origin: top left;
 }
 .snowwar-leaderboard__name {
@@ -346,16 +350,7 @@
   font-weight: 700;
   letter-spacing: 0.5px;
 }
-.snowwar-leaderboard__divider {
-  position: absolute;
-  bottom: 0;
-  left: 3px;
-  width: 350px;
-  height: 2px;
-}
-.snowwar-leaderboard__row:last-child .snowwar-leaderboard__divider {
-  display: none;
-}
+
 .snowwar-leaderboard__empty {
   display: flex;
   align-items: center;
@@ -381,11 +376,8 @@
   height: 28px;
   border: 0;
   padding: 0;
-  background-color: transparent;
-  cursor: pointer;
-}
-.snowwar-leaderboard__scroll {
   background: var(--scroll-normal) center / 58px 28px no-repeat;
+  cursor: pointer;
 }
 .snowwar-leaderboard__scroll:hover {
   background-image: var(--scroll-hilite);
@@ -467,10 +459,6 @@
 .snowwar-toast--error {
   border-color: #b9322a;
 }
-.snowwar-toast__title {
-  font-weight: 700;
-  font-size: 15px;
-}
 
 /* "Get ready!" pre-match splash. Light, icy look (overrides the dark overlay). */
 .snowwar-lobby {
@@ -489,102 +477,11 @@
   image-rendering: auto;
   filter: drop-shadow(0 3px 6px rgba(40, 90, 130, 0.3));
 }
-.snowwar-lobby__ready {
-  font-size: 24px;
-  font-weight: 800;
-  color: #5aa6d8;
-  text-shadow: 0 2px 0 rgba(255, 255, 255, 0.7);
-  margin-top: -4px;
-}
-.snowwar-lobby__stage {
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 20px;
-  width: 100%;
-  max-width: 900px;
-  margin-top: 6px;
-}
-.snowwar-lobby__column {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  flex: 1;
-  max-width: 260px;
-}
-.snowwar-lobby__column--right {
-  align-items: flex-end;
-}
-.snowwar-lobby__player {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(255, 255, 255, 0.7);
-  border: 2px solid #4577e6;
-  border-radius: 10px;
-  padding: 4px 10px 4px 4px;
-  min-width: 160px;
-  box-shadow: 0 2px 6px rgba(40, 90, 130, 0.18);
-}
-.snowwar-lobby__column--right .snowwar-lobby__player {
-  flex-direction: row-reverse;
-  padding: 4px 4px 4px 10px;
-}
-.snowwar-lobby__avatar {
-  position: relative;
-  width: 44px;
-  height: 56px;
-  overflow: hidden;
-  flex-shrink: 0;
-}
-/* The imager sets an inline transform: scale(0.5) but no origin, so pair it
-   with a top-left origin here and offset to crop head + torso into the box. */
-.snowwar-lobby__avatar .avatar-image {
-  position: absolute;
-  left: -14px;
-  top: -8px;
-  transform-origin: top left;
-}
-.snowwar-lobby__name {
-  font-size: 13px;
-  font-weight: 700;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.snowwar-lobby__center {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  min-width: 240px;
-}
-.snowwar-lobby__status {
-  font-size: 16px;
-  font-weight: 700;
-  color: #5aa6d8;
-}
+
 .snowwar-lobby__preview {
   background: linear-gradient(180deg, #5aa6e0 0%, #7cc0ee 100%);
   border-radius: 10px;
   box-shadow: 0 3px 10px rgba(40, 90, 130, 0.28);
-}
-.snowwar-lobby__arena-name {
-  font-size: 15px;
-  font-weight: 800;
-  color: #2f6d95;
-}
-.snowwar-lobby__spinner {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  border: 4px solid rgba(90, 166, 216, 0.3);
-  border-top-color: #5aa6d8;
-  animation: snowwar-spin 0.9s linear infinite;
-  margin-top: 4px;
-}
-@keyframes snowwar-spin {
-  to { transform: rotate(360deg); }
 }
 
 /* Pre-match "assembling teams" screen (lobby countdown). Same icy theme as
@@ -739,9 +636,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.snowwar-teams__leave {
-  margin-top: 10px;
-}
 .snowwar-teams__topbar {
   width: 100%;
   max-width: 820px;
@@ -796,35 +690,7 @@
   font-variant-numeric: tabular-nums;
   min-width: 56px;
 }
-.snowwar-hud__teams {
-  display: flex;
-  gap: 8px;
-}
-.snowwar-hud__team {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  border: 2px solid;
-  border-radius: 6px;
-  padding: 2px 8px;
-  font-weight: 700;
-}
-.snowwar-hud__team-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  display: inline-block;
-}
-.snowwar-hud__self {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  margin-left: auto;
-  font-size: 13px;
-}
-.snowwar-hud__hearts-empty {
-  opacity: 0.25;
-}
+
 .snowwar-hud__actions {
   display: flex;
   gap: 8px;
@@ -852,23 +718,6 @@
   background: linear-gradient(180deg, #e86b62 0%, #b83a31 100%);
   border-color: #8f2b25;
   text-shadow: 0 1px 1px #6f1d18;
-}
-.snowwar-hud__make-ball {
-  width: 34px;
-  height: 34px;
-  border: 0;
-  padding: 0;
-  margin: -6px 0;
-  background: url('../../assets/images/snowstorm/original/ui_make_balls_up.png') center / 34px 35px no-repeat;
-  cursor: pointer;
-}
-.snowwar-hud__make-ball:active:not(:disabled) {
-  background-image: url('../../assets/images/snowstorm/original/ui_make_balls_down.png');
-}
-.snowwar-hud__make-ball:disabled {
-  filter: grayscale(1);
-  opacity: 0.45;
-  cursor: not-allowed;
 }
 
 /* Native AIR SnowWar HUD. These are the bitmaps embedded in HabboAir.swf:
@@ -1473,13 +1322,7 @@
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  padding-top: 10px;
   overflow-y: auto;
-}
-@media (min-height: 686px) {
-  .snowwar-results {
-    padding-top: 115px;
-  }
 }
 .snowwar-results__card {
   width: min(660px, calc(100% - 24px));
@@ -1542,7 +1385,6 @@
   flex-shrink: 0;
   background: #1077ac;
 }
-.snowwar-results__player--team-2 .snowwar-results__player-image,
 .snowwar-results__player-image--team-2 {
   background: #fd6859;
 }
@@ -1700,32 +1542,6 @@
   background: #cfd6dd;
   border: 1px solid #9aa5b0;
   border-radius: 2px;
-}
-
-.snowwar-hud__zoom {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-}
-
-.snowwar-hud__zoom-level {
-  width: 24px;
-  height: 22px;
-  border: 1px solid #24567a;
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.08);
-  color: #cfe0ec;
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
-}
-.snowwar-hud__zoom-level:hover {
-  background: rgba(255, 255, 255, 0.18);
-}
-.snowwar-hud__zoom-level--active {
-  background: linear-gradient(180deg, #5a9fd4 0%, #39759f 100%);
-  color: #fff;
 }
 
 .snowwar-banner--warning {
@@ -2000,16 +1816,6 @@
   gap: 4px;
 }
 
-.snowwar-editor__number {
-  width: 72px;
-  padding: 3px 6px;
-  border: 1px solid #82bad5;
-  border-radius: 7px;
-  background: #fff;
-  color: #315f7a;
-  font-size: 11px;
-}
-
 .snowwar-edit-admarker {
   position: absolute;
   transform: translate(-50%, -50%);
@@ -2135,9 +1941,14 @@
 /* AIR GameLoadingViewController: the snowwar_ending window in loading mode. */
 .snowwar-lobby.snowwar-air-backdrop {
   justify-content: flex-start;
+}
+/* Loading and results are the same snowwar_ending window: one top offset for both. */
+.snowwar-results,
+.snowwar-lobby.snowwar-air-backdrop {
   padding-top: 10px;
 }
 @media (min-height: 686px) {
+  .snowwar-results,
   .snowwar-lobby.snowwar-air-backdrop {
     padding-top: 115px;
   }
@@ -2181,7 +1992,7 @@
 }
 /* AIR green_square behind your own avatar. */
 .snowwar-results__player-image--own {
-  background: #6fbf3f !important;
+  background: #6fbf3f;
 }
 
 /* AIR snowwar_leaderboard frame (437x511, 0x418db0) with its caption. */
@@ -2234,20 +2045,6 @@
 .snowwar-leaderboard__link.is-active {
   font-weight: 700;
   text-decoration: none;
-}
-.snowwar-leaderboard__avatar {
-  border: 0;
-  padding: 0;
-  background: none;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.snowwar-leaderboard__avatar .avatar-image {
-  position: relative;
-  top: auto;
-  left: auto;
 }
 
 /* AIR UbuntuThick behind white Ubuntu Bold: the outlined SnowWar captions.

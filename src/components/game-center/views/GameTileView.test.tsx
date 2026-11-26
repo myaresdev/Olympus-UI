@@ -179,4 +179,14 @@ describe('GameTileView (SnowStorm tile in the flat game center)', () =>
 
         expect(screen.getByText('Position in queue: 4')).toBeTruthy();
     });
+
+    it('swaps the play pill for the offline notice while the game is switched off', () =>
+    {
+        mocks.gameCenter.gameOffline = true;
+        render(<GameTileView game={game} />);
+
+        expect(screen.queryByText('Play now')).toBeNull();
+        expect(screen.getByText('This game is not available right now.')).toBeTruthy();
+        expect(screen.getByText('How To Play')).toBeTruthy();
+    });
 });

@@ -78,8 +78,10 @@ const CatalogViewInner: FC<{}> = () => {
         const rail = tabsRailRef.current;
         if (!rail) return;
 
+        const findActiveTab = () => rail.querySelector<HTMLElement>('.nitro-card-tab-item-active:not(.nitro-catalog-admin-tab)');
+
         const place = () => {
-            const active = rail.querySelector<HTMLElement>('.nitro-card-tab-item-active:not(.nitro-catalog-admin-tab)');
+            const active = findActiveTab();
 
             if (!active) {
                 setTabThumb(null);
@@ -97,7 +99,7 @@ const CatalogViewInner: FC<{}> = () => {
 
         // Only a phone strip overflows, and there it scrolls (CatalogView.css): the chosen category comes back into view.
         const shell = tabsShellRef.current;
-        const chosen = rail.querySelector<HTMLElement>('.nitro-card-tab-item-active:not(.nitro-catalog-admin-tab)');
+        const chosen = findActiveTab();
 
         if (shell && chosen?.scrollIntoView && shell.scrollWidth > shell.clientWidth) chosen.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 

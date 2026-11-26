@@ -46,4 +46,9 @@ describe('FloorplanImportExport', () => {
         fireEvent.click(saveBtn);
         expect(onSaveFromText).toHaveBeenCalledWith('00\r01');
     });
+    it('labels Revert and Load through the editor texts', () => {
+        render(<FloorplanImportExport state={initialState} dispatch={() => {}} onClose={() => {}} onSaveFromText={() => {}} onRevertText={() => ''} />);
+        expect(document.querySelector('[data-testid="import-revert"]')?.textContent).toBe('Revert');
+        expect(document.querySelector('[data-testid="import-load"]')?.textContent).toBe('Load');
+    });
 });

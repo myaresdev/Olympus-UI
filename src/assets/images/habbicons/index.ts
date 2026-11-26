@@ -6,5 +6,3 @@ export { default as HabbiconFavorite } from './2422_icon_habbicon_fav_png.png';
 export { default as HabbiconsSubmenuDefault } from './2522_habbicons_submenu_icon_default_png.png';
 export { default as HabbiconTopbarLeft } from './2681_habbicon_topbar_left_png.png';
 export { default as HabbiconTopbarRight } from './2691_habbicon_topbar_right_png.png';
-export { default as HabbiconHeaderPattern } from './bg_pattern_001.png';
-export { default as UseHabbiconIcon } from './use_habbicon_duck_only.png';

@@ -71,9 +71,7 @@ for(const file of [ 'app.css.dat', 'app.js.dat' ])
 }
 
 const publicLoaderAssets = [
-    [ 'src/assets/images/loading/olympus-logo.webp', 'olympus-logo.webp' ],
-    [ 'src/assets/images/loading/loading.gif', 'loading.gif' ],
-    [ 'src/assets/images/notifications/nitro_v3.png', 'nitro_v3.png' ]
+    [ 'src/assets/images/loading/olympus-logo.webp', 'olympus-logo.webp' ]
 ];
 
 for(const [ source, file ] of publicLoaderAssets)
@@ -81,11 +79,10 @@ for(const [ source, file ] of publicLoaderAssets)
     const target = join(dist, 'assets', file);
     const mirrorTarget = join(assetMirrorDir, file);
 
-    if(existsSync(source))
-    {
-        copyFileSync(source, target);
-        copyFileSync(source, mirrorTarget);
-    }
+    if(!existsSync(source)) throw new Error(source + ' is missing: the loading screen needs it');
+
+    copyFileSync(source, target);
+    copyFileSync(source, mirrorTarget);
 }
 
 // The source index.html carries the first-paint sky on #root:empty; the shipped

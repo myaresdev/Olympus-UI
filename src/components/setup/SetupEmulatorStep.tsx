@@ -1,4 +1,4 @@
-import { FC, useState } from 'react';
+import { FC, useRef, useState } from 'react';
 import { ipHeaderChoices, type SetupState, setupText, testWebSocket } from '../../api/setup';
 import { type SetupCheck, SetupCheckedField } from './SetupCheckedField';
 
@@ -13,12 +13,20 @@ interface SetupEmulatorStepProps {
 export const SetupEmulatorStep: FC<SetupEmulatorStepProps> = ({ state, socketUrl, ipHeader, onChange, onIpHeaderChange }) => {
     const [testing, setTesting] = useState(false);
     const [result, setResult] = useState<SetupCheck>(null);
+    const request = useRef(0);
 
     const runTest = async () => {
+        request.current += 1;
+
+        const current = request.current;
+
         setTesting(true);
         setResult(null);
 
         const reachable = await testWebSocket(socketUrl.trim());
+
+        // The address was edited while the answer was on its way: it is about another address.
+        if (current !== request.current) return;
 
         setResult(
             reachable
@@ -51,6 +59,8 @@ export const SetupEmulatorStep: FC<SetupEmulatorStepProps> = ({ state, socketUrl
                 action={setupText(testing ? 'setup.emulator.testing' : 'setup.emulator.test')}
                 busy={testing}
                 onChange={(value) => {
+                    request.current += 1;
+                    setTesting(false);
                     setResult(null);
                     onChange(value);
                 }}

@@ -665,8 +665,6 @@ const useCatalogStore = () => {
         [applySelectedOffer]
     );
 
-    const refreshBuilderStatus = useCallback(() => {}, []);
-
     useMessageEvent<CatalogPagesListEvent>(CatalogPagesListEvent, (event) => {
         const parser = event.getParser();
         const parserCatalogType = normalizeCatalogType(parser.catalogType);
@@ -882,8 +880,6 @@ const useCatalogStore = () => {
         const parser = event.getParser();
 
         setFurniCount(parser.furniCount);
-
-        refreshBuilderStatus();
     });
 
     useMessageEvent<BuildersClubSubscriptionStatusMessageEvent>(BuildersClubSubscriptionStatusMessageEvent, (event) => {
@@ -896,8 +892,6 @@ const useCatalogStore = () => {
         setSecondsLeftWithGrace(parser.secondsLeftWithGrace);
         setBuilderPlacementBlockedByVisitors(parser.placementBlockedByVisitors);
         setBuilderPlacementAllowedInCurrentRoom(parser.placementAllowedInCurrentRoom);
-
-        refreshBuilderStatus();
     });
 
     useUiEvent<CatalogPurchasedEvent>(CatalogPurchasedEvent.PURCHASE_SUCCESS, (event) => {

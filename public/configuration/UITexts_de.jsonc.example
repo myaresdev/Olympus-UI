@@ -572,7 +572,6 @@
     "chatcmd.client.shake": "Raum wackeln lassen",
     "chatcmd.client.rotate": "Raum drehen",
     "chatcmd.client.zoom": "Rein-/Rauszoomen",
-    "chatcmd.client.flip": "Zoom zurücksetzen",
     "chatcmd.client.iddqd": "Raum spiegeln",
     "chatcmd.client.screenshot": "Raum-Screenshot",
     "chatcmd.client.togglefps": "FPS umschalten",

@@ -14,6 +14,7 @@ const TEXTS: Record<string, string> = {
 vi.mock('../../../../api', async (importOriginal) => ({
     ...(await importOriginal<any>()),
     LocalizeText: (key: string) => TEXTS[key] ?? key,
+    localizeWithFallback: (key: string, fallback: string) => TEXTS[key] ?? fallback,
     GetConfigurationValue: (_key: string, fallback: any) => fallback,
     GetSessionDataManager: () => ({ userId: 1 })
 }));

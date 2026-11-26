@@ -14,11 +14,23 @@ export const SERVER_TICK_MS = 150;
 export const SUBTURN_MS = SERVER_TICK_MS / SUBTURNS_PER_TICK;
 export const INITIAL_HIT_POINTS = 5;
 export const INITIAL_SNOWBALL_COUNT = 5;
+export const MAX_SNOWBALLS = 5;
+export const MACHINE_MAX_SNOWBALL_CAPACITY = 5;
 export const SNOWBALL_CREATE_TIME = 20;
 export const STUN_TIME = 100;
 export const INVINCIBLE_AFTER_STUN_TIME = 60;
 
 export const tileToWorld = (tile: number): number => (tile * TILE_SIZE_WORLD) | 0;
+
+/** Tiles an arena item covers from its origin: rotations 2 and 6 swap width and length. */
+export const getSnowWarFootprint = (item: { rotation?: number; width?: number; length?: number }): { width: number; length: number } =>
+{
+    const rotated = item.rotation === 2 || item.rotation === 6;
+    return {
+        width: Math.max(1, (rotated ? item.length : item.width) ?? 1),
+        length: Math.max(1, (rotated ? item.width : item.length) ?? 1),
+    };
+};
 
 export const TRAJECTORY_QUICK = 0;
 export const TRAJECTORY_SHORT_LOB = 1;

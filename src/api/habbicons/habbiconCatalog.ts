@@ -43,7 +43,11 @@ const readIdList = (key: string, limit: number): number[] => {
 const writeIdList = (key: string, values: number[]) => {
     if (typeof window === 'undefined') return;
 
-    window.localStorage.setItem(key, JSON.stringify(values));
+    try {
+        window.localStorage.setItem(key, JSON.stringify(values));
+    } catch {
+        // Storage full or blocked (private browsing): the list lives on in memory for this session.
+    }
 };
 
 export const getHabbiconsBaseUrl = () => {
@@ -99,7 +103,7 @@ export const padHabbiconRow = <T>(entries: T[]): (T | null)[] => {
 
 export const useHabbiconCatalog = () => {
     const enabled = GetConfigurationValue<boolean>('habbicons.enabled', false);
-    const baseUrl = useMemo(() => getHabbiconsBaseUrl(), []);
+    const baseUrl = getHabbiconsBaseUrl();
     const [entries, setEntries] = useState<HabbiconEntry[]>([]);
     const [recentIds, setRecentIds] = useState<number[]>(() => readIdList(RECENT_STORAGE_KEY, HABBICON_RECENT_LIMIT));
     const [favoriteIds, setFavoriteIds] = useState<number[]>(() => readIdList(FAVORITE_STORAGE_KEY, 1000));
@@ -156,11 +160,11 @@ export const useHabbiconCatalog = () => {
             grouped.set(entry.category, list);
         }
 
-        return Array.from(grouped.entries()).map(([id, setEntries]) => ({
+        return Array.from(grouped.entries()).map(([id, groupEntries]) => ({
             id,
             title: localizeHabbiconSetTitle(id),
             description: localizeHabbiconSetDescription(id),
-            entries: setEntries
+            entries: groupEntries
         }));
     }, [entries]);
 

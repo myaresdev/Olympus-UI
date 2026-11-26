@@ -1,6 +1,6 @@
 import { GetRoomEngine, Vector3d } from '@olympus/renderer';
 import { FC, useEffect, useRef, useState } from 'react';
-import { getLoopFrame, getOfficialTeamReference, GetSessionDataManager, LocalizeText } from '../../../../api';
+import { getLoopFrame, getOfficialTeamReference, GetSessionDataManager, localizeWithFallback, SNOWWAR_ARENA_TEAM_COLORS } from '../../../../api';
 import { SNOWWAR_AIR_ASSETS } from '../../../../assets/images/snowstorm/air';
 import { LayoutAvatarImageView } from '../../../../common';
 import { useSnowWar } from '../../../../hooks';
@@ -8,16 +8,8 @@ import { getSnowWarFigure } from './SnowWarAvatarView';
 import { SnowWarSkillStars } from './SnowWarSkillStars';
 import { SnowWarStrokeText } from './SnowWarStrokeText';
 
-const TEAM_COLORS = ['#e64545', '#4577e6', '#3fb550', '#e6c245'];
-
 // AIR ships arena_N_preview bitmaps for the official arenas.
 const OFFICIAL_PREVIEWS = new Set([ 8, 9, 10, 11, 12 ]);
-
-const localizeWithFallback = (key: string, fallback: string) =>
-{
-    const text = LocalizeText(key);
-    return text && text !== key ? text : fallback;
-};
 
 /**
  * AIR GameLoadingViewController: the snowwar_ending window over the sky
@@ -136,7 +128,7 @@ export const SnowWarLobbyView: FC = () =>
             const p = iso(avatar.tileX, avatar.tileY);
             ctx.beginPath();
             ctx.arc(sx(p.x), sy(p.y) - 2, 4, 0, Math.PI * 2);
-            ctx.fillStyle = TEAM_COLORS[avatar.teamId % TEAM_COLORS.length];
+            ctx.fillStyle = SNOWWAR_ARENA_TEAM_COLORS[avatar.teamId % SNOWWAR_ARENA_TEAM_COLORS.length];
             ctx.fill();
             ctx.strokeStyle = '#ffffff';
             ctx.lineWidth = 1.5;

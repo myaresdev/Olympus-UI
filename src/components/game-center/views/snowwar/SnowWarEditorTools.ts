@@ -1,3 +1,4 @@
+import { getSnowWarFootprint } from '../../../../api/snowwar';
 import { HEIGHT_SCHEME } from '../../../floorplan-editor/state/constants';
 
 export interface SnowWarEditorTile
@@ -14,16 +15,7 @@ export interface SnowWarEditorPlacement extends SnowWarEditorTile
     imageUrl?: string;
 }
 
-const footprint = (item: SnowWarEditorPlacement) =>
-{
-    const rotated = item.rotation === 2 || item.rotation === 6;
-    return {
-        x: item.x,
-        y: item.y,
-        width: Math.max(1, (rotated ? item.length : item.width) ?? 1),
-        length: Math.max(1, (rotated ? item.width : item.length) ?? 1),
-    };
-};
+const footprint = (item: SnowWarEditorPlacement) => ({ x: item.x, y: item.y, ...getSnowWarFootprint(item) });
 
 /**
  * SnowStorm uses every non-void height from Nitro's real floor-plan editor as

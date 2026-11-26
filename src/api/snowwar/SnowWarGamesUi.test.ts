@@ -20,16 +20,16 @@ import {
 
 describe('getGamesLeftStatus (AIR checkGameAmountStatus)', () => {
     it('hides the counter and keeps Play for unlimited (HC) accounts', () => {
-        expect(getGamesLeftStatus(-1)).toEqual({ showCounter: false, counterTone: 'blue', playLabelKey: 'snowwar.play', canStart: true });
+        expect(getGamesLeftStatus(-1)).toEqual({ showCounter: false, counterTone: 'blue', canStart: true });
         expect(getGamesLeftStatus(3, true).showCounter).toBe(false);
     });
 
     it('paints 0 games red and turns the play button into Join HC', () => {
-        expect(getGamesLeftStatus(0)).toEqual({ showCounter: true, counterTone: 'red', playLabelKey: 'catalog.vip.buy.title', canStart: false });
+        expect(getGamesLeftStatus(0)).toEqual({ showCounter: true, counterTone: 'red', canStart: false });
     });
 
     it('paints a positive amount blue with the normal Play caption', () => {
-        expect(getGamesLeftStatus(7)).toEqual({ showCounter: true, counterTone: 'blue', playLabelKey: 'snowwar.play', canStart: true });
+        expect(getGamesLeftStatus(7)).toEqual({ showCounter: true, counterTone: 'blue', canStart: true });
     });
 });
 

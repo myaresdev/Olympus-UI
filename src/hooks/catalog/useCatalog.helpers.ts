@@ -135,7 +135,6 @@ export const getImportedFurnidataUrl = (gamedataUrl: string | null | undefined):
     return base.length ? `${base}/custom/imported.jsonc` : null;
 };
 
-
 export interface CatalogPageRequestCorrelation {
     request: (pageId: number, onTimeout?: (pageId: number) => void, timeoutMs?: number) => void;
     reset: () => void;
@@ -372,14 +371,6 @@ export const getNodesByOfferIdFromMap = (
     return offersToNodes.get(offerId) ?? null;
 };
 
-/**
- * Turn the server-side NodeData tree into a CatalogNode tree paired
- * with an offerId → nodes index map. Pure (besides the `new
- * CatalogNode` construction).
- *
- * Original lived inline inside the `CatalogPagesListEvent` handler;
- * extracted so the reducer is testable without rendering the hook.
- */
 // Arcturus numbers an offer by its catalog row, while furnidata and the page index (offersToNodes) use the offer_id
 // column, and the two collide: a page is looked up by the furni's furnidata offer id, never by the offer's own id.
 export const getFurnidataOfferId = (offer: IPurchasableOffer | null | undefined): number => {
@@ -425,6 +416,14 @@ export const getOfferGiftPageId = (offer: IPurchasableOffer | null | undefined, 
     return nodes?.length ? nodes[0].pageId : -1;
 };
 
+/**
+ * Turn the server-side NodeData tree into a CatalogNode tree paired
+ * with an offerId → nodes index map. Pure (besides the `new
+ * CatalogNode` construction).
+ *
+ * Original lived inline inside the `CatalogPagesListEvent` handler;
+ * extracted so the reducer is testable without rendering the hook.
+ */
 export const buildCatalogNodeTree = (root: NodeData): { rootNode: ICatalogNode; offersToNodes: Map<number, ICatalogNode[]> } => {
     const offersToNodes: Map<number, ICatalogNode[]> = new Map();
 

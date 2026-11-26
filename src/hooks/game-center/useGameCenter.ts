@@ -3,6 +3,8 @@ import {
     Game2AccountGameStatusMessageParser,
     Game2CheckGameDirectoryStatusMessageComposer,
     Game2GameDirectoryStatusMessageEvent,
+    Game2GameDirectoryStatusMessageParser,
+    Game2GameNotFoundMessageEvent,
     Game2UserBlockedMessageEvent,
     GameConfigurationData,
     GameListMessageEvent,
@@ -19,12 +21,16 @@ import { registerSharedHook, useSharedHook } from '@/state/useSharedHook';
 import { GetRoomSession, SendMessageComposer, setSnowWarReturnRoom, snowWarBlockDeadline, VisitDesktop } from '../../api';
 import { useMessageEvent } from '../events';
 
-const useGameCenterState = () => {
+export const useGameCenterState = () => {
     const [isVisible, setIsVisible] = useState<boolean>(false);
     const [games, setGames] = useState<GameConfigurationData[]>(null);
     const [selectedGame, setSelectedGame] = useState<GameConfigurationData>(null);
     const [accountStatus, setAccountStatus] = useState<Game2AccountGameStatusMessageParser>(null);
-    const [gameOffline, setGameOffline] = useState<boolean>(false);
+    const [inMaintenance, setInMaintenance] = useState<boolean>(false);
+    // The directory answers with a failure status while the game is switched off on the server.
+    const [directoryDown, setDirectoryDown] = useState<boolean>(false);
+    // The server hosts nothing under the id of the game that was started (AIR Game2GameNotFound).
+    const [gameNotFound, setGameNotFound] = useState<boolean>(false);
     const [gameURL, setGameURL] = useState<string>(null);
     // Wall-clock end of the leave block (0 = not blocked).
     const [blockedUntil, setBlockedUntil] = useState<number>(0);
@@ -56,6 +62,7 @@ const useGameCenterState = () => {
 
         if (!parser) return;
 
+        setDirectoryDown(parser.status !== Game2GameDirectoryStatusMessageParser.STATUS_OK);
         setBlockedUntil(snowWarBlockDeadline(parser.blockLength, Date.now()));
     });
 
@@ -67,7 +74,10 @@ const useGameCenterState = () => {
         setSelectedGame(parser.games[0]);
 
         setGames(parser.games);
+        setGameNotFound(false);
     });
+
+    useMessageEvent<Game2GameNotFoundMessageEvent>(Game2GameNotFoundMessageEvent, () => setGameNotFound(true));
 
     useMessageEvent<Game2AccountGameStatusMessageEvent>(Game2AccountGameStatusMessageEvent, (event) => {
         let parser = event.getParser();
@@ -82,7 +92,7 @@ const useGameCenterState = () => {
 
         if (!parser) return;
 
-        setGameOffline(parser.isInMaintenance);
+        setInMaintenance(parser.isInMaintenance);
     });
 
     // Entering a room while the hub is open (e.g. the SnowWar arena editor
@@ -130,7 +140,7 @@ const useGameCenterState = () => {
         accountStatus,
         selectedGame,
         setSelectedGame,
-        gameOffline,
+        gameOffline: inMaintenance || directoryDown || gameNotFound,
         gameURL,
         setGameURL,
         blockedUntil,

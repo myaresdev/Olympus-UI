@@ -581,7 +581,6 @@
     "chatcmd.client.shake": "Sacudir la sala",
     "chatcmd.client.rotate": "Rotar la sala",
     "chatcmd.client.zoom": "Acercar/alejar",
-    "chatcmd.client.flip": "Restablecer zoom",
     "chatcmd.client.iddqd": "Voltear la sala",
     "chatcmd.client.screenshot": "Captura de la sala",
     "chatcmd.client.togglefps": "Alternar FPS",

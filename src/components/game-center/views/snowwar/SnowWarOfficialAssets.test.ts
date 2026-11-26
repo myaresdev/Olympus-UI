@@ -10,9 +10,10 @@ describe('SnowWar official arena artwork', () => {
     const leaderboard = readSource('src/components/game-center/views/snowwar/SnowWarLeaderboardView.tsx');
     const css = readSource('src/css/game-center/GameCenterView.css');
     const projectiles = readSource('src/api/snowwar/SnowWarProjectileAssets.ts');
+    const assetUrls = readSource('src/components/game-center/views/snowwar/SnowWarAssetUrls.ts');
 
     it('resolves the AIR arena backdrops and special machine layers from the configured image library', () => {
-        expect(arena).toContain("GetConfigurationValue<string>('image.library.url'");
+        expect(assetUrls).toContain("GetConfigurationValue<string>('image.library.url'");
         expect(arena).toContain('getOfficialSnowWarAssetUrl(officialBackdrop.file)');
         expect(arena).toContain('s_snowball_machine_32_a_0_${snowballCount}.png');
         expect(arena).toContain('s_snowball_machine_32_b_0_${indicatorFrame}.png');

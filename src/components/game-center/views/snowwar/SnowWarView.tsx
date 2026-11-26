@@ -1,7 +1,8 @@
 import { FC, useEffect } from 'react';
+import { localizeWithFallback } from '../../../../api';
 import { useGameCenter, useSnowWar } from '../../../../hooks';
 import { SnowWarArenaView } from './SnowWarArenaView';
-import { localizeWithFallback, SNOWWAR_ERROR_IDLE_WARNING, snowWarErrorText } from './SnowWarErrorTexts';
+import { SNOWWAR_ERROR_IDLE_WARNING, snowWarErrorText } from './SnowWarErrorTexts';
 import { SnowWarLeaderboardView } from './SnowWarLeaderboardView';
 import { SnowWarLobbyView } from './SnowWarLobbyView';
 import { SnowWarResultsView } from './SnowWarResultsView';

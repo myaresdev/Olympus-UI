@@ -22,6 +22,7 @@ describe('flat inventory chrome', () => {
     const badgeView = read('src/components/inventory/views/badge/InventoryBadgeView.tsx');
     const prefixView = read('src/components/inventory/views/prefix/InventoryPrefixView.tsx');
     const uiConfig = read('public/configuration/ui-config.json');
+    const EMPTY_SLOT = '.nitro-inventory-window .nitro-inventory-badge-slot.is-empty,\n.nitro-inventory-window .nitro-inventory-prefix-stage.is-empty';
     const rule = (selector: string) => css.match(new RegExp(`${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\{([^}]+)\\}`))?.[1] ?? '';
 
     it('loads after the layer that declares the inventory palette', () => {
@@ -130,7 +131,7 @@ describe('flat inventory chrome', () => {
 
         expect(tile).toContain('aspect-ratio: 1 / 1');
         expect(tile).toContain('border-radius: var(--inventory-radius-tile) !important');
-        expect(rule('.nitro-inventory-window .nitro-inventory-tile.border-card-grid-item-active')).toContain('inset 0 0 0 3px var(--ui-accent-strong)');
+        expect(rule('.nitro-inventory-window .nitro-inventory-tile.border-card-grid-item-active')).toContain('box-shadow: var(--inventory-tile-selected)');
         expect(rule('.nitro-inventory-window .nitro-inventory-preview-pane')).toContain('border-radius: var(--inventory-radius-card)');
         // Both halves of the stage are cards, as in the mockup.
         expect(rule('.nitro-inventory-window .nitro-inventory-grid-pane')).toContain('background: var(--inventory-pane)');
@@ -148,7 +149,8 @@ describe('flat inventory chrome', () => {
         expect(shell).toContain('--inventory-glow: inset 0 0 0 1.5px var(--inventory-ring), inset 0 0 28px color-mix(in srgb, var(--ui-paper) 80%, transparent)');
         expect(rule('.nitro-inventory-window .nitro-inventory-grid-pane')).toContain('box-shadow: var(--inventory-glow), var(--inventory-lift)');
         expect(rule('.nitro-inventory-window .nitro-inventory-preview-pane')).toContain('box-shadow: var(--inventory-glow), var(--inventory-lift)');
-        expect(rule('.nitro-inventory-window .nitro-inventory-tile')).toContain('radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0) 40%');
+        expect(shell).toContain('--inventory-tile-fill: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0) 40%');
+        expect(rule('.nitro-inventory-window .nitro-inventory-tile')).toContain('background-image: var(--inventory-tile-fill)');
         // Only the furniture there is: a cell exists because something sits in it.
         expect(furnitureView).toContain('items={filteredGroupItems}');
         expect(furnitureView).not.toContain('Ghost');
@@ -227,9 +229,10 @@ describe('flat inventory chrome', () => {
         // Eight wearable badges: the count is config, the same key the server reads.
         expect(uiConfig).toContain('"user.badges.max.slots": 8');
         expect(badgeView).toContain("GetConfigurationValue<number>('user.badges.max.slots', 5)");
-        expect(rule('.nitro-inventory-window .nitro-inventory-badge-slot')).toContain('radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0) 40%');
-        expect(rule('.nitro-inventory-window .nitro-inventory-badge-slot.is-selected')).toContain('inset 0 0 0 3px var(--ui-accent-strong)');
-        expect(rule('.nitro-inventory-window .nitro-inventory-badge-slot.is-empty')).toContain('outline: 1.5px dashed');
+        expect(rule('.nitro-inventory-window .nitro-inventory-badge-slot')).toContain('background-image: var(--inventory-tile-fill)');
+        expect(rule('.nitro-card-shell.nitro-inventory-window')).toContain('--inventory-tile-selected: inset 0 0 0 3px var(--ui-accent-strong)');
+        expect(rule('.nitro-inventory-window .nitro-inventory-badge-slot.is-selected')).toContain('box-shadow: var(--inventory-tile-selected)');
+        expect(rule(EMPTY_SLOT)).toContain('outline: 1.5px dashed');
         // Wear is the one action, so it is the green button; the name is the same chip.
         expect(badgeView).toContain("'nitro-inventory-btn-sell' : 'nitro-inventory-btn-place'");
         expect(badgeView).toContain('nitro-inventory-item-name nitro-inventory-badge-selected');
@@ -253,9 +256,10 @@ describe('flat inventory chrome', () => {
         expect(prefixView).toContain("'nitro-inventory-tile nitro-inventory-prefix-tile'");
         expect(rule('.nitro-inventory-window .nitro-inventory-prefix-grid.is-wide')).toContain('grid-template-columns: repeat(2, minmax(0, 1fr))');
         expect(rule('.nitro-inventory-window .nitro-inventory-prefix-grid.is-wide .nitro-inventory-prefix-tile')).toContain('aspect-ratio: auto');
-        expect(rule('.nitro-inventory-window .nitro-inventory-prefix-tile.is-selected')).toContain('inset 0 0 0 3px var(--ui-accent-strong)');
-        expect(rule('.nitro-inventory-window .nitro-inventory-prefix-stage')).toContain('radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0) 40%');
-        expect(rule('.nitro-inventory-window .nitro-inventory-prefix-stage.is-empty')).toContain('outline: 1.5px dashed');
+        expect(rule('.nitro-inventory-window .nitro-inventory-prefix-tile.is-selected')).toContain('box-shadow: var(--inventory-tile-selected)');
+        expect(rule('.nitro-inventory-window .nitro-inventory-prefix-stage')).toContain('background-image: var(--inventory-tile-fill)');
+        // The empty stage is the badge tab's empty slot: one rule draws both.
+        expect(rule(EMPTY_SLOT)).toContain('outline: 1.5px dashed');
         // Activate is the one action, so it is the green button; the bin is the badge tab's.
         expect(prefixView).toContain("selectedPrefix.active ? 'nitro-inventory-btn-sell' : 'nitro-inventory-btn-place'");
         expect(prefixView).toContain('nitro-inventory-badge-action is-danger');

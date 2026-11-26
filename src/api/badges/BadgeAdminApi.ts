@@ -11,19 +11,19 @@ import {
 } from '@olympus/renderer';
 import { awaitNitroResponse } from '../nitro-query/createNitroQuery';
 import { BadgeRarityKey, fetchBadgeLeaderboard } from './BadgeLeaderboardApi';
-import { base64ToBytes, CUSTOM_BADGE_HEIGHT, CUSTOM_BADGE_WIDTH } from './CustomBadgeApi';
+import { base64ToBytes, CodedError, codedError, CUSTOM_BADGE_HEIGHT, CUSTOM_BADGE_WIDTH } from './CustomBadgeApi';
 
 export type BadgeAdminFilter = '' | 'manual' | 'owned';
 export type BadgeAdminEntry = IBadgeAdminEntry;
 export type BadgeAdminPage = IBadgeAdminPage;
-export type BadgeAdminError = Error & { code?: string };
+export type BadgeAdminError = CodedError;
 
 export const BADGE_ADMIN_PERMISSION = 'acc_badges_manage';
 export const BADGE_ADMIN_RARITIES: BadgeRarityKey[] = ['common', 'rare', 'epic', 'legendary', 'mythical', 'unique'];
 export const BADGE_ADMIN_MAX_CODE_LENGTH = 32;
 
 /* users_badges.badge_code is a VARCHAR(32); the plugin refuses anything else. */
-export const isValidBadgeCode = (code: string): boolean => /^[A-Za-z0-9_]{1,32}$/.test(code);
+export const isValidBadgeCode = (code: string): boolean => code.length <= BADGE_ADMIN_MAX_CODE_LENGTH && /^[A-Za-z0-9_]+$/.test(code);
 
 export const badgeCodeFromFileName = (fileName: string): string =>
     fileName
@@ -31,14 +31,6 @@ export const badgeCodeFromFileName = (fileName: string): string =>
         .replace(/[^A-Za-z0-9_]+/g, '_')
         .replace(/^_+|_+$/g, '')
         .slice(0, BADGE_ADMIN_MAX_CODE_LENGTH);
-
-const codedError = (code: string, message: string): BadgeAdminError => {
-    const error: BadgeAdminError = new Error(message);
-
-    error.code = code || undefined;
-
-    return error;
-};
 
 export const fetchBadgeAdminPage = (query: string, filter: BadgeAdminFilter, page: number): Promise<BadgeAdminPage> =>
     awaitNitroResponse<BadgeAdminPageEvent, BadgeAdminPage>({

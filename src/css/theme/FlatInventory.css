@@ -35,6 +35,9 @@
     --inventory-lift: var(--ui-pill-lift);
     --inventory-control-h: 38px;
     --inventory-tab-h: 34px;
+    /* Pale blue in the middle, white at the rim: the one tile the grids, the badge slots and the prefix stage draw. */
+    --inventory-tile-fill: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0) 40%, color-mix(in srgb, var(--ui-paper) 85%, transparent) 100%);
+    --inventory-tile-selected: inset 0 0 0 3px var(--ui-accent-strong), inset 0 0 14px color-mix(in srgb, var(--ui-paper) 85%, transparent), 0 6px 18px color-mix(in srgb, var(--ui-accent-border) 40%, transparent);
 
     /* InventoryView.css fills the window beige with !important, so the shared
        glass has to be restated here at the same weight. */
@@ -322,8 +325,7 @@
     border: 0 !important;
     border-radius: var(--inventory-radius-tile) !important;
     background-color: var(--inventory-tile) !important;
-    /* Pale blue in the middle, white at the rim. */
-    background-image: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0) 40%, color-mix(in srgb, var(--ui-paper) 85%, transparent) 100%);
+    background-image: var(--inventory-tile-fill);
     box-shadow: var(--inventory-glow-control), var(--inventory-lift);
     image-rendering: pixelated;
 }
@@ -334,7 +336,7 @@
 
 .nitro-inventory-window .nitro-inventory-tile.border-card-grid-item-active {
     background-color: color-mix(in srgb, var(--ui-paper) 98%, transparent) !important;
-    box-shadow: inset 0 0 0 3px var(--ui-accent-strong), inset 0 0 14px color-mix(in srgb, var(--ui-paper) 85%, transparent), 0 6px 18px color-mix(in srgb, var(--ui-accent-border) 40%, transparent);
+    box-shadow: var(--inventory-tile-selected);
 }
 
 /* The bot tile is a full-height figure, not a square sprite. */
@@ -649,12 +651,13 @@
     justify-content: center;
     border-radius: var(--inventory-radius-tile);
     background-color: var(--inventory-tile);
-    background-image: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0) 40%, color-mix(in srgb, var(--ui-paper) 85%, transparent) 100%);
+    background-image: var(--inventory-tile-fill);
     box-shadow: var(--inventory-glow-control), var(--inventory-lift);
     transition: transform .15s ease, box-shadow .15s ease, opacity .15s ease;
 }
 
-.nitro-inventory-window .nitro-inventory-badge-slot.is-empty {
+.nitro-inventory-window .nitro-inventory-badge-slot.is-empty,
+.nitro-inventory-window .nitro-inventory-prefix-stage.is-empty {
     background: transparent;
     box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ui-paper) 90%, transparent);
     outline: 1.5px dashed color-mix(in srgb, var(--ui-ink) 18%, transparent);
@@ -669,7 +672,7 @@
 
 .nitro-inventory-window .nitro-inventory-badge-slot.is-selected {
     background-color: color-mix(in srgb, var(--ui-paper) 98%, transparent);
-    box-shadow: inset 0 0 0 3px var(--ui-accent-strong), inset 0 0 14px color-mix(in srgb, var(--ui-paper) 85%, transparent), 0 6px 18px color-mix(in srgb, var(--ui-accent-border) 40%, transparent);
+    box-shadow: var(--inventory-tile-selected);
 }
 
 .nitro-inventory-window .nitro-inventory-badge-slot.is-drag-over {
@@ -753,7 +756,7 @@
 
 .nitro-inventory-window .nitro-inventory-prefix-tile.is-selected {
     background-color: color-mix(in srgb, var(--ui-paper) 98%, transparent) !important;
-    box-shadow: inset 0 0 0 3px var(--ui-accent-strong), inset 0 0 14px color-mix(in srgb, var(--ui-paper) 85%, transparent), 0 6px 18px color-mix(in srgb, var(--ui-accent-border) 40%, transparent);
+    box-shadow: var(--inventory-tile-selected);
 }
 
 .nitro-inventory-window .nitro-inventory-prefix-text {
@@ -811,17 +814,13 @@
     padding: 10px 12px;
     border-radius: var(--inventory-radius-tile);
     background-color: var(--inventory-tile);
-    background-image: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0) 40%, color-mix(in srgb, var(--ui-paper) 85%, transparent) 100%);
+    background-image: var(--inventory-tile-fill);
     box-shadow: var(--inventory-glow-control), var(--inventory-lift);
     color: var(--ui-text);
     font-size: 14px;
 }
 
 .nitro-inventory-window .nitro-inventory-prefix-stage.is-empty {
-    background: transparent;
-    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ui-paper) 90%, transparent);
-    outline: 1.5px dashed color-mix(in srgb, var(--ui-ink) 18%, transparent);
-    outline-offset: -6px;
     color: var(--ui-text-muted);
     font-size: 12px;
     font-weight: 600;

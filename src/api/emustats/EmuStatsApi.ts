@@ -17,15 +17,9 @@ export interface EmuStatsOverview {
     activeOsThreads: number;
     connectedPlayers: number;
     loadedRooms: number;
-    wiredTickables: number;
     peakPlayers: number;
     activeWebSocketSessions: number;
     peakWebSocketSessions: number;
-    averageRoomCycleMs: number;
-    worstRoomCycleMs: number;
-    worstRoomCycleRoomId: number;
-    worstRoomCycleRoomName: string;
-    delayedEventsPending: number;
     overloadedWiredRooms: number;
     heavyWiredRooms: number;
     wiredActivityPerSecond: number;
@@ -51,18 +45,11 @@ export interface EmuStatsRoomRow {
     name: string;
     players: number;
     items: number;
-    tickables: number;
-    cpuMs: number;
-    estimatedRamKb: number;
-    thread: string;
 }
 
 export interface EmuStatsWiredRow {
     roomId: number;
-    averageTickMs: number;
-    peakTickMs: number;
     usagePercent: number;
-    delayedEventsPending: number;
     overloaded: boolean;
     heavy: boolean;
 }
@@ -71,9 +58,6 @@ export interface EmuStatsWiredTopRoomRow {
     roomId: number;
     name: string;
     usagePercent: number;
-    averageTickMs: number;
-    peakTickMs: number;
-    delayedEventsPending: number;
     activityPerSecond: number;
     heavy: boolean;
 }
@@ -94,15 +78,6 @@ export interface EmuStatsScheduler {
     running: boolean;
 }
 
-export interface EmuStatsNetwork {
-    incomingPacketsPerSecond: number;
-    outgoingPacketsPerSecond: number;
-    incomingKilobytesPerSecond: number;
-    outgoingKilobytesPerSecond: number;
-    totalIncomingPackets: number;
-    totalOutgoingPackets: number;
-}
-
 export interface EmuStatsGarbageCollector {
     totalCollections: number;
     totalCollectionTimeMs: number;
@@ -120,7 +95,6 @@ export interface EmuStatsSnapshot {
     wiredTopRooms: EmuStatsWiredTopRoomRow[];
     databasePool: EmuStatsDatabasePool;
     scheduler: EmuStatsScheduler;
-    network: EmuStatsNetwork;
     garbageCollector: EmuStatsGarbageCollector;
 }
 
@@ -133,7 +107,7 @@ let pending: Promise<EmuStatsSnapshot> = null;
 const percent = (value: number, total: number): number => (total > 0 ? Math.round((value * 1000) / total) / 10 : 0);
 
 /* Arcturus times neither wired stacks nor room cycles and counts no packets:
-   those fields stay 0, everything else is what the plugin measured. */
+   the snapshot only carries what the plugin measured. */
 export const toEmuStatsSnapshot = (data: EmuStatsData): EmuStatsSnapshot => {
     const cap = Math.max(1, data.wiredCapPerSecond);
     const sampledAt = data.serverTimeSeconds * 1000;
@@ -154,15 +128,9 @@ export const toEmuStatsSnapshot = (data: EmuStatsData): EmuStatsSnapshot => {
             activeOsThreads: data.threads,
             connectedPlayers: data.players,
             loadedRooms: data.loadedRooms,
-            wiredTickables: 0,
             peakPlayers: data.peakPlayers,
             activeWebSocketSessions: data.sessions,
             peakWebSocketSessions: data.peakSessions,
-            averageRoomCycleMs: 0,
-            worstRoomCycleMs: 0,
-            worstRoomCycleRoomId: 0,
-            worstRoomCycleRoomName: '-',
-            delayedEventsPending: 0,
             overloadedWiredRooms: data.wired.filter((room) => room.stacksPerSecond >= cap).length,
             heavyWiredRooms,
             wiredActivityPerSecond: data.wired.reduce((total, room) => total + room.stacksPerSecond, 0)
@@ -174,13 +142,10 @@ export const toEmuStatsSnapshot = (data: EmuStatsData): EmuStatsSnapshot => {
             usagePercent: percent(point.usedMb, point.maxMb)
         })),
         users: data.users,
-        rooms: data.rooms.map((room) => ({ ...room, tickables: 0, cpuMs: 0, estimatedRamKb: 0, thread: '-' })),
+        rooms: data.rooms,
         wired: data.wired.map((room) => ({
             roomId: room.roomId,
-            averageTickMs: 0,
-            peakTickMs: 0,
             usagePercent: Math.round(percent(room.stacksPerSecond, cap)),
-            delayedEventsPending: 0,
             overloaded: room.stacksPerSecond >= cap,
             heavy: room.heavy
         })),
@@ -188,9 +153,6 @@ export const toEmuStatsSnapshot = (data: EmuStatsData): EmuStatsSnapshot => {
             roomId: room.roomId,
             name: room.name,
             usagePercent: Math.round(percent(room.stacksPerSecond, cap)),
-            averageTickMs: 0,
-            peakTickMs: 0,
-            delayedEventsPending: 0,
             activityPerSecond: room.stacksPerSecond,
             heavy: room.heavy
         })),
@@ -207,14 +169,6 @@ export const toEmuStatsSnapshot = (data: EmuStatsData): EmuStatsSnapshot => {
             poolSize: data.schedulerPoolSize,
             completedTasks: data.schedulerCompleted,
             running: data.schedulerRunning
-        },
-        network: {
-            incomingPacketsPerSecond: 0,
-            outgoingPacketsPerSecond: 0,
-            incomingKilobytesPerSecond: 0,
-            outgoingKilobytesPerSecond: 0,
-            totalIncomingPackets: 0,
-            totalOutgoingPackets: 0
         },
         garbageCollector: {
             totalCollections: data.gcCollections,

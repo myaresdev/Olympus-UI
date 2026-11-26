@@ -35,7 +35,7 @@ export const FloorplanOptionsPanel: FC<Props> = ({ state, dispatch }) => {
                     <button
                         type="button"
                         data-testid="entry-dir-prev"
-                        title="Rotate left"
+                        title={text('door.rotate.left', 'Rotate left')}
                         className="nitro-floorplan-editor__segment"
                         onClick={() => setDir(rotateDir(state.door.dir, -1))}
                     >
@@ -44,7 +44,7 @@ export const FloorplanOptionsPanel: FC<Props> = ({ state, dispatch }) => {
                     <button
                         type="button"
                         data-testid="entry-dir"
-                        title={`Direction ${state.door.dir}/7 (click to rotate)`}
+                        title={text('door.direction', 'Direction %direction%/7 (click to rotate)', ['direction'], [String(state.door.dir)])}
                         className="nitro-floorplan-editor__segment nitro-floorplan-editor__segment--icon"
                         onClick={() => setDir(rotateDir(state.door.dir, 1))}
                     >
@@ -53,7 +53,7 @@ export const FloorplanOptionsPanel: FC<Props> = ({ state, dispatch }) => {
                     <button
                         type="button"
                         data-testid="entry-dir-next"
-                        title="Rotate right"
+                        title={text('door.rotate.right', 'Rotate right')}
                         className="nitro-floorplan-editor__segment"
                         onClick={() => setDir(rotateDir(state.door.dir, 1))}
                     >
@@ -68,11 +68,11 @@ export const FloorplanOptionsPanel: FC<Props> = ({ state, dispatch }) => {
                 <div className="nitro-floorplan-editor__field">
                     <span className="nitro-floorplan-editor__label">{text('height', 'Altezza')}</span>
                     <div className="nitro-floorplan-editor__stepper">
-                        <button type="button" className="nitro-floorplan-editor__stepper-button" aria-label="-" onClick={() => setWallHeight(state.wallHeight - 1)}>
+                        <button type="button" className="nitro-floorplan-editor__stepper-button" aria-label={text('height.decrease', 'Lower the walls')} onClick={() => setWallHeight(state.wallHeight - 1)}>
                             <FaCaretLeft />
                         </button>
                         <input type="number" data-testid="wall-height" value={state.wallHeight} onChange={(e) => setWallHeight(e.target.valueAsNumber)} />
-                        <button type="button" className="nitro-floorplan-editor__stepper-button" aria-label="+" onClick={() => setWallHeight(state.wallHeight + 1)}>
+                        <button type="button" className="nitro-floorplan-editor__stepper-button" aria-label={text('height.increase', 'Raise the walls')} onClick={() => setWallHeight(state.wallHeight + 1)}>
                             <FaCaretRight />
                         </button>
                     </div>

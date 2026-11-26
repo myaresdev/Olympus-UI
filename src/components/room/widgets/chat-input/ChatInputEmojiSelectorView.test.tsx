@@ -9,6 +9,7 @@ const FRANKS = [entry(60, 'frank_wave')];
 const mocks = vi.hoisted(() => ({
     brand: (text: string) => text,
     catalog: null as any,
+    nameOf: (item: { nameKey: string }) => ({ duck_duck: 'Anatroccolo', duck_happy: 'Anatroccolo Felice', frank_wave: 'Frank Saluta' })[item.nameKey],
     preload: vi.fn(async () => {}),
     sendMessage: vi.fn(),
     trackers: [] as { eventUrlPrefix: string; linkReceived: (url: string) => void }[]
@@ -29,14 +30,24 @@ vi.mock('@olympus/renderer', () => {
         UseHabbiconComposer
     };
 });
-vi.mock('../../../../api', () => ({
-    BrandText: (text: string) => mocks.brand(text),
-    habbiconSpriteStyle: () => ({}),
-    localizeHabbiconName: (item: { nameKey: string }) => ({ duck_duck: 'Anatroccolo', duck_happy: 'Anatroccolo Felice', frank_wave: 'Frank Saluta' })[item.nameKey],
-    localizeWithFallback: (_key: string, fallback: string) => fallback,
-    SendMessageComposer: mocks.sendMessage,
-    useHabbiconCatalog: () => mocks.catalog
-}));
+// The sections come from the real helper, which reads these two localizers.
+vi.mock('../../../../api/habbicons/habbiconCatalog', () => ({ localizeHabbiconName: mocks.nameOf }));
+vi.mock('../../../../api/utils/localizeWithFallback', () => ({ localizeWithFallback: (_key: string, fallback: string) => fallback }));
+vi.mock('../../../../api', async () => {
+    const { buildHabbiconSections } = await vi.importActual<typeof import('../../../../api/habbicons/habbiconSections')>(
+        '../../../../api/habbicons/habbiconSections'
+    );
+
+    return {
+        BrandText: (text: string) => mocks.brand(text),
+        buildHabbiconSections,
+        habbiconSpriteStyle: () => ({}),
+        localizeHabbiconName: mocks.nameOf,
+        localizeWithFallback: (_key: string, fallback: string) => fallback,
+        SendMessageComposer: mocks.sendMessage,
+        useHabbiconCatalog: () => mocks.catalog
+    };
+});
 vi.mock('../../../../common/LazyEmojiPicker', () => ({
     LazyEmojiPicker: ({ onEmojiSelect }: { onEmojiSelect: (emoji: { native: string }) => void }) => (
         <button className="emoji-picker-stub" type="button" onClick={() => onEmojiSelect({ native: '😀' })} />

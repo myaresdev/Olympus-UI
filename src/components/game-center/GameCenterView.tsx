@@ -1,18 +1,12 @@
 import { AddLinkEventTracker, Game2GetAccountGameStatusMessageComposer, GetGameStatusMessageComposer, ILinkEventTracker, RemoveLinkEventTracker } from '@olympus/renderer';
 import { useEffect } from 'react';
 import { FaGamepad } from 'react-icons/fa';
-import { LocalizeText, SendMessageComposer } from '../../api';
+import { localizeWithFallback, SendMessageComposer } from '../../api';
 import { NitroCardContentView, NitroCardHeaderView, NitroCardView } from '../../common';
 import { useGameCenter } from '../../hooks';
 import { GameStageView } from './views/GameStageView';
 import { GameTileView } from './views/GameTileView';
 import { SnowWarInstructionsView } from './views/snowwar/SnowWarInstructionsView';
-
-const localizeWithFallback = (key: string, fallback: string) =>
-{
-    const text = LocalizeText(key);
-    return text && text !== key ? text : fallback;
-};
 
 // The one game this client can run; the rest of the server's list is announced only.
 const PLAYABLE_GAME = 'snowwar';

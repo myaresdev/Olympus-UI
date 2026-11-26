@@ -1,4 +1,4 @@
-import { FC, useState } from 'react';
+import { FC, useRef, useState } from 'react';
 import { checkAssetsFolder, checkSiteFolder, type FolderCheck, probeUrl, type SetupState, setupText } from '../../api/setup';
 import { type SetupCheck, SetupCheckedField } from './SetupCheckedField';
 
@@ -51,20 +51,30 @@ export const SetupAssetsStep: FC<SetupAssetsStepProps> = ({
     const [folder, setFolder] = useState<SetupCheck>(null);
     const [checkingSite, setCheckingSite] = useState(false);
     const [site, setSite] = useState<SetupCheck>(null);
+    // One counter per field: an answer is kept only if its field was not edited while it was on its way.
+    const urlRequest = useRef(0);
+    const folderRequest = useRef(0);
+    const siteRequest = useRef(0);
 
     const runTest = async () => {
+        urlRequest.current += 1;
+
+        const current = urlRequest.current;
+
         setTesting(true);
         setResult(null);
 
         try {
             const probe = await probeUrl(`${assetsUrl.trim().replace(/\/+$/, '')}/gamedata/FurnitureData.json`, token);
 
+            if (current !== urlRequest.current) return;
+
             setResult(probe.ok ? { ok: true, text: setupText('setup.assets.status.ok') } : urlRefused(probe.error ?? String(probe.status ?? '')));
         } catch (error) {
             if ((error as { status?: number }).status === 403) onTokenRefused();
-            setResult(urlRefused((error as Error).message));
+            if (current === urlRequest.current) setResult(urlRefused((error as Error).message));
         } finally {
-            setTesting(false);
+            if (current === urlRequest.current) setTesting(false);
         }
     };
 
@@ -72,21 +82,28 @@ export const SetupAssetsStep: FC<SetupAssetsStepProps> = ({
         check: (dir: string, token: string) => Promise<FolderCheck>,
         dir: string,
         describe: (code: string) => string,
+        request: { current: number },
         setBusy: (busy: boolean) => void,
         setOutcome: (outcome: SetupCheck) => void
     ) => {
+        request.current += 1;
+
+        const current = request.current;
+
         setBusy(true);
         setOutcome(null);
 
         try {
             const checked = await check(dir.trim(), token);
 
+            if (current !== request.current) return;
+
             setOutcome(folderOutcome(checked.ok, describe(checked.error ?? '')));
         } catch (error) {
             if ((error as { status?: number }).status === 403) onTokenRefused();
-            setOutcome(folderOutcome(false, describe((error as Error).message)));
+            if (current === request.current) setOutcome(folderOutcome(false, describe((error as Error).message)));
         } finally {
-            setBusy(false);
+            if (current === request.current) setBusy(false);
         }
     };
 
@@ -119,6 +136,8 @@ export const SetupAssetsStep: FC<SetupAssetsStepProps> = ({
                 actionLabel={setupText('setup.assets.test')}
                 busy={testing}
                 onChange={(value) => {
+                    urlRequest.current += 1;
+                    setTesting(false);
                     setResult(null);
                     onChange(value);
                 }}
@@ -135,10 +154,12 @@ export const SetupAssetsStep: FC<SetupAssetsStepProps> = ({
                     actionLabel={setupText('setup.assets.dir.test')}
                     busy={checking}
                     onChange={(value) => {
+                        folderRequest.current += 1;
+                        setChecking(false);
                         setFolder(null);
                         onDirChange(value);
                     }}
-                    onCheck={() => void runCheck(checkAssetsFolder, assetsDir, folderError, setChecking, setFolder)}
+                    onCheck={() => void runCheck(checkAssetsFolder, assetsDir, folderError, folderRequest, setChecking, setFolder)}
                 />
             )}
             {state.site && (
@@ -152,10 +173,12 @@ export const SetupAssetsStep: FC<SetupAssetsStepProps> = ({
                     actionLabel={setupText('setup.site.dir.test')}
                     busy={checkingSite}
                     onChange={(value) => {
+                        siteRequest.current += 1;
+                        setCheckingSite(false);
                         setSite(null);
                         onSiteDirChange(value);
                     }}
-                    onCheck={() => void runCheck(checkSiteFolder, siteDir, siteFolderError, setCheckingSite, setSite)}
+                    onCheck={() => void runCheck(checkSiteFolder, siteDir, siteFolderError, siteRequest, setCheckingSite, setSite)}
                 />
             )}
         </>

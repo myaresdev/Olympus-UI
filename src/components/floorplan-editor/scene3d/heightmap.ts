@@ -1,3 +1,4 @@
+import { AVATAR_MARKER_COLOR } from '../state/constants';
 import { tileFill } from '../state/selectors';
 import { FloorplanState, Tile } from '../state/types';
 import { Vec3 } from './mat4';
@@ -36,12 +37,17 @@ export const FLAG_WALL = 8;
 /** Solid marker (door arrow, avatar figure): never textured or edge-lined. */
 export const FLAG_MARKER = 16;
 
+const hexToRgb = (hex: string): Vec3 => {
+    const value = parseInt(hex.replace('#', ''), 16);
+    return [((value >> 16) & 255) / 255, ((value >> 8) & 255) / 255, (value & 255) / 255];
+};
+
 /** Engine constants (RoomPlaneParser): wall thickness and default wall height in height units. */
 export const WALL_THICKNESS = 0.25;
 export const DEFAULT_WALL_HEIGHT = 3.6;
 export const WALL_COLOR: Vec3 = [0.78, 0.83, 0.86];
 export const MARKER_COLOR: Vec3 = [0.16, 0.16, 0.18];
-export const AVATAR_COLOR: Vec3 = [0.976, 0.451, 0.086];
+export const AVATAR_COLOR: Vec3 = hexToRgb(AVATAR_MARKER_COLOR);
 
 /** Height of the slab drawn where the pointer hovers an empty tile. */
 export const GHOST_HEIGHT = 0.08;
@@ -166,11 +172,6 @@ export const buildAvatarFigure = (tiles: Tile[][], row: number, col: number, sin
 };
 
 export type RoomBounds = { minCol: number; maxCol: number; minRow: number; maxRow: number; maxHeight: number };
-
-const hexToRgb = (hex: string): Vec3 => {
-    const value = parseInt(hex.replace('#', ''), 16);
-    return [((value >> 16) & 255) / 255, ((value >> 8) & 255) / 255, (value & 255) / 255];
-};
 
 const colorCache = new Map<number, Vec3>();
 

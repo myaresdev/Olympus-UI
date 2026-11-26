@@ -124,7 +124,7 @@ export const FloorplanAmbientCard: FC<Props> = ({ ambient, dispatch }) => {
     const modeLabel = text('ambient.mode', 'Modalità');
 
     return (
-        <section className="nitro-floorplan-editor__card nitro-floorplan-editor__card--ambient">
+        <section className="nitro-floorplan-editor__card">
             <div className="nitro-floorplan-editor__card-head">
                 <span className="nitro-floorplan-editor__card-title">{title}</span>
                 <button

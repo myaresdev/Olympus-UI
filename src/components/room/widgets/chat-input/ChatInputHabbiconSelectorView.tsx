@@ -1,13 +1,7 @@
 import { HabbiconAssetManager, UseHabbiconComposer } from '@olympus/renderer';
 import { FC, useMemo, useState } from 'react';
 import { FaSearch, FaTimes } from 'react-icons/fa';
-import { HabbiconEntry, habbiconSpriteStyle, localizeHabbiconName, localizeWithFallback, SendMessageComposer, useHabbiconCatalog } from '../../../../api';
-
-type SelectorSection = {
-    id: string;
-    title: string;
-    entries: HabbiconEntry[];
-};
+import { buildHabbiconSections, habbiconSpriteStyle, localizeHabbiconName, localizeWithFallback, SendMessageComposer, useHabbiconCatalog } from '../../../../api';
 
 interface ChatInputHabbiconSelectorViewProps {
     catalog: ReturnType<typeof useHabbiconCatalog>;
@@ -18,34 +12,8 @@ interface ChatInputHabbiconSelectorViewProps {
 export const ChatInputHabbiconSelectorView: FC<ChatInputHabbiconSelectorViewProps> = ({ catalog, onOpenBook, onUsed }) => {
     const [search, setSearch] = useState('');
 
-    const sections = useMemo<SelectorSection[]>(() => {
-        const query = search.trim().toLowerCase();
-
-        if (query) {
-            const matches = catalog.entries.filter(
-                (entry) =>
-                    localizeHabbiconName(entry).toLowerCase().includes(query) ||
-                    entry.nameKey.toLowerCase().includes(query) ||
-                    entry.id.toString().includes(query)
-            );
-
-            return matches.length ? [{ id: 'search', title: localizeWithFallback('habbicon.search.results', 'Risultati della ricerca'), entries: matches }] : [];
-        }
-
-        const next: SelectorSection[] = [];
-        const byId = new Map(catalog.entries.map((entry) => [entry.id, entry]));
-        const favorites = catalog.favoriteIds.map((id) => byId.get(id)).filter(Boolean) as HabbiconEntry[];
-        const recent = catalog.recentIds.map((id) => byId.get(id)).filter(Boolean) as HabbiconEntry[];
-
-        if (favorites.length) next.push({ id: 'favorites', title: localizeWithFallback('habbicons.favourites.title', 'Preferiti'), entries: favorites });
-        if (recent.length) next.push({ id: 'recent', title: localizeWithFallback('habbicon.recently.used', 'Usati di recente'), entries: recent });
-
-        for (const set of catalog.sets) {
-            if (set.entries.length) next.push({ id: set.id, title: set.title, entries: set.entries });
-        }
-
-        return next;
-    }, [catalog.entries, catalog.favoriteIds, catalog.recentIds, catalog.sets, search]);
+    const { entries, favoriteIds, recentIds, sets } = catalog;
+    const sections = useMemo(() => buildHabbiconSections({ entries, favoriteIds, recentIds, sets }, search), [entries, favoriteIds, recentIds, sets, search]);
 
     const applyHabbicon = async (habbiconId: number, keepOpen: boolean) => {
         await HabbiconAssetManager.getInstance().preload();

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { type SetupState, setupText } from '../../api/setup';
 import { SetupEmulatorStep } from './SetupEmulatorStep';
@@ -70,6 +70,25 @@ describe('SetupEmulatorStep connection', () => {
         expect(await screen.findByText(setupText('setup.emulator.test.fail'))).toBeInTheDocument();
         expect(screen.getByText(setupText('setup.status.fail'))).toBeInTheDocument();
         expect(screen.queryByText(setupText('setup.emulator.socket.hint'))).toBeNull();
+    });
+
+    it('drops an answer that arrives after the address was edited', async () => {
+        let answer: (reachable: boolean) => void = () => {};
+
+        testWebSocket.mockReturnValue(
+            new Promise<boolean>((resolve) => {
+                answer = resolve;
+            })
+        );
+        renderStep(state);
+
+        fireEvent.click(screen.getByRole('button', { name: setupText('setup.emulator.test') }));
+        fireEvent.change(screen.getByLabelText(setupText('setup.emulator.socket.label')), { target: { value: 'wss://other.example.com:2096' } });
+
+        await act(async () => answer(true));
+
+        expect(screen.queryByText(setupText('setup.status.ok'))).toBeNull();
+        expect(screen.getByRole('button', { name: setupText('setup.emulator.test') })).toBeEnabled();
     });
 });
 

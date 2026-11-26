@@ -1,22 +1,25 @@
 import { CSSProperties, FC, MouseEvent, PointerEvent as ReactPointerEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
     getCountdownFrame,
-    GetConfigurationValue,
     getExplosionAssetName,
     getLoopFrame,
     getPingPongFrame,
     getScoreFlashFrame,
     GetSessionDataManager,
-    LocalizeText,
+    localizeWithFallback,
     SNOWWAR_EXPLOSION_OFFSETS
 } from '../../../../api';
 import { SNOWWAR_AIR_ASSETS } from '../../../../assets/images/snowstorm/air';
 import {
     findSnowWarOfficialBackdrop,
+    getSnowWarFootprint,
+    INITIAL_HIT_POINTS,
     INITIAL_SNOWBALL_COUNT,
     LONG_LOB_MAX_RANGE_WORLD,
+    MACHINE_MAX_SNOWBALL_CAPACITY,
     QUICK_THROW_MAX_RANGE_WORLD,
     SHORT_LOB_MAX_RANGE_WORLD,
+    SNOWWAR_ARENA_TEAM_COLORS,
     SNOWWAR_SNOWBALL_IMAGE,
     SNOWWAR_SNOWBALL_SHADOW,
     SNOWWAR_SPLASH_FRAMES,
@@ -37,6 +40,7 @@ import snowballPileImage from '../../../../assets/images/snowstorm/original/snst
 import { LayoutAvatarImageView, LayoutFurniImageView } from '../../../../common';
 import { useNotification, useSnowWar } from '../../../../hooks';
 import { FloorplanEditorView } from '../../../floorplan-editor/FloorplanEditorView';
+import { getSnowWarImageLibraryUrl } from './SnowWarAssetUrls';
 import { SnowWarAvatarView } from './SnowWarAvatarView';
 import { SnowWarStrokeText } from './SnowWarStrokeText';
 import {
@@ -45,12 +49,6 @@ import {
     isSnowWarFloorTile,
     SnowWarEditorTile,
 } from './SnowWarEditorTools';
-
-const localizeWithFallback = (key: string, fallback: string) =>
-{
-    const text = LocalizeText(key);
-    return text && text !== key ? text : fallback;
-};
 
 // RoomDesktop creates every AIR game session at RoomEngine scale 32 (normal
 // rooms use 64). Keep the DOM layer at 2x for crisp pixel rendering, but author
@@ -168,19 +166,9 @@ const OFFICIAL_SNOWWAR_SPRITES: Record<string, OfficialSnowWarSprite> = {
     block_arch3b: { image: 'block_arch3b.png' },
 };
 
-const getArenaPropAssetUrl = (fileName: string): string =>
-{
-    const imageLibraryUrl = GetConfigurationValue<string>('image.library.url', '');
-    const baseUrl = imageLibraryUrl && !imageLibraryUrl.endsWith('/') ? `${imageLibraryUrl}/` : imageLibraryUrl;
-    return `${baseUrl}snowstorm_client/arena_props/${fileName}?v=official-2`;
-};
+const getArenaPropAssetUrl = (fileName: string): string => getSnowWarImageLibraryUrl(`arena_props/${fileName}?v=official-2`);
 
-const getOfficialSnowWarAssetUrl = (fileName: string): string =>
-{
-    const imageLibraryUrl = GetConfigurationValue<string>('image.library.url', '');
-    const baseUrl = imageLibraryUrl && !imageLibraryUrl.endsWith('/') ? `${imageLibraryUrl}/` : imageLibraryUrl;
-    return `${baseUrl}snowstorm_client/official/${fileName}?v=air-room-2`;
-};
+const getOfficialSnowWarAssetUrl = (fileName: string): string => getSnowWarImageLibraryUrl(`official/${fileName}?v=air-room-2`);
 
 // HUD bitmaps are bundled (AIR habbo-games-com); the image library copy is
 // only a fallback for a name that is not bundled.
@@ -206,7 +194,7 @@ const loadSnowWarImage = (url: string): Promise<HTMLImageElement> => new Promise
 
 // Draws Duckie's additive water tiles and a neutral fallback for newer editor
 // pieces that do not exist in the archived original asset library.
-const drawCustomProp = (context: CanvasRenderingContext2D, name: string, sx: number, sy: number, _rotation = 0): void =>
+const drawCustomProp = (context: CanvasRenderingContext2D, name: string, sx: number, sy: number): void =>
 {
     const centerY = sy + TILE_HALF_H;
 
@@ -264,7 +252,7 @@ const ClassicPropSprite: FC<{ name: string; rotation: number; opacity?: number }
         const fallback = () =>
         {
             context.clearRect(0, 0, PROP_BOX_W, PROP_BOX_H);
-            drawCustomProp(context, name, PROP_BOX_W / 2, PROP_ANCHOR_Y, rotation);
+            drawCustomProp(context, name, PROP_BOX_W / 2, PROP_ANCHOR_Y);
         };
         const sprite = getOfficialSnowWarSprite(name, rotation);
         if (!sprite)
@@ -320,8 +308,6 @@ const ClassicPropSprite: FC<{ name: string; rotation: number; opacity?: number }
     }, [name, rotation]);
     return <canvas ref={ref} width={PROP_BOX_W} height={PROP_BOX_H} className="snowwar-classic-prop-canvas" style={opacity != null ? { opacity } : undefined} />;
 };
-
-const TEAM_COLORS = ['#e64545', '#4577e6', '#3fb550', '#e6c245'];
 
 // How long (ms) an avatar holds the SnowWarThrow arm-out pose after throwing.
 const SNOWWAR_THROW_POSE_MS = 450;
@@ -590,7 +576,6 @@ export const SnowWarArenaView: FC = () =>
 
         return () => window.removeEventListener('keydown', onKeyDown);
     }, [ editing ]);
-    const zoom = ZOOM;
     // Loaded height / width per official backdrop file, and the files whose
     // image-library copy failed (those fall back to the URL the server sent).
     const [backdropRatios, setBackdropRatios] = useState<Record<string, number>>({});
@@ -751,9 +736,7 @@ export const SnowWarArenaView: FC = () =>
         for (const item of editItems)
         {
             if (item.imageUrl) continue;
-            const rotated = item.rotation === 2 || item.rotation === 6;
-            const width = Math.max(1, (rotated ? item.length : item.width) ?? 1);
-            const length = Math.max(1, (rotated ? item.width : item.length) ?? 1);
+            const { width, length } = getSnowWarFootprint(item);
             for (let y = item.y; y < item.y + length; y++)
             {
                 for (let x = item.x; x < item.x + width; x++)
@@ -790,9 +773,7 @@ export const SnowWarArenaView: FC = () =>
         for (const it of editItems)
         {
             if ((it.walkableHeight ?? 0) <= 0) continue;
-            const swap = it.rotation === 2 || it.rotation === 6;
-            const w = Math.max(1, (swap ? it.length : it.width) ?? 1);
-            const l = Math.max(1, (swap ? it.width : it.length) ?? 1);
+            const { width: w, length: l } = getSnowWarFootprint(it);
             for (let dx = 0; dx < w; dx++)
             {
                 for (let dy = 0; dy < l; dy++)
@@ -882,7 +863,7 @@ export const SnowWarArenaView: FC = () =>
             if (!isFlatFloorProp(item.name)) continue;
 
             const { x: sx, y: sy } = toScreen(item.x, item.y);
-            drawCustomProp(propsContext, item.name, sx, sy, item.rotation);
+            drawCustomProp(propsContext, item.name, sx, sy);
         }
 
         // Placement preview for a flat floor tile (tall props get a DOM ghost).
@@ -1044,9 +1025,7 @@ export const SnowWarArenaView: FC = () =>
             // Hit-test the whole footprint (rotation swaps width/length), not
             // just the origin tile, so clicking any tile of a 3x3 / 2x1 / ...
             // furni selects it.
-            const swap = it.rotation === 2 || it.rotation === 6;
-            const effW = Math.max(1, (swap ? it.length : it.width) ?? 1);
-            const effL = Math.max(1, (swap ? it.width : it.length) ?? 1);
+            const { width: effW, length: effL } = getSnowWarFootprint(it);
             if (tileX >= it.x && tileX < it.x + effW && tileY >= it.y && tileY < it.y + effL) { hitIndex = i; break; }
         }
 
@@ -1092,12 +1071,8 @@ export const SnowWarArenaView: FC = () =>
             return;
         }
 
-        if (event.type === 'contextmenu')
+        const throwAtTile = (trajectory: number) =>
         {
-            event.preventDefault();
-            // Duckie's convenient right-click gestures remain additive to AIR:
-            // right-click is quick and Shift+right-click is a long lob.
-            const trajectory = event.shiftKey ? TRAJECTORY_LONG_LOB : TRAJECTORY_QUICK;
             const own = simulation.getAvatarByUserId(ownUserId);
             if (own && !isThrowInRange(own.worldX, own.worldY, tileToWorld(tileX), tileToWorld(tileY), trajectory))
             {
@@ -1105,6 +1080,14 @@ export const SnowWarArenaView: FC = () =>
                 return;
             }
             throwAtLocation(tileToWorld(tileX), tileToWorld(tileY), trajectory);
+        };
+
+        if (event.type === 'contextmenu')
+        {
+            event.preventDefault();
+            // Duckie's convenient right-click gestures remain additive to AIR:
+            // right-click is quick and Shift+right-click is a long lob.
+            throwAtTile(event.shiftKey ? TRAJECTORY_LONG_LOB : TRAJECTORY_QUICK);
             return;
         }
 
@@ -1112,13 +1095,7 @@ export const SnowWarArenaView: FC = () =>
         if (trajectory !== null)
         {
             event.preventDefault();
-            const own = simulation.getAvatarByUserId(ownUserId);
-            if (own && !isThrowInRange(own.worldX, own.worldY, tileToWorld(tileX), tileToWorld(tileY), trajectory))
-            {
-                setRangeWarningAt(Date.now());
-                return;
-            }
-            throwAtLocation(tileToWorld(tileX), tileToWorld(tileY), trajectory);
+            throwAtTile(trajectory);
             return;
         }
 
@@ -1151,7 +1128,7 @@ export const SnowWarArenaView: FC = () =>
 
         event.preventDefault();
         suppressEditorClickRef.current = true;
-        try { event.currentTarget.setPointerCapture(event.pointerId); } catch {}
+        event.currentTarget.setPointerCapture(event.pointerId);
 
         const gesture: EditorGesture = {
             mode,
@@ -1193,7 +1170,7 @@ export const SnowWarArenaView: FC = () =>
 
         editorGestureRef.current = null;
         setEditorArea(null);
-        try { event.currentTarget.releasePointerCapture(event.pointerId); } catch {}
+        if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
 
         if (gesture.mode === 'area')
         {
@@ -1209,7 +1186,7 @@ export const SnowWarArenaView: FC = () =>
         editorGestureRef.current = null;
         suppressEditorClickRef.current = false;
         setEditorArea(null);
-        try { event.currentTarget.releasePointerCapture(event.pointerId); } catch {}
+        if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
     }, []);
 
     const fireRayGun = useCallback((event: MouseEvent<HTMLButtonElement>, x: number, y: number, rotation: number, width: number, length: number) =>
@@ -1252,7 +1229,7 @@ export const SnowWarArenaView: FC = () =>
     const setBackdropUrl = useCallback((url: string) =>
         setEditItems(items =>
         {
-            const trimmed = url;
+            const trimmed = url.trim();
             const index = items.findIndex(item => item.imageUrl);
             if (!trimmed) return items.filter(item => !item.imageUrl);
             if (index >= 0) return items.map((item, i) => (i === index ? { ...item, imageUrl: trimmed } : item));
@@ -1311,10 +1288,6 @@ export const SnowWarArenaView: FC = () =>
             'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
             'KeyQ', 'KeyW', 'KeyE', 'KeyA', 'KeyD', 'KeyZ', 'KeyX', 'KeyC',
         ]);
-        const isEditableTarget = (target: EventTarget | null): boolean =>
-        {
-            return isTextEntryTarget(target);
-        };
         const move = () =>
         {
             const direction = getKeyboardDirection(keys);
@@ -1332,7 +1305,7 @@ export const SnowWarArenaView: FC = () =>
         };
         const onKeyDown = (event: KeyboardEvent) =>
         {
-            if (!movementCodes.has(event.code) || isEditableTarget(event.target)) return;
+            if (!movementCodes.has(event.code) || isTextEntryTarget(event.target)) return;
             event.preventDefault();
             const wasMoving = getKeyboardDirection(keys) !== null;
             keys.add(event.code);
@@ -1494,8 +1467,8 @@ export const SnowWarArenaView: FC = () =>
     // viewport; on smaller screens the viewport is capped to the screen and the
     // camera follows the own avatar (like a normal room), so background + tiles
     // pan together. The stage grows past the base only if a map is larger.
-    const floorW = canvasWidth * zoom;
-    const floorH = canvasHeight * zoom;
+    const floorW = canvasWidth * ZOOM;
+    const floorH = canvasHeight * ZOOM;
     let stageW = Math.max(DESIGN_W, floorW);
     let stageH = Math.max(DESIGN_H, floorH);
     let floorOffsetX = (stageW - floorW) / 2;
@@ -1510,7 +1483,7 @@ export const SnowWarArenaView: FC = () =>
         const layout = layoutSnowWarOfficialBackdrop(
             officialBackdrop,
             backdropRatios[officialBackdrop.file] ?? officialBackdrop.defaultRatio,
-            { x: anchor.x * zoom, y: anchor.y * zoom },
+            { x: anchor.x * ZOOM, y: anchor.y * ZOOM },
             floorW,
             floorH,
         );
@@ -1534,8 +1507,8 @@ export const SnowWarArenaView: FC = () =>
         const followX = ownAvatar.prevWorldX + (ownAvatar.worldX - ownAvatar.prevWorldX) * alpha;
         const followY = ownAvatar.prevWorldY + (ownAvatar.worldY - ownAvatar.prevWorldY) * alpha;
         const { x, y } = worldToScreen(followX, followY);
-        const avatarStageX = floorOffsetX + (x * zoom);
-        const avatarStageY = floorOffsetY + (y * zoom);
+        const avatarStageX = floorOffsetX + (x * ZOOM);
+        const avatarStageY = floorOffsetY + (y * ZOOM);
 
         const followsX = stageW > viewportSize.width;
         const followsY = stageH > viewportSize.height;
@@ -1611,7 +1584,7 @@ export const SnowWarArenaView: FC = () =>
     };
     const redScore = teamScores.find(([teamId]) => teamId === 0)?.[1] ?? 0;
     const blueScore = teamScores.find(([teamId]) => teamId === 1)?.[1] ?? 0;
-    const healthFrame = Math.max(0, Math.min(5, ownAvatar?.health ?? 0));
+    const healthFrame = Math.max(0, Math.min(INITIAL_HIT_POINTS, ownAvatar?.health ?? 0));
     const scoreFlashFrame = scoreFlash ? getScoreFlashFrame(frameNow - scoreFlash.at) : 0;
     const countdownFrame = getCountdownFrame(frameNow, preparingEndsAt);
     const visibleChatMessages = chatMessages
@@ -2045,7 +2018,7 @@ export const SnowWarArenaView: FC = () =>
                     )}
                     <div
                         className="snowwar-floor-layer"
-                        style={{ left: floorOffsetX, top: floorOffsetY, width: canvasWidth, height: canvasHeight, transform: `scale(${zoom})`, transformOrigin: '0 0' }}
+                        style={{ left: floorOffsetX, top: floorOffsetY, width: canvasWidth, height: canvasHeight, transform: `scale(${ZOOM})`, transformOrigin: '0 0' }}
                     >
                         <canvas
                             ref={canvasRef}
@@ -2094,9 +2067,7 @@ export const SnowWarArenaView: FC = () =>
                         // the FRONT (nearest-camera) tile, so a 3x3 prop sits on and
                         // occludes its whole footprint instead of drawing over an
                         // avatar standing beside or in front of it.
-                        const swap = item.rotation === 2 || item.rotation === 6;
-                        const effW = Math.max(1, (swap ? item.length : item.width) ?? 1);
-                        const effL = Math.max(1, (swap ? item.width : item.length) ?? 1);
+                        const { width: effW, length: effL } = getSnowWarFootprint(item);
                         // Ground the furni at the FRONT (nearest-camera) corner of its
                         // footprint and anchor the image by its BOTTOM-CENTRE there, so
                         // its base rests on the floor (size-independent; a fixed % lift
@@ -2171,9 +2142,7 @@ export const SnowWarArenaView: FC = () =>
                                         return !displayItems.some(other =>
                                         {
                                             if (other === item || (other.walkableHeight ?? 0) <= 0) return false;
-                                            const rotated = other.rotation === 2 || other.rotation === 6;
-                                            const width = Math.max(1, (rotated ? other.length : other.width) ?? 1);
-                                            const length = Math.max(1, (rotated ? other.width : other.length) ?? 1);
+                                            const { width, length } = getSnowWarFootprint(other);
                                             return candidate.x >= other.x && candidate.x < other.x + width
                                                 && candidate.y >= other.y && candidate.y < other.y + length;
                                         });
@@ -2193,31 +2162,23 @@ export const SnowWarArenaView: FC = () =>
                                         onClick={event => fireRayGun(event, item.x, item.y, item.rotation, item.width ?? 1, item.length ?? 1)}
                                     />
                                 )}
-                                {item.name === 'snst_ballpile'
-                                    ? furniData
-                                        ? <LayoutFurniImageView
-                                            direction={item.rotation}
-                                            productClassId={furniData.id}
-                                            productType="s"
-                                            state={state}
-                                            style={{ position: 'absolute', transformOrigin: 'center bottom', transform: `translate(-50%, -100%) scale(${SNOWWAR_GAME_SPRITE_SCALE})` }}
-                                        />
-                                        : <img
+                                {furniData
+                                    ? <LayoutFurniImageView
+                                        direction={item.rotation}
+                                        productClassId={furniData.id}
+                                        productType="s"
+                                        state={state}
+                                        style={{ position: 'absolute', transformOrigin: 'center bottom', transform: `translate(-50%, -100%) scale(${item.name === 'snst_ballpile' ? SNOWWAR_GAME_SPRITE_SCALE : SNOWWAR_FURNI_SCALE})` }}
+                                    />
+                                    : item.name === 'snst_ballpile'
+                                        ? <img
                                             alt=""
                                             className="snowwar-official-ballpile"
                                             draggable={false}
                                             src={snowballPileImage}
                                             style={{ position: 'absolute', width: 23, height: 18, maxWidth: 'none', transformOrigin: 'center bottom', transform: `translate(-50%, -100%) scale(${SNOWWAR_GAME_SPRITE_SCALE})` }}
                                         />
-                                    : furniData
-                                    ? <LayoutFurniImageView
-                                        direction={item.rotation}
-                                        productClassId={furniData.id}
-                                        productType="s"
-                                        state={state}
-                                        style={{ position: 'absolute', transformOrigin: 'center bottom', transform: `translate(-50%, -100%) scale(${SNOWWAR_FURNI_SCALE})` }}
-                                    />
-                                    : <div className="snowwar-furni__fallback" />}
+                                        : <div className="snowwar-furni__fallback" />}
                             </div>
                         );
                     })}
@@ -2284,7 +2245,7 @@ export const SnowWarArenaView: FC = () =>
                     {
                         const state = simulation.machines.get(machine.objectId);
                         const { x, y } = toScreen(machine.x, machine.y);
-                        const snowballCount = Math.max(0, Math.min(5, state?.snowballCount ?? 0));
+                        const snowballCount = Math.max(0, Math.min(MACHINE_MAX_SNOWBALL_CAPACITY, state?.snowballCount ?? 0));
                         const indicatorFrame = Math.floor(frameNow / 250) % 2;
 
                         return (
@@ -2355,9 +2316,7 @@ export const SnowWarArenaView: FC = () =>
                         // (rotation swaps width/length) so the selection follows the
                         // tile angle instead of a grid of axis-aligned boxes.
                         const sel = editItems[selectedIndex];
-                        const swap = sel.rotation === 2 || sel.rotation === 6;
-                        const effW = Math.max(1, (swap ? sel.length : sel.width) ?? 1);
-                        const effL = Math.max(1, (swap ? sel.width : sel.length) ?? 1);
+                        const { width: effW, length: effL } = getSnowWarFootprint(sel);
                         // The four extreme tile-diamond vertices of the footprint.
                         const topV = toScreen(sel.x, sel.y);
                         const rightV = toScreen(sel.x + effW - 1, sel.y);
@@ -2424,11 +2383,12 @@ export const SnowWarArenaView: FC = () =>
                         const throwProgress = throwing ? 1 - (throwUntil - frameNow) / SNOWWAR_THROW_POSE_MS : 0;
                         const stunned = avatar.activityState === SNOWWAR_STATE_STUNNED;
                         const invincible = avatar.activityState === SNOWWAR_STATE_INVINCIBLE;
-                        const throwAtOpponent = (event: MouseEvent<HTMLDivElement>, trajectory: number) =>
+                        const throwAtOpponent = (event: MouseEvent<HTMLDivElement>) =>
                         {
                             event.preventDefault();
                             event.stopPropagation();
                             if (!ownAvatar || avatar.teamId === ownAvatar.teamId) return;
+                            const trajectory = getAirTrajectory(event.altKey, event.shiftKey, true) ?? TRAJECTORY_DEFAULT;
                             if (!isThrowInRange(ownAvatar.worldX, ownAvatar.worldY, avatar.worldX, avatar.worldY, trajectory))
                             {
                                 setRangeWarningAt(Date.now());
@@ -2454,7 +2414,7 @@ export const SnowWarArenaView: FC = () =>
                                         createSnowball();
                                         return;
                                     }
-                                    throwAtOpponent(event, getAirTrajectory(event.altKey, event.shiftKey, true) ?? TRAJECTORY_DEFAULT);
+                                    throwAtOpponent(event);
                                 }}
                                 onContextMenu={event =>
                                 {
@@ -2464,13 +2424,13 @@ export const SnowWarArenaView: FC = () =>
                                         event.stopPropagation();
                                         return;
                                     }
-                                    throwAtOpponent(event, getAirTrajectory(event.altKey, event.shiftKey, true) ?? TRAJECTORY_DEFAULT);
+                                    throwAtOpponent(event);
                                 }}
                             >
                                 <div aria-hidden="true" className="snowwar-avatar__hitbox" />
                                 <div
                                     className={'snowwar-avatar__name' + (isOwn ? ' snowwar-avatar__name--own' : '')}
-                                    style={{ color: TEAM_COLORS[avatar.teamId % TEAM_COLORS.length] }}
+                                    style={{ color: SNOWWAR_ARENA_TEAM_COLORS[avatar.teamId % SNOWWAR_ARENA_TEAM_COLORS.length] }}
                                 >
                                     {avatar.name}
                                 </div>

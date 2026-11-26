@@ -1577,7 +1577,3 @@ em-emoji-picker {
         --tb-r 0.34s cubic-bezier(0.22, 0.85, 0.25, 1) var(--tb-turn),
         visibility 0s linear calc(0.34s + var(--tb-turn));
 }
-
-.tb-open-shell.tb-radial .tb-me-popover {
-    bottom: calc(var(--tb-radial-height, 90px) + 8px - var(--tb-hub-cy, 52px) - (sin(var(--tb-a)) * var(--tb-r)) + 22px);
-}

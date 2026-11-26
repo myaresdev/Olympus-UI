@@ -47,7 +47,6 @@ describe('flat dock 2x icons', () => {
 
     it('covers every PNG icon the toolbar draws at its natural 1x size', () => {
         const dockIcons = new Set([...toolbar.matchAll(/<ToolbarItemView icon="([a-z-]+)"/g)].map((match) => match[1]));
-        dockIcons.add('me-profile');
         const covered = new Set(rules.map(({ selector }) => selector.match(/\.icon-([a-z-]+)$/)[1]));
 
         for (const icon of dockIcons) {

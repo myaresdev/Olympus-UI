@@ -1463,7 +1463,7 @@
     "chatcmd.client.customize": "Customise nick and icons",
     "chatcmd.client.discord": "Discord",
     "chatcmd.client.emustats": "Emulator statistics (staff only)",
-    "chatcmd.client.habbicon": "Open your Habbicons (or :habbicon <id>)",
+    "chatcmd.client.habbicon": "Open the Habbicon picker",
     "chatcmd.client.rari": "Rare values",
     "chatcmd.client.wired": "Wired Creator Tools (rights required)",
     "client.fullscreen.enter": "Fullscreen",

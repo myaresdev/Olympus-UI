@@ -4,8 +4,11 @@ import {
     getAngleFromComponents,
     getBaseVelX,
     getBaseVelY,
+    getSnowWarFootprint,
     INITIAL_HIT_POINTS,
     INVINCIBLE_AFTER_STUN_TIME,
+    MACHINE_MAX_SNOWBALL_CAPACITY,
+    MAX_SNOWBALLS,
     moveTowards,
     SNOWBALL_CREATE_TIME,
     STUN_TIME,
@@ -287,9 +290,7 @@ export class SnowWarSimulation
         for (const item of items)
         {
             if ((item.walkableHeight ?? 3) <= 0) continue;
-            const swap = item.rotation === 2 || item.rotation === 6;
-            const effW = Math.max(1, (swap ? item.length : item.width) ?? 1);
-            const effL = Math.max(1, (swap ? item.width : item.length) ?? 1);
+            const { width: effW, length: effL } = getSnowWarFootprint(item);
             for (let dx = 0; dx < effW; dx++)
                 for (let dy = 0; dy < effL; dy++)
                     block(item.x + dx, item.y + dy);
@@ -598,7 +599,7 @@ export class SnowWarSimulation
             }
             case SNOWWAR_EVENT_MACHINE_ADD: {
                 const machine = this.machines.get(event.p1);
-                if (machine) machine.snowballCount = Math.min(5, machine.snowballCount + 1);
+                if (machine) machine.snowballCount = Math.min(MACHINE_MAX_SNOWBALL_CAPACITY, machine.snowballCount + 1);
                 return;
             }
             case SNOWWAR_EVENT_MACHINE_TRANSFER: {
@@ -607,7 +608,7 @@ export class SnowWarSimulation
                 const pile = [...this.piles.values()].find(candidate => candidate.objectId === event.p2);
                 if (machine) machine.snowballCount = Math.max(0, machine.snowballCount - 1);
                 if (pile) pile.snowballCount = Math.max(0, pile.snowballCount - 1);
-                if (avatar) avatar.snowballCount = Math.min(5, avatar.snowballCount + 1);
+                if (avatar) avatar.snowballCount = Math.min(MAX_SNOWBALLS, avatar.snowballCount + 1);
                 return;
             }
             case SNOWWAR_EVENT_DELETE_OBJECT: {
@@ -708,7 +709,7 @@ export class SnowWarSimulation
                 {
                     case SNOWWAR_STATE_CREATING:
                         avatar.activityState = SNOWWAR_STATE_NORMAL;
-                        avatar.snowballCount = Math.min(5, avatar.snowballCount + 1);
+                        avatar.snowballCount = Math.min(MAX_SNOWBALLS, avatar.snowballCount + 1);
                         break;
                     case SNOWWAR_STATE_STUNNED:
                         avatar.activityState = SNOWWAR_STATE_INVINCIBLE;

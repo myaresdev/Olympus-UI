@@ -704,12 +704,6 @@
     background: rgba(15, 17, 23, .05);
 }
 
-.setup-btn--sm {
-    height: 34px;
-    padding: 0 14px;
-    font-size: 13px;
-}
-
 .setup-btn--xs {
     height: 26px;
     padding: 0 12px;

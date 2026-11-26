@@ -581,7 +581,6 @@
     "chatcmd.client.shake": "Kamer schudden",
     "chatcmd.client.rotate": "Kamer draaien",
     "chatcmd.client.zoom": "In-/uitzoomen",
-    "chatcmd.client.flip": "Zoom resetten",
     "chatcmd.client.iddqd": "Kamer omdraaien",
     "chatcmd.client.screenshot": "Kamerscreenshot",
     "chatcmd.client.togglefps": "FPS aan/uit",

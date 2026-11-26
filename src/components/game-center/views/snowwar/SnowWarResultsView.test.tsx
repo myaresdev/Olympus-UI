@@ -1,3 +1,4 @@
+import { GetGameStatusMessageComposer } from '@olympus/renderer';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SnowWarResultsView } from './SnowWarResultsView';
@@ -64,6 +65,8 @@ describe('SnowWarResultsView', () =>
         expect(screen.getByText('Most Hits')).toBeTruthy();
         // Blue (team 1) wears the AIR blue shirt.
         expect(screen.getAllByTestId('avatar').some(node => node.textContent.includes('ch-20000-1'))).toBe(true);
+        // The team colour hangs on the image's own class, in the rows as in the spotlights.
+        expect(document.querySelectorAll('.snowwar-results__player-image:not([class*="--team-"])').length).toBe(0);
     });
 
     it('counts the rematch down and switches to please wait once pressed', () =>
@@ -87,5 +90,21 @@ describe('SnowWarResultsView', () =>
         expect(mocks.snowWar.playAgain).not.toHaveBeenCalled();
         expect(mocks.snowWar.exitGame).toHaveBeenCalled();
         expect(mocks.link).toHaveBeenCalled();
+    });
+
+    it('re-reads the free games with the account status request when the results open', () =>
+    {
+        render(<SnowWarResultsView />);
+
+        expect(mocks.send).toHaveBeenCalledTimes(1);
+        expect(mocks.send.mock.calls[0][0]).toBeInstanceOf(GetGameStatusMessageComposer);
+    });
+
+    it('asks for nothing on an unlimited account', () =>
+    {
+        mocks.gameCenter = { accountStatus: { freeGamesLeft: -1, hasUnlimitedGames: true } };
+        render(<SnowWarResultsView />);
+
+        expect(mocks.send).not.toHaveBeenCalled();
     });
 });

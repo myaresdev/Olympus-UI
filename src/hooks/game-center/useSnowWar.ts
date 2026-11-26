@@ -2,11 +2,12 @@ import {
     Game2GetTotalGroupLeaderboardComposer,
     Game2InArenaQueueMessageEvent,
     Game2GetWeeklyGroupLeaderboardComposer,
+    Game2FriendsLeaderboardEvent,
+    Game2GameCancelledMessageEvent,
     Game2TotalGroupLeaderboardEvent,
-    Game2WeeklyFriendsLeaderboardEvent,
+    Game2TotalLeaderboardEvent,
     Game2WeeklyGroupLeaderboardEvent,
     Game2WeeklyGroupLeaderboardParser,
-    Game2WeeklyLeaderboardEvent,
     SnowWarCreateSnowballComposer,
     SnowWarEditRoomComposer,
     SnowWarExitEditorComposer,
@@ -55,7 +56,16 @@ import { registerSharedHook, useSharedHook } from '@/state/useSharedHook';
 import { CreateRoomSession, PlaySound, SendMessageComposer, SoundNames, TryVisitRoom } from '../../api';
 import {
     consumeSnowWarReturnRoom,
+    SNOWWAR_EVENT_CREATE_SNOWBALL,
+    SNOWWAR_EVENT_DELETE_OBJECT,
+    SNOWWAR_EVENT_HIT,
+    SNOWWAR_EVENT_LAUNCH_SNOWBALL,
+    SNOWWAR_EVENT_MACHINE_ADD,
     SNOWWAR_EVENT_MACHINE_TRANSFER,
+    SNOWWAR_EVENT_MOVE,
+    SNOWWAR_EVENT_RAY_GUN_BURST,
+    SNOWWAR_EVENT_STUN,
+    SNOWWAR_EVENT_TREE_HIT,
     SnowWarSimEvent,
     SnowWarSimulation,
     SUBTURN_MS,
@@ -65,11 +75,11 @@ import {
 } from '../../api/snowwar';
 import { useMessageEvent, useNitroEvent } from '../events';
 
-// The server drops the player from queue, lobby and game when the socket goes, so no message ends the
-// session: it is cleared as soon as the connection is lost (the phases the reconnect view shows).
 // SnowStormGenericError code for "no games left" (SnowWarConstants.ERROR_NO_TICKETS).
 const SNOWWAR_ERROR_NO_TICKETS = 4;
 
+// The server drops the player from queue, lobby and game when the socket goes, so no message ends the
+// session: it is cleared as soon as the connection is lost (the phases the reconnect view shows).
 const CONNECTION_LOST_PHASES: readonly ConnectionStatePhase[] = ['disconnected', 'reconnecting', 'reauthenticating', 'failed'];
 
 export type SnowWarPhase =
@@ -171,20 +181,20 @@ SNOWWAR_SIMULATION.onEventApplied = event =>
 {
     switch (event.type)
     {
-        case 3:
+        case SNOWWAR_EVENT_CREATE_SNOWBALL:
             PlaySound(SoundNames.SNOWWAR_MAKE_SNOWBALL);
             break;
-        case 4:
-        case 10:
+        case SNOWWAR_EVENT_LAUNCH_SNOWBALL:
+        case SNOWWAR_EVENT_RAY_GUN_BURST:
             PlaySound(SoundNames.SNOWWAR_THROW);
             break;
-        case 5:
+        case SNOWWAR_EVENT_HIT:
             PlaySound(SoundNames.SNOWWAR_HIT);
             break;
         case SNOWWAR_EVENT_MACHINE_TRANSFER:
             PlaySound(SoundNames.SNOWWAR_GET_SNOWBALL);
             break;
-        case 9:
+        case SNOWWAR_EVENT_STUN:
             PlaySound(SoundNames.SNOWWAR_STUN);
             break;
     }
@@ -212,35 +222,64 @@ const toSimEvent = (event: {
 {
     switch (event.eventType)
     {
-        case 2: return { type: 2, p1: event.objectId, p2: event.targetX, p3: event.targetY, p4: 0, p5: 0 };
-        case 3: return { type: 3, p1: event.objectId, p2: 0, p3: 0, p4: 0, p5: 0 };
-        case 4: return {
-            type: 4,
+        case SNOWWAR_EVENT_MOVE: return { type: event.eventType, p1: event.objectId, p2: event.targetX, p3: event.targetY, p4: 0, p5: 0 };
+        case SNOWWAR_EVENT_CREATE_SNOWBALL: return { type: event.eventType, p1: event.objectId, p2: 0, p3: 0, p4: 0, p5: 0 };
+        case SNOWWAR_EVENT_LAUNCH_SNOWBALL:
+        case SNOWWAR_EVENT_RAY_GUN_BURST: return {
+            type: event.eventType,
             p1: event.objectId,
             p2: event.throwerObjectId,
             p3: event.targetX,
             p4: event.targetY,
             p5: event.trajectory,
         };
-        case 5: return { type: 5, p1: event.throwerObjectId, p2: event.targetObjectId, p3: event.direction, p4: 0, p5: 0 };
-        case 11: return { type: 11, p1: event.machineObjectId, p2: 0, p3: 0, p4: 0, p5: 0 };
-        case 12: return { type: 12, p1: event.avatarObjectId, p2: event.machineObjectId, p3: 0, p4: 0, p5: 0 };
-        case 8: return { type: 8, p1: event.objectId, p2: event.targetX, p3: event.targetY, p4: event.height, p5: event.trajectory };
-        case 9: return { type: 9, p1: event.targetObjectId, p2: event.throwerObjectId, p3: event.direction, p4: 0, p5: 0 };
-        case 10: return {
-            type: 10,
-            p1: event.objectId,
-            p2: event.throwerObjectId,
-            p3: event.targetX,
-            p4: event.targetY,
-            p5: event.trajectory,
-        };
-        case 13: return { type: 13, p1: event.targetX, p2: event.targetY, p3: event.state, p4: 0, p5: 0 };
+        case SNOWWAR_EVENT_HIT: return { type: event.eventType, p1: event.throwerObjectId, p2: event.targetObjectId, p3: event.direction, p4: 0, p5: 0 };
+        case SNOWWAR_EVENT_MACHINE_ADD: return { type: event.eventType, p1: event.machineObjectId, p2: 0, p3: 0, p4: 0, p5: 0 };
+        case SNOWWAR_EVENT_MACHINE_TRANSFER: return { type: event.eventType, p1: event.avatarObjectId, p2: event.machineObjectId, p3: 0, p4: 0, p5: 0 };
+        case SNOWWAR_EVENT_DELETE_OBJECT: return { type: event.eventType, p1: event.objectId, p2: event.targetX, p3: event.targetY, p4: event.height, p5: event.trajectory };
+        case SNOWWAR_EVENT_STUN: return { type: event.eventType, p1: event.targetObjectId, p2: event.throwerObjectId, p3: event.direction, p4: 0, p5: 0 };
+        case SNOWWAR_EVENT_TREE_HIT: return { type: event.eventType, p1: event.targetX, p2: event.targetY, p3: event.state, p4: 0, p5: 0 };
         default: return { type: event.eventType, p1: 0, p2: 0, p3: 0, p4: 0, p5: 0 };
     }
 };
 
-const useSnowWarState = () =>
+const mapLeaderboardEntries = (entries: readonly SnowWarLeaderboardState['entries'][number][]): SnowWarLeaderboardState['entries'] =>
+    entries.map(entry => ({
+        userId: entry.userId,
+        score: entry.score,
+        rank: entry.rank,
+        name: entry.name,
+        figure: entry.figure,
+        gender: entry.gender,
+    }));
+
+const DEADLINE_TICK_MS = 250;
+
+// Lobby / preparing / game clocks are wall-clock deadlines. setInterval
+// and requestAnimationFrame are throttled in background/minimized tabs, so
+// neither may be used as elapsed time. Server packets reset the deadline;
+// every visible tick derives the display from Date.now().
+const useDeadlineTicker = (active: boolean, deadlineRef: { current: number | null }, setSeconds: (seconds: number) => void) =>
+{
+    useEffect(() =>
+    {
+        if (!active) return;
+        const tick = () =>
+        {
+            if (deadlineRef.current !== null) setSeconds(snowWarSecondsRemaining(deadlineRef.current, Date.now()));
+        };
+        tick();
+        const interval = setInterval(tick, DEADLINE_TICK_MS);
+        document.addEventListener('visibilitychange', tick);
+        return () =>
+        {
+            clearInterval(interval);
+            document.removeEventListener('visibilitychange', tick);
+        };
+    }, [active, deadlineRef, setSeconds]);
+};
+
+export const useSnowWarState = () =>
 {
     const [phase, setPhase] = useState<SnowWarPhase>('idle');
     const [queuePosition, setQueuePosition] = useState(0);
@@ -326,67 +365,9 @@ const useSnowWarState = () =>
         setRematchedUserIds([]);
     }, []);
 
-    // Lobby / preparing / game clocks are wall-clock deadlines. setInterval
-    // and requestAnimationFrame are throttled in background/minimized tabs, so
-    // neither may be used as elapsed time. Server packets reset the deadline;
-    // every visible tick derives the display from Date.now().
-    const lobbyTicking = (phase === 'lobby') && (lobbySeconds > 0);
-    const preparingTicking = (phase === 'preparing') && (preparingSeconds > 0);
-    const clockTicking = (phase === 'playing') && (secondsLeft > 0);
-
-    useEffect(() =>
-    {
-        if (!lobbyTicking) return;
-        const tick = () =>
-        {
-            if (lobbyDeadlineRef.current !== null)
-                setLobbySeconds(snowWarSecondsRemaining(lobbyDeadlineRef.current, Date.now()));
-        };
-        tick();
-        const interval = setInterval(tick, 250);
-        document.addEventListener('visibilitychange', tick);
-        return () =>
-        {
-            clearInterval(interval);
-            document.removeEventListener('visibilitychange', tick);
-        };
-    }, [lobbyTicking]);
-
-    useEffect(() =>
-    {
-        if (!preparingTicking) return;
-        const tick = () =>
-        {
-            if (preparingDeadlineRef.current !== null)
-                setPreparingSeconds(snowWarSecondsRemaining(preparingDeadlineRef.current, Date.now()));
-        };
-        tick();
-        const interval = setInterval(tick, 250);
-        document.addEventListener('visibilitychange', tick);
-        return () =>
-        {
-            clearInterval(interval);
-            document.removeEventListener('visibilitychange', tick);
-        };
-    }, [preparingTicking]);
-
-    useEffect(() =>
-    {
-        if (!clockTicking) return;
-        const tick = () =>
-        {
-            if (gameDeadlineRef.current !== null)
-                setSecondsLeft(snowWarSecondsRemaining(gameDeadlineRef.current, Date.now()));
-        };
-        tick();
-        const interval = setInterval(tick, 250);
-        document.addEventListener('visibilitychange', tick);
-        return () =>
-        {
-            clearInterval(interval);
-            document.removeEventListener('visibilitychange', tick);
-        };
-    }, [clockTicking]);
+    useDeadlineTicker((phase === 'lobby') && (lobbySeconds > 0), lobbyDeadlineRef, setLobbySeconds);
+    useDeadlineTicker((phase === 'preparing') && (preparingSeconds > 0), preparingDeadlineRef, setPreparingSeconds);
+    useDeadlineTicker((phase === 'playing') && (secondsLeft > 0), gameDeadlineRef, setSecondsLeft);
 
     useEffect(() =>
     {
@@ -416,11 +397,11 @@ const useSnowWarState = () =>
 
     // All packet handlers are useCallback-stable and read the parser into a
     // local BEFORE any setState. Both rules are load-bearing: this hook lives
-    // inside a shared singleton whose effects react to state updates, so
-    // synchronously on state updates, so an unstable handler identity makes
-    // useMessageEvent unregister+dispose its event (nulling the parser)
-    // mid-callback — and briefly leaves the header without a listener, which
-    // can drop packets from the 150ms GameStatus stream.
+    // inside a shared singleton whose effects run synchronously on state
+    // updates, so an unstable handler identity makes useMessageEvent
+    // unregister+dispose its event (nulling the parser) mid-callback — and
+    // briefly leaves the header without a listener, which can drop packets
+    // from the 150ms GameStatus stream.
 
     const onQueuePosition = useCallback((event: SnowWarQueuePositionEvent) =>
     {
@@ -433,6 +414,15 @@ const useSnowWarState = () =>
         setPhase(current => (current === 'idle' || current === 'queued' || current === 'lobby' || current === 'results') ? 'queued' : current);
         setQueuePosition(parser.position);
         setQueueSize(parser.queueSize);
+    }, []);
+
+    // AIR Game2GameCancelled: the lobby countdown was dropped while the player stays queued. The queue
+    // position that follows confirms the place; this stops the counter at once.
+    const onGameCancelled = useCallback(() =>
+    {
+        lobbyDeadlineRef.current = null;
+        setLobbySeconds(0);
+        setPhase(current => (current === 'lobby') ? 'queued' : current);
     }, []);
 
     const onStartLobbyCounter = useCallback((event: SnowWarStartLobbyCounterEvent) =>
@@ -560,10 +550,7 @@ const useSnowWarState = () =>
         setPhase('results');
     }, []);
 
-    const onGameEnded = useCallback(() =>
-    {
-        setPhase(current => (current === 'results') ? current : 'results');
-    }, []);
+    const onGameEnded = useCallback(() => setPhase('results'), []);
 
     // Connection lost during a SnowWar session: clear it at once (the arena used to stay up while the
     // client reconnected), and after re-authentication go back to the room the game replaced. That room
@@ -664,13 +651,13 @@ const useSnowWarState = () =>
         setQueueInfo({ playersInQueue: parser.playersInQueue, gamesPlayed: parser.gamesPlayed, minPlayers: parser.minPlayers, canEdit: parser.canEdit });
     }, []);
 
-    const applyLeaderboard = useCallback((event: Game2WeeklyLeaderboardEvent | Game2WeeklyFriendsLeaderboardEvent | WeeklyCompetitiveLeaderboardEvent | WeeklyCompetitiveFriendsLeaderboardEvent, weekly: boolean, friendsOnly: boolean) =>
+    const applyWeeklyLeaderboard = useCallback((event: WeeklyCompetitiveLeaderboardEvent | WeeklyCompetitiveFriendsLeaderboardEvent, friendsOnly: boolean) =>
     {
         const parser = event.getParser();
         if (!parser || parser.gameTypeId !== 0) return;
         setLeaderboard({
             isOpen: true,
-            weekly,
+            weekly: true,
             friendsOnly,
             groups: false,
             favouriteGroupId: -1,
@@ -681,15 +668,30 @@ const useSnowWarState = () =>
             currentOffset: parser.currentOffset,
             minutesUntilReset: parser.minutesUntilReset,
             totalListSize: parser.totalListSize,
-            entries: parser.leaderboard.map(entry => ({
-                userId: entry.userId,
-                score: entry.score,
-                rank: entry.rank,
-                name: entry.name,
-                figure: entry.figure,
-                gender: entry.gender,
-            })),
+            entries: mapLeaderboardEntries(parser.leaderboard),
         });
+    }, []);
+
+    // The all-time tables carry no week header, only the page: the week keeps its last values.
+    const applyAllTimeLeaderboard = useCallback((event: Game2TotalLeaderboardEvent | Game2FriendsLeaderboardEvent, friendsOnly: boolean) =>
+    {
+        const parser = event.getParser();
+        if (!parser || parser.gameTypeId !== 0) return;
+        const totalListSize = parser.totalListSize;
+        const entries = mapLeaderboardEntries(parser.leaderboard);
+        setLeaderboard(current => ({
+            ...current,
+            isOpen: true,
+            weekly: false,
+            friendsOnly,
+            groups: false,
+            favouriteGroupId: -1,
+            loading: false,
+            maxOffset: 0,
+            currentOffset: 0,
+            totalListSize,
+            entries,
+        }));
     }, []);
 
     const applyGroupLeaderboard = useCallback((event: Game2TotalGroupLeaderboardEvent | Game2WeeklyGroupLeaderboardEvent, weekly: boolean) =>
@@ -697,27 +699,29 @@ const useSnowWarState = () =>
         const parser = event.getParser();
         if (!parser || parser.gameTypeId !== 0) return;
         const weeklyParser = weekly ? (parser as Game2WeeklyGroupLeaderboardParser) : null;
+        const weekHeader = weeklyParser && {
+            year: weeklyParser.year,
+            week: weeklyParser.week,
+            maxOffset: weeklyParser.maxOffset,
+            currentOffset: weeklyParser.currentOffset,
+            minutesUntilReset: weeklyParser.minutesUntilReset,
+        };
+        const favouriteGroupId = parser.favouriteGroupId;
+        const totalListSize = parser.totalListSize;
+        const entries = mapLeaderboardEntries(parser.leaderboard);
         setLeaderboard(current => ({
+            ...current,
             isOpen: true,
             weekly,
             friendsOnly: false,
             groups: true,
-            favouriteGroupId: parser.favouriteGroupId,
+            favouriteGroupId,
             loading: false,
-            year: weeklyParser?.year ?? current.year,
-            week: weeklyParser?.week ?? current.week,
-            maxOffset: weeklyParser?.maxOffset ?? 0,
-            currentOffset: weeklyParser?.currentOffset ?? 0,
-            minutesUntilReset: weeklyParser?.minutesUntilReset ?? current.minutesUntilReset,
-            totalListSize: parser.totalListSize,
-            entries: parser.leaderboard.map(entry => ({
-                userId: entry.userId,
-                score: entry.score,
-                rank: entry.rank,
-                name: entry.name,
-                figure: entry.figure,
-                gender: entry.gender,
-            })),
+            maxOffset: 0,
+            currentOffset: 0,
+            ...weekHeader,
+            totalListSize,
+            entries,
         }));
     }, []);
     const onTotalGroupLeaderboard = useCallback((event: Game2TotalGroupLeaderboardEvent) =>
@@ -725,14 +729,14 @@ const useSnowWarState = () =>
     const onWeeklyGroupLeaderboard = useCallback((event: Game2WeeklyGroupLeaderboardEvent) =>
         applyGroupLeaderboard(event, true), [applyGroupLeaderboard]);
 
-    const onAllTimeLeaderboard = useCallback((event: Game2WeeklyLeaderboardEvent) =>
-        applyLeaderboard(event, false, false), [applyLeaderboard]);
-    const onAllTimeFriendsLeaderboard = useCallback((event: Game2WeeklyFriendsLeaderboardEvent) =>
-        applyLeaderboard(event, false, true), [applyLeaderboard]);
+    const onAllTimeLeaderboard = useCallback((event: Game2TotalLeaderboardEvent) =>
+        applyAllTimeLeaderboard(event, false), [applyAllTimeLeaderboard]);
+    const onAllTimeFriendsLeaderboard = useCallback((event: Game2FriendsLeaderboardEvent) =>
+        applyAllTimeLeaderboard(event, true), [applyAllTimeLeaderboard]);
     const onWeeklyLeaderboard = useCallback((event: WeeklyCompetitiveLeaderboardEvent) =>
-        applyLeaderboard(event, true, false), [applyLeaderboard]);
+        applyWeeklyLeaderboard(event, false), [applyWeeklyLeaderboard]);
     const onWeeklyFriendsLeaderboard = useCallback((event: WeeklyCompetitiveFriendsLeaderboardEvent) =>
-        applyLeaderboard(event, true, true), [applyLeaderboard]);
+        applyWeeklyLeaderboard(event, true), [applyWeeklyLeaderboard]);
 
     useMessageEvent<SnowWarQueuePositionEvent>(SnowWarQueuePositionEvent, onQueuePosition);
     useMessageEvent<Game2InArenaQueueMessageEvent>(Game2InArenaQueueMessageEvent, useCallback((event: Game2InArenaQueueMessageEvent) =>
@@ -741,6 +745,7 @@ const useSnowWarState = () =>
         if (!parser) return;
         setArenaQueuePosition((parser.position > 0) ? parser.position : -1);
     }, []));
+    useMessageEvent<Game2GameCancelledMessageEvent>(Game2GameCancelledMessageEvent, onGameCancelled);
     useMessageEvent<SnowWarStartLobbyCounterEvent>(SnowWarStartLobbyCounterEvent, onStartLobbyCounter);
     useMessageEvent<SnowWarLobbyTeamsEvent>(SnowWarLobbyTeamsEvent, onLobbyTeams);
     useMessageEvent<SnowWarInitArenaEvent>(SnowWarInitArenaEvent, onInitArena);
@@ -759,8 +764,8 @@ const useSnowWarState = () =>
     useMessageEvent<SnowWarUserRematchedEvent>(SnowWarUserRematchedEvent, onUserRematched);
     useMessageEvent<SnowWarGamesLeftEvent>(SnowWarGamesLeftEvent, onGamesLeft);
     useMessageEvent<SnowWarGamesInformationEvent>(SnowWarGamesInformationEvent, onGamesInformation);
-    useMessageEvent<Game2WeeklyLeaderboardEvent>(Game2WeeklyLeaderboardEvent, onAllTimeLeaderboard);
-    useMessageEvent<Game2WeeklyFriendsLeaderboardEvent>(Game2WeeklyFriendsLeaderboardEvent, onAllTimeFriendsLeaderboard);
+    useMessageEvent<Game2TotalLeaderboardEvent>(Game2TotalLeaderboardEvent, onAllTimeLeaderboard);
+    useMessageEvent<Game2FriendsLeaderboardEvent>(Game2FriendsLeaderboardEvent, onAllTimeFriendsLeaderboard);
     useMessageEvent<WeeklyCompetitiveLeaderboardEvent>(WeeklyCompetitiveLeaderboardEvent, onWeeklyLeaderboard);
     useMessageEvent<WeeklyCompetitiveFriendsLeaderboardEvent>(WeeklyCompetitiveFriendsLeaderboardEvent, onWeeklyFriendsLeaderboard);
     useMessageEvent<Game2TotalGroupLeaderboardEvent>(Game2TotalGroupLeaderboardEvent, onTotalGroupLeaderboard);

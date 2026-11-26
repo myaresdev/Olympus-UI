@@ -50,4 +50,9 @@ describe('FloorplanToolbar', () => {
         expect(getByTestId('tool-up').getAttribute('data-active')).toBe('true');
         expect(getByTestId('tool-set').getAttribute('data-active')).toBe('false');
     });
+    it('names undo and redo through the editor texts', () => {
+        const { getByTestId } = render(<FloorplanToolbar state={initialState} dispatch={() => {}} onUndo={() => {}} onRedo={() => {}} />);
+        expect(getByTestId('tool-undo').getAttribute('title')).toBe('Undo (Ctrl+Z)');
+        expect(getByTestId('tool-redo').getAttribute('title')).toBe('Redo (Ctrl+Shift+Z)');
+    });
 });

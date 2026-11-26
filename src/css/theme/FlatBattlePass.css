@@ -17,6 +17,8 @@
     --bp-tile: 64px;
     --bp-nav-h: 40px;
     --bp-bottom-h: 338px;
+    /* The season card's column: the skyline starts where it ends. */
+    --bp-season-w: 264px;
     /* Violet is not in the theme: it is mixed from primary and danger along the hue wheel, so it follows the mode. */
     --bp-premium: color-mix(in oklch, var(--ui-primary) 68%, var(--ui-danger));
     --bp-sky: color-mix(in srgb, var(--ui-primary) 13%, var(--ui-surface));
@@ -97,7 +99,7 @@
 /* ---------- stage: sky, sparkles, skyline ---------- */
 
 .battlepass-window .battlepass-top {
-    grid-template-columns: 264px minmax(0, 1fr);
+    grid-template-columns: var(--bp-season-w) minmax(0, 1fr);
     position: relative;
     isolation: isolate;
     gap: 0;
@@ -131,7 +133,7 @@
     z-index: -1;
     right: 0;
     bottom: 0;
-    left: 264px;
+    left: var(--bp-season-w);
     height: 104px;
     background:
         linear-gradient(var(--bp-building), var(--bp-building)) 3% 100% / 44px 52px,

@@ -414,10 +414,6 @@
     width: 96px;
 }
 
-.nitro-emustats__table .is-md {
-    width: 130px;
-}
-
 .nitro-emustats__empty {
     padding: 16px 18px;
     color: var(--ui-text-muted);
@@ -441,15 +437,8 @@
 
 .nitro-emustats__kv-grid {
     display: grid;
-    gap: 8px;
-}
-
-.nitro-emustats__kv-grid.is-2col {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.nitro-emustats__kv-grid.is-1col {
-    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
 }
 
 .nitro-emustats__kv-item {

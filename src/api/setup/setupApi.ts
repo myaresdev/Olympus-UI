@@ -131,8 +131,6 @@ export const saveSetup = (overrides: SetupOverrides, token = ''): Promise<void> 
         body: JSON.stringify(overrides)
     }).then(() => undefined);
 
-export const resetSetup = (token = ''): Promise<void> => request<{ ok: boolean }>('/api/setup/reset', token, { method: 'POST' }).then(() => undefined);
-
 export const probeUrl = (url: string, token = ''): Promise<ProbeResult> => request<ProbeResult>(`/api/setup/probe?url=${encodeURIComponent(url)}`, token);
 
 /** Whether badges can be written below this assets folder, as seen from the emulator's machine. */

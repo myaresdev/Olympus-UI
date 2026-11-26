@@ -5,8 +5,6 @@ import { localizeWithFallback } from '../../api';
 import { LayoutAvatarImageView, LayoutBadgeImageView, LayoutCurrencyIcon } from '../../common';
 import { BattlePassTasksView, formatBattlePassNumber } from './BattlePassTasksView';
 
-export { formatBattlePassNumber };
-
 export interface BattlePassContentViewProps {
     state: IBattlePassState | null;
     figure?: string;
@@ -246,9 +244,11 @@ const BattlePassSeasonView: FC<BattlePassContentViewProps & { state: IBattlePass
                             {state.description && <p className="battlepass-season__description">{state.description}</p>}
                             <span className="battlepass-season__ends">
                                 <FaClock />
-                                {daysLeft === 1
-                                    ? localizeWithFallback('battlepass.ends.one', 'Termina domani')
-                                    : localizeWithFallback('battlepass.ends', 'Termina tra %days% giorni', ['days'], [String(daysLeft)])}
+                                {daysLeft <= 0
+                                    ? localizeWithFallback('battlepass.ends.over', 'Stagione terminata')
+                                    : daysLeft === 1
+                                      ? localizeWithFallback('battlepass.ends.one', 'Termina domani')
+                                      : localizeWithFallback('battlepass.ends', 'Termina tra %days% giorni', ['days'], [String(daysLeft)])}
                             </span>
                         </div>
                     </div>
@@ -389,7 +389,7 @@ const BattlePassSeasonView: FC<BattlePassContentViewProps & { state: IBattlePass
                     type="button"
                     className="battlepass-claim-all"
                     disabled={claimable.length === 0}
-                    onClick={claimable.length > 0 ? onClaimAll : undefined}
+                    onClick={onClaimAll}
                 >
                     {claimable.length > 0
                         ? localizeWithFallback('battlepass.claim_all.count', 'Riscatta tutti (%count%)', ['count'], [String(claimable.length)])
@@ -404,7 +404,7 @@ export const BattlePassContentView: FC<BattlePassContentViewProps> = (props) => 
     const { state } = props;
 
     if (!state) {
-        return <div className="battlepass-empty">{localizeWithFallback('battlepass.loading', 'Caricamento...')}</div>;
+        return <div className="battlepass-empty">{localizeWithFallback('battlepass.loading', 'Caricamento…')}</div>;
     }
 
     if (!state.active) {

@@ -1,10 +1,10 @@
-import { Game2ExitGameMessageComposer } from '@olympus/renderer';
+import { GameUnloadedMessageComposer } from '@olympus/renderer';
 import { useEffect, useRef, useState } from 'react';
 import { GetConfigurationValue, resolveGameFrame, SendMessageComposer } from '../../../api';
 import { useGameCenter } from '../../../hooks';
 
 export const GameStageView = () => {
-    const { gameURL, setGameURL } = useGameCenter();
+    const { gameURL, setGameURL, selectedGame } = useGameCenter();
     const [loadTimes, setLoadTimes] = useState<number>(0);
     const ref = useRef<HTMLDivElement>(null);
 
@@ -35,11 +35,13 @@ export const GameStageView = () => {
     }, [ref, gameURL]);
 
     useEffect(() => {
+        // A second load means the framed game navigated away: it is over.
         if (loadTimes > 1) {
+            setLoadTimes(0);
             setGameURL(null);
-            SendMessageComposer(new Game2ExitGameMessageComposer());
+            if (selectedGame) SendMessageComposer(new GameUnloadedMessageComposer(selectedGame.gameId));
         }
-    }, [loadTimes, setGameURL]);
+    }, [loadTimes, setGameURL, selectedGame]);
 
     if (!gameURL) return null;
 

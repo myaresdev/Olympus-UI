@@ -341,6 +341,8 @@ export class GetOfficialRoomsMessageComposer extends StubClass {}
 export class JoinQueueMessageComposer extends StubClass {}
 export class PurchaseSnowWarGameTokensOfferComposer extends StubClass {}
 export class Game2GetAccountGameStatusMessageComposer extends StubClass {}
+export class GetGameStatusMessageComposer extends StubClass {}
+export class GameUnloadedMessageComposer extends StubClass {}
 export class ChangeQueueMessageComposer extends StubClass {}
 export class GetBadgeInfoComposer extends StubClass {}
 export class GetBadgeLeaderboardComposer extends StubClass {}
@@ -956,6 +958,17 @@ export class SnowWarOnStageEndingEvent extends MessageEvent {}
 export class SnowWarPlayerExitedArenaEvent extends MessageEvent {}
 export class SnowWarGenericErrorEvent extends MessageEvent {}
 export class SnowWarUserRematchedEvent extends MessageEvent {}
+export class SnowWarLobbyTeamsEvent extends MessageEvent {}
+export class Game2InArenaQueueMessageEvent extends MessageEvent {}
+export class Game2GameCancelledMessageEvent extends MessageEvent {}
+export class Game2GameNotFoundMessageEvent extends MessageEvent {}
+export class GameListMessageEvent extends MessageEvent {}
+export class Game2TotalLeaderboardEvent extends MessageEvent {}
+export class Game2FriendsLeaderboardEvent extends MessageEvent {}
+export class Game2TotalGroupLeaderboardEvent extends MessageEvent {}
+export class Game2WeeklyGroupLeaderboardEvent extends MessageEvent {}
+export class WeeklyCompetitiveLeaderboardEvent extends MessageEvent {}
+export class WeeklyCompetitiveFriendsLeaderboardEvent extends MessageEvent {}
 
 export class SnowWarLoadStageReadyComposer extends StubClass {}
 export class SnowWarEditRoomComposer extends StubClass {}

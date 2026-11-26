@@ -1,7 +1,8 @@
 import { AddLinkEventTracker, ILinkEventTracker, RemoveLinkEventTracker } from '@olympus/renderer';
 import { FC, MouseEvent as ReactMouseEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { LocalizeText } from '../../api';
+import { localizeWithFallback } from '../../api';
 import {
+    CodedError,
     CustomBadgeRecord,
     createCustomBadge,
     deleteCustomBadge,
@@ -14,19 +15,10 @@ import {
 import { NitroCardContentView, NitroCardHeaderView, NitroCardView } from '../../common';
 import { useDevicePixelRatio, useNotification } from '../../hooks';
 
-const t = (key: string, fallback: string, params?: string[], replacements?: string[]): string => {
-    try {
-        const value = LocalizeText(key, params ?? null, replacements ?? null);
-        if (value && value !== key) return value;
-    } catch {}
+const t = localizeWithFallback;
 
-    if (!params || !replacements) return fallback;
-    let out = fallback;
-    for (let i = 0; i < params.length; i++) {
-        if (replacements[i] !== undefined) out = out.replace('%' + params[i] + '%', replacements[i]);
-    }
-    return out;
-};
+/* The plugin sends its refusals already localized; anything else (a timeout, a canvas failure) is an internal English message. */
+const errorText = (error: unknown, key: string, fallback: string): string => ((error as CodedError)?.code && (error as CodedError).message) || t(key, fallback);
 
 const GRID_WIDTH = 40;
 const GRID_HEIGHT = 40;
@@ -69,10 +61,10 @@ const PALETTE: number[] = [
 ];
 
 const currencyName = (type: number): string => {
-    if (type === -1) return 'crediti';
-    if (type === 0) return 'duckets';
-    if (type === 5) return 'diamanti';
-    return `valuta n. ${type}`;
+    if (type === -1) return t('badgecreator.currency.credits', 'crediti');
+    if (type === 0) return t('badgecreator.currency.duckets', 'duckets');
+    if (type === 5) return t('badgecreator.currency.diamonds', 'diamanti');
+    return t('badgecreator.currency.other', 'valuta n. %type%', ['type'], [String(type)]);
 };
 
 type Tool = 'paint' | 'erase' | 'picker' | 'fill';
@@ -222,7 +214,7 @@ export const BadgeCreatorView: FC<{}> = () => {
             if (typeof data.currencyType === 'number') setCurrencyType(data.currencyType);
         } catch (err) {
             setBadges([]);
-            setError((err as Error)?.message || 'Impossibile caricare i distintivi.');
+            setError(errorText(err, 'badgecreator.error.list', 'Impossibile caricare i distintivi.'));
         }
     }, []);
 
@@ -261,7 +253,10 @@ export const BadgeCreatorView: FC<{}> = () => {
         }
     }, [isVisible, refresh]);
 
+    const editRequestRef = useRef(0);
+
     const resetEditor = useCallback(() => {
+        editRequestRef.current++;
         setGrid(emptyGrid());
         setName('');
         setDescription('');
@@ -270,15 +265,20 @@ export const BadgeCreatorView: FC<{}> = () => {
     }, []);
 
     const startEdit = useCallback(async (badge: CustomBadgeRecord) => {
+        // Two edits in a row: only the image asked last may land on the grid.
+        const request = ++editRequestRef.current;
+
         setError(null);
         setEditingBadgeId(badge.badgeId);
         setName(badge.name || '');
         setDescription(badge.description || '');
         try {
             const loaded = await loadGridFromUrl(badge.url);
+            if (request !== editRequestRef.current) return;
             setGrid(loaded);
         } catch (err) {
-            setError((err as Error)?.message || t('badgecreator.error.load', 'Impossibile caricare il distintivo.'));
+            if (request !== editRequestRef.current) return;
+            setError(errorText(err, 'badgecreator.error.load', 'Impossibile caricare il distintivo.'));
             setGrid(emptyGrid());
         }
     }, []);
@@ -410,8 +410,6 @@ export const BadgeCreatorView: FC<{}> = () => {
 
     const clearCanvas = useCallback(() => setGrid(emptyGrid()), []);
 
-    const copyColor = useCallback(() => setTool('picker'), []);
-
     const isEmpty = useMemo(() => {
         for (let i = 0; i < grid.length; i++) if (grid[i] !== 0) return false;
         return true;
@@ -435,7 +433,7 @@ export const BadgeCreatorView: FC<{}> = () => {
         try {
             const { b64, bytes } = await gridToPngBase64(grid);
             if (bytes > maxBytes) {
-                setError(t('badgecreator.error.too_large', `Immagine troppo grande (${bytes} / %max% byte).`, ['max'], [String(maxBytes)]));
+                setError(t('badgecreator.error.too_large', 'Immagine troppo grande (%bytes% / %max% byte).', ['bytes', 'max'], [String(bytes), String(maxBytes)]));
                 return;
             }
             const body = { name: name.trim(), description: description.trim(), image: b64 };
@@ -445,7 +443,7 @@ export const BadgeCreatorView: FC<{}> = () => {
             refreshCustomBadgeTexts();
             resetEditor();
         } catch (err) {
-            setError((err as Error)?.message || t('badgecreator.error.save', 'Impossibile salvare il distintivo.'));
+            setError(errorText(err, 'badgecreator.error.save', 'Impossibile salvare il distintivo.'));
         } finally {
             setSubmitting(false);
         }
@@ -462,7 +460,7 @@ export const BadgeCreatorView: FC<{}> = () => {
                         await refresh();
                         refreshCustomBadgeTexts();
                     } catch (err) {
-                        setError((err as Error)?.message || t('badgecreator.error.delete', 'Impossibile eliminare il distintivo.'));
+                        setError(errorText(err, 'badgecreator.error.delete', 'Impossibile eliminare il distintivo.'));
                     }
                 },
                 null,

@@ -537,7 +537,6 @@
     "chatcmd.client.shake": "هزّ الغرفة",
     "chatcmd.client.rotate": "تدوير الغرفة",
     "chatcmd.client.zoom": "تكبير/تصغير",
-    "chatcmd.client.flip": "إعادة ضبط التكبير",
     "chatcmd.client.iddqd": "قلب الغرفة",
     "chatcmd.client.screenshot": "لقطة شاشة للغرفة",
     "chatcmd.client.togglefps": "تبديل عرض معدل الإطارات",

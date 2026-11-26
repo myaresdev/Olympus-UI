@@ -19,6 +19,7 @@ import {
     battlePassTasksProblem,
     battlePassTiersProblem
 } from './BattlePassEditorView';
+import { battlePassTaskKinds } from './BattlePassTasksView';
 
 vi.mock('../../api', async (importOriginal) => {
     const actual = await importOriginal<typeof import('../../api')>();
@@ -125,6 +126,11 @@ describe('BattlePass editor helpers', () => {
         expect(battlePassTiersProblem([tierRow(0, 1, { rewardType: 'badge', data: ' ' })])?.key).toBe('battlepass.editor.problem.code');
         expect(battlePassTiersProblem([tierRow(0, 1, { rewardType: 'badge', amount: 0, data: 'ADM' })])).toBeNull();
         expect(battlePassTiersProblem([tierRow(0, 1, { amount: 0 })])?.key).toBe('battlepass.editor.problem.amount');
+        expect(battlePassTiersProblem([tierRow(0, 1, { amount: 1_000_000 })])).toBeNull();
+        expect(battlePassTiersProblem([tierRow(0, 1, { amount: 1_000_001 })])?.key).toBe('battlepass.editor.problem.max');
+        expect(battlePassTiersProblem([{ ...tierRow(0, 1), xpRequired: 1_000_001 }])?.key).toBe('battlepass.editor.problem.max');
+        expect(battlePassTiersProblem([tierRow(0, 1, { rewardType: 'furni', amount: 50, data: 'throne' })])).toBeNull();
+        expect(battlePassTiersProblem([tierRow(0, 1, { rewardType: 'furni', amount: 51, data: 'throne' })])?.key).toBe('battlepass.editor.problem.furni_amount');
 
         const task = seasons[1].tasks[0];
 
@@ -132,6 +138,8 @@ describe('BattlePass editor helpers', () => {
         expect(battlePassTasksProblem([{ ...task, title: ' ' }])?.key).toBe('battlepass.editor.problem.title');
         expect(battlePassTasksProblem([{ ...task, levels: [] }])?.key).toBe('battlepass.editor.problem.goals');
         expect(battlePassTasksProblem([{ ...task, levels: [{ goal: 0, points: 10 }] }])?.key).toBe('battlepass.editor.problem.goals');
+        expect(battlePassTasksProblem([{ ...task, levels: [{ goal: 1_000_001, points: 10 }] }])?.key).toBe('battlepass.editor.problem.max');
+        expect(battlePassTasksProblem([{ ...task, levels: [{ goal: 5, points: 1_000_001 }] }])?.key).toBe('battlepass.editor.problem.max');
         expect(
             battlePassTasksProblem([
                 {
@@ -156,7 +164,7 @@ describe('BattlePassEditorView', () => {
 
         expect(sent).toHaveBeenCalledTimes(1);
         lastSent(RequestBattlePassAdminComposer);
-        expect(screen.getByText('Caricamento...')).toBeInTheDocument();
+        expect(screen.getByText('Caricamento…')).toBeInTheDocument();
         expect(screen.getByText('Gestione Battle Pass')).toBeInTheDocument();
 
         fireEvent.click(screen.getByRole('button', { name: 'chiudi' }));
@@ -328,6 +336,8 @@ describe('BattlePassEditorView', () => {
             'vote_room',
             'wave'
         ]);
+        // The players' task list keeps its own table of types: one added to a single list would show without its tip.
+        expect([...battlePassTaskKinds].sort()).toEqual([...select.options].map((option) => option.value).sort());
 
         change(select, 'online_time');
         expect(within(row).getAllByLabelText('Minuti')).toHaveLength(2);
@@ -364,5 +374,26 @@ describe('BattlePassEditorView', () => {
 
         openTab('Stagione');
         expect((screen.getByLabelText('Nome') as HTMLInputElement).value).toBe('Bozza');
+    });
+    it('brings the amount of a furni reward back under its own cap and names the cap', () => {
+        render(<BattlePassEditorView admin={loaded} onClose={vi.fn()} />);
+        openTab('Premi');
+
+        const row = screen.getAllByTestId('battlepass-editor-tier')[0];
+        const amount = within(row).getByLabelText('Quantità') as HTMLInputElement;
+
+        expect(amount.max).toBe('1000000');
+
+        change(within(row).getByLabelText('Premio'), 'furni');
+        expect(amount.value).toBe('50');
+        expect(amount.max).toBe('50');
+
+        change(within(row).getByLabelText('Nome furni'), 'throne');
+        change(amount, '51');
+        sent.mockClear();
+        fireEvent.click(screen.getByRole('button', { name: 'Salva premi' }));
+
+        expect(sent).not.toHaveBeenCalled();
+        expect(screen.getByRole('status').textContent).toBe('Un premio furni può dare al massimo 50 copie.');
     });
 });

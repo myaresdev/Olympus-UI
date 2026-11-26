@@ -45,7 +45,7 @@ export const InventoryPrefixView: FC<{}> = () => {
         const target = selectedPrefix;
 
         showConfirm(
-            ni('inventory.prefix.delete', "Vuoi davvero eliminare il prefisso {%prefix%}? L'azione non si può annullare.").replace('%prefix%', target.text),
+            ni('inventory.prefix.delete', "Vuoi davvero eliminare il prefisso {%prefix%}? L'azione non si può annullare.").replace('%prefix%', () => target.text),
             () => deletePrefix(target.id),
             null,
             null,

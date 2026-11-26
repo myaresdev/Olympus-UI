@@ -96,6 +96,28 @@ const applySurfaceToRenderer = (surface: SurfaceStyle) => {
     engine.updateRoomSurfaceStyle(engine.activeRoomId, surface);
 };
 
+type OriginalFloorplan = {
+    tilemap: string;
+    entryPoint: [number, number];
+    entryPointDir: number;
+    thicknessWall: ThicknessLevel;
+    thicknessFloor: ThicknessLevel;
+    wallHeight: number;
+    surface: SurfaceStyle;
+    ambient: IRoomAmbient;
+};
+
+const emptyOriginal = (): OriginalFloorplan => ({
+    tilemap: '',
+    entryPoint: [0, 0],
+    entryPointDir: 2,
+    thicknessWall: 1,
+    thicknessFloor: 1,
+    wallHeight: -1,
+    surface: { ...DEFAULT_SURFACE },
+    ambient: DEFAULT_ROOM_AMBIENT
+});
+
 export const FloorplanEditorView: FC<Props> = ({ externalSession }) => {
     const [roomVisible, setRoomVisible] = useState(false);
     const [importExportVisible, setImportExportVisible] = useState(false);
@@ -107,16 +129,12 @@ export const FloorplanEditorView: FC<Props> = ({ externalSession }) => {
     const { state, dispatch, loadFromServer, undo, redo, canUndo, canRedo } = useFloorplanReducer();
     const isExternal = !!externalSession;
     const isVisible = isExternal || roomVisible;
-    const originalRef = useRef<{
-        tilemap: string;
-        entryPoint: [number, number];
-        entryPointDir: number;
-        thicknessWall: ThicknessLevel;
-        thicknessFloor: ThicknessLevel;
-        wallHeight: number;
-        surface: SurfaceStyle;
-        ambient: IRoomAmbient;
-    } | null>(null);
+    const originalRef = useRef<OriginalFloorplan | null>(null);
+    // The room's saved state comes in five packets, in any order: each one fills its own slice.
+    const patchOriginal = (partial: Partial<OriginalFloorplan>): OriginalFloorplan => {
+        originalRef.current = { ...(originalRef.current ?? emptyOriginal()), ...partial };
+        return originalRef.current;
+    };
 
     const area = useMemo(() => areaCount(state.tiles), [state.tiles]);
 
@@ -177,16 +195,7 @@ export const FloorplanEditorView: FC<Props> = ({ externalSession }) => {
     useMessageEvent<RoomEntryTileMessageEvent>(RoomEntryTileMessageEvent, (event) => {
         if (isExternal) return;
         const parser = event.getParser();
-        originalRef.current = {
-            tilemap: originalRef.current?.tilemap ?? '',
-            entryPoint: [parser.x, parser.y],
-            entryPointDir: parser.direction,
-            thicknessWall: originalRef.current?.thicknessWall ?? 1,
-            thicknessFloor: originalRef.current?.thicknessFloor ?? 1,
-            wallHeight: originalRef.current?.wallHeight ?? -1,
-            surface: originalRef.current?.surface ?? { ...DEFAULT_SURFACE },
-            ambient: originalRef.current?.ambient ?? DEFAULT_ROOM_AMBIENT
-        };
+        patchOriginal({ entryPoint: [parser.x, parser.y], entryPointDir: parser.direction });
         dispatch({ type: 'SET_DOOR', x: parser.x, y: parser.y, source: 'remote' });
         dispatch({ type: 'SET_DOOR_DIR', dir: ((parser.direction | 0) & 7) as EntryDir, source: 'remote' });
         mergeBaseline({ doorX: parser.x, doorY: parser.y, doorDir: (parser.direction | 0) & 7 });
@@ -195,34 +204,16 @@ export const FloorplanEditorView: FC<Props> = ({ externalSession }) => {
     useMessageEvent<FloorHeightMapEvent>(FloorHeightMapEvent, (event) => {
         if (isExternal) return;
         const parser = event.getParser();
-        originalRef.current = {
-            tilemap: parser.model,
-            entryPoint: originalRef.current?.entryPoint ?? [0, 0],
-            entryPointDir: originalRef.current?.entryPointDir ?? 2,
-            thicknessWall: originalRef.current?.thicknessWall ?? 1,
-            thicknessFloor: originalRef.current?.thicknessFloor ?? 1,
-            wallHeight: parser.wallHeight + 1,
-            surface: originalRef.current?.surface ?? { ...DEFAULT_SURFACE },
-            ambient: originalRef.current?.ambient ?? DEFAULT_ROOM_AMBIENT
-        };
-        loadFromServer({
-            tilemap: parser.model,
-            entryPoint: originalRef.current.entryPoint,
-            entryPointDir: originalRef.current.entryPointDir,
-            thicknessWall: originalRef.current.thicknessWall,
-            thicknessFloor: originalRef.current.thicknessFloor,
-            wallHeight: parser.wallHeight + 1,
-            surface: originalRef.current.surface,
-            ambient: originalRef.current.ambient
-        });
+        const original = patchOriginal({ tilemap: parser.model, wallHeight: parser.wallHeight + 1 });
+        loadFromServer(original);
         setBaseline({
-            tilemap: parser.model,
-            doorX: originalRef.current.entryPoint[0],
-            doorY: originalRef.current.entryPoint[1],
-            doorDir: originalRef.current.entryPointDir,
-            thicknessWall: originalRef.current.thicknessWall,
-            thicknessFloor: originalRef.current.thicknessFloor,
-            wallHeight: parser.wallHeight + 1
+            tilemap: original.tilemap,
+            doorX: original.entryPoint[0],
+            doorY: original.entryPoint[1],
+            doorDir: original.entryPointDir,
+            thicknessWall: original.thicknessWall,
+            thicknessFloor: original.thicknessFloor,
+            wallHeight: original.wallHeight
         });
     });
 
@@ -231,16 +222,7 @@ export const FloorplanEditorView: FC<Props> = ({ externalSession }) => {
         const parser = event.getParser();
         const wall = clampThickness(convertSettingToNumber(parser.thicknessWall));
         const floor = clampThickness(convertSettingToNumber(parser.thicknessFloor));
-        originalRef.current = {
-            tilemap: originalRef.current?.tilemap ?? '',
-            entryPoint: originalRef.current?.entryPoint ?? [0, 0],
-            entryPointDir: originalRef.current?.entryPointDir ?? 2,
-            thicknessWall: wall,
-            thicknessFloor: floor,
-            wallHeight: originalRef.current?.wallHeight ?? -1,
-            surface: originalRef.current?.surface ?? { ...DEFAULT_SURFACE },
-            ambient: originalRef.current?.ambient ?? DEFAULT_ROOM_AMBIENT
-        };
+        patchOriginal({ thicknessWall: wall, thicknessFloor: floor });
         dispatch({ type: 'SET_THICKNESS', wall, floor, source: 'remote' });
         mergeBaseline({ thicknessWall: wall, thicknessFloor: floor });
     });
@@ -248,32 +230,14 @@ export const FloorplanEditorView: FC<Props> = ({ externalSession }) => {
     useMessageEvent<RoomSurfaceStyleEvent>(RoomSurfaceStyleEvent, (event) => {
         if (isExternal) return;
         const surface: SurfaceStyle = { ...event.getParser().style };
-        originalRef.current = {
-            tilemap: originalRef.current?.tilemap ?? '',
-            entryPoint: originalRef.current?.entryPoint ?? [0, 0],
-            entryPointDir: originalRef.current?.entryPointDir ?? 2,
-            thicknessWall: originalRef.current?.thicknessWall ?? 1,
-            thicknessFloor: originalRef.current?.thicknessFloor ?? 1,
-            wallHeight: originalRef.current?.wallHeight ?? -1,
-            surface,
-            ambient: originalRef.current?.ambient ?? DEFAULT_ROOM_AMBIENT
-        };
+        patchOriginal({ surface });
         dispatch({ type: 'SET_SURFACE', ...surface, source: 'remote' });
     });
 
     useMessageEvent<RoomAmbientEvent>(RoomAmbientEvent, (event) => {
         if (isExternal) return;
         const ambient = normalizeRoomAmbient(event.getParser().ambient);
-        originalRef.current = {
-            tilemap: originalRef.current?.tilemap ?? '',
-            entryPoint: originalRef.current?.entryPoint ?? [0, 0],
-            entryPointDir: originalRef.current?.entryPointDir ?? 2,
-            thicknessWall: originalRef.current?.thicknessWall ?? 1,
-            thicknessFloor: originalRef.current?.thicknessFloor ?? 1,
-            wallHeight: originalRef.current?.wallHeight ?? -1,
-            surface: originalRef.current?.surface ?? { ...DEFAULT_SURFACE },
-            ambient
-        };
+        patchOriginal({ ambient });
         dispatch({ type: 'SET_AMBIENT', ambient, source: 'remote' });
     });
 
@@ -366,18 +330,12 @@ export const FloorplanEditorView: FC<Props> = ({ externalSession }) => {
         SendMessageComposer(new SetRoomAmbientComposer(state.ambient));
     };
 
-    const saveFloorChanges = () => {
-        if (externalSession) {
-            externalSession.onSave(serializeTilemap(state.tiles));
-            externalSession.onClose();
-            return;
-        }
-
+    const saveToServer = (tilemap: string) => {
         sendSurfaceStyleIfChanged();
         sendAmbientIfChanged();
         SendMessageComposer(
             new UpdateFloorPropertiesMessageComposer(
-                serializeTilemap(state.tiles),
+                tilemap,
                 state.door.x,
                 state.door.y,
                 state.door.dir,
@@ -387,6 +345,16 @@ export const FloorplanEditorView: FC<Props> = ({ externalSession }) => {
                 autoPickup
             )
         );
+    };
+
+    const saveFloorChanges = () => {
+        if (externalSession) {
+            externalSession.onSave(serializeTilemap(state.tiles));
+            externalSession.onClose();
+            return;
+        }
+
+        saveToServer(serializeTilemap(state.tiles));
     };
 
     const revertChanges = () => {
@@ -425,7 +393,7 @@ export const FloorplanEditorView: FC<Props> = ({ externalSession }) => {
                             <div className="nitro-floorplan-editor__brand-copy">
                                 <span className="nitro-floorplan-editor__brand-title">{externalSession?.title ?? LocalizeText('floor.plan.editor.title')}</span>
                                 <span className="nitro-floorplan-editor__brand-subtitle">
-                                    Area {area.total} ({area.walkable} tiles)
+                                    {localizeWithFallback('floor.plan.editor.area', 'Area %total% (%walkable% tiles)', ['total', 'walkable'], [String(area.total), String(area.walkable)])}
                                 </span>
                             </div>
                         </div>
@@ -549,20 +517,7 @@ export const FloorplanEditorView: FC<Props> = ({ externalSession }) => {
                             externalSession.onClose();
                             return;
                         }
-                        sendSurfaceStyleIfChanged();
-                        sendAmbientIfChanged();
-                        SendMessageComposer(
-                            new UpdateFloorPropertiesMessageComposer(
-                                raw,
-                                state.door.x,
-                                state.door.y,
-                                state.door.dir,
-                                convertNumbersForSaving(state.thickness.wall),
-                                convertNumbersForSaving(state.thickness.floor),
-                                state.wallHeight - 1,
-                                autoPickup
-                            )
-                        );
+                        saveToServer(raw);
                     }}
                     onRevertText={() => originalRef.current?.tilemap ?? serializeTilemap(state.tiles)}
                 />

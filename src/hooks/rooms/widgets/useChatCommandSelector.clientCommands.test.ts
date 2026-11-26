@@ -57,9 +57,10 @@ describe('CLIENT_COMMANDS', () => {
 
     it('opens the picker when the Habbicon command has no id the sheet knows', () => {
         // Typed bare, as the popover offers it, the command sent nothing and showed nothing; an id the
-        // sheet lacks was relayed by the server and drawn by nobody.
+        // sheet lacks was relayed by the server and drawn by nobody. The lookup waits for the sheet, or an
+        // id typed right after entering the room would open the picker although the sheet has it.
         expect(actions).toMatch(
-            /case ':habbicon': \{[\s\S]*?if \(HabbiconAssetManager\.getInstance\(\)\.getRuntimeAsset\(habbiconId\)\) SendMessageComposer\(new UseHabbiconComposer\(habbiconId\)\);\s+else CreateLinkEvent\('habbicons\/show'\);/
+            /case ':habbicon': \{[\s\S]*?void habbicons\.preload\(\)\.then\(\(\) => \{\s+if \(habbicons\.getRuntimeAsset\(habbiconId\)\) SendMessageComposer\(new UseHabbiconComposer\(habbiconId\)\);\s+else CreateLinkEvent\('habbicons\/show'\);/
         );
         expect(picker).toContain("eventUrlPrefix: 'habbicons/'");
         expect(picker).toContain("if (url.split('/')[1] !== 'show') return;");

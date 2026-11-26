@@ -44,13 +44,13 @@ describe('flat habbicons', () => {
         expect(body).not.toMatch(/\brgba?\(/);
         expect(body).not.toContain('border-image');
         expect(rule('.habbicon-hub-window .habbicon-hub-window__popup')).toContain('background: var(--ui-glass);');
-        expect(rule('.habbicon-hub-window .habbicon-hub-window__bar > span')).toContain('background: var(--ui-accent);');
     });
 
     it('keeps the bubble inside a short viewport once the pills are on top, with the other chat bar popovers', () => {
         expect(css).not.toMatch(/calc\(100d?v[wh]/);
-        expect(rule('.swf-chat-emoji-menu.is-tabbed em-emoji-picker', chrome)).toContain('height: min(380px, calc(100vh - 188px));');
-        expect(rule('.swf-chat-emoji-menu .swf-chat-habbicons', chrome)).toContain('height: min(380px, calc(100vh - 188px));');
+        expect(rule('.swf-chat-emoji-menu', chrome)).toContain('--swf-chat-picker-h: min(380px, calc(100vh - 188px));');
+        expect(rule('.swf-chat-emoji-menu.is-tabbed em-emoji-picker', chrome)).toContain('height: var(--swf-chat-picker-h);');
+        expect(rule('.swf-chat-emoji-menu .swf-chat-habbicons', chrome)).toContain('height: var(--swf-chat-picker-h);');
         expect(rule('.swf-chat-emoji-menu .swf-chat-habbicons', chrome)).toContain('width: min(340px, calc(100vw - 24px));');
     });
 

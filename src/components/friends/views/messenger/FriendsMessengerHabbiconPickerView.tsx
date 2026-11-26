@@ -1,18 +1,13 @@
 import { FC, useEffect, useMemo, useRef, useState } from 'react';
 import {
+    buildHabbiconSections,
     HABBICON_GRID_COLUMNS,
-    HabbiconEntry,
+    type HabbiconSection,
     localizeHabbiconName,
     localizeWithFallback,
     padHabbiconRow,
     useHabbiconCatalog
 } from '../../../../api';
-
-type PickerSection = {
-    id: string;
-    title: string;
-    entries: HabbiconEntry[];
-};
 
 const TILE_HEIGHT = 45;
 const TILE_GAP = 2;
@@ -25,7 +20,7 @@ const SECTION_TITLE_HEIGHT = 20;
 const SECTION_EXTRA = 2;
 const SECTION_SPACING = 4;
 
-const measurePickerHeight = (sections: PickerSection[]) => {
+const measurePickerHeight = (sections: HabbiconSection[]) => {
     if (!sections.length) return { windowHeight: 138, listHeight: 88 };
 
     let contentHeight = 0;
@@ -80,34 +75,8 @@ export const FriendsMessengerHabbiconPickerView: FC<{
         };
     }, [onClose, search]);
 
-    const sections = useMemo<PickerSection[]>(() => {
-        const query = search.trim().toLowerCase();
-
-        if (query) {
-            const matches = catalog.entries.filter(
-                (entry) =>
-                    localizeHabbiconName(entry).toLowerCase().includes(query) ||
-                    entry.nameKey.toLowerCase().includes(query) ||
-                    entry.id.toString() === query
-            );
-
-            return matches.length ? [{ id: 'search', title: localizeWithFallback('habbicon.search.results', 'Search results'), entries: matches }] : [];
-        }
-
-        const next: PickerSection[] = [];
-        const byId = new Map(catalog.entries.map((entry) => [entry.id, entry]));
-        const favorites = catalog.favoriteIds.map((id) => byId.get(id)).filter(Boolean) as HabbiconEntry[];
-        const recent = catalog.recentIds.map((id) => byId.get(id)).filter(Boolean) as HabbiconEntry[];
-
-        if (favorites.length) next.push({ id: 'favorites', title: localizeWithFallback('habbicons.favourites.title', 'Favorites'), entries: favorites });
-        if (recent.length) next.push({ id: 'recent', title: localizeWithFallback('habbicon.recently.used', 'Recently used'), entries: recent });
-
-        for (const set of catalog.sets) {
-            if (set.entries.length) next.push({ id: set.id, title: set.title, entries: set.entries });
-        }
-
-        return next;
-    }, [catalog.entries, catalog.favoriteIds, catalog.recentIds, catalog.sets, search]);
+    const { entries, favoriteIds, recentIds, sets } = catalog;
+    const sections = useMemo(() => buildHabbiconSections({ entries, favoriteIds, recentIds, sets }, search), [entries, favoriteIds, recentIds, sets, search]);
 
     const { listHeight, windowHeight } = useMemo(() => measurePickerHeight(sections), [sections]);
     const sheetSize = useMemo(() => {
@@ -132,11 +101,11 @@ export const FriendsMessengerHabbiconPickerView: FC<{
             <div className="messenger-habbicon-controls">
                 <div className="messenger-habbicon-search">
                     <input autoFocus maxLength={24} value={search} onChange={(event) => setSearch(event.target.value)} />
-                    {!search && <span>{localizeWithFallback('generic.search', 'Search')}</span>}
+                    {!search && <span>{localizeWithFallback('generic.search', 'Cerca')}</span>}
                     {search && <button aria-label="Clear" type="button" onClick={() => setSearch('')} />}
                 </div>
                 <button className="messenger-btn messenger-habbicon-get-more" type="button" onClick={onOpenHub}>
-                    {localizeWithFallback('habbicons.hud.get_more', 'Get more')}
+                    {localizeWithFallback('habbicons.hud.get_more', 'Collezione')}
                 </button>
             </div>
             {sections.length > 0 ? (
@@ -170,7 +139,7 @@ export const FriendsMessengerHabbiconPickerView: FC<{
                     ))}
                 </div>
             ) : (
-                <div className="messenger-habbicon-empty">{localizeWithFallback('habbicons.no_habbicons', 'No Habicons')}</div>
+                <div className="messenger-habbicon-empty">{localizeWithFallback('habbicons.no_habbicons', 'Nessun habbicon trovato')}</div>
             )}
         </div>
     );

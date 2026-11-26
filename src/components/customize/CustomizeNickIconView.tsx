@@ -52,13 +52,6 @@ interface ICatalogPrefixItem extends IPrefixItem {
     ownedPrefixId: number;
 }
 
-interface ICombinedPrefixItem extends IPrefixItem {
-    points: number;
-    pointsType: number;
-    owned: boolean;
-    ownedPrefixId: number;
-}
-
 const ORDER_LABELS: Record<string, string> = {
     'icon-prefix-name': 'Icona / Prefisso / Nome',
     'prefix-icon-name': 'Prefisso / Icona / Nome',
@@ -229,7 +222,7 @@ export const CustomizeNickIconView: FC<{}> = () => {
             if (prefix.catalogPrefixId && prefix.catalogPrefixId > 0) ownedByCatalogId.set(prefix.catalogPrefixId, prefix);
         }
 
-        const catalogEntries: ICombinedPrefixItem[] = catalogPrefixes.map((prefix) => {
+        const catalogEntries: ICatalogPrefixItem[] = catalogPrefixes.map((prefix) => {
             const ownedPrefix = ownedByCatalogId.get(prefix.id);
 
             return {
@@ -250,7 +243,7 @@ export const CustomizeNickIconView: FC<{}> = () => {
             };
         });
 
-        const customEntries: ICombinedPrefixItem[] = prefixItems
+        const customEntries: ICatalogPrefixItem[] = prefixItems
             .filter((prefix) => !prefix.catalogPrefixId || prefix.catalogPrefixId <= 0)
             .map((prefix) => ({
                 id: prefix.id,
@@ -324,7 +317,7 @@ export const CustomizeNickIconView: FC<{}> = () => {
         SendMessageComposer(new SetActiveNickIconComposer(item.active ? 0 : item.id));
     };
 
-    const handleCombinedPrefixAction = (item: ICombinedPrefixItem) => {
+    const handleCombinedPrefixAction = (item: ICatalogPrefixItem) => {
         setIsLoading(true);
         setFailureMessage('');
 

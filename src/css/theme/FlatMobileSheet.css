@@ -1003,11 +1003,6 @@
     opacity: .45;
 }
 
-.mobile-sheet__chip-sub {
-    margin-left: -6px;
-    opacity: .6;
-}
-
 /* Contact card: the primary actions as discs with a label under each, like a
    phone's contact sheet; the row fills the width up to a comfortable disc pitch. */
 .mobile-sheet__peer-quick {

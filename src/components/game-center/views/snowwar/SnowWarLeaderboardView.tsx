@@ -1,5 +1,5 @@
 import { CSSProperties, FC, useEffect, useMemo, useState } from 'react';
-import { GetGroupInformation, getLeaderboardRows, getLeaderboardTarget, GetSessionDataManager, GetUserProfile, LocalizeText, SnowWarLeaderboardAction } from '../../../../api';
+import { GetGroupInformation, getLeaderboardRows, getLeaderboardTarget, GetSessionDataManager, GetUserProfile, localizeWithFallback, SnowWarLeaderboardAction } from '../../../../api';
 import { SNOWWAR_AIR_ASSETS } from '../../../../assets/images/snowstorm/air';
 import { LayoutAvatarImageView, LayoutBadgeImageView } from '../../../../common';
 import { useSnowWar } from '../../../../hooks';
@@ -7,12 +7,6 @@ import { SnowWarStrokeText } from './SnowWarStrokeText';
 
 // AIR viewSize: eight 42px rows in the 336px list.
 const PAGE_SIZE = 8;
-
-const localizeWithFallback = (key: string, fallback: string) =>
-{
-    const text = LocalizeText(key);
-    return text && text !== key ? text : fallback;
-};
 
 const asset = (name: string) => SNOWWAR_AIR_ASSETS[name] ?? '';
 

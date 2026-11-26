@@ -16,6 +16,7 @@ const CLIENT_COMMANDS: { key: string; descriptionKey: string }[] = [
     { key: 'shake', descriptionKey: 'chatcmd.client.shake' },
     { key: 'rotate', descriptionKey: 'chatcmd.client.rotate' },
     { key: 'zoom', descriptionKey: 'chatcmd.client.zoom' },
+    // :flip is an alias of :iddqd, both turn the room upside down: one text for the two.
     { key: 'flip', descriptionKey: 'chatcmd.client.iddqd' },
     { key: 'iddqd', descriptionKey: 'chatcmd.client.iddqd' },
     { key: 'screenshot', descriptionKey: 'chatcmd.client.screenshot' },

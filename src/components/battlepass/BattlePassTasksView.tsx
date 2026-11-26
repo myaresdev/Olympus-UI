@@ -128,6 +128,9 @@ const TASK_KINDS: Record<string, TaskKind> = {
     }
 };
 
+// The editor offers these same types: its test compares the two lists.
+export const battlePassTaskKinds = Object.keys(TASK_KINDS);
+
 const UNKNOWN_KIND: TaskKind = {
     icon: FaStar,
     tip: { key: 'battlepass.task.tip.unknown', fallback: 'Completa il compito per ottenere XP.' },

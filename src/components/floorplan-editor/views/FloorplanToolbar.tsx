@@ -2,6 +2,7 @@ import { Dispatch, FC } from 'react';
 import { FaHandPaper, FaRedo, FaUndo } from 'react-icons/fa';
 import { LocalizeText } from '../../../api';
 import { FloorActionMode, FloorplanAction, FloorplanState } from '../state/types';
+import { floorplanText as text } from './floorplanText';
 
 type Props = {
     state: FloorplanState;
@@ -98,7 +99,7 @@ export const FloorplanToolbar: FC<Props> = ({ state, dispatch, canUndo, canRedo,
                         <button
                             type="button"
                             data-testid="tool-undo"
-                            title="Undo (Ctrl+Z)"
+                            title={text('undo', 'Undo (Ctrl+Z)')}
                             className="nitro-floorplan-editor__tool"
                             disabled={!canUndo}
                             onClick={canUndo && onUndo ? onUndo : undefined}
@@ -108,7 +109,7 @@ export const FloorplanToolbar: FC<Props> = ({ state, dispatch, canUndo, canRedo,
                         <button
                             type="button"
                             data-testid="tool-redo"
-                            title="Redo (Ctrl+Shift+Z)"
+                            title={text('redo', 'Redo (Ctrl+Shift+Z)')}
                             className="nitro-floorplan-editor__tool"
                             disabled={!canRedo}
                             onClick={canRedo && onRedo ? onRedo : undefined}

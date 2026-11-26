@@ -42,7 +42,7 @@ describe('flat chat input popovers', () => {
     it('speaks Italian in the captions and kind chips', () => {
         expect(command).toContain("<span>{localizeWithFallback('chat.input.commands.title', 'Comandi')}</span>");
         expect(command).toContain('Scrivi per filtrare');
-        expect(mention).toContain('<span>Menzioni</span>');
+        expect(mention).toContain("<span>{localizeWithFallback('mentions.tab.title', 'Menzioni')}</span>");
         expect(mention).toContain("suggestion.kind === 'alias' ? localizeWithFallback('mentions.kind.alias', 'Tutti') : localizeWithFallback('mentions.kind.user', 'Utente')");
     });
 });

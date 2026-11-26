@@ -44,6 +44,17 @@ export interface CustomBadgeSaveBody {
 export const CUSTOM_BADGE_WIDTH = 40;
 export const CUSTOM_BADGE_HEIGHT = 40;
 
+/* A refusal of the plugin: a stable code plus an already localized message. */
+export type CodedError = Error & { code?: string };
+
+export const codedError = (code: string, message: string): CodedError => {
+    const error: CodedError = new Error(message);
+
+    error.code = code || undefined;
+
+    return error;
+};
+
 const DEFAULT_BADGE_URL = '/album1584/%badgename%.gif';
 
 /* Custom badges are plain badge gifs written by the Olympus plugin into the
@@ -57,7 +68,9 @@ export const customBadgeUrl = (badgeId: string): string => {
         const interpolated = (typeof raw === 'string') ? config.interpolate(raw) : null;
 
         if (typeof interpolated === 'string' && interpolated.length) template = interpolated;
-    } catch {}
+    } catch {
+        // No configuration to read yet: the default album path applies.
+    }
 
     return template.replace(/%badgename%/g, encodeURIComponent(badgeId));
 };
@@ -112,13 +125,7 @@ const awaitResult = (action: number, request: () => CustomBadgeSaveComposer | Cu
         select: (event) => {
             const parser = event.getParser();
 
-            if (!parser.success) {
-                const err = new Error(parser.errorMessage || 'Request failed.') as Error & { code?: string };
-
-                err.code = parser.errorCode || undefined;
-
-                throw err;
-            }
+            if (!parser.success) throw codedError(parser.errorCode, parser.errorMessage || 'Request failed.');
 
             return parser.badge;
         }
@@ -163,7 +170,8 @@ const injectTextsIntoLocalization = (texts: Record<string, string> | null | unde
 
 export const ensureCustomBadgeTexts = (): Promise<void> => {
     if (customBadgeTextsLoadPromise) return customBadgeTextsLoadPromise;
-    customBadgeTextsLoadPromise = (async () => {
+
+    const load: Promise<void> = (async () => {
         try {
             const texts = await awaitNitroResponse<CustomBadgeTextsEvent, Record<string, string>>({
                 request: () => new CustomBadgeTextsRequestComposer(),
@@ -180,9 +188,15 @@ export const ensureCustomBadgeTexts = (): Promise<void> => {
                 }
             });
             injectTextsIntoLocalization(texts);
-        } catch {}
+        } catch {
+            // A failed request must not stay cached, or the texts never load: the next call asks again.
+            if (customBadgeTextsLoadPromise === load) customBadgeTextsLoadPromise = null;
+        }
     })();
-    return customBadgeTextsLoadPromise;
+
+    customBadgeTextsLoadPromise = load;
+
+    return load;
 };
 
 export const refreshCustomBadgeTexts = (): Promise<void> => {

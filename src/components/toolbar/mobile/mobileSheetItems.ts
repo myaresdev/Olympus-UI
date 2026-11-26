@@ -48,8 +48,9 @@ export type MobileSheetContext = {
     };
 };
 
-/* Every label is an Olympus `mobile.sheet.*` key, carried by both bundled packs:
-   the stock `toolbar.icon.label.*` keys only exist in the hotel's base language. */
+/* The menu's own labels are Olympus `mobile.sheet.*` keys, carried by both bundled packs: the stock
+   `toolbar.icon.label.*` keys only exist in the hotel's base language. An entry that opens a window
+   reuses that window's title instead. */
 export const mobileSheetText = (key: string, fallback: string): string => {
     const value = LocalizeText(key);
 

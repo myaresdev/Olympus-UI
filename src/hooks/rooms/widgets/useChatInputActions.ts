@@ -126,10 +126,14 @@ export const useChatInputActions = () => {
                         return null;
                     case ':habbicon': {
                         const habbiconId = parseInt(secondPart);
+                        const habbicons = HabbiconAssetManager.getInstance();
 
                         // The ids are positions in the hotel's sheet and nobody knows them: without one the sheet has, the picker opens.
-                        if (HabbiconAssetManager.getInstance().getRuntimeAsset(habbiconId)) SendMessageComposer(new UseHabbiconComposer(habbiconId));
-                        else CreateLinkEvent('habbicons/show');
+                        // The sheet may still be on its way when the command is typed, so the id is looked up once it is there.
+                        void habbicons.preload().then(() => {
+                            if (habbicons.getRuntimeAsset(habbiconId)) SendMessageComposer(new UseHabbiconComposer(habbiconId));
+                            else CreateLinkEvent('habbicons/show');
+                        });
 
                         return null;
                     }

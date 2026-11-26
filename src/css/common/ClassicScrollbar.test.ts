@@ -103,7 +103,9 @@ describe('interface scrollbar theme', () => {
             // The phone screens scroll like a phone: stories strip, feed, comments, grid, search results.
             'css/theme/FlatGramPhone.css',
             // Touch strips with their own fade and arrows: the sheet scroller and the tab row of a fullscreen window.
-            'css/theme/FlatMobileSheet.css'
+            'css/theme/FlatMobileSheet.css',
+            // The phone catalog tab strip: a bar would take its height out of the fixed row, the strip has its own fade and arrows.
+            'css/theme/FlatCatalog.css'
         ]);
         const filesWithHiddenNativeScrollbars = cssFiles(cssRoot)
             .filter((path) => {

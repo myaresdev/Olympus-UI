@@ -1,6 +1,7 @@
 import { FC, memo } from 'react';
 import { FloorplanAvatar } from '../../../hooks/rooms/widgets/useFloorplanAvatars';
 import { tileToScreen } from '../hooks/usePointerToTile';
+import { AVATAR_MARKER_COLOR } from '../state/constants';
 import { Tile } from '../state/types';
 import { HEIGHT_LIFT } from './FloorplanTile';
 
@@ -22,8 +23,8 @@ const FloorplanAvatarLayerImpl: FC<Props> = ({ avatars, tiles }) => {
                 return (
                     <g key={id} data-testid="avatar-marker" data-row={row} data-col={col} className="nitro-floorplan-editor__avatar" style={{ transform: `translate(${cx}px, ${cy}px)` }}>
                         <ellipse cx={0} cy={0} rx={7} ry={3.5} fill="rgba(16, 24, 40, 0.35)" />
-                        <path d="M -5 0 L -6 -10 Q -6 -15 0 -15 Q 6 -15 6 -10 L 5 0 Z" fill="#f97316" stroke="#7c2d12" strokeWidth={1} />
-                        <circle cx={0} cy={-20} r={6.5} fill="#f97316" stroke="#7c2d12" strokeWidth={1} />
+                        <path d="M -5 0 L -6 -10 Q -6 -15 0 -15 Q 6 -15 6 -10 L 5 0 Z" fill={AVATAR_MARKER_COLOR} stroke="#7c2d12" strokeWidth={1} />
+                        <circle cx={0} cy={-20} r={6.5} fill={AVATAR_MARKER_COLOR} stroke="#7c2d12" strokeWidth={1} />
                     </g>
                 );
             })}

@@ -23,25 +23,20 @@ const EN = {
     'setup.step.assets': 'Assets',
     'setup.step.hotel': 'Hotel',
     'setup.step.summary': 'Summary',
-    'setup.emulator.version': 'Emulator %version%, WebSocket on port %port%',
     'setup.emulator.socket.label': 'WebSocket URL (socket.url)',
     'setup.emulator.socket.hint': 'The address the browser uses to talk to the emulator. Behind a reverse proxy or Cloudflare use wss:// and your domain.',
     'setup.emulator.test': 'Test connection',
     'setup.emulator.testing': 'Connecting…',
-    'setup.emulator.test.ok': 'The emulator answers on this address.',
     'setup.emulator.test.fail':
         'No answer from this address. Check that the emulator is running, the port is open and the ws:// or wss:// scheme matches the page.',
     'setup.assets.label': 'Assets URL',
     'setup.assets.hint': 'Public folder of your website that contains bundled/, gamedata/, c_images/ and images/.',
-    'setup.assets.present': 'The emulator also hosts the assets from %dir%',
     'setup.assets.missing': 'olympus.ui.assets.dir points to %dir% but bundled/ and gamedata/ are not there: fix the folder or use the URL of your website.',
     'setup.assets.test': 'Check the assets URL',
     'setup.assets.testing': 'Checking…',
-    'setup.assets.test.ok': 'FurnitureData.json found.',
     'setup.assets.test.fail': 'FurnitureData.json not found at this address (%status%).',
     'setup.hotel.name.label': 'Hotel name',
     'setup.hotel.name.hint': 'Replaces "Habbo" in the client texts. Leave empty to keep the default.',
-    'setup.summary.intro': 'The two configuration files will be written here:',
     'setup.summary.unchanged': 'as detected',
     'setup.summary.readonly': 'The emulator cannot write into its ui/configuration folder. Download the two files and copy them there yourself.',
     'setup.summary.download': 'Download the two files',
@@ -73,6 +68,10 @@ const EN = {
     'down.retry': 'Try again',
     'setup.error.token': 'Token refused.',
     'setup.error.save': 'Save failed (%error%).',
+    'setup.error.save.invalid_ip_header': 'The header that carries the player address is not valid: pick one from the list.',
+    'setup.error.save.invalid_public_url': 'The public address of the hotel is not valid.',
+    'setup.error.save.database_error': 'The database did not store the settings. Check the emulator log, then save again.',
+    'setup.error.save.write_failed': 'The emulator could not write the configuration files. Save again.',
     'setup.progress': 'Step %step% of %total%',
     'setup.auth.eyebrow': 'Access',
     'setup.emulator.headline': 'Where the client finds the emulator',
@@ -151,26 +150,21 @@ const IT: Record<SetupTextKey, string> = {
     'setup.step.assets': 'Asset',
     'setup.step.hotel': 'Hotel',
     'setup.step.summary': 'Riepilogo',
-    'setup.emulator.version': 'Emulatore %version%, WebSocket sulla porta %port%',
     'setup.emulator.socket.label': 'URL WebSocket (socket.url)',
     'setup.emulator.socket.hint':
         "L'indirizzo che il browser usa per parlare con l'emulatore. Dietro un reverse proxy o Cloudflare usa wss:// e il tuo dominio.",
     'setup.emulator.test': 'Prova la connessione',
     'setup.emulator.testing': 'Connessione…',
-    'setup.emulator.test.ok': "L'emulatore risponde a questo indirizzo.",
     'setup.emulator.test.fail':
         "Nessuna risposta da questo indirizzo. Controlla che l'emulatore sia acceso, che la porta sia aperta e che lo schema ws:// o wss:// corrisponda alla pagina.",
     'setup.assets.label': 'URL degli asset',
     'setup.assets.hint': 'Cartella pubblica del tuo sito che contiene bundled/, gamedata/, c_images/ e images/.',
-    'setup.assets.present': "L'emulatore ospita anche gli asset da %dir%",
     'setup.assets.missing': "olympus.ui.assets.dir punta a %dir% ma bundled/ e gamedata/ non ci sono: correggi la cartella oppure usa l'URL del tuo sito.",
     'setup.assets.test': "Verifica l'URL degli asset",
     'setup.assets.testing': 'Verifica…',
-    'setup.assets.test.ok': 'FurnitureData.json trovato.',
     'setup.assets.test.fail': 'FurnitureData.json non trovato a questo indirizzo (%status%).',
     'setup.hotel.name.label': "Nome dell'hotel",
     'setup.hotel.name.hint': 'Sostituisce "Habbo" nei testi del client. Lascia vuoto per tenere il nome predefinito.',
-    'setup.summary.intro': 'I due file di configurazione verranno scritti qui:',
     'setup.summary.unchanged': 'come rilevato',
     'setup.summary.readonly': "L'emulatore non può scrivere nella sua cartella ui/configuration. Scarica i due file e copiali lì a mano.",
     'setup.summary.download': 'Scarica i due file',
@@ -201,10 +195,14 @@ const IT: Record<SetupTextKey, string> = {
     'down.retry': 'Riprova',
     'setup.error.token': 'Token rifiutato.',
     'setup.error.save': 'Salvataggio fallito (%error%).',
+    'setup.error.save.invalid_ip_header': "L'header con l'indirizzo dei giocatori non è valido: scegline uno dall'elenco.",
+    'setup.error.save.invalid_public_url': "L'indirizzo pubblico dell'hotel non è valido.",
+    'setup.error.save.database_error': "Il database non ha salvato le impostazioni. Controlla il log dell'emulatore, poi salva di nuovo.",
+    'setup.error.save.write_failed': "L'emulatore non è riuscito a scrivere i file di configurazione. Salva di nuovo.",
     'setup.progress': 'Passo %step% di %total%',
     'setup.auth.eyebrow': 'Accesso',
     'setup.emulator.headline': "Collegamento all'emulatore",
-    'setup.assets.headline': 'Collegamento agli assets (Furni, avatar e immagini)',
+    'setup.assets.headline': 'Collegamento agli asset (furni, avatar e immagini)',
     'setup.hotel.headline': 'Come si chiama il tuo hotel',
     'setup.summary.headline': 'Controlla e salva',
     'setup.tile.ws.port': 'WebSocket porta %port%',
@@ -260,7 +258,21 @@ export const setupText = (key: SetupTextKey, params: Record<string, string | num
     const table = locale === 'it' ? IT : EN;
     let text: string = table[key] ?? EN[key];
 
-    for (const [name, value] of Object.entries(params)) text = text.replace(`%${name}%`, String(value));
+    for (const [name, value] of Object.entries(params)) text = text.split(`%${name}%`).join(String(value));
 
     return text;
 };
+
+const SAVE_FAILURE_KEYS: Record<string, SetupTextKey> = {
+    invalid_ip_header: 'setup.error.save.invalid_ip_header',
+    invalid_public_url: 'setup.error.save.invalid_public_url',
+    database_error: 'setup.error.save.database_error',
+    write_failed: 'setup.error.save.write_failed',
+    folder_not_found: 'setup.assets.dir.fail.folder_not_found',
+    badge_folder_unusable: 'setup.assets.dir.fail.badge_folder_unusable',
+    usercontent_unwritable: 'setup.site.dir.fail.usercontent_unwritable'
+};
+
+/** Why the plugin refused to save, in words; a code it does not explain is shown as it came. */
+export const setupSaveFailure = (code: string, locale = setupLocale()): string =>
+    setupText(Object.hasOwn(SAVE_FAILURE_KEYS, code) ? SAVE_FAILURE_KEYS[code] : 'setup.error.save', { error: code }, locale);

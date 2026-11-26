@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { type SetupState, setupText } from '../../api/setup';
 import { SetupAssetsStep } from './SetupAssetsStep';
@@ -106,6 +106,25 @@ describe('SetupAssetsStep', () => {
         expect(screen.getByText(setupText('setup.assets.dir.status.fail'))).toBeInTheDocument();
         expect(screen.queryByText(setupText('setup.assets.dir.hint'))).toBeNull();
         expect(screen.getByText(setupText('setup.assets.hint'))).toBeInTheDocument();
+    });
+
+    it('drops a folder answer that arrives after the folder was edited', async () => {
+        let answer: (checked: { dir: string; ok: boolean }) => void = () => {};
+
+        checkAssetsFolder.mockReturnValue(
+            new Promise((resolve) => {
+                answer = resolve;
+            })
+        );
+        renderStep(state);
+
+        fireEvent.click(screen.getByRole('button', { name: setupText('setup.assets.dir.test') }));
+        fireEvent.change(screen.getByLabelText(setupText('setup.assets.dir.label')), { target: { value: '/var/www/assets' } });
+
+        await act(async () => answer({ dir: '/srv/www/nitro-assets', ok: true }));
+
+        expect(screen.queryByText(setupText('setup.assets.dir.status.ok'))).toBeNull();
+        expect(screen.getByRole('button', { name: setupText('setup.assets.dir.test') })).toBeEnabled();
     });
 });
 

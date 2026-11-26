@@ -2,19 +2,13 @@ import { FC, useEffect, useState } from 'react';
 import {
     getInstructionFrame,
     isInstructionPageHighlighted,
-    LocalizeText,
+    localizeWithFallback,
     SNOWWAR_INSTRUCTION_FRAME_MS,
     SNOWWAR_INSTRUCTION_PAGES,
     wrapInstructionPage
 } from '../../../../api';
 import { SNOWWAR_AIR_ASSETS } from '../../../../assets/images/snowstorm/air';
 import { useGameCenter } from '../../../../hooks';
-
-const localizeWithFallback = (key: string, fallback: string) =>
-{
-    const text = LocalizeText(key);
-    return text && text !== key ? text : fallback;
-};
 
 const INSTRUCTION_FALLBACKS = [
     'Click on empty tiles to move.',
@@ -40,7 +34,7 @@ export const SnowWarInstructionsView: FC = () =>
     const current = SNOWWAR_INSTRUCTION_PAGES[page];
 
     // Restart the strip from frame 0 whenever the page changes, then step once
-    // per INSTRUCTION_FRAME_LENGTH like SnowWarAnimatedWindowElement.
+    // per SNOWWAR_INSTRUCTION_FRAME_MS like SnowWarAnimatedWindowElement.
     useEffect(() =>
     {
         const startedAt = Date.now();
@@ -64,20 +58,20 @@ export const SnowWarInstructionsView: FC = () =>
 
     return (
         <div className="snowwar-instructions">
-            <button aria-label="previous" className="snowwar-instructions__arrow snowwar-instructions__arrow--prev" type="button" onClick={ () => goTo(-1) }>
+            <button aria-label={ localizeWithFallback('snowwar.instructions.previous', 'Previous') } className="snowwar-instructions__arrow snowwar-instructions__arrow--prev" type="button" onClick={ () => goTo(-1) }>
                 <img alt="" src={ SNOWWAR_AIR_ASSETS.scroll_left } />
             </button>
             <div className="snowwar-instructions__image">
                 { image && <img alt="" src={ image } /> }
             </div>
-            <button aria-label="next" className="snowwar-instructions__arrow snowwar-instructions__arrow--next" type="button" onClick={ () => goTo(1) }>
+            <button aria-label={ localizeWithFallback('snowwar.instructions.next', 'Next') } className="snowwar-instructions__arrow snowwar-instructions__arrow--next" type="button" onClick={ () => goTo(1) }>
                 <img alt="" src={ SNOWWAR_AIR_ASSETS.scroll_right } />
             </button>
             <div className="snowwar-instructions__pages">
                 { SNOWWAR_INSTRUCTION_PAGES.map((_, index) => (
                     <button
                         key={ index }
-                        aria-label={ `page ${ index + 1 }` }
+                        aria-label={ localizeWithFallback('snowwar.instructions.page', 'Page %page%', [ 'page' ], [ String(index + 1) ]) }
                         className="snowwar-instructions__ball"
                         type="button"
                         onClick={ () =>

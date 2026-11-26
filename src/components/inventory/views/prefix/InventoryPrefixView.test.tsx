@@ -125,6 +125,19 @@ describe('inventory prefix tab', () => {
         expect(mocks.prefixes.deletePrefix).toHaveBeenCalledWith(2);
     });
 
+    it('writes a prefix made of replacement patterns as it was typed', () => {
+        const odd = prefix(3, '$& $1');
+
+        mocks.prefixes.prefixes = [...mocks.prefixes.prefixes, odd];
+        mocks.prefixes.selectedPrefix = odd;
+
+        const { container } = render(<InventoryPrefixView />);
+
+        fireEvent.click(container.querySelector('.nitro-inventory-badge-action'));
+
+        expect(mocks.showConfirm.mock.calls[0][0]).toBe("Vuoi davvero eliminare il prefisso {$& $1}? L'azione non si può annullare.");
+    });
+
     it('switches to the icons and activates the selected one', () => {
         render(<InventoryPrefixView />);
 

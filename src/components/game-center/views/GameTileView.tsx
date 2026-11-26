@@ -9,6 +9,7 @@ import {
     getGamesLeftStatus,
     getSnowWarTokenPrice,
     LocalizeText,
+    localizeWithFallback,
     SendMessageComposer,
     SNOWWAR_TOKEN_BUTTONS,
     snowWarBlockSecondsLeft
@@ -16,7 +17,7 @@ import {
 import { SNOWWAR_AIR_ASSETS } from '../../../assets/images/snowstorm/air';
 import snowStormLogo from '../../../assets/images/snowstorm/original/snowstorm_logo.png';
 import { useGameCenter, useNotification, useSnowWar } from '../../../hooks';
-import { localizeWithFallback, snowWarErrorText } from './snowwar/SnowWarErrorTexts';
+import { snowWarErrorText } from './snowwar/SnowWarErrorTexts';
 
 /**
  * SnowStorm in the game center window: the original artwork at its own pixel
@@ -26,7 +27,7 @@ import { localizeWithFallback, snowWarErrorText } from './snowwar/SnowWarErrorTe
  */
 export const GameTileView: FC<{ game: GameConfigurationData }> = ({ game }) =>
 {
-    const { accountStatus, setSelectedGame, blockedUntil, setInstructionsOpen, tokenOffers } = useGameCenter();
+    const { accountStatus, setSelectedGame, blockedUntil, setInstructionsOpen, tokenOffers, gameOffline = false } = useGameCenter();
     const { showConfirm = null } = useNotification();
     const { phase, queuePosition, queueSize, lobbySeconds, queueInfo, errorCode, arenaQueuePosition = -1, leaveQueue, requestLeaderboard, startEditing } = useSnowWar();
     const [now, setNow] = useState(() => Date.now());
@@ -159,13 +160,16 @@ export const GameTileView: FC<{ game: GameConfigurationData }> = ({ game }) =>
                     </button>
                 )}
                 {errorText && <div className="game-tile__error">{errorText}</div>}
+                {!inQueue && gameOffline && (
+                    <div className="game-tile__error">{localizeWithFallback('gamecenter.offline', 'This game is not available right now.')}</div>
+                )}
                 <div className="game-tile__actions">
                     {inQueue && (
                         <button className="ui-pill ui-pill--danger" type="button" onClick={() => leaveQueue()}>
                             {localizeWithFallback('snowwar.queue.leave', 'Leave queue')}
                         </button>
                     )}
-                    {!inQueue && gamesLeft.canStart && (
+                    {!inQueue && gamesLeft.canStart && !gameOffline && (
                         <button
                             className={`ui-pill ui-pill--accent${(blockSeconds > 0) ? ' game-tile__play--blocked' : ''}`}
                             disabled={blockSeconds > 0}

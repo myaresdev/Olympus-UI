@@ -33,7 +33,7 @@ export const ChatInputMentionSelectorView: FC<ChatInputMentionSelectorViewProps>
         <div className="chat-input-mention-popover">
             <div className="chat-input-mention-popover-header">
                 <span className="chat-input-mention-popover-header-dot" aria-hidden />
-                <span>Menzioni</span>
+                <span>{localizeWithFallback('mentions.tab.title', 'Menzioni')}</span>
             </div>
             <div ref={listRef} className="chat-input-mention-popover-list">
                 {suggestions.map((suggestion, index) => {

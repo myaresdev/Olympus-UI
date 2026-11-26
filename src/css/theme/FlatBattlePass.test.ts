@@ -80,7 +80,10 @@ describe('flat battle pass', () => {
     });
 
     it('puts the season card beside the track and the tasks beside their detail', () => {
-        expect(rule('.battlepass-window .battlepass-top')).toContain('grid-template-columns: 264px minmax(0, 1fr);');
+        expect(rule('.nitro-card-shell.battlepass-window')).toContain('--bp-season-w: 264px;');
+        expect(rule('.battlepass-window .battlepass-top')).toContain('grid-template-columns: var(--bp-season-w) minmax(0, 1fr);');
+        // The skyline starts where the season card ends.
+        expect(rule('.battlepass-window .battlepass-top::after')).toContain('left: var(--bp-season-w);');
         expect(rule('.battlepass-window .battlepass-bottom')).toContain('grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);');
         // Five levels a page (BATTLE_PASS_PAGE_SIZE), no gap: the rail runs unbroken from column to column.
         expect(rule('.battlepass-window .battlepass-track__columns')).toContain('grid-template-columns: repeat(5, minmax(0, 1fr));');

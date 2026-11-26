@@ -420,6 +420,43 @@ describe('FloorplanEditorView container', () => {
         });
     });
 
+    it('keeps what the earlier packets seeded when the height map arrives last', () => {
+        openEditor();
+        act(() => messageHandlers.get(RoomEntryTileMessageEvent)!({ getParser: () => ({ x: 3, y: 4, direction: 6 }) }));
+        // server sends 2 for both; convertSettingToNumber(2) = 3, Save turns it back into 1
+        act(() => messageHandlers.get(RoomVisualizationSettingsEvent)!({ getParser: () => ({ thicknessWall: 2, thicknessFloor: 2 }) }));
+        act(() => messageHandlers.get(FloorHeightMapEvent)!({ getParser: () => ({ model: '00\rxq', wallHeight: 5 }) }));
+        sendMessageComposer.mockClear();
+        fireEvent.click(findByExactText('floor.plan.editor.save')!);
+        const composer = sendMessageComposer.mock.calls[0][0];
+        expect(composer).toBeInstanceOf(UpdateFloorPropertiesMessageComposer);
+        expect([composer.doorX, composer.doorY, composer.dir]).toEqual([3, 4, 6]);
+        expect([composer.thicknessWall, composer.thicknessFloor]).toEqual([1, 1]);
+        expect(composer.wallHeight).toBe(5);
+    });
+
+    it('Save in the text window sends the same floor properties, with the typed rows', () => {
+        openEditor();
+        act(() => messageHandlers.get(RoomEntryTileMessageEvent)!({ getParser: () => ({ x: 1, y: 0, direction: 4 }) }));
+        act(() => messageHandlers.get(FloorHeightMapEvent)!({ getParser: () => ({ model: '00\r00', wallHeight: 4 }) }));
+        fireEvent.click(findByExactText('floor.plan.editor.import.export')!);
+        fireEvent.change(document.querySelector('textarea') as HTMLTextAreaElement, { target: { value: '00\n0x' } });
+        sendMessageComposer.mockClear();
+        fireEvent.click(document.querySelector('[data-testid="import-save"]') as HTMLButtonElement);
+        expect(sendMessageComposer).toHaveBeenCalledTimes(1);
+        const composer = sendMessageComposer.mock.calls[0][0];
+        expect(composer).toBeInstanceOf(UpdateFloorPropertiesMessageComposer);
+        expect(composer.tilemap).toBe('00\r0x');
+        expect([composer.doorX, composer.doorY, composer.dir]).toEqual([1, 0, 4]);
+        expect(composer.wallHeight).toBe(4);
+    });
+
+    it('counts the tiles in the header through the editor texts', () => {
+        openEditor();
+        act(() => messageHandlers.get(FloorHeightMapEvent)!({ getParser: () => ({ model: '00\r0x', wallHeight: 0 }) }));
+        expect(document.body.textContent).toContain('Area 3 (3 tiles)');
+    });
+
     it('RoomEngineEvent.DISPOSED hides the editor', () => {
         render(<FloorplanEditorView />);
         const tracker = (AddLinkEventTracker as ReturnType<typeof vi.fn>).mock.calls[0][0];

@@ -67,17 +67,6 @@ export const HabbiconHubView: FC<HabbiconHubViewProps> = ({ baseUrl, sets, favor
             </button>
         ));
 
-    const renderProgress = (count: number) => (
-        <div className="habbicon-hub-window__progress">
-            <div className="habbicon-hub-window__bar">
-                <span style={{ width: count ? '100%' : '0%' }} />
-            </div>
-            <strong>
-                {count} / {count}
-            </strong>
-        </div>
-    );
-
     return (
         <NitroCardView
             className="habbicon-hub-window ui-flat ui-flat--brand w-[600px] max-w-[95vw]"
@@ -121,7 +110,6 @@ export const HabbiconHubView: FC<HabbiconHubViewProps> = ({ baseUrl, sets, favor
                         <span className="ui-eyebrow">{localizeWithFallback('habbicon_book.sets_completed', 'Set completati')}</span>
                         <strong>{completedSets}</strong>
                     </div>
-                    {renderProgress(ownedCount)}
                 </div>
                 {tab === 'all_sets' && (
                     <div className="habbicon-hub-window__sets">
@@ -142,9 +130,7 @@ export const HabbiconHubView: FC<HabbiconHubViewProps> = ({ baseUrl, sets, favor
                                         {icon && <span className="habbicon-hub-window__rail-icon" style={habbiconSpriteStyle(icon, baseUrl)} />}
                                         <span className="ui-row__copy">
                                             <span className="ui-row__title">{set.title}</span>
-                                            <span className="ui-row__desc">
-                                                {set.entries.length} / {set.entries.length}
-                                            </span>
+                                            <span className="ui-row__desc">{set.entries.length}</span>
                                         </span>
                                     </button>
                                 );
@@ -154,7 +140,6 @@ export const HabbiconHubView: FC<HabbiconHubViewProps> = ({ baseUrl, sets, favor
                             <div className="ui-pane habbicon-hub-window__page">
                                 <span className="ui-pane__title">{activeSet.title}</span>
                                 {activeSet.description && <span className="ui-note">{activeSet.description}</span>}
-                                {renderProgress(activeSet.entries.length)}
                                 <div className="habbicon-grid has-classic-scrollbar">{renderTiles(activeSet.entries)}</div>
                             </div>
                         )}

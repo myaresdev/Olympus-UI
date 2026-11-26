@@ -1,10 +1,4 @@
-import { LocalizeText } from '../../../../api';
-
-export const localizeWithFallback = (key: string, fallback: string) =>
-{
-    const text = LocalizeText(key);
-    return text && text !== key ? text : fallback;
-};
+import { localizeWithFallback } from '../../../../api';
 
 /** Server SnowWar error code (SnowWarConstants.ERROR_*) -> UITexts key and English fallback. */
 export const SNOWWAR_ERROR_TEXTS: Record<number, [string, string]> = {

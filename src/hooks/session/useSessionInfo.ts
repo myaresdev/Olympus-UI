@@ -1,4 +1,12 @@
-import { GetSessionDataManager, RoomUnitChatStyleComposer, UserInfoDataParser, UserInfoEvent, UserSettingsEvent } from '@olympus/renderer';
+import {
+    GetSessionDataManager,
+    PerkAllowancesMessageEvent,
+    PerkEnum,
+    RoomUnitChatStyleComposer,
+    UserInfoDataParser,
+    UserInfoEvent,
+    UserSettingsEvent
+} from '@olympus/renderer';
 import { useState } from 'react';
 import { registerSharedHook, useSharedHook } from '@/state/useSharedHook';
 import { SendMessageComposer } from '../../api';
@@ -9,6 +17,7 @@ import { useUserDataSnapshot } from './useSessionSnapshots';
 const useSessionInfoState = () => {
     const [userInfo, setUserInfo] = useState<UserInfoDataParser>(null);
     const [chatStyleId, setChatStyleId] = useState<number>(0);
+    const [canUseGuideTool, setCanUseGuideTool] = useState(false);
 
     const updateChatStyleId = (styleId: number) => {
         setChatStyleId(styleId);
@@ -27,7 +36,12 @@ const useSessionInfoState = () => {
         setChatStyleId(event.getParser().chatType);
     });
 
-    return { userInfo, chatStyleId, respectUser, respectPet, updateChatStyleId };
+    // The allowances come once at login: whoever opens later (the avatar menu) reads them from here.
+    useMessageEvent<PerkAllowancesMessageEvent>(PerkAllowancesMessageEvent, (event) => {
+        setCanUseGuideTool(event.getParser().isAllowed(PerkEnum.USE_GUIDE_TOOL));
+    });
+
+    return { userInfo, chatStyleId, canUseGuideTool, respectUser, respectPet, updateChatStyleId };
 };
 
 // Public surface. SessionDataManager already invalidates the

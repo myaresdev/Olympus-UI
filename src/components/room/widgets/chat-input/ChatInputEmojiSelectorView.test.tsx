@@ -201,6 +201,19 @@ describe('chat bar emoji / habbicons bubble', () => {
         expect(all('.habbicon-tile')).toHaveLength(5);
     });
 
+    it('keeps the Habbicons pill when the Enter that sent the command reaches the focused tab', async () => {
+        render(<ChatInputEmojiSelectorView addChatEmoji={vi.fn()} />);
+
+        act(() => mocks.trackers[0].linkReceived('habbicons/show'));
+
+        await waitFor(() => expect(document.activeElement).toBe(tab('Habbicons')));
+
+        fireEvent.click(document.activeElement as HTMLElement);
+
+        expect(tab('Habbicons')).toHaveAttribute('aria-selected', 'true');
+        expect(all('.habbicon-tile')).toHaveLength(5);
+    });
+
     it('stops listening for the command once it is gone, and never listens with habbicons off', () => {
         const view = render(<ChatInputEmojiSelectorView addChatEmoji={vi.fn()} />);
 

@@ -78,6 +78,15 @@ export const ChatInputEmojiSelectorView: FC<ChatInputEmojiSelectorViewProps> = (
                     sideOffset={10}
                     collisionPadding={12}
                     arrowPadding={16}
+                    // Radix focuses the first tab; the Enter that sent the chat command then clicks it on keypress.
+                    onOpenAutoFocus={(event) => {
+                        const activeTab = (event.currentTarget as HTMLElement | null)?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+
+                        if (!activeTab) return;
+
+                        event.preventDefault();
+                        activeTab.focus();
+                    }}
                 >
                     {hasHabbicons && (
                         <div className="swf-chat-picker-tabs" role="tablist">

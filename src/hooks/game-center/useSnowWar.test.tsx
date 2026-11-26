@@ -4,18 +4,26 @@ import {
     Game2FriendsLeaderboardEvent,
     Game2GameCancelledMessageEvent,
     Game2TotalLeaderboardEvent,
+    SnowWarInitArenaEvent,
     SnowWarStartLobbyCounterEvent,
     WeeklyCompetitiveLeaderboardEvent
 } from '@olympus/renderer';
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { consumeSnowWarReturnRoom, setSnowWarReturnRoom } from '../../api/snowwar';
 import { useSnowWarState } from './useSnowWar';
 
-const mocks = vi.hoisted(() => ({ handlers: new Map<unknown, (event: any) => void>() }));
+const mocks = vi.hoisted(() => ({
+    handlers: new Map<unknown, (event: any) => void>(),
+    visitDesktop: vi.fn(),
+    roomSession: null as { roomId: number } | null
+}));
 
 vi.mock('../../api', async (importOriginal) => ({
     ...(await importOriginal<typeof import('../../api')>()),
-    SendMessageComposer: vi.fn()
+    GetRoomSession: () => mocks.roomSession,
+    SendMessageComposer: vi.fn(),
+    VisitDesktop: mocks.visitDesktop
 }));
 
 vi.mock('../events', () => ({
@@ -33,7 +41,12 @@ const fire = (type: unknown, parser: unknown = {}) => {
 const entry = (userId: number, name: string) => ({ userId, score: 10, rank: 1, name, figure: 'hd-180-1', gender: 'M' });
 
 describe('useSnowWarState', () => {
-    beforeEach(() => mocks.handlers.clear());
+    beforeEach(() => {
+        mocks.handlers.clear();
+        mocks.visitDesktop.mockClear();
+        mocks.roomSession = null;
+        consumeSnowWarReturnRoom();
+    });
 
     it('opens the all-time tables and keeps the week of the last weekly table', () => {
         const { result } = renderHook(() => useSnowWarState());
@@ -97,5 +110,47 @@ describe('useSnowWarState', () => {
         fire(Game2GameCancelledMessageEvent);
 
         expect(result.current.phase).toBe('idle');
+    });
+
+    it('stays in the room through the queue and the lobby, and leaves it when the arena loads', () => {
+        mocks.roomSession = { roomId: 50 };
+
+        const { result, unmount } = renderHook(() => useSnowWarState());
+
+        fire(SnowWarStartLobbyCounterEvent, { secondsUntilStart: 10 });
+        expect(mocks.visitDesktop).not.toHaveBeenCalled();
+
+        fire(SnowWarInitArenaEvent);
+
+        expect(result.current.phase).toBe('loading');
+        expect(mocks.visitDesktop).toHaveBeenCalledTimes(1);
+        expect(consumeSnowWarReturnRoom()).toBe(50);
+
+        unmount();
+    });
+
+    it('keeps the room to return to when a rematch starts from outside any room', () => {
+        setSnowWarReturnRoom(50);
+
+        const { unmount } = renderHook(() => useSnowWarState());
+
+        fire(SnowWarInitArenaEvent);
+
+        expect(consumeSnowWarReturnRoom()).toBe(50);
+
+        unmount();
+    });
+
+    it('leaves the room for the arena editor', () => {
+        mocks.roomSession = { roomId: 50 };
+
+        const { result, unmount } = renderHook(() => useSnowWarState());
+
+        act(() => result.current.startEditing());
+
+        expect(mocks.visitDesktop).toHaveBeenCalledTimes(1);
+        expect(consumeSnowWarReturnRoom()).toBe(50);
+
+        unmount();
     });
 });

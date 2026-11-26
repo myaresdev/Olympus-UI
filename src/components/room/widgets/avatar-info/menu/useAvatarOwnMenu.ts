@@ -2,6 +2,7 @@ import { AvatarAction, AvatarExpressionEnum, CreateLinkEvent, RoomControllerLeve
 import { useState } from 'react';
 import {
     AvatarInfoUser,
+    DispatchUiEvent,
     GetCanStandUp,
     GetConfigurationValue,
     GetOwnPosture,
@@ -14,7 +15,8 @@ import {
     localizeWithFallback,
     PostureTypeEnum
 } from '../../../../../api';
-import { useRoom, useWiredTools } from '../../../../../hooks';
+import { GuideToolEvent } from '../../../../../events';
+import { useRoom, useSessionInfo, useWiredTools } from '../../../../../hooks';
 import { BezelItem } from './AvatarBezelMenu';
 
 interface AirSign {
@@ -89,12 +91,14 @@ export const useAvatarOwnMenu = (subject: AvatarOwnMenuSubject, isDancing: boole
     const [signsPage, setSignsPage] = useState(0);
     const { roomSession = null } = useRoom();
     const { openInspectionForUser, showInspectButton } = useWiredTools();
+    const { canUseGuideTool = false } = useSessionInfo();
 
     const expressionsMenuEnabled = GetConfigurationValue('avatar.expressions_menu.enabled', true);
     const signsEnabled = GetConfigurationValue('avatar.signs.enabled', true);
     const effectsEnabled = !GetConfigurationValue('memenu.effects.widget.disabled', false);
     const sittingEnabled = GetConfigurationValue('avatar.sitting.enabled', true);
     const expression67Enabled = GetConfigurationValue('avatar.expression.67.enabled', false);
+    const guideToolEnabled = GetConfigurationValue('guides.enabled', false) && canUseGuideTool;
 
     const processAction = (name: string) => {
         let hideMenu = true;
@@ -126,6 +130,15 @@ export const useAvatarOwnMenu = (subject: AvatarOwnMenuSubject, isDancing: boole
                         break;
                     case 'badge_leaderboard':
                         CreateLinkEvent('badge-leaderboard/show');
+                        break;
+                    case 'badge_creator':
+                        CreateLinkEvent('badge-creator/show');
+                        break;
+                    case 'group_forums':
+                        CreateLinkEvent('groupforum/show');
+                        break;
+                    case 'guide_tool':
+                        DispatchUiEvent(new GuideToolEvent(GuideToolEvent.SHOW_GUIDE_TOOL));
                         break;
                     case 'expressions':
                         hideMenu = false;
@@ -212,11 +225,15 @@ export const useAvatarOwnMenu = (subject: AvatarOwnMenuSubject, isDancing: boole
         item(id, icon, label, { disabled: hasVip && !canUsePremiumExpression, locked: !hasVip });
 
     /* Dropping the hand item lives in the hand-items window, name change is
-       not offered on this hotel: neither earns a slice here. */
+       not offered on this hotel: neither earns a slice here. With every entry
+       showing the ring is as full as a page of signs: back plus seven. */
     const moreItems = (): BezelItem[] =>
         compact([
             item('customize_nick', 'pencil', localizeWithFallback('widget.memenu.customize_nick', 'Custom nickname')),
             item('badge_leaderboard', 'trophy', localizeWithFallback('badge_leaderboard.title.total_badges', 'Badge leaderboard')),
+            item('badge_creator', 'shield', localizeWithFallback('toolbar.icon.label.badge_creator', 'Badge creator')),
+            item('group_forums', 'whisper', localizeWithFallback('toolbar.icon.label.forums', 'Forums')),
+            guideToolEnabled && item('guide_tool', 'bell', LocalizeText('guide.help.guide.tool.title')),
             isShowDecorate() && item('decorate', 'armchair', LocalizeText('widget.avatar.decorate')),
             showInspectButton && item('inspect', 'search', LocalizeText('infostand.button.wired_inspect'))
         ]);

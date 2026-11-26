@@ -6,14 +6,14 @@ const css = readFileSync(join(process.cwd(), 'src/css/game-center/GameCenterView
 const rule = (selector: string) => css.match(new RegExp(`(?:^|\\}|\\*/)\\s*${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\{([^}]+)\\}`))?.[1] ?? '';
 
 /**
- * The lobby, the arena, the results and the leaderboard keep the original
- * client text (snowwar_ending, snowwar_leaderboard). The game center window
- * is flat and reads the theme font, so the client face stops at the overlays.
+ * The lobby, the arena and the results keep the original client text
+ * (snowwar_ending). The game center window and the leaderboard are flat and
+ * read the theme font, so the client face stops at the overlays.
  */
 describe('SnowStorm overlay text', () => {
     it('is regular Ubuntu inside the overlays only, with the outlined captions on their own faces', () => {
         expect(css).not.toMatch(/font-family: Ubuntu,/);
-        expect(css).toMatch(/:is\(\.snowwar-overlay, \.snowwar-leaderboard-overlay, \.snowwar-toast\) :where\(\*\):not\(svg, svg \*, \.snowwar-stroke\) \{[^}]*HabboAirUbuntu/);
+        expect(css).toMatch(/:is\(\.snowwar-overlay, \.snowwar-toast\) :where\(\*\):not\(svg, svg \*, \.snowwar-stroke\) \{[^}]*HabboAirUbuntu/);
         expect(css).not.toContain('.game-center-main');
         expect(rule('.snowwar-stroke')).toContain('font-family: SnowWarUbuntuBold');
     });
@@ -29,7 +29,7 @@ describe('SnowStorm overlay text', () => {
         for (const [, url] of faces) expect(existsSync(join(process.cwd(), 'src/css/game-center', url)), url).toBe(true);
     });
 
-    it('uses the snowwar_ending and leaderboard sizes', () => {
+    it('uses the snowwar_ending sizes', () => {
         expect(rule('.snowwar-teams__cancel')).toMatch(/font-size: 12px;[^}]*font-weight: 400/);
         expect(rule('.snowwar-results__team-score')).toContain('font-size: 24px');
         expect(rule('.snowwar-results__player-name')).toContain('font-size: 14px');
@@ -38,8 +38,14 @@ describe('SnowStorm overlay text', () => {
         expect(rule('.snowwar-results__spotlight-title')).toContain('font-size: 17px');
         expect(rule('.snowwar-results__spotlight-name')).toContain('font-size: 14px');
         expect(rule('.snowwar-loading__status')).toContain('font-size: 17px');
-        expect(rule('.snowwar-leaderboard-frame__title')).toMatch(/font-size: 12px;[^}]*font-weight: 700/);
-        expect(rule('.snowwar-leaderboard__reset')).toContain('font-weight: 700');
+    });
+
+    it('draws the leaderboard on the theme tokens, with nothing left of the AIR frame', () => {
+        expect(css).not.toContain('.snowwar-leaderboard-overlay');
+        expect(css).not.toContain('.snowwar-leaderboard-frame');
+        expect(css).not.toMatch(/(^|\n)\.snowwar-leaderboard/);
+        expect(rule('.nitro-snowwar-leaderboard .snowwar-leaderboard__row.is-own')).toContain('var(--ui-accent-soft)');
+        expect(rule('.nitro-snowwar-leaderboard .snowwar-leaderboard__score')).toContain('font-family: var(--ui-font)');
     });
 
     it('keeps the green shiny thick skin for the snowwar_ending buttons, not for the tile pills', () => {

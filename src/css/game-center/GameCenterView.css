@@ -225,208 +225,105 @@
 /* ------------------------------------------------------------------ */
 /* SnowWar                                                             */
 /* ------------------------------------------------------------------ */
-.snowwar-leaderboard-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 1700;
+/* SnowStorm scores: a flat card on the theme tokens, like the badge leaderboard. */
+.nitro-snowwar-leaderboard .nitro-snowwar-leaderboard__content {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(11, 28, 42, 0.58);
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px !important;
 }
-.snowwar-leaderboard {
-  position: relative;
-  width: 431px;
-  height: 472px;
-  flex: 0 0 auto;
-  color: #1077ac;
-  font-family: HabboAirUbuntu, UbuntuRegular, sans-serif;
-  image-rendering: pixelated;
-  filter: drop-shadow(4px 4px 4px rgba(0, 0, 0, 0.34));
-}
-.snowwar-leaderboard button {
-  font-family: inherit;
-}
-.snowwar-leaderboard__close {
-  position: absolute;
-  top: 4px;
-  right: 6px;
-  z-index: 4;
-  width: 22px;
-  height: 22px;
-  border: 2px solid #fff;
-  border-radius: 50%;
-  background: #f28a32;
-  color: #fff;
-  font-weight: 800;
-  font-size: 18px;
-  line-height: 15px;
-  text-shadow: 0 1px #9d490d;
-  cursor: pointer;
-}
-.snowwar-leaderboard__tabs {
-  position: absolute;
-  top: 0;
-  left: 107px;
-  z-index: 3;
+.nitro-snowwar-leaderboard .snowwar-leaderboard__list {
   display: flex;
+  flex-direction: column;
+  gap: 3px;
+  /* Eight 36px rows: the card keeps its height while a table loads or pages. */
+  min-height: 309px;
 }
-.snowwar-leaderboard__tab {
-  width: 119px;
-  height: 28px;
-  border: 0;
-  padding: 0 4px 2px;
-  background-color: transparent;
-  color: #fff;
-  font-size: 12px;
-  font-weight: 700;
-  text-align: center;
-  cursor: pointer;
-}
-.snowwar-leaderboard__tab:not(.is-active) {
-  color: #000;
-}
-.snowwar-leaderboard__list {
-  position: absolute;
-  top: 58px;
-  left: 37px;
-  width: 356px;
-  height: 336px;
-  overflow: hidden;
-}
-.snowwar-leaderboard__row {
-  position: relative;
+.nitro-snowwar-leaderboard .snowwar-leaderboard__row {
   display: grid;
-  grid-template-columns: 57px 44px minmax(0, 1fr) 72px;
+  grid-template-columns: 26px 30px minmax(0, 1fr) auto;
   align-items: center;
-  width: 356px;
-  height: 42px;
-  font-size: 15px;
+  gap: 8px;
+  min-height: 36px;
+  padding: 3px 10px;
 }
-.snowwar-leaderboard__highlight {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  width: 356px;
-  height: 42px;
+.nitro-snowwar-leaderboard .snowwar-leaderboard__row.is-own {
+  background: var(--ui-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--ui-accent-border);
 }
-.snowwar-leaderboard__rank,
-.snowwar-leaderboard__avatar,
-.snowwar-leaderboard__name,
-.snowwar-leaderboard__score {
-  position: relative;
-  z-index: 1;
-}
-.snowwar-leaderboard__rank {
-  text-align: center;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-}
-.snowwar-leaderboard__avatar {
+.nitro-snowwar-leaderboard .snowwar-leaderboard__rank {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 40px;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--ui-surface-muted);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-shadow) 14%, transparent);
+  color: var(--ui-text);
+  font-family: var(--ui-font);
+  font-size: 12.5px;
+  font-weight: 800;
+}
+.nitro-snowwar-leaderboard .snowwar-leaderboard__rank.is-rank-1 {
+  background: linear-gradient(180deg, #f3d76a 0%, #d3a12b 100%);
+  box-shadow: none;
+  color: #5a4110;
+}
+.nitro-snowwar-leaderboard .snowwar-leaderboard__rank.is-rank-2 {
+  background: linear-gradient(180deg, #e3e3e3 0%, #b3b3b3 100%);
+  box-shadow: none;
+  color: #4a4a4a;
+}
+.nitro-snowwar-leaderboard .snowwar-leaderboard__rank.is-rank-3 {
+  background: linear-gradient(180deg, #e2aa62 0%, #b8752e 100%);
+  box-shadow: none;
+  color: #5c3510;
+}
+.nitro-snowwar-leaderboard .snowwar-leaderboard__avatar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
   overflow: hidden;
   border: 0;
-  padding: 0;
-  background: none;
+  border-radius: 9px;
+  background: var(--ui-surface-muted);
   cursor: pointer;
 }
-.snowwar-leaderboard__avatar .avatar-image {
-  position: relative;
-  transform-origin: top left;
+.nitro-snowwar-leaderboard .snowwar-leaderboard__avatar.is-group {
+  overflow: visible;
+  background: none;
 }
-.snowwar-leaderboard__name {
-  padding-left: 4px;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.snowwar-leaderboard__score {
-  padding-right: 14px;
-  text-align: right;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-}
-
-.snowwar-leaderboard__empty {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+/* The components-layer .avatar-image pins a 90x130 box; make it fill the tile around the 28px head. */
+.nitro-snowwar-leaderboard .snowwar-leaderboard__avatar .avatar-image.compact-head {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  box-sizing: border-box;
-  padding: 0 28px;
-  /* Dark AIR row blue on the light ice, with a white glow so it stays
-     readable over the SnowStorm logo in the background art. */
-  color: #1077ac;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.4;
-  text-align: center;
-  text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 2px #fff;
 }
-.snowwar-leaderboard__scroll {
-  position: absolute;
-  left: 186px;
-  z-index: 3;
-  width: 58px;
-  height: 28px;
-  border: 0;
-  padding: 0;
-  background: var(--scroll-normal) center / 58px 28px no-repeat;
-  cursor: pointer;
+.nitro-snowwar-leaderboard .snowwar-leaderboard__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.snowwar-leaderboard__scroll:hover {
-  background-image: var(--scroll-hilite);
+.nitro-snowwar-leaderboard .snowwar-leaderboard__score {
+  color: var(--ui-text);
+  font-family: var(--ui-font);
+  font-size: 13px;
+  font-weight: 800;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
-.snowwar-leaderboard__scroll:active {
-  background-image: var(--scroll-click);
+.nitro-snowwar-leaderboard .snowwar-leaderboard__footer {
+  min-height: 26px;
 }
-.snowwar-leaderboard__scroll--up {
-  top: 31px;
-}
-.snowwar-leaderboard__scroll--down {
-  top: 391px;
-}
-.snowwar-leaderboard__scroll:disabled,
-.snowwar-leaderboard__week:disabled {
-  cursor: default;
-}
-.snowwar-leaderboard__week {
-  position: absolute;
-  top: 199px;
-  z-index: 3;
-  width: 14px;
-  height: 18px;
-  border: 0;
-  padding: 0;
-  background-color: transparent;
-  cursor: pointer;
-}
-.snowwar-leaderboard__week--previous {
-  left: 17px;
-}
-.snowwar-leaderboard__week--next {
-  left: 400px;
-}
-.snowwar-leaderboard__week:disabled {
-  visibility: hidden;
-}
-.snowwar-leaderboard__reset {
-  position: absolute;
-  top: 397px;
-  left: 251px;
-  z-index: 3;
-  max-width: 165px;
-  color: #fff;
-  font-size: 14px;
-  font-weight: 700;
-  /* AIR reset_text: white with a 0x1077ac stroke (reset_text_stroke). */
-  text-shadow: -1px 0 #1077ac, 0 1px #1077ac, 1px 0 #1077ac, 0 -1px #1077ac,
-    -1px -1px #1077ac, 1px 1px #1077ac, -1px 1px #1077ac, 1px -1px #1077ac;
+.nitro-snowwar-leaderboard .snowwar-leaderboard__reset {
+  margin-left: auto;
   white-space: nowrap;
 }
 .snowwar-overlay {
@@ -1995,58 +1892,6 @@
   background: #6fbf3f;
 }
 
-/* AIR snowwar_leaderboard frame (437x511, 0x418db0) with its caption. */
-.snowwar-leaderboard-frame {
-  position: relative;
-  width: 437px;
-  padding: 0 3px 3px;
-  border-radius: 8px;
-  background: #418db0;
-  box-shadow: 4px 4px 6px rgba(0, 0, 0, 0.34);
-}
-.snowwar-leaderboard-frame__title {
-  position: relative;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-  /* The style 3 frame caption: 12 px bold white. */
-  font-family: HabboAirUbuntu, UbuntuRegular, sans-serif;
-  font-size: 12px;
-  font-weight: 700;
-  text-shadow: none;
-}
-.snowwar-leaderboard-frame .snowwar-leaderboard {
-  filter: none;
-}
-/* AIR links changeView / changeFriendsView / changeGroupView at y 445. */
-.snowwar-leaderboard__links {
-  position: absolute;
-  top: 445px;
-  left: 0;
-  z-index: 3;
-  width: 431px;
-  display: flex;
-  justify-content: space-around;
-}
-.snowwar-leaderboard__link {
-  width: 140px;
-  height: 18px;
-  border: 0;
-  padding: 0;
-  background: none;
-  color: #1077ac;
-  font-size: 13px;
-  text-align: center;
-  text-decoration: underline;
-  cursor: pointer;
-}
-.snowwar-leaderboard__link.is-active {
-  font-weight: 700;
-  text-decoration: none;
-}
-
 /* AIR UbuntuThick behind white Ubuntu Bold: the outlined SnowWar captions.
    Both are the original client faces kept in webfonts/org fonts, which share
    their advance widths. See SnowWarStrokeText. */
@@ -2081,16 +1926,15 @@
   pointer-events: none;
 }
 
-/* snowwar_ending, snowwar_leaderboard and the in-game HUD all name font_face=Ubuntu (the regular cut);
+/* snowwar_ending and the in-game HUD name font_face=Ubuntu (the regular cut);
    our `Ubuntu` face, which the body inherits, is the condensed one. The outlined captions keep their own faces. */
 .snowwar-overlay,
-.snowwar-leaderboard-overlay,
 .snowwar-toast {
   font-family: HabboAirUbuntu, UbuntuRegular, sans-serif;
 }
 
 @layer base {
-  :is(.snowwar-overlay, .snowwar-leaderboard-overlay, .snowwar-toast) :where(*):not(svg, svg *, .snowwar-stroke) {
+  :is(.snowwar-overlay, .snowwar-toast) :where(*):not(svg, svg *, .snowwar-stroke) {
     font-family: HabboAirUbuntu, UbuntuRegular, sans-serif !important;
   }
 }

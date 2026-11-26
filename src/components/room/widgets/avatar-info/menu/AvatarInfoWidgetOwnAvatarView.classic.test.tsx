@@ -4,8 +4,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AvatarInfoWidgetOwnAvatarView, BEZEL_DROP, SIGN_PAGES, SIGNS_PER_PAGE } from './AvatarInfoWidgetOwnAvatarView';
 
 const mocks = vi.hoisted(() => ({
+    canUseGuideTool: false,
     config: new Map<string, unknown>(),
     createLinkEvent: vi.fn(),
+    dispatchUiEvent: vi.fn(),
     effectId: 0,
     hasClub: true,
     hasVip: true,
@@ -21,6 +23,7 @@ afterEach(() => {
     cleanup();
     vi.clearAllMocks();
     mocks.config.clear();
+    mocks.canUseGuideTool = false;
     mocks.effectId = 0;
     mocks.hasClub = true;
     mocks.hasVip = true;
@@ -44,7 +47,7 @@ vi.mock('@olympus/renderer', () => ({
 }));
 
 vi.mock('../../../../../api', () => ({
-    DispatchUiEvent: vi.fn(),
+    DispatchUiEvent: mocks.dispatchUiEvent,
     GetCanStandUp: () => false,
     GetConfigurationValue: (key: string, fallback: unknown) => (mocks.config.has(key) ? mocks.config.get(key) : fallback),
     GetOwnPosture: () => mocks.posture,
@@ -59,7 +62,13 @@ vi.mock('../../../../../api', () => ({
     SendMessageComposer: vi.fn()
 }));
 
-vi.mock('../../../../../events', () => ({ HelpNameChangeEvent: class {} }));
+vi.mock('../../../../../events', () => ({
+    GuideToolEvent: class {
+        static SHOW_GUIDE_TOOL = 'GTE_SHOW_GUIDE_TOOL';
+        constructor(public type: string) {}
+    },
+    HelpNameChangeEvent: class {}
+}));
 
 vi.mock('../../../../../hooks', () => ({
     useRoom: () => ({
@@ -70,6 +79,7 @@ vi.mock('../../../../../hooks', () => ({
             sendSignMessage: mocks.sendSignMessage
         }
     }),
+    useSessionInfo: () => ({ canUseGuideTool: mocks.canUseGuideTool }),
     useWiredTools: () => ({ openInspectionForUser: vi.fn(), showInspectButton: mocks.showInspectButton })
 }));
 
@@ -233,7 +243,15 @@ describe('own-avatar bezel menu', () => {
         render(<AvatarInfoWidgetOwnAvatarView avatarInfo={avatarInfo} isDancing={false} setIsDecorating={setIsDecorating} onClose={onClose} />);
         fireEvent.click(segment('Altro'));
 
-        expect(segmentLabels()).toEqual(['generic.back', 'Custom nickname', 'Badge leaderboard', 'widget.avatar.decorate', 'infostand.button.wired_inspect']);
+        expect(segmentLabels()).toEqual([
+            'generic.back',
+            'Custom nickname',
+            'Badge leaderboard',
+            'Badge creator',
+            'Forums',
+            'widget.avatar.decorate',
+            'infostand.button.wired_inspect'
+        ]);
         expect(document.querySelector('.bezel-seg.is-disabled')).toBeNull();
 
         fireEvent.click(segment('widget.avatar.decorate'));
@@ -251,7 +269,44 @@ describe('own-avatar bezel menu', () => {
         renderMenu();
         fireEvent.click(segment('Altro'));
 
-        expect(segmentLabels()).toEqual(['generic.back', 'Custom nickname', 'Badge leaderboard', 'infostand.button.wired_inspect']);
+        expect(segmentLabels()).toEqual(['generic.back', 'Custom nickname', 'Badge leaderboard', 'Badge creator', 'Forums', 'infostand.button.wired_inspect']);
+    });
+
+    it('opens the badge creator and the group forums from MODE_MORE', () => {
+        const onClose = vi.fn();
+
+        renderMenu(onClose);
+        fireEvent.click(segment('Altro'));
+        fireEvent.click(segment('Badge creator'));
+        expect(mocks.createLinkEvent).toHaveBeenLastCalledWith('badge-creator/show');
+
+        fireEvent.click(segment('Forums'));
+        expect(mocks.createLinkEvent).toHaveBeenLastCalledWith('groupforum/show');
+        expect(onClose).toHaveBeenCalledTimes(2);
+    });
+
+    it('offers the guide tool only to who holds the perk on a hotel with guides on, and never overfills the ring', () => {
+        mocks.canUseGuideTool = true;
+        renderMenu();
+        fireEvent.click(segment('Altro'));
+        expect(segment('guide.help.guide.tool.title')).toBeNull();
+        cleanup();
+
+        mocks.canUseGuideTool = false;
+        mocks.config.set('guides.enabled', true);
+        renderMenu();
+        fireEvent.click(segment('Altro'));
+        expect(segment('guide.help.guide.tool.title')).toBeNull();
+        cleanup();
+
+        mocks.canUseGuideTool = true;
+        renderMenu();
+        fireEvent.click(segment('Altro'));
+
+        /* Back plus seven is what a page of signs already puts on the band. */
+        expect(segmentLabels()).toHaveLength(SIGNS_PER_PAGE + 2);
+        fireEvent.click(segment('guide.help.guide.tool.title'));
+        expect(mocks.dispatchUiEvent).toHaveBeenCalledWith(expect.objectContaining({ type: 'GTE_SHOW_GUIDE_TOOL' }));
     });
 
     it('pages the 18 signs through the band, six between back and the arrow, and the arrow wraps without closing', () => {

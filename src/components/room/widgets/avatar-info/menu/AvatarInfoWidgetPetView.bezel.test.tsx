@@ -47,6 +47,8 @@ vi.mock('@olympus/renderer', () => ({
     }
 }));
 
+vi.mock('../../../../../events', () => ({ GuideToolEvent: class {} }));
+
 vi.mock('../../../../../api', () => ({
     GetConfigurationValue: () => ({ 'pets.buy_saddle': 'saddle' }),
     GetOwnRoomObject: () => ({ model: { getValue: () => mocks.carryId } }),

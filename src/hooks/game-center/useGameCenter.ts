@@ -18,7 +18,7 @@ import {
 } from '@olympus/renderer';
 import { useCallback, useEffect, useState } from 'react';
 import { registerSharedHook, useSharedHook } from '@/state/useSharedHook';
-import { GetRoomSession, SendMessageComposer, setSnowWarReturnRoom, snowWarBlockDeadline, VisitDesktop } from '../../api';
+import { GetRoomSession, SendMessageComposer, setSnowWarReturnRoom, snowWarBlockDeadline } from '../../api';
 import { useMessageEvent } from '../events';
 
 export const useGameCenterState = () => {
@@ -97,8 +97,8 @@ export const useGameCenterState = () => {
 
     // Entering a room while the hub is open (e.g. the SnowWar arena editor
     // forwarding the player) must close the fullscreen hub overlay, or the
-    // loaded room sits invisible behind it. Normal hub usage never enters a
-    // room (opening it calls VisitDesktop), so this only fires on forwards.
+    // loaded room sits invisible behind it. The hub opens over the room the
+    // player is already in, so this only fires on forwards.
     const onRoomEnter = useCallback(() => setIsVisible(false), []);
 
     useMessageEvent<RoomEnterEvent>(RoomEnterEvent, onRoomEnter);
@@ -120,14 +120,13 @@ export const useGameCenterState = () => {
 
     useEffect(() => {
         if (isVisible) {
-            // Remember the room we're leaving so SnowWar can return us to it on
-            // exit; VisitDesktop() below drops the room session. Overwrites any
-            // stale value (null when we open the hub from outside a room).
+            // The hub opens over the room: browsing games or queueing must not
+            // kick the player out (useSnowWar leaves it when an arena loads).
+            // Overwrites any stale return room (null when opened from outside).
             setSnowWarReturnRoom(GetRoomSession()?.roomId ?? null);
             SendMessageComposer(new GetGameListMessageComposer());
             SendMessageComposer(new Game2CheckGameDirectoryStatusMessageComposer());
             SendMessageComposer(new GetSnowWarGameTokensOfferComposer());
-            VisitDesktop();
         } else {
             setInstructionsOpen(false);
         }

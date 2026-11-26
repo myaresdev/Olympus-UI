@@ -14,14 +14,17 @@ vi.mock('../../../../api', async (importOriginal) => ({
 
 vi.mock('../../../../common', () => ({
     LayoutAvatarImageView: () => <div />,
-    LayoutBadgeImageView: () => <div />
+    LayoutBadgeImageView: () => <div />,
+    NitroCardView: ({ children, className }: any) => <div className={ className }>{ children }</div>,
+    NitroCardHeaderView: ({ headerText, onCloseClick }: any) => <button aria-label="close" data-title={ headerText } type="button" onClick={ onCloseClick } />,
+    NitroCardContentView: ({ children }: any) => <div>{ children }</div>
 }));
 
 vi.mock('../../../../hooks', () => ({ useSnowWar: () => mocks.snowWar }));
 
 const entry = (userId: number, rank: number, gender = 'M') => ({ userId, rank, score: 1000 - rank, name: `name${ userId }`, figure: 'hd', gender });
 
-describe('SnowWarLeaderboardView (AIR LeaderboardViewController)', () =>
+describe('SnowWarLeaderboardView', () =>
 {
     beforeEach(() =>
     {
@@ -39,7 +42,38 @@ describe('SnowWarLeaderboardView (AIR LeaderboardViewController)', () =>
 
     afterEach(() => cleanup());
 
-    it('switches category and period the AIR way', () =>
+    it('is a flat card that closes from its header, with the active filters pressed', () =>
+    {
+        const { container } = render(<SnowWarLeaderboardView />);
+
+        expect(container.querySelector('.nitro-snowwar-leaderboard.ui-flat')).not.toBeNull();
+        expect(container.querySelector('[class*="snowwar-leaderboard-overlay"], [class*="snowwar-leaderboard-frame"], img')).toBeNull();
+        expect(screen.getByLabelText('close').getAttribute('data-title')).toBe('Top Scores');
+        expect([ ...container.querySelectorAll('.ui-pill[aria-pressed="true"]') ].map(pill => pill.textContent)).toEqual([ 'Top Scores', 'This week' ]);
+        expect(screen.getByText(/^Reset: 0d 1h [01]m$/)).not.toBeNull();
+
+        fireEvent.click(screen.getByLabelText('close'));
+        expect(mocks.snowWar.closeLeaderboard).toHaveBeenCalledTimes(1);
+    });
+
+    it('pages the table by eight', () =>
+    {
+        mocks.snowWar.leaderboard = { ...mocks.snowWar.leaderboard, entries: Array.from({ length: 12 }, (_, index) => entry(index + 100, index + 1)) };
+        const { container } = render(<SnowWarLeaderboardView />);
+        const names = () => [ ...container.querySelectorAll('.snowwar-leaderboard__name') ].map(name => name.textContent);
+
+        expect(names()).toHaveLength(8);
+        expect(screen.queryByLabelText('Scroll up')).toBeNull();
+
+        fireEvent.click(screen.getByLabelText('Scroll down'));
+        expect(names()).toEqual([ 'name104', 'name105', 'name106', 'name107', 'name108', 'name109', 'name110', 'name111' ]);
+        expect(screen.queryByLabelText('Scroll down')).toBeNull();
+
+        fireEvent.click(screen.getByLabelText('Scroll up'));
+        expect(names()[0]).toBe('name100');
+    });
+
+    it('switches category and period', () =>
     {
         render(<SnowWarLeaderboardView />);
 

@@ -58,18 +58,6 @@
     image-rendering: pixelated;
 }
 
-.tb-open-shell.tb-radial > .tb-slot .icon-me-forums {
-    background-image: url('@/assets/images/toolbar-2x/icons/me-menu/forums.png');
-    background-size: 32px 30px;
-    image-rendering: pixelated;
-}
-
-.tb-open-shell.tb-radial > .tb-slot .icon-me-helper-tool {
-    background-image: url('@/assets/images/toolbar-2x/icons/me-menu/helper-tool.png');
-    background-size: 32px 30px;
-    image-rendering: pixelated;
-}
-
 .tb-open-shell.tb-radial > .tb-slot .icon-wired-tools {
     background-image: url('@/assets/images/toolbar-2x/air/wired.png');
     background-size: 40px 40px;

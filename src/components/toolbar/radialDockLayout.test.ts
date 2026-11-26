@@ -20,7 +20,7 @@ import {
 
 type Layout = ReturnType<typeof resolveRadialDockLayout>;
 
-/* What a moderator sees in a room on the default config: nine base icons plus the two gated ones. */
+/* What the staff sees in a room on the default config: eleven base icons plus the three gated ones. */
 const MOD_IN_ROOM = [
     'habbo',
     'rooms',
@@ -29,8 +29,11 @@ const MOD_IN_ROOM = [
     'pearphone',
     'fortune-wheel',
     'buildersclub',
-    'me-profile',
+    'me-badge-creator',
+    'me-forums',
     'progression',
+    'game',
+    'me-helper-tool',
     'modtools',
     'housekeeping'
 ];
@@ -104,7 +107,7 @@ describe('radial dock layout', () => {
         const layout = modInRoom();
 
         /* Rings are chains resting on the one inside, so their radius wobbles; the band tells them apart. */
-        const ringOf = (radius: number) => (radius < 90 ? 1 : radius < 145 ? 2 : 3);
+        const ringOf = (radius: number) => (radius < 90 ? 1 : radius < 145 ? 2 : radius < 185 ? 3 : 4);
 
         expect(RADIAL_SEAT_ORDER.filter((name) => MOD_IN_ROOM.includes(name))).toEqual(MOD_IN_ROOM);
         expect(MOD_IN_ROOM.map((name, index) => `${name}@${ringOf(layout.slots[index].radius)}`)).toEqual([
@@ -115,10 +118,13 @@ describe('radial dock layout', () => {
             'pearphone@2',
             'fortune-wheel@2',
             'buildersclub@2',
-            'me-profile@2',
+            'me-badge-creator@2',
+            'me-forums@2',
             'progression@2',
-            'modtools@3',
-            'housekeeping@3'
+            'game@3',
+            'me-helper-tool@4',
+            'modtools@4',
+            'housekeeping@4'
         ]);
 
         /* The first ring hugs the hub: 8px for every size, so the 44px circles sit 4px closer than the 52px ones. */
@@ -148,7 +154,7 @@ describe('radial dock layout', () => {
     it('gives the permission-gated icons a ring of their own and leaves the base seats where a user sees them', () => {
         expect(RADIAL_SEAT_ORDER.slice(-RADIAL_OUTER_SEATS.length)).toEqual(RADIAL_OUTER_SEATS);
 
-        const inRoom = MOD_IN_ROOM.slice(0, 9);
+        const inRoom = MOD_IN_ROOM.slice(0, -RADIAL_OUTER_SEATS.length);
 
         for (const base of [inRoom, inRoom.filter((name) => name !== 'pearphone'), inRoom.slice(0, 4)]) {
             const user = resolveRadialDockLayout(base.map(seatSize));
@@ -224,6 +230,19 @@ describe('radial dock layout', () => {
         expect(source).toContain('RADIAL_SEAT_ORDER');
         expect(source).toContain('.sort((a, b) => radialSeatRank(a) - radialSeatRank(b))');
         expect(source).toContain('resolveRadialDockLayout(satellites.map(radialSeatSize), outerCount)');
+    });
+
+    it('gives a seat to every icon the fan renders, so none queues up behind the gated ring', () => {
+        const source = readFileSync(resolve(process.cwd(), 'src/components/toolbar/ToolbarView.tsx'), 'utf8');
+        const fan = source.slice(source.indexOf('ref={leftShellRef}'), source.indexOf('ref={rightDockRef}'));
+        const icons = [...fan.matchAll(/icon="([a-z0-9-]+)"/g)].map((match) => match[1]);
+
+        expect(icons).toContain('game');
+        expect(icons).toEqual(expect.arrayContaining(['me-badge-creator', 'me-forums', 'me-helper-tool']));
+        expect(icons.filter((icon) => !RADIAL_SEAT_ORDER.includes(icon))).toEqual([]);
+        expect(source).not.toContain('ToolbarMeView');
+        /* `toolbar.icon.label.*` is not in every hotel pack: the tooltip must not show the raw key. */
+        expect(fan).not.toContain("LocalizeText('toolbar.icon.label.");
     });
 
     it('keeps exactly the clearance between the closest circles, wide or not, and the hub', () => {

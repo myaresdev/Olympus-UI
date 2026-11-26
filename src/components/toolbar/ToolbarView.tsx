@@ -12,12 +12,14 @@ import {
     Wait,
     YouTubeRoomSettingsEvent
 } from '@olympus/renderer';
-import { AnimatePresence, motion, Variants } from 'framer-motion';
+import { motion, Variants } from 'framer-motion';
 import { CSSProperties, FC, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
+    DispatchUiEvent,
     GetConfigurationValue,
     getHousekeepingExternalUrl,
     isHousekeepingEnabled,
+    LocalizeText,
     localizeWithFallback,
     MessengerIconState,
     OpenMessengerChat,
@@ -30,7 +32,7 @@ import memenuCircleImg from '../../assets/images/toolbar/air/memenu-circle.png';
 import { Flex, LayoutAvatarImageView, LayoutItemCountView } from '../../common';
 import { PearPhoneIcons } from '../../common/phone/PearPhoneIcons';
 import { closePearPhone, getPearPhoneApp, openPearPhoneApp } from '../../state/pearPhone';
-import { SoundboardRoomMessageEvent } from '../../events';
+import { GuideToolEvent, SoundboardRoomMessageEvent } from '../../events';
 import {
     useAchievements,
     useBuildHeight,
@@ -52,7 +54,6 @@ import { resolveDockScale } from './dockScale';
 import { trackKeyboardInset } from './keyboardInset';
 import { RADIAL_OUTER_SEATS, RADIAL_SEAT_ORDER, RADIAL_SLOT_SIZE, RADIAL_WIDE_SEATS, RADIAL_WIDE_SLOT_SIZE, resolveRadialDockLayout } from './radialDockLayout';
 import { ToolbarItemView } from './ToolbarItemView';
-import { ToolbarMeView } from './ToolbarMeView';
 import { MobileSheetView } from './mobile/MobileSheetView';
 import { buildMobileSheetGroups } from './mobile/mobileSheetItems';
 import { YouTubePlayerView } from './YouTubePlayerView';
@@ -73,7 +74,6 @@ const shellVariants: Variants = {
 
 const SHELL_TRANSITION = { type: 'spring' as const, stiffness: 260, damping: 26 };
 const NAV_TRANSITION = { type: 'spring' as const, stiffness: 300, damping: 28 };
-const ME_POPOVER_TRANSITION = { type: 'spring' as const, stiffness: 420, damping: 28 };
 const RADIAL_ICON_PATTERN = /\bicon-([a-z0-9-]+)/i;
 
 const radialIconName = (satellite: HTMLElement): string => {
@@ -93,7 +93,6 @@ const radialSeatSize = (satellite: HTMLElement): number => (RADIAL_WIDE_SEATS.in
 
 export const ToolbarView: FC<{ isInRoom: boolean }> = (props) => {
     const { isInRoom } = props;
-    const [isMeExpanded, setMeExpanded] = useState(false);
     const [isTouchLayout, setIsTouchLayout] = useState(false);
     // The fan is a gesture, not a preference: every session starts closed.
     const [radialOpen, setRadialOpen] = useState(false);
@@ -554,28 +553,32 @@ export const ToolbarView: FC<{ isInRoom: boolean }> = (props) => {
                         <img src={memenuCircleImg} alt="" className="tb-memenu-circle" />
                         {!radialOpen && hubUnseenCount > 0 && <LayoutItemCountView skin="flat" count={hubUnseenCount} className="tb-hub-badge" />}
                     </motion.div>
-                    <motion.div variants={itemVariants} className="relative tb-slot tb-slot-me">
-                        <AnimatePresence>
-                            {isMeExpanded && (
-                                <motion.div
-                                    initial={{ opacity: 0, y: 6, scale: 0.97 }}
-                                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                                    exit={{ opacity: 0, y: 6, scale: 0.97 }}
-                                    transition={ME_POPOVER_TRANSITION}
-                                    className="tb-me-popover pointer-events-auto absolute bottom-[calc(100%+8px)] left-1/2 z-50 -translate-x-1/2"
-                                >
-                                    <ToolbarMeView setMeExpanded={setMeExpanded} unseenAchievementCount={getTotalUnseen} useGuideTool={useGuideTool} />
-                                </motion.div>
-                            )}
-                        </AnimatePresence>
-                        <div
-                            className="nitro-icon icon-me-profile tb-icon cursor-pointer"
-                            onClick={(event) => {
-                                setMeExpanded((value) => !value);
-                                event.stopPropagation();
-                            }}
+                    <motion.div variants={itemVariants} className="tb-slot">
+                        <ToolbarItemView
+                            icon="me-badge-creator"
+                            title={localizeWithFallback('toolbar.icon.label.badge_creator', 'Badge creator')}
+                            onClick={() => CreateLinkEvent('badge-creator/toggle')}
+                            className="tb-icon"
                         />
                     </motion.div>
+                    <motion.div variants={itemVariants} className="tb-slot">
+                        <ToolbarItemView
+                            icon="me-forums"
+                            title={localizeWithFallback('toolbar.icon.label.forums', 'Forums')}
+                            onClick={() => CreateLinkEvent('groupforum/toggle')}
+                            className="tb-icon"
+                        />
+                    </motion.div>
+                    {GetConfigurationValue('guides.enabled') && useGuideTool && (
+                        <motion.div variants={itemVariants} className="tb-slot">
+                            <ToolbarItemView
+                                icon="me-helper-tool"
+                                title={LocalizeText('guide.help.guide.tool.title')}
+                                onClick={() => DispatchUiEvent(new GuideToolEvent(GuideToolEvent.TOGGLE_GUIDE_TOOL))}
+                                className="tb-icon"
+                            />
+                        </motion.div>
+                    )}
                     {isInRoom && showToolbarButton && (
                         <motion.div variants={itemVariants} className="tb-slot tb-slot-tall">
                             <ToolbarItemView icon="wired-tools" onClick={openMonitor} className="tb-icon" />

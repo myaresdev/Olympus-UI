@@ -16,7 +16,7 @@ import { useMessageEvent } from '../../hooks';
 import { loadReceptionImages, receptionImageName, receptionImageTemplate, SCENE_IMAGE_FIELDS, type SceneImageField } from './receptionImages';
 import { AVATAR_ANIMATIONS, AVATAR_DIRECTIONS } from './avatarAnimation';
 import { HotelViewAvatar } from './HotelViewAvatar';
-import { defaultHallOfFameSlot, HALL_OF_FAME_SLOTS, type HallOfFameSlotLayout, parseHallOfFameLayout, serializeHallOfFameLayout } from './hallOfFameLayout';
+import { clampHallOfFameCount, defaultHallOfFameSlot, HALL_OF_FAME_DEFAULT_COUNT, HALL_OF_FAME_SLOTS, type HallOfFameSlotLayout, parseHallOfFameLayout, serializeHallOfFameLayout } from './hallOfFameLayout';
 import { type HotelViewSceneLayer, isScenePositionPlaced, SCENE_HEIGHT, SCENE_LAYER_DEFAULTS, SCENE_POSITION_MAX_X, SCENE_POSITION_MAX_Y, SCENE_POSITION_MIN_X, SCENE_POSITION_MIN_Y, SCENE_WIDTH, scenePositionFromBox, scenePositionStyle } from './scenePosition';
 import { defaultSceneBackground, GRADIENT_PRESETS, parseSceneBackground, type SceneBackground, type SceneBackgroundKind, sceneBackgroundImage, serializeSceneBackground, SOLID_PRESETS } from './sceneBackground';
 import { formatClockTime, type HotelClockSync, hotelMinutesOfDay, nextScheduleWindow, parseSceneSchedule, resolveScheduledBackground, type SceneScheduleWindow, serializeSceneSchedule } from './sceneSchedule';
@@ -94,7 +94,7 @@ interface HotelViewSceneDrag {
 
 const HOTEL_VIEW_WIDTH = SCENE_WIDTH;
 const HOTEL_VIEW_HEIGHT = SCENE_HEIGHT;
-const EMPTY_SCENE: IHotelViewLandingScene = { backgroundUrl: '', leftUrl: '', rightUrl: '', drapeUrl: '', leftX: -1, leftY: -1, rightX: -1, rightY: -1, drapeX: -1, drapeY: -1, hallOfFameX: -1, hallOfFameY: -1, hallOfFameEnabled: false, hallOfFameMode: 'latest_registered', hallOfFameCurrencyType: 0, hallOfFameUsers: [], leftScale: 100, rightScale: 100, drapeScale: 100, avatarX: -1, avatarY: -1, avatarScale: 100, avatarDirection: 2, avatarAnimation: '', hallOfFameLayout: '', backgroundSchedule: '' };
+const EMPTY_SCENE: IHotelViewLandingScene = { backgroundUrl: '', leftUrl: '', rightUrl: '', drapeUrl: '', leftX: -1, leftY: -1, rightX: -1, rightY: -1, drapeX: -1, drapeY: -1, hallOfFameX: -1, hallOfFameY: -1, hallOfFameEnabled: false, hallOfFameMode: 'latest_registered', hallOfFameCurrencyType: 0, hallOfFameUsers: [], leftScale: 100, rightScale: 100, drapeScale: 100, avatarX: -1, avatarY: -1, avatarScale: 100, avatarDirection: 2, avatarAnimation: '', hallOfFameLayout: '', backgroundSchedule: '', hallOfFameCount: HALL_OF_FAME_DEFAULT_COUNT };
 const HOTEL_VIEW_ACTIONS = [
     { value: 'catalog/open', label: 'Open catalogue' },
     { value: 'catalog/open/credits', label: 'Open credits catalogue' },
@@ -666,7 +666,9 @@ export const HotelView: FC = () => {
     // A zoom, not a transform: a scaled layer is composited with bilinear filtering.
     const hallOfFameDeviceScale = (rankScale: number, placed: boolean) => (placed ? sceneSpriteBase : spriteBase) * (rankScale / 100);
     const hallOfFameZoom = (rankScale: number, placed: boolean) => hallOfFameDeviceScale(rankScale, placed) / ((placed ? sceneScale : scale) * pixelRatio);
-    const hallOfFameShown = scene.hallOfFameEnabled && scene.hallOfFameUsers.length > 0;
+    // The plugin sends the ranks of the last save: a size lowered in the editor is previewed by cutting them here.
+    const hallOfFameUsers = scene.hallOfFameUsers.slice(0, clampHallOfFameCount(scene.hallOfFameCount));
+    const hallOfFameShown = scene.hallOfFameEnabled && hallOfFameUsers.length > 0;
     const renderHallOfFameUser = (user: IHotelViewLandingScene['hallOfFameUsers'][number], index: number, placed: boolean) => {
         const slot = hallOfFameLayout[index];
         const style = placed ? getScenePositionStyle(`hof:${index}`) : undefined;
@@ -842,7 +844,7 @@ export const HotelView: FC = () => {
                     </main>
                     {hallOfFameShown && (
                         <div className="hotelview-hall-of-fame" aria-label="Hall of Fame">
-                            {scene.hallOfFameUsers.map((user, index) => (isHallOfFamePlaced(index) ? null : renderHallOfFameUser(user, index, false)))}
+                            {hallOfFameUsers.map((user, index) => (isHallOfFamePlaced(index) ? null : renderHallOfFameUser(user, index, false)))}
                         </div>
                     )}
                     {editingSlot && (
@@ -1008,13 +1010,14 @@ export const HotelView: FC = () => {
                                 <label>Hall of Fame ranking<select value={editingScene.hallOfFameMode} onChange={(event) => setEditingScene({ ...editingScene, hallOfFameMode: event.target.value })}><option value="latest_registered">Latest registered users</option><option value="online_time">Most online time</option><option value="achievement_score">Highest achievement score</option><option value="currency">Highest currency balance</option></select></label>
                                 {editingScene.hallOfFameMode === 'currency' && <label>Currency type<input type="number" min="0" value={editingScene.hallOfFameCurrencyType} onChange={(event) => setEditingScene({ ...editingScene, hallOfFameCurrencyType: Math.max(0, Number(event.target.value) || 0) })} /></label>}
                                 {(() => {
+                                    const count = clampHallOfFameCount(editingScene.hallOfFameCount);
                                     const slots = readHallOfFameLayout(editingScene.hallOfFameLayout);
-                                    const rank = Math.min(hallOfFameRankTab, HALL_OF_FAME_SLOTS - 1);
+                                    const rank = Math.min(hallOfFameRankTab, count - 1);
                                     const slot = slots[rank];
                                     const fallback = defaultHallOfFameSlot(rank);
                                     const placed = slot.x >= 0 && slot.y >= 0;
                                     // A rank still in the strip starts from roughly where the strip draws it.
-                                    const position = placed ? slot : { x: Math.round(sceneWidth / 2 - 32 + (rank - (slots.length - 1) / 2) * 64), y: HOTEL_VIEW_HEIGHT - 166 };
+                                    const position = placed ? slot : { x: Math.round(sceneWidth / 2 - 32 + (rank - (count - 1) / 2) * 64), y: HOTEL_VIEW_HEIGHT - 166 };
                                     const isDefault = !placed && slot.scale === 100 && slot.direction === fallback.direction && !slot.animation;
                                     const update = (patch: Partial<HallOfFameSlotLayout>) => setEditingScene(withHallOfFameSlot(editingScene, rank, patch));
                                     const setPosition = (next: Partial<{ x: number; y: number }>) => update({ x: next.x ?? position.x, y: next.y ?? position.y });
@@ -1022,8 +1025,9 @@ export const HotelView: FC = () => {
                                     return (
                                         <fieldset className="hotelview-layout-editor hotelview-layout-editor--ranks">
                                             <legend>Hall of Fame avatars</legend>
+                                            <label className="hotelview-angle-input"><span>Shown</span><input type="range" min="1" max={HALL_OF_FAME_SLOTS} step="1" value={count} onChange={(event) => setEditingScene({ ...editingScene, hallOfFameCount: Number(event.target.value) })} /><span>{count}</span></label>
                                             <div className="hotelview-layout-editor__images" role="tablist">
-                                                {slots.map((_, index) => <button key={index} type="button" role="tab" aria-selected={index === rank} className={`ui-pill ui-pill--sm${index === rank ? ' ui-pill--accent' : ''}`} title={landingData.scene.hallOfFameUsers[index]?.username} onClick={() => setHallOfFameRankTab(index)}>#{index + 1}</button>)}
+                                                {slots.slice(0, count).map((_, index) => <button key={index} type="button" role="tab" aria-selected={index === rank} className={`ui-pill ui-pill--sm${index === rank ? ' ui-pill--accent' : ''}`} title={landingData.scene.hallOfFameUsers[index]?.username} onClick={() => setHallOfFameRankTab(index)}>#{index + 1}</button>)}
                                             </div>
                                             <label className="hotelview-angle-input"><span>Scale</span><input type="range" min={SCENE_SCALE_MIN} max={SCENE_SCALE_MAX} step="5" value={slot.scale} onChange={(event) => update({ scale: Number(event.target.value) })} /><span>{slot.scale}%</span></label>
                                             <label className="hotelview-angle-input"><span>Horizontal</span><input type="range" min="0" max={Math.max(HOTEL_VIEW_WIDTH, Math.round(sceneWidth))} step="2" value={position.x} onChange={(event) => setPosition({ x: Number(event.target.value) })} /><span>{position.x}</span></label>
@@ -1112,7 +1116,7 @@ export const HotelView: FC = () => {
                     })()}
                 </div>
             </div>
-            {hallOfFameShown && <div className="hotelview-figures"><div ref={figuresRef} className="hotelview-hall-of-fame-free">{scene.hallOfFameUsers.map((user, index) => (isHallOfFamePlaced(index) ? renderHallOfFameUser(user, index, true) : null))}</div></div>}
+            {hallOfFameShown && <div className="hotelview-figures"><div ref={figuresRef} className="hotelview-hall-of-fame-free">{hallOfFameUsers.map((user, index) => (isHallOfFamePlaced(index) ? renderHallOfFameUser(user, index, true) : null))}</div></div>}
         </div>
     );
 };

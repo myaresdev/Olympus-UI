@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { defaultHallOfFameSlot, HALL_OF_FAME_SLOTS, parseHallOfFameLayout, serializeHallOfFameLayout } from './hallOfFameLayout';
+import { clampHallOfFameCount, defaultHallOfFameSlot, HALL_OF_FAME_SLOTS, parseHallOfFameLayout, serializeHallOfFameLayout } from './hallOfFameLayout';
 
 describe('hall of fame layout', () => {
     it('gives every rank a default slot, facing alternating like the strip', () => {
@@ -21,6 +21,15 @@ describe('hall of fame layout', () => {
         expect(JSON.parse(json)).toEqual([null, null, { x: 300, y: 500, scale: 150, direction: 6, animation: 'dance1', anchor: 'left' }]);
         expect(parseHallOfFameLayout(json)[2]).toEqual(slots[2]);
         expect(parseHallOfFameLayout(json)[3]).toEqual(defaultHallOfFameSlot(3));
+    });
+
+    it('shows ten ranks unless the owner picks another size, twenty at most', () => {
+        expect(clampHallOfFameCount(5)).toBe(5);
+        expect(clampHallOfFameCount(20)).toBe(20);
+        expect(clampHallOfFameCount(500)).toBe(HALL_OF_FAME_SLOTS);
+        for (const count of [0, -3, Number.NaN, undefined as unknown as number]) expect(clampHallOfFameCount(count)).toBe(10);
+        // The layout keeps a slot for every rank that may be shown.
+        expect(parseHallOfFameLayout('')).toHaveLength(20);
     });
 
     it('falls back slot by slot on garbage', () => {

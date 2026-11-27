@@ -1,7 +1,10 @@
 import { isAvatarAnimation } from './avatarAnimation';
 
-/** The plugin ranks at most ten users. */
-export const HALL_OF_FAME_SLOTS = 10;
+/** The most ranks the plugin sends; the owner picks how many of them are shown. */
+export const HALL_OF_FAME_SLOTS = 20;
+export const HALL_OF_FAME_DEFAULT_COUNT = 10;
+
+export const clampHallOfFameCount = (count: number) => (Number.isFinite(count) && count >= 1 ? Math.min(HALL_OF_FAME_SLOTS, Math.round(count)) : HALL_OF_FAME_DEFAULT_COUNT);
 
 export interface HallOfFameSlotLayout {
     /** Scene pixels from the left screen edge and from the top, like the own avatar; -1 keeps the avatar in the strip. */

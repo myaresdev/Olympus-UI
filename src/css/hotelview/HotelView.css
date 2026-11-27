@@ -1194,10 +1194,12 @@
 
 
 
+/* A small screen held upright leaves free height: the canvases rest on the bottom edge,
+   where the artwork and the background are anchored, instead of hanging from the top. */
 @media (max-width: 949px), (max-height: 599px) {
     .hotelview-stage,
     .hotelview-scene {
-        top: 0;
+        top: var(--hotel-view-ground-y);
     }
 }
 

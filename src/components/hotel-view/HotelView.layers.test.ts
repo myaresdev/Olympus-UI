@@ -90,7 +90,9 @@ describe('hotel view layers', () => {
         expect(rule('.hotelview-figures')).toContain('left: var(--hotel-view-figures-x)');
         expect(rule('.hotelview-hall-of-fame-free')).toContain('zoom: var(--hotel-view-scene-scale)');
         expect(rule('.hotelview-hall-of-fame-free')).toContain('image-rendering: auto');
-        expect(view).toContain('figures: snapStageOffset(width - (HOTEL_VIEW_WIDTH * nextSceneScale), devicePixelRatio)');
+        // Clamped to the screen edge on a narrow screen, the ranks slid over the artwork and
+        // onto the own avatar: the canvas stays centred, so they may fall outside the screen.
+        expect(view).toContain('figures: snapCentredOffset(width - (HOTEL_VIEW_WIDTH * nextSceneScale), devicePixelRatio)');
         expect(view.indexOf('<div className="hotelview-figures"><div ref={figuresRef} className="hotelview-hall-of-fame-free">')).toBeGreaterThan(view.indexOf('<div className="hotelview-stage">'));
         expect(view).toContain('return { root: hallOfFameRank(target) >= 0 ? figuresRef.current : sceneRef.current, scale: sceneScale };');
     });

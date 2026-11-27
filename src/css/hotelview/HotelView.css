@@ -1089,9 +1089,9 @@
     pointer-events: none;
 }
 
-/* Ranks dragged out of the strip are placed on the stage in design pixels. */
-/* Ranks placed on the artwork stand on a stage-sized canvas at the scene's scale, over the
-   stage: they stay with the artwork when a narrow screen shrinks the widgets. */
+/* Ranks dragged out of the strip are placed in stage design pixels, on a stage-sized canvas
+   at the scene's scale, over the stage. It is centred on every screen, a narrow one included:
+   a rank stays at the spot the staff chose even when that spot falls outside the screen. */
 .hotelview-figures {
     position: absolute;
     top: 0;

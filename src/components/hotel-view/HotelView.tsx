@@ -233,8 +233,10 @@ export const HotelView: FC = () => {
     const containerRef = useRef<HTMLDivElement>(null);
     const hotelViewRef = useRef<HTMLDivElement>(null);
     const sceneRef = useRef<HTMLDivElement>(null);
+    const figuresRef = useRef<HTMLDivElement>(null);
     const [scale, setScale] = useState(1);
-    const [stageOffset, setStageOffset] = useState({ x: 0, y: 0, ground: 0 });
+    const [sceneScale, setSceneScale] = useState(1);
+    const [stageOffset, setStageOffset] = useState({ x: 0, y: 0, figures: 0 });
     const [sceneWidth, setSceneWidth] = useState(SCENE_WIDTH);
     const [pixelRatio, setPixelRatio] = useState(1);
     const [landingData, setLandingData] = useState<HotelViewLandingData>({ canEdit: false, scene: EMPTY_SCENE, slots: [] });
@@ -287,18 +289,20 @@ export const HotelView: FC = () => {
 
             if (!width || !height) return;
 
-            // The canvas always fills the limiting side, so artwork anchored to its edges sits on
-            // the screen edges; the sprites stay sharp by being rasterised for the exact device
-            // size instead (sharpRaster.ts), not by rounding this scale.
+            // The scene always fills the screen height, so artwork anchored to its edges sits on
+            // the screen edges and a narrow screen (a phone held upright) crops it instead of
+            // shrinking it into a strip. The stage holds the widgets, so it must fit whole. The
+            // sprites stay sharp by being rasterised for the exact device size instead
+            // (sharpRaster.ts), not by rounding these scales.
             const devicePixelRatio = window.devicePixelRatio || 1;
-            const nextScale = Math.min(width / HOTEL_VIEW_WIDTH, height / HOTEL_VIEW_HEIGHT);
+            const nextSceneScale = height / HOTEL_VIEW_HEIGHT;
+            const nextScale = Math.min(width / HOTEL_VIEW_WIDTH, nextSceneScale);
 
             setScale(nextScale);
-            setSceneWidth(width / nextScale);
+            setSceneScale(nextSceneScale);
+            setSceneWidth(width / nextSceneScale);
             setPixelRatio(devicePixelRatio);
-            const freeHeight = height - (HOTEL_VIEW_HEIGHT * nextScale);
-
-            setStageOffset({ x: snapStageOffset(width - (HOTEL_VIEW_WIDTH * nextScale), devicePixelRatio), y: snapStageOffset(freeHeight, devicePixelRatio), ground: snapStageOffset(freeHeight, devicePixelRatio, 1) });
+            setStageOffset({ x: snapStageOffset(width - (HOTEL_VIEW_WIDTH * nextScale), devicePixelRatio), y: snapStageOffset(height - (HOTEL_VIEW_HEIGHT * nextScale), devicePixelRatio), figures: snapStageOffset(width - (HOTEL_VIEW_WIDTH * nextSceneScale), devicePixelRatio) });
         };
 
         const observer = new ResizeObserver(updateScale);
@@ -331,17 +335,18 @@ export const HotelView: FC = () => {
         : resolveScheduledBackground(scene.backgroundUrl, schedule, hotelMinutes);
     const backgroundImage = sceneBackgroundImage(activeBackground, (url) => resolveImageUrl(url, imageLibraryUrl, assetUrl));
     // The scene (edge artwork, own avatar) and the stage (widgets, Hall of Fame) are two
-    // sibling canvases scaled by the same factor, so they read the vars from the container.
-    // The stage is centred; the scene spans the full width, so edge layers hang from the
-    // screen edges whatever the aspect ratio.
+    // sibling canvases that read their scales from the container; the two differ only on a
+    // screen narrower than the stage. The stage is centred; the scene spans the full
+    // screen, so edge layers hang from the screen edges whatever the aspect ratio.
     const containerStyle = {
         '--hotel-view-background': backgroundImage,
         '--hotel-view-scale': scale,
+        '--hotel-view-scene-scale': sceneScale,
         '--hotel-view-scaled-height': `${HOTEL_VIEW_HEIGHT * scale}px`,
         '--hotel-view-scaled-width': `${HOTEL_VIEW_WIDTH * scale}px`,
         '--hotel-view-offset-x': `${stageOffset.x}px`,
         '--hotel-view-offset-y': `${stageOffset.y}px`,
-        '--hotel-view-ground-y': `${stageOffset.ground}px`,
+        '--hotel-view-figures-x': `${stageOffset.figures}px`,
         '--hotel-view-scene-width': `${sceneWidth}px`,
         overflow: 'hidden'
     } as CSSProperties;
@@ -647,29 +652,56 @@ export const HotelView: FC = () => {
     };
 
     // The editor scale sizes the layer box itself, so the drag keeps measuring the real size;
-    // the stage scale comes from the parent canvas. The layer is rasterised for the product.
+    // the scene scale comes from the parent canvas. The layer is rasterised for the product.
     const sceneLayerScale = (image: HotelViewSceneLayer) => {
         const percent = scene[`${image}Scale`];
 
         return percent > 0 ? percent / 100 : 1;
     };
-    const sceneDeviceScale = (image: HotelViewSceneLayer) => sceneLayerScale(image) * scale * pixelRatio;
-    // Avatars are sized in device pixels, not with the stage: a fractional stage scale made
+    const sceneDeviceScale = (image: HotelViewSceneLayer) => sceneLayerScale(image) * sceneScale * pixelRatio;
+    // Avatars are sized in device pixels, not with their canvas: a fractional scale made
     // the sprite pixels uneven even at 100%. Their CSS scale is derived back from that.
     const spriteBase = spriteBaseFactor(scale * pixelRatio);
-    const avatarDeviceScale = spriteBase * sceneLayerScale('avatar');
-    const avatarScale = avatarDeviceScale / (scale * pixelRatio);
+    const sceneSpriteBase = spriteBaseFactor(sceneScale * pixelRatio);
+    const avatarDeviceScale = sceneSpriteBase * sceneLayerScale('avatar');
+    const avatarScale = avatarDeviceScale / (sceneScale * pixelRatio);
     const sceneImage = (image: 'left' | 'right' | 'drape', url: string) => <HotelViewSceneImage src={resolveImageUrl(url, imageLibraryUrl, assetUrl)} scale={sceneLayerScale(image)} deviceScale={sceneDeviceScale(image)} />;
-    // Counter-scaled to the avatars' device size, then the rank scale on top.
+    // Counter-scaled to the avatars' device size, then the rank scale on top. A rank placed
+    // on the artwork stands on a canvas at the scene's scale, the strip on the stage.
     // A zoom, not a transform: a scaled layer is composited with bilinear filtering.
-    const hallOfFameZoom = (rankScale: number) => (spriteBase * (rankScale / 100)) / (scale * pixelRatio);
-    const hallOfFameDeviceScale = (rankScale: number) => hallOfFameZoom(rankScale) * scale * pixelRatio;
+    const hallOfFameDeviceScale = (rankScale: number, placed: boolean) => (placed ? sceneSpriteBase : spriteBase) * (rankScale / 100);
+    const hallOfFameZoom = (rankScale: number, placed: boolean) => hallOfFameDeviceScale(rankScale, placed) / ((placed ? sceneScale : scale) * pixelRatio);
+    const hallOfFameShown = scene.hallOfFameEnabled && scene.hallOfFameUsers.length > 0;
+    const renderHallOfFameUser = (user: IHotelViewLandingScene['hallOfFameUsers'][number], index: number, placed: boolean) => {
+        const slot = hallOfFameLayout[index];
+        const style = placed ? getScenePositionStyle(`hof:${index}`) : undefined;
+
+        return (
+            <div key={user.id} className={`hotelview-hall-of-fame-user${placed ? ' hotelview-hall-of-fame-user--placed' : ''}`} style={style} title={user.username}>
+                <div className="hotelview-hall-of-fame-figure" style={{ zoom: hallOfFameZoom(slot.scale, placed) }}>
+                    <HotelViewAvatar className="hotelview-hall-of-fame-avatar" figure={user.figure} gender={user.gender} direction={slot.direction} animation={slot.animation} deviceScale={hallOfFameDeviceScale(slot.scale, placed)} />
+                    <span>{user.username}</span>
+                    {landingData.canEdit && <button type="button" className="hotelview-scene-drag-handle hotelview-hall-of-fame-user-drag-handle" onPointerDown={(event) => startSceneDrag(event, `hof:${index}`)} title={`Drag ${user.username}`} aria-label={`Move ${user.username}`}>↕</button>}
+                </div>
+            </div>
+        );
+    };
+    const isHallOfFamePlaced = (index: number) => {
+        const position = getSceneCoordinates(`hof:${index}`);
+
+        return position.x >= 0 && position.y >= 0;
+    };
+    const sceneDragCanvas = (target: HotelViewSceneDragTarget) => {
+        if (target === 'hallOfFame') return { root: hotelViewRef.current, scale };
+
+        return { root: hallOfFameRank(target) >= 0 ? figuresRef.current : sceneRef.current, scale: sceneScale };
+    };
 
     const sceneDragHandle = (image: HotelViewSceneLayer, title: string) => landingData.canEdit && <button type="button" className="hotelview-scene-drag-handle" onPointerDown={(event) => startSceneDrag(event, image)} onPointerMove={moveSceneDrag} onPointerUp={finishSceneDrag} onPointerCancel={finishSceneDrag} title={title}>↕</button>;
 
     const startSceneDrag = (event: PointerEvent<HTMLButtonElement>, target: HotelViewSceneDragTarget) => {
         const isHallOfFame = target === 'hallOfFame' || hallOfFameRank(target) >= 0;
-        const dragRoot = isHallOfFame ? hotelViewRef.current : sceneRef.current;
+        const { root: dragRoot, scale: dragScale } = sceneDragCanvas(target);
         const element = event.currentTarget.closest<HTMLElement>(target === 'hallOfFame' ? '.hotelview-hall-of-fame' : isHallOfFame ? '.hotelview-hall-of-fame-figure' : '.hotelview-edge');
         const rootRect = dragRoot?.getBoundingClientRect();
         const elementRect = element?.getBoundingClientRect();
@@ -684,10 +716,10 @@ export const HotelView: FC = () => {
         setSceneDrag({
             target,
             pointerId: event.pointerId,
-            offsetX: (event.clientX - elementRect.left) / scale,
-            offsetY: (event.clientY - elementRect.top) / scale,
-            width: elementRect.width / scale,
-            height: elementRect.height / scale
+            offsetX: (event.clientX - elementRect.left) / dragScale,
+            offsetY: (event.clientY - elementRect.top) / dragScale,
+            width: elementRect.width / dragScale,
+            height: elementRect.height / dragScale
         });
     };
 
@@ -695,14 +727,14 @@ export const HotelView: FC = () => {
         if (!sceneDrag || sceneDrag.pointerId !== event.pointerId) return;
 
         const isHallOfFame = sceneDrag.target === 'hallOfFame' || hallOfFameRank(sceneDrag.target) >= 0;
-        const dragRoot = isHallOfFame ? hotelViewRef.current : sceneRef.current;
+        const { root: dragRoot, scale: dragScale } = sceneDragCanvas(sceneDrag.target);
         const rootRect = dragRoot?.getBoundingClientRect();
 
         if (!rootRect) return;
 
-        // Both canvases share the same scale; pointer deltas become design-space pixels.
-        const pointerX = ((event.clientX - rootRect.left) / scale) - sceneDrag.offsetX;
-        const pointerY = ((event.clientY - rootRect.top) / scale) - sceneDrag.offsetY;
+        // Pointer deltas become design-space pixels of the canvas the target sits on.
+        const pointerX = ((event.clientX - rootRect.left) / dragScale) - sceneDrag.offsetX;
+        const pointerY = ((event.clientY - rootRect.top) / dragScale) - sceneDrag.offsetY;
         const { x, y } = isHallOfFame
             ? { x: Math.round(Math.max(0, Math.min(HOTEL_VIEW_WIDTH - sceneDrag.width, pointerX))), y: Math.round(Math.max(0, Math.min(HOTEL_VIEW_HEIGHT - sceneDrag.height, pointerY))) }
             : scenePositionFromBox(sceneDrag.target as HotelViewSceneLayer, { left: pointerX, top: pointerY, width: sceneDrag.width, height: sceneDrag.height }, sceneWidth);
@@ -822,37 +854,12 @@ export const HotelView: FC = () => {
                             </section>
                         ))}
                     </main>
-                    {scene.hallOfFameEnabled && scene.hallOfFameUsers.length > 0 && (() => {
-                        const renderUser = (user: IHotelViewLandingScene['hallOfFameUsers'][number], index: number, placed: boolean) => {
-                            const slot = hallOfFameLayout[index];
-                            const style = placed ? getScenePositionStyle(`hof:${index}`) : undefined;
-
-                            return (
-                                <div key={user.id} className={`hotelview-hall-of-fame-user${placed ? ' hotelview-hall-of-fame-user--placed' : ''}`} style={style} title={user.username}>
-                                    <div className="hotelview-hall-of-fame-figure" style={{ zoom: hallOfFameZoom(slot.scale) }}>
-                                        <HotelViewAvatar className="hotelview-hall-of-fame-avatar" figure={user.figure} gender={user.gender} direction={slot.direction} animation={slot.animation} deviceScale={hallOfFameDeviceScale(slot.scale)} />
-                                        <span>{user.username}</span>
-                                        {landingData.canEdit && <button type="button" className="hotelview-scene-drag-handle hotelview-hall-of-fame-user-drag-handle" onPointerDown={(event) => startSceneDrag(event, `hof:${index}`)} title={`Drag ${user.username}`} aria-label={`Move ${user.username}`}>↕</button>}
-                                    </div>
-                                </div>
-                            );
-                        };
-                        const isPlaced = (index: number) => {
-                            const position = getSceneCoordinates(`hof:${index}`);
-
-                            return position.x >= 0 && position.y >= 0;
-                        };
-
-                        return <>
-                            <div className="hotelview-hall-of-fame" style={getScenePositionStyle('hallOfFame')} aria-label="Hall of Fame">
-                                {scene.hallOfFameUsers.map((user, index) => (isPlaced(index) ? null : renderUser(user, index, false)))}
-                                {landingData.canEdit && <button type="button" className="hotelview-hall-of-fame-drag-handle" onPointerDown={(event) => startSceneDrag(event, 'hallOfFame')} onPointerMove={moveSceneDrag} onPointerUp={finishSceneDrag} onPointerCancel={finishSceneDrag} title="Drag to move the Hall of Fame strip for everyone" aria-label="Move Hall of Fame"><span aria-hidden="true">↕</span> Move Hall of Fame</button>}
-                            </div>
-                            <div className="hotelview-hall-of-fame-free">
-                                {scene.hallOfFameUsers.map((user, index) => (isPlaced(index) ? renderUser(user, index, true) : null))}
-                            </div>
-                        </>;
-                    })()}
+                    {hallOfFameShown && (
+                        <div className="hotelview-hall-of-fame" style={getScenePositionStyle('hallOfFame')} aria-label="Hall of Fame">
+                            {scene.hallOfFameUsers.map((user, index) => (isHallOfFamePlaced(index) ? null : renderHallOfFameUser(user, index, false)))}
+                            {landingData.canEdit && <button type="button" className="hotelview-hall-of-fame-drag-handle" onPointerDown={(event) => startSceneDrag(event, 'hallOfFame')} onPointerMove={moveSceneDrag} onPointerUp={finishSceneDrag} onPointerCancel={finishSceneDrag} title="Drag to move the Hall of Fame strip for everyone" aria-label="Move Hall of Fame"><span aria-hidden="true">↕</span> Move Hall of Fame</button>}
+                        </div>
+                    )}
                     {editingSlot && (
                         <NitroCardView className="hotel-view-editor ui-flat ui-flat--forms w-[560px] max-w-[95vw]" isResizable={false} theme="primary-slim" uniqueKey="hotel-view-slot-editor">
                         <NitroCardHeaderView headerText={`Edit slot ${editingSlot.id}`} onCloseClick={() => { setEditingSlot(null); setCountdownInput(''); }} />
@@ -1120,6 +1127,7 @@ export const HotelView: FC = () => {
                     })()}
                 </div>
             </div>
+            {hallOfFameShown && <div className="hotelview-figures"><div ref={figuresRef} className="hotelview-hall-of-fame-free">{scene.hallOfFameUsers.map((user, index) => (isHallOfFamePlaced(index) ? renderHallOfFameUser(user, index, true) : null))}</div></div>}
         </div>
     );
 };

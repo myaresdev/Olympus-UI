@@ -23,6 +23,12 @@ describe('sharpRasterPlan', () => {
         expect(sharpRasterPlan(1254, 1254, 1.5).halvings).toBe(3);
     });
 
+    it('oversamples less once a sprite pixel spans several device pixels', () => {
+        // The same piazza filling a phone held upright at dpr 2.625, then a 4K screen.
+        expect(sharpRasterPlan(1120, 960, 1.113 * 2.625)).toEqual({ width: 3272, height: 2805, halvings: 2, smooth: false });
+        expect(sharpRasterPlan(1120, 960, 4.5).halvings).toBe(1);
+    });
+
     it('rejects an unmeasured source', () => {
         expect(sharpRasterPlan(0, 130, 1.4)).toBeNull();
         expect(sharpRasterPlan(90, 130, Number.NaN)).toBeNull();

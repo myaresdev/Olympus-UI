@@ -26,20 +26,18 @@ describe('hotel view layers', () => {
         expect(rule('.hotelview-edge-left')).not.toContain('z-index');
     });
 
-    it('composes the edge artwork on a canvas scaled like the stage, so one layout fits every screen', () => {
+    it('composes the edge artwork on a canvas scaled to the screen height, so one layout fits every screen', () => {
         // Anchored to the viewport in native pixels, the artwork drifted away from the
         // scaled widgets whenever the window or the browser zoom changed.
         expect(zIndex('.hotelview-scene')).toBeLessThan(zIndex('.hotelview-stage'));
-        expect(rule('.hotelview-scene')).toContain('height: var(--hotel-view-scaled-height)');
+        expect(rule('.hotelview-scene')).toContain('height: 100%');
         expect(rule('.hotelview-scene')).not.toContain('overflow');
-        expect(rule('.hotelview-scene-canvas')).toContain('zoom: var(--hotel-view-scale)');
+        expect(rule('.hotelview-scene-canvas')).toContain('zoom: var(--hotel-view-scene-scale)');
         expect(view).toContain('<div className="hotelview-scene"><div ref={sceneRef} className="hotelview-scene-canvas">');
         expect(view.indexOf('className="hotelview-edge hotelview-edge-drape"')).toBeLessThan(view.indexOf('<div className="hotelview-stage">'));
         expect(view).toContain("'--hotel-view-scale': scale,");
         expect(view).not.toContain('scenePositionFromPixels');
-        expect(css).toMatch(/\.hotelview-stage,\n\s+\.hotelview-scene \{\n\s+top: var\(--hotel-view-ground-y\);/);
-        expect(view).toContain("'--hotel-view-ground-y': `${stageOffset.ground}px`,");
-        expect(view).toContain('ground: snapStageOffset(freeHeight, devicePixelRatio, 1)');
+        expect(view).toContain("'--hotel-view-scene-scale': sceneScale,");
     });
 
     it('smooths the artwork and avatars on both scaled canvases', () => {
@@ -57,21 +55,44 @@ describe('hotel view layers', () => {
             expect(rule(selector)).not.toMatch(/transform:\s*scale/);
         }
         expect(rule('.hotelview')).toContain('zoom: var(--hotel-view-scale)');
-        expect(view).toContain('<div className="hotelview-hall-of-fame-figure" style={{ zoom: hallOfFameZoom(slot.scale) }}>');
-        expect(view).toContain('const hallOfFameDeviceScale = (rankScale: number) => hallOfFameZoom(rankScale) * scale * pixelRatio;');
+        expect(rule('.hotelview-hall-of-fame-free')).not.toMatch(/transform:\s*scale/);
+        expect(view).toContain('<div className="hotelview-hall-of-fame-figure" style={{ zoom: hallOfFameZoom(slot.scale, placed) }}>');
+        expect(view).toContain('const hallOfFameDeviceScale = (rankScale: number, placed: boolean) => (placed ? sceneSpriteBase : spriteBase) * (rankScale / 100);');
     });
 
-    it('fills the limiting side of the screen and centres the canvases on a device pixel', () => {
+    it('fits the stage in the screen and centres it on a device pixel', () => {
         // Rounding the scale down left bands above and below the canvas on wide screens, so
         // artwork anchored to its bottom or top edge floated off the screen edge.
-        expect(view).toContain('const nextScale = Math.min(width / HOTEL_VIEW_WIDTH, height / HOTEL_VIEW_HEIGHT);');
+        expect(view).toContain('const nextScale = Math.min(width / HOTEL_VIEW_WIDTH, nextSceneScale);');
         expect(view).not.toContain('snapStageScale');
         expect(view).toContain("'--hotel-view-offset-x': `${stageOffset.x}px`,");
-        for (const selector of ['.hotelview-stage', '.hotelview-scene']) {
-            expect(rule(selector)).toContain('top: var(--hotel-view-offset-y)');
-            expect(rule(selector)).not.toContain('translate');
-        }
+        expect(rule('.hotelview-stage')).toContain('top: var(--hotel-view-offset-y)');
         expect(rule('.hotelview-stage')).toContain('left: var(--hotel-view-offset-x)');
+        for (const selector of ['.hotelview-stage', '.hotelview-scene']) expect(rule(selector)).not.toContain('translate');
+    });
+
+    it('fills the screen height with the scene, cropping it on a narrow screen', () => {
+        // Scaled to fit like the stage, on a phone held upright the artwork shrank to a
+        // strip a third of the screen tall, with the bare background above it.
+        expect(view).toContain('const nextSceneScale = height / HOTEL_VIEW_HEIGHT;');
+        expect(rule('.hotelview-scene')).toContain('top: 0;');
+        expect(css).not.toMatch(/\.hotelview-stage,\n\s+\.hotelview-scene \{/);
+        expect(view).toContain('const sceneDeviceScale = (image: HotelViewSceneLayer) => sceneLayerScale(image) * sceneScale * pixelRatio;');
+        expect(view).toContain('const avatarScale = avatarDeviceScale / (sceneScale * pixelRatio);');
+        expect(view).toContain("if (target === 'hallOfFame') return { root: hotelViewRef.current, scale };");
+        expect(view.match(/const \{ root: dragRoot, scale: dragScale \} = sceneDragCanvas\(/g)).toHaveLength(2);
+    });
+
+    it('keeps the ranks placed on the artwork at the scene scale, over the stage', () => {
+        // Inside the stage they shrank with the widgets on a narrow screen and left the
+        // artwork they had been placed on.
+        expect(zIndex('.hotelview-figures')).toBeGreaterThan(zIndex('.hotelview-stage'));
+        expect(rule('.hotelview-figures')).toContain('left: var(--hotel-view-figures-x)');
+        expect(rule('.hotelview-hall-of-fame-free')).toContain('zoom: var(--hotel-view-scene-scale)');
+        expect(rule('.hotelview-hall-of-fame-free')).toContain('image-rendering: auto');
+        expect(view).toContain('figures: snapStageOffset(width - (HOTEL_VIEW_WIDTH * nextSceneScale), devicePixelRatio)');
+        expect(view.indexOf('<div className="hotelview-figures"><div ref={figuresRef} className="hotelview-hall-of-fame-free">')).toBeGreaterThan(view.indexOf('<div className="hotelview-stage">'));
+        expect(view).toContain('return { root: hallOfFameRank(target) >= 0 ? figuresRef.current : sceneRef.current, scale: sceneScale };');
     });
 
     it('hangs the edge layers from the screen edges, not from the centred stage', () => {
@@ -80,7 +101,7 @@ describe('hotel view layers', () => {
         expect(rule('.hotelview-scene')).toContain('left: 0;');
         expect(rule('.hotelview-scene')).toContain('width: 100%;');
         expect(rule('.hotelview-scene-canvas')).toContain('width: var(--hotel-view-scene-width, 1172px)');
-        expect(view).toContain('setSceneWidth(width / nextScale);');
+        expect(view).toContain('setSceneWidth(width / nextSceneScale);');
         expect(view).toContain("'--hotel-view-scene-width': `${sceneWidth}px`,");
         expect(view).toContain('height: sceneDrag.height }, sceneWidth);');
     });
@@ -91,8 +112,8 @@ describe('hotel view layers', () => {
         for (const image of ['left', 'right', 'drape']) expect(view).toContain(`{sceneImage('${image}', scene.${image}Url)}`);
         expect(view).not.toMatch(/<img src=\{resolveImageUrl\(scene\./);
         expect(view).toContain('scale={avatarScale} deviceScale={avatarDeviceScale}');
-        expect(view).toContain('const avatarDeviceScale = spriteBase * sceneLayerScale(\'avatar\');');
-        expect(view).toContain('deviceScale={hallOfFameDeviceScale(slot.scale)}');
+        expect(view).toContain('const avatarDeviceScale = sceneSpriteBase * sceneLayerScale(\'avatar\');');
+        expect(view).toContain('deviceScale={hallOfFameDeviceScale(slot.scale, placed)}');
         expect(view).not.toContain('zoom: percent / 100');
     });
 
@@ -120,7 +141,7 @@ describe('hotel view layers', () => {
         expect(css).not.toMatch(/\n\.hotelview-hall-of-fame header \{/);
         expect(css).not.toMatch(/\n\.hotelview-hall-of-fame-user::before \{/);
         expect(rule('.hotelview-hall-of-fame-figure')).toContain('translate: -50% 0');
-        expect(zIndex('.hotelview-hall-of-fame-free')).toBe(zIndex('.hotelview-hall-of-fame'));
+        expect(zIndex('.hotelview-figures')).toBe(zIndex('.hotelview-hall-of-fame'));
         expect(view).toContain('<HotelViewAvatar className="hotelview-hall-of-fame-avatar"');
         expect(view).toContain('startSceneDrag(event, `hof:${index}`)');
         expect(view).toContain('<legend>Hall of Fame avatars</legend>');

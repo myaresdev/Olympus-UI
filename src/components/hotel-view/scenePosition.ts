@@ -19,10 +19,10 @@ interface SceneAnchor {
     vertical: 'top' | 'bottom';
 }
 
-// The stage is one fixed 1172x822 canvas scaled uniformly and centred in the viewport. The
-// scene layers share its scale and height, but their canvas spans the full screen width:
+// The stage is one fixed 1172x822 canvas scaled to fit and centred in the viewport. The
+// scene canvas is as tall, but scaled to the screen height and as wide as the screen:
 // a horizontal position is measured from the screen edge the layer hangs from, so a
-// composition judged once holds on every aspect ratio instead of sliding with the bands.
+// composition judged once holds on every aspect ratio, cropped on a narrow screen.
 // Right-anchored layers keep the SCENE_WIDTH reference: x = SCENE_WIDTH is flush right.
 export const SCENE_WIDTH = 1172;
 export const SCENE_HEIGHT = 822;

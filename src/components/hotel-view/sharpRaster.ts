@@ -17,8 +17,10 @@ export interface SharpRasterPlan {
     smooth: boolean;
 }
 
-// 8x8 samples per device pixel: a sprite edge lands within an eighth of a device pixel.
-const OVERSAMPLE_HALVINGS = 3;
+// At least 8 samples across a sprite pixel, so its edges land within an eighth of its
+// width: 8x8 per device pixel just above 1:1, fewer once a sprite pixel spans several.
+const SAMPLES_PER_SPRITE_PIXEL = 8;
+const MAX_HALVINGS = 3;
 // The oversampled image is worked one tile at a time, so the sampling never depends on the
 // artwork size. In one piece a 1120x960 piazza at 1.11 needs 85 megapixels; capped at 2x
 // instead, its pixels came out 1 or 2 device pixels wide and every line zigzagged.
@@ -35,7 +37,11 @@ export const sharpRasterPlan = (sourceWidth: number, sourceHeight: number, devic
     // A whole factor is crisp with plain nearest neighbour.
     if (Number.isInteger(deviceFactor)) return { width, height, halvings: 0, smooth: false };
 
-    return { width, height, halvings: OVERSAMPLE_HALVINGS, smooth: false };
+    let halvings = 1;
+
+    while (halvings < MAX_HALVINGS && (1 << halvings) * deviceFactor < SAMPLES_PER_SPRITE_PIXEL) halvings++;
+
+    return { width, height, halvings, smooth: false };
 };
 
 export const sharpRasterTiles = (plan: SharpRasterPlan) => {

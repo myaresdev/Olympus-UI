@@ -32,16 +32,33 @@ describe('hotel view flat containers', () => {
         expect(rule('.hotelview-slot-copy > button:first-of-type')).toContain('background: var(--hv-accent)');
     });
 
-    it('shares one pill style across every staff handle, Hall of Fame included', () => {
-        const handles = rule('.hotelview-scene-drag-handle,\n.hotelview-hall-of-fame-drag-handle,\n.hotelview-slot-drag-handle,\n.hotelview-slot-edit,\n.hotelview-scene-edit,\n.hotelview-goal-edit');
+    it('shares one pill style across every staff handle', () => {
+        const handles = rule('.hotelview-scene-drag-handle,\n.hotelview-slot-drag-handle,\n.hotelview-slot-edit,\n.hotelview-scene-edit,\n.hotelview-goal-edit');
 
         expect(handles).toContain('border-radius: var(--hv-radius-pill)');
         expect(handles).toContain('pointer-events: auto');
         expect(css).not.toContain('border-radius: 50%;\n    background: rgb(233 247 250');
         expect(rule('.hotelview-hall-of-fame')).toContain('pointer-events: none');
-        expect(rule('.hotelview-hall-of-fame-drag-handle')).toContain('width: auto');
-        expect(view).toContain("startSceneDrag(event, 'hallOfFame')");
-        expect(view).toContain('Move Hall of Fame</button>');
+    });
+
+    it('keeps only the staff handles that do something: slots, goal, own avatar, ranks', () => {
+        // The handles of the side images and of the drape sat under the stage, under the
+        // client controls or off the screen, and the scene editor already sets those layers.
+        // Moving the strip moved nothing once the ranks stood on the artwork.
+        expect(view.match(/\{sceneDragHandle\(/g)).toHaveLength(1);
+        expect(view).toContain("{sceneDragHandle('avatar', 'Drag your avatar')}");
+        expect(view).toContain('className="hotelview-scene-drag-handle hotelview-hall-of-fame-user-drag-handle"');
+        expect(view).toContain('className="hotelview-scene-edit hotelview-scene-edit-background"');
+        expect(`${css}${view}`).not.toContain('hotelview-hall-of-fame-drag-handle');
+        expect(view).not.toContain("'hallOfFame'");
+        for (const layer of ['left', 'right', 'drape']) expect(`${css}${view}`).not.toContain(`hotelview-scene-edit-${layer}`);
+    });
+
+    it('lets the clicks through the empty stage to the handles under it', () => {
+        // The stage lies over the scene: it swallowed the clicks on the own avatar's handle
+        // wherever the two overlapped.
+        expect(rule('.hotelview-stage')).toContain('pointer-events: none');
+        expect(rule('.hotelview-slot')).toContain('pointer-events: auto');
     });
 
     it('renders the community goal from the server progress and opens its own editor', () => {

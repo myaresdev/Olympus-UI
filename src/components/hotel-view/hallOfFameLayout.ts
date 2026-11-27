@@ -4,7 +4,7 @@ import { isAvatarAnimation } from './avatarAnimation';
 export const HALL_OF_FAME_SLOTS = 10;
 
 export interface HallOfFameSlotLayout {
-    /** Design-space pixels inside the 1172x822 stage; -1 keeps the avatar in the strip. */
+    /** Scene pixels from the left screen edge and from the top, like the own avatar; -1 keeps the avatar in the strip. */
     x: number;
     y: number;
     /** Percent, 100 = natural size. */
@@ -24,8 +24,14 @@ const isDefault = (slot: HallOfFameSlotLayout, index: number) => {
 
 const asInt = (value: unknown, fallback: number) => (typeof value === 'number' && Number.isFinite(value) ? Math.round(value) : fallback);
 
+// Layouts saved before the ranks hung from the left screen edge measured x inside the
+// canvas centred in the screen, and carry no anchor. They are read shifted by this
+// screen's centring offset, which draws them where they always were, and gain the anchor
+// on the next save. A rank the offset pushes past the left edge waits in the strip.
+const ANCHOR = 'left';
+
 /** Tolerant of anything: a hand-edited or truncated value falls back slot by slot. */
-export const parseHallOfFameLayout = (json: string): HallOfFameSlotLayout[] => {
+export const parseHallOfFameLayout = (json: string, centredOffset = 0): HallOfFameSlotLayout[] => {
     let entries: unknown[] = [];
 
     try {
@@ -45,10 +51,16 @@ export const parseHallOfFameLayout = (json: string): HallOfFameSlotLayout[] => {
         const raw = entry as Record<string, unknown>;
         const direction = asInt(raw.direction, fallback.direction);
         const scale = asInt(raw.scale, 100);
+        const position = { x: asInt(raw.x, -1), y: asInt(raw.y, -1) };
+
+        if (raw.anchor !== ANCHOR && position.x >= 0 && position.y >= 0) {
+            position.x += Math.round(centredOffset);
+
+            if (position.x < 0) position.x = position.y = -1;
+        }
 
         return {
-            x: asInt(raw.x, -1),
-            y: asInt(raw.y, -1),
+            ...position,
             scale: scale > 0 ? scale : 100,
             direction: direction >= 0 && direction <= 7 ? direction : fallback.direction,
             animation: typeof raw.animation === 'string' && isAvatarAnimation(raw.animation) ? raw.animation : ''
@@ -66,5 +78,5 @@ export const serializeHallOfFameLayout = (slots: HallOfFameSlotLayout[]): string
 
     if (last < 0) return '';
 
-    return JSON.stringify(slots.slice(0, last + 1).map((slot, index) => (isDefault(slot, index) ? null : slot)));
+    return JSON.stringify(slots.slice(0, last + 1).map((slot, index) => (isDefault(slot, index) ? null : { ...slot, anchor: ANCHOR })));
 };

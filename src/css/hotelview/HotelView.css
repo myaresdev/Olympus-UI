@@ -21,7 +21,7 @@
     z-index: 0;
 }
 
-/* Both canvases are centred by offsets rounded to whole device pixels in HotelView.tsx:
+/* The stage is centred by offsets rounded to whole device pixels in HotelView.tsx:
    a percentage centring lands on half pixels and blurs the 1x artwork. */
 .hotelview-stage {
     position: absolute;
@@ -32,15 +32,15 @@
     z-index: 2;
 }
 
-/* The edge artwork and the own avatar sit on a second canvas with the stage's scale and
-   height but the full screen width, so each layer hangs from its own screen edge on every
-   aspect ratio instead of from the centred stage. */
+/* The edge artwork and the own avatar sit on a second canvas that fills the screen: scaled
+   to its height and as wide as it is, so each layer hangs from its own screen edge on every
+   aspect ratio instead of from the centred stage, and a narrow screen crops the artwork. */
 .hotelview-scene {
     position: absolute;
-    top: var(--hotel-view-offset-y);
+    top: 0;
     left: 0;
     width: 100%;
-    height: var(--hotel-view-scaled-height);
+    height: 100%;
     z-index: 1;
     pointer-events: none;
 }
@@ -54,7 +54,7 @@
     position: relative;
     width: var(--hotel-view-scene-width, 1172px);
     height: 822px;
-    zoom: var(--hotel-view-scale);
+    zoom: var(--hotel-view-scene-scale);
     image-rendering: auto;
 }
 
@@ -1090,10 +1090,24 @@
 }
 
 /* Ranks dragged out of the strip are placed on the stage in design pixels. */
-.hotelview-hall-of-fame-free {
+/* Ranks placed on the artwork stand on a stage-sized canvas at the scene's scale, over the
+   stage: they stay with the artwork when a narrow screen shrinks the widgets. */
+.hotelview-figures {
     position: absolute;
-    inset: 0;
+    top: 0;
+    left: var(--hotel-view-figures-x);
     z-index: 3;
+    pointer-events: none;
+}
+
+.hotelview-hall-of-fame-free {
+    position: relative;
+    width: 1172px;
+    height: 822px;
+    color: #fff;
+    font-family: var(--hv-font);
+    zoom: var(--hotel-view-scene-scale);
+    image-rendering: auto;
     pointer-events: none;
 }
 
@@ -1193,15 +1207,6 @@
 
 
 
-
-/* A small screen held upright leaves free height: the canvases rest on the bottom edge,
-   where the artwork and the background are anchored, instead of hanging from the top. */
-@media (max-width: 949px), (max-height: 599px) {
-    .hotelview-stage,
-    .hotelview-scene {
-        top: var(--hotel-view-ground-y);
-    }
-}
 
 @media (max-width: 767px) {
     .hotelview-edge-right,

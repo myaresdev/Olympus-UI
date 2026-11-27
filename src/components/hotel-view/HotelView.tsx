@@ -22,7 +22,7 @@ import { defaultSceneBackground, GRADIENT_PRESETS, parseSceneBackground, type Sc
 import { formatClockTime, type HotelClockSync, hotelMinutesOfDay, nextScheduleWindow, parseSceneSchedule, resolveScheduledBackground, type SceneScheduleWindow, serializeSceneSchedule } from './sceneSchedule';
 import { HotelViewSceneImage } from './HotelViewSceneImage';
 import { spriteBaseFactor } from './sharpRaster';
-import { snapStageOffset } from './stageScale';
+import { snapCentredOffset, snapStageOffset } from './stageScale';
 
 interface HotelViewLandingData {
     canEdit: boolean;
@@ -302,7 +302,7 @@ export const HotelView: FC = () => {
             setSceneScale(nextSceneScale);
             setSceneWidth(width / nextSceneScale);
             setPixelRatio(devicePixelRatio);
-            setStageOffset({ x: snapStageOffset(width - (HOTEL_VIEW_WIDTH * nextScale), devicePixelRatio), y: snapStageOffset(height - (HOTEL_VIEW_HEIGHT * nextScale), devicePixelRatio), figures: snapStageOffset(width - (HOTEL_VIEW_WIDTH * nextSceneScale), devicePixelRatio) });
+            setStageOffset({ x: snapStageOffset(width - (HOTEL_VIEW_WIDTH * nextScale), devicePixelRatio), y: snapStageOffset(height - (HOTEL_VIEW_HEIGHT * nextScale), devicePixelRatio), figures: snapCentredOffset(width - (HOTEL_VIEW_WIDTH * nextSceneScale), devicePixelRatio) });
         };
 
         const observer = new ResizeObserver(updateScale);

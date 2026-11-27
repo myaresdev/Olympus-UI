@@ -204,15 +204,22 @@ export const BadgeCreatorView: FC<{}> = () => {
 
     const { showConfirm } = useNotification();
 
+    const refreshRequestRef = useRef(0);
+
     const refresh = useCallback(async () => {
+        // A window closed meanwhile, or a newer request: only the list asked last may land.
+        const request = ++refreshRequestRef.current;
+
         try {
             const data = await fetchCustomBadges();
+            if (request !== refreshRequestRef.current) return;
             setBadges(data.badges ?? []);
             if (typeof data.max === 'number') setMaxBadges(data.max);
             if (typeof data.maxBadgeSizeBytes === 'number') setMaxBytes(data.maxBadgeSizeBytes);
             if (typeof data.priceBadge === 'number') setPriceBadge(data.priceBadge);
             if (typeof data.currencyType === 'number') setCurrencyType(data.currencyType);
         } catch (err) {
+            if (request !== refreshRequestRef.current) return;
             setBadges([]);
             setError(errorText(err, 'badgecreator.error.list', 'Impossibile caricare i distintivi.'));
         }
@@ -247,10 +254,14 @@ export const BadgeCreatorView: FC<{}> = () => {
     }, []);
 
     useEffect(() => {
-        if (isVisible) {
-            refresh();
-            ensureCustomBadgeTexts();
-        }
+        if (!isVisible) return;
+
+        refresh();
+        ensureCustomBadgeTexts();
+
+        return () => {
+            refreshRequestRef.current++;
+        };
     }, [isVisible, refresh]);
 
     const editRequestRef = useRef(0);

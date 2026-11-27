@@ -191,10 +191,10 @@ const request = async (): Promise<EmuStatsSnapshot> => {
             timeoutMs: REPLY_TIMEOUT_MS
         });
     } catch {
-        throw new Error(localizeWithFallback('emustats.senza_risposta', "L'emulatore non ha risposto alla richiesta delle statistiche."));
+        throw new Error(localizeWithFallback('emustats.no_response', "L'emulatore non ha risposto alla richiesta delle statistiche."));
     }
 
-    if (!data) throw new Error(localizeWithFallback('emustats.non_autorizzato', 'Non hai i permessi per vedere le statistiche.'));
+    if (!data) throw new Error(localizeWithFallback('emustats.unauthorized', 'Non hai i permessi per vedere le statistiche.'));
 
     cacheValue = toEmuStatsSnapshot(data);
 

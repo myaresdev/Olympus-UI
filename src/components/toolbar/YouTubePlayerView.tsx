@@ -359,7 +359,7 @@ export const YouTubePlayerView: FC<{}> = () => {
                                         } catch (e) {}
                                     }}
                                     className="px-3 bg-purple-600 rounded text-white text-sm whitespace-nowrap"
-                                    title={localizeWithFallback('youtube.room.play.title', 'Play this video for everyone in the room')}
+                                    title={localizeWithFallback('youtube.room.play.title', 'Riproduci questo video per tutti nella stanza')}
                                 >
                                     📡 {LocalizeText('wiredchests.logs.type.1')}
                                 </button>

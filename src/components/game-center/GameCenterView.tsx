@@ -43,6 +43,8 @@ export const GameCenterView = () => {
     useEffect(() => {
         if (!selectedGame) return;
 
+        /* The names are the client's: Arcturus answers the first with the account status (the games left)
+           and the second with the status of the game (the maintenance flag). */
         SendMessageComposer(new GetGameStatusMessageComposer(selectedGame.gameId));
         SendMessageComposer(new Game2GetAccountGameStatusMessageComposer(selectedGame.gameId));
     }, [selectedGame]);

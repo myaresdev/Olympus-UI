@@ -51,7 +51,9 @@ describe('flat habbicons', () => {
         expect(rule('.swf-chat-emoji-menu', chrome)).toContain('--swf-chat-picker-h: min(380px, calc(100vh - 188px));');
         expect(rule('.swf-chat-emoji-menu.is-tabbed em-emoji-picker', chrome)).toContain('height: var(--swf-chat-picker-h);');
         expect(rule('.swf-chat-emoji-menu .swf-chat-habbicons', chrome)).toContain('height: var(--swf-chat-picker-h);');
-        expect(rule('.swf-chat-emoji-menu .swf-chat-habbicons', chrome)).toContain('width: min(340px, calc(100vw - 24px));');
+        expect(rule('.swf-chat-emoji-menu', chrome)).toContain('--swf-chat-picker-w: min(340px, calc(100vw - 24px));');
+        expect(rule('.swf-chat-emoji-menu.is-tabbed em-emoji-picker', chrome)).toContain('width: var(--swf-chat-picker-w);');
+        expect(rule('.swf-chat-emoji-menu .swf-chat-habbicons', chrome)).toContain('width: var(--swf-chat-picker-w);');
     });
 
     it('leaves a single round button for both on the chat bar', () => {

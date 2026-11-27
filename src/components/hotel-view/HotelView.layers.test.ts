@@ -37,7 +37,9 @@ describe('hotel view layers', () => {
         expect(view.indexOf('className="hotelview-edge hotelview-edge-drape"')).toBeLessThan(view.indexOf('<div className="hotelview-stage">'));
         expect(view).toContain("'--hotel-view-scale': scale,");
         expect(view).not.toContain('scenePositionFromPixels');
-        expect(css).toMatch(/\.hotelview-stage,\n\s+\.hotelview-scene \{\n\s+top: 0;/);
+        expect(css).toMatch(/\.hotelview-stage,\n\s+\.hotelview-scene \{\n\s+top: var\(--hotel-view-ground-y\);/);
+        expect(view).toContain("'--hotel-view-ground-y': `${stageOffset.ground}px`,");
+        expect(view).toContain('ground: snapStageOffset(freeHeight, devicePixelRatio, 1)');
     });
 
     it('smooths the artwork and avatars on both scaled canvases', () => {

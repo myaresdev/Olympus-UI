@@ -234,7 +234,7 @@ export const HotelView: FC = () => {
     const hotelViewRef = useRef<HTMLDivElement>(null);
     const sceneRef = useRef<HTMLDivElement>(null);
     const [scale, setScale] = useState(1);
-    const [stageOffset, setStageOffset] = useState({ x: 0, y: 0 });
+    const [stageOffset, setStageOffset] = useState({ x: 0, y: 0, ground: 0 });
     const [sceneWidth, setSceneWidth] = useState(SCENE_WIDTH);
     const [pixelRatio, setPixelRatio] = useState(1);
     const [landingData, setLandingData] = useState<HotelViewLandingData>({ canEdit: false, scene: EMPTY_SCENE, slots: [] });
@@ -296,7 +296,9 @@ export const HotelView: FC = () => {
             setScale(nextScale);
             setSceneWidth(width / nextScale);
             setPixelRatio(devicePixelRatio);
-            setStageOffset({ x: snapStageOffset(width - (HOTEL_VIEW_WIDTH * nextScale), devicePixelRatio), y: snapStageOffset(height - (HOTEL_VIEW_HEIGHT * nextScale), devicePixelRatio) });
+            const freeHeight = height - (HOTEL_VIEW_HEIGHT * nextScale);
+
+            setStageOffset({ x: snapStageOffset(width - (HOTEL_VIEW_WIDTH * nextScale), devicePixelRatio), y: snapStageOffset(freeHeight, devicePixelRatio), ground: snapStageOffset(freeHeight, devicePixelRatio, 1) });
         };
 
         const observer = new ResizeObserver(updateScale);
@@ -339,6 +341,7 @@ export const HotelView: FC = () => {
         '--hotel-view-scaled-width': `${HOTEL_VIEW_WIDTH * scale}px`,
         '--hotel-view-offset-x': `${stageOffset.x}px`,
         '--hotel-view-offset-y': `${stageOffset.y}px`,
+        '--hotel-view-ground-y': `${stageOffset.ground}px`,
         '--hotel-view-scene-width': `${sceneWidth}px`,
         overflow: 'hidden'
     } as CSSProperties;

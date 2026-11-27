@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pixelArtPlan, sharpRasterCssSize, sharpRasterPlan, spriteBaseFactor } from './sharpRaster';
+import { pixelArtPlan, sharpRasterCssSize, sharpRasterPlan, sharpRasterTiles, spriteBaseFactor } from './sharpRaster';
 
 describe('sharpRasterPlan', () => {
     it('area-samples a fractional upscale at the exact device size', () => {
@@ -16,16 +16,38 @@ describe('sharpRasterPlan', () => {
         expect(sharpRasterPlan(1254, 1254, 0.85 * 1.11)).toEqual({ width: 1183, height: 1183, halvings: 0, smooth: true });
     });
 
-    it('oversamples large artwork less, so the work canvas stays bounded', () => {
-        const plan = sharpRasterPlan(1254, 1254, 1.5);
-
-        expect(plan.halvings).toBe(1);
-        expect((plan.width << plan.halvings) * (plan.height << plan.halvings)).toBeLessThan(16_000_000);
+    it('oversamples large artwork as much as a small sprite', () => {
+        // The 1120x960 piazza at 100% on a stage scaled 1.11: capped at 2x by its size, its
+        // pixels came out 1 or 2 device pixels wide and every line zigzagged.
+        expect(sharpRasterPlan(1120, 960, 1.11)).toEqual({ width: 1243, height: 1066, halvings: 3, smooth: false });
+        expect(sharpRasterPlan(1254, 1254, 1.5).halvings).toBe(3);
     });
 
     it('rejects an unmeasured source', () => {
         expect(sharpRasterPlan(0, 130, 1.4)).toBeNull();
         expect(sharpRasterPlan(90, 130, Number.NaN)).toBeNull();
+    });
+});
+
+describe('sharpRasterTiles', () => {
+    it('covers the raster exactly once with tiles whose work canvas stays bounded', () => {
+        const plan = sharpRasterPlan(1120, 960, 1.11);
+        const tiles = sharpRasterTiles(plan);
+        const covered = new Uint8Array(plan.width * plan.height);
+
+        for (const tile of tiles) {
+            expect(tile.width << plan.halvings).toBeLessThanOrEqual(2048);
+            expect(tile.height << plan.halvings).toBeLessThanOrEqual(2048);
+
+            for (let y = tile.top; y < tile.top + tile.height; y++) covered.fill(covered[(y * plan.width) + tile.left] + 1, (y * plan.width) + tile.left, (y * plan.width) + tile.left + tile.width);
+        }
+
+        expect(tiles).toHaveLength(25);
+        expect(covered.every((count) => count === 1)).toBe(true);
+    });
+
+    it('draws a plan without oversampling in one piece', () => {
+        expect(sharpRasterTiles(sharpRasterPlan(1120, 960, 1))).toEqual([{ left: 0, top: 0, width: 1120, height: 960 }]);
     });
 });
 

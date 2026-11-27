@@ -17,8 +17,12 @@ export interface SharpRasterPlan {
     smooth: boolean;
 }
 
-const MAX_OVERSAMPLED_PIXELS = 16_000_000;
-const MAX_HALVINGS = 3;
+// 8x8 samples per device pixel: a sprite edge lands within an eighth of a device pixel.
+const OVERSAMPLE_HALVINGS = 3;
+// The oversampled image is worked one tile at a time, so the sampling never depends on the
+// artwork size. In one piece a 1120x960 piazza at 1.11 needs 85 megapixels; capped at 2x
+// instead, its pixels came out 1 or 2 device pixels wide and every line zigzagged.
+const TILE_WORK_SIDE = 2048;
 
 export const sharpRasterPlan = (sourceWidth: number, sourceHeight: number, deviceFactor: number): SharpRasterPlan | null => {
     if (!(sourceWidth > 0) || !(sourceHeight > 0) || !(deviceFactor > 0)) return null;
@@ -31,11 +35,18 @@ export const sharpRasterPlan = (sourceWidth: number, sourceHeight: number, devic
     // A whole factor is crisp with plain nearest neighbour.
     if (Number.isInteger(deviceFactor)) return { width, height, halvings: 0, smooth: false };
 
-    let halvings = MAX_HALVINGS;
+    return { width, height, halvings: OVERSAMPLE_HALVINGS, smooth: false };
+};
 
-    while (halvings > 1 && (width << halvings) * (height << halvings) > MAX_OVERSAMPLED_PIXELS) halvings--;
+export const sharpRasterTiles = (plan: SharpRasterPlan) => {
+    const side = TILE_WORK_SIDE >> plan.halvings;
+    const tiles: { left: number; top: number; width: number; height: number }[] = [];
 
-    return { width, height, halvings, smooth: false };
+    for (let top = 0; top < plan.height; top += side) {
+        for (let left = 0; left < plan.width; left += side) tiles.push({ left, top, width: Math.min(side, plan.width - left), height: Math.min(side, plan.height - top) });
+    }
+
+    return tiles;
 };
 
 // Device pixels per sprite pixel of an avatar at 100%: the stage's device scale rounded to a
@@ -59,40 +70,61 @@ export const sharpRasterCssSize = (plan: SharpRasterPlan, cssScale: number, devi
 });
 
 export const drawSharpRaster = (source: CanvasImageSource, plan: SharpRasterPlan, target: HTMLCanvasElement): boolean => {
-    let width = plan.width << plan.halvings;
-    let height = plan.height << plan.halvings;
-    let current: HTMLCanvasElement = plan.halvings ? document.createElement('canvas') : target;
+    target.width = plan.width;
+    target.height = plan.height;
 
-    current.width = width;
-    current.height = height;
+    const output = target.getContext('2d');
 
-    const first = current.getContext('2d');
+    if (!output) return false;
 
-    if (!first) return false;
+    output.clearRect(0, 0, plan.width, plan.height);
 
-    first.imageSmoothingEnabled = plan.smooth;
-    first.imageSmoothingQuality = 'high';
-    first.clearRect(0, 0, width, height);
-    first.drawImage(source, 0, 0, width, height);
+    if (!plan.halvings) {
+        output.imageSmoothingEnabled = plan.smooth;
+        output.imageSmoothingQuality = 'high';
+        output.drawImage(source, 0, 0, plan.width, plan.height);
 
-    for (let step = 0; step < plan.halvings; step++) {
-        const next = step === plan.halvings - 1 ? target : document.createElement('canvas');
+        return true;
+    }
 
-        width /= 2;
-        height /= 2;
-        next.width = width;
-        next.height = height;
+    // One work canvas per halving: the first holds a tile at 2^halvings, the last at 2x.
+    const work: CanvasRenderingContext2D[] = [];
 
-        const context = next.getContext('2d');
+    for (let level = 0; level < plan.halvings; level++) {
+        const canvas = document.createElement('canvas');
+
+        canvas.width = TILE_WORK_SIDE >> level;
+        canvas.height = canvas.width;
+
+        const context = canvas.getContext('2d');
 
         if (!context) return false;
 
         // A bilinear sample at exactly half size lands between two texels: a true 2x2 average.
-        context.imageSmoothingEnabled = true;
+        context.imageSmoothingEnabled = level > 0;
         context.imageSmoothingQuality = 'low';
-        context.clearRect(0, 0, width, height);
-        context.drawImage(current, 0, 0, width, height);
-        current = next;
+        work.push(context);
+    }
+
+    output.imageSmoothingEnabled = true;
+    output.imageSmoothingQuality = 'low';
+
+    const oversample = 1 << plan.halvings;
+
+    for (const tile of sharpRasterTiles(plan)) {
+        // The whole image at the oversampled size, shifted so that this tile lands on the
+        // canvas: every tile samples the same grid, and its margin holds the real neighbours.
+        work[0].clearRect(0, 0, TILE_WORK_SIDE, TILE_WORK_SIDE);
+        work[0].drawImage(source, -tile.left * oversample, -tile.top * oversample, plan.width * oversample, plan.height * oversample);
+
+        for (let level = 1; level < plan.halvings; level++) {
+            const side = TILE_WORK_SIDE >> level;
+
+            work[level].clearRect(0, 0, side, side);
+            work[level].drawImage(work[level - 1].canvas, 0, 0, side, side);
+        }
+
+        output.drawImage(work[plan.halvings - 1].canvas, 0, 0, tile.width * 2, tile.height * 2, tile.left, tile.top, tile.width, tile.height);
     }
 
     return true;

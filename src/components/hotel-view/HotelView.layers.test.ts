@@ -155,6 +155,16 @@ describe('hotel view layers', () => {
         expect(view).toContain('<legend>Hall of Fame avatars</legend>');
     });
 
+    it('shows as many Hall of Fame ranks as the owner picks', () => {
+        expect(view).toContain('const hallOfFameUsers = scene.hallOfFameUsers.slice(0, clampHallOfFameCount(scene.hallOfFameCount));');
+        expect(view.match(/\{hallOfFameUsers\.map\(/g)).toHaveLength(2);
+        expect(view).not.toContain('{scene.hallOfFameUsers.map(');
+        expect(view).toContain('max={HALL_OF_FAME_SLOTS} step="1" value={count} onChange={(event) => setEditingScene({ ...editingScene, hallOfFameCount: Number(event.target.value) })}');
+        // One tab per shown rank, not per slot the layout can hold.
+        expect(view).toContain('{slots.slice(0, count).map((_, index) => <button key={index} type="button" role="tab"');
+        expect(view).toContain('const rank = Math.min(hallOfFameRankTab, count - 1);');
+    });
+
     it('opens the slot and scene editors as flat draggable cards', () => {
         expect(view).toContain('uniqueKey="hotel-view-slot-editor"');
         expect(view).toContain('uniqueKey="hotel-view-scene-editor"');

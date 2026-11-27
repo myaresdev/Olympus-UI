@@ -79,22 +79,28 @@ describe('hotel view layers', () => {
         expect(css).not.toMatch(/\.hotelview-stage,\n\s+\.hotelview-scene \{/);
         expect(view).toContain('const sceneDeviceScale = (image: HotelViewSceneLayer) => sceneLayerScale(image) * sceneScale * pixelRatio;');
         expect(view).toContain('const avatarScale = avatarDeviceScale / (sceneScale * pixelRatio);');
-        expect(view).toContain("if (target === 'hallOfFame') return { root: hotelViewRef.current, scale };");
-        expect(view.match(/const \{ root: dragRoot, scale: dragScale \} = sceneDragCanvas\(/g)).toHaveLength(2);
+        expect(view).toContain('const sceneDragRoot = (target: HotelViewSceneDragTarget) => (hallOfFameRank(target) >= 0 ? figuresRef : sceneRef).current;');
     });
 
     it('keeps the ranks placed on the artwork at the scene scale, over the stage', () => {
         // Inside the stage they shrank with the widgets on a narrow screen and left the
         // artwork they had been placed on.
         expect(zIndex('.hotelview-figures')).toBeGreaterThan(zIndex('.hotelview-stage'));
-        expect(rule('.hotelview-figures')).toContain('left: var(--hotel-view-figures-x)');
         expect(rule('.hotelview-hall-of-fame-free')).toContain('zoom: var(--hotel-view-scene-scale)');
         expect(rule('.hotelview-hall-of-fame-free')).toContain('image-rendering: auto');
-        // Clamped to the screen edge on a narrow screen, the ranks slid over the artwork and
-        // onto the own avatar: the canvas stays centred, so they may fall outside the screen.
-        expect(view).toContain('figures: snapCentredOffset(width - (HOTEL_VIEW_WIDTH * nextSceneScale), devicePixelRatio)');
         expect(view.indexOf('<div className="hotelview-figures"><div ref={figuresRef} className="hotelview-hall-of-fame-free">')).toBeGreaterThan(view.indexOf('<div className="hotelview-stage">'));
-        expect(view).toContain('return { root: hallOfFameRank(target) >= 0 ? figuresRef.current : sceneRef.current, scale: sceneScale };');
+    });
+
+    it('measures the placed ranks from the left screen edge, like the artwork they stand on', () => {
+        // On a canvas centred in the screen the same x landed on a different spot of the
+        // left artwork at every aspect ratio: the ranks left the place the staff chose.
+        expect(rule('.hotelview-figures')).toContain('left: 0;');
+        expect(rule('.hotelview-hall-of-fame-free')).toContain('width: var(--hotel-view-scene-width, 1172px)');
+        expect(`${css}${view}`).not.toContain('--hotel-view-figures-x');
+        expect(view).toContain('Math.min(sceneWidth - sceneDrag.width, pointerX)');
+        // Every read goes through the one reader that places an older, centred layout.
+        expect(view).toContain('const readHallOfFameLayout = (json: string) => parseHallOfFameLayout(json, (sceneWidth - HOTEL_VIEW_WIDTH) / 2);');
+        expect(view.match(/parseHallOfFameLayout\(/g)).toHaveLength(1);
     });
 
     it('hangs the edge layers from the screen edges, not from the centred stage', () => {

@@ -22,7 +22,9 @@
 }
 
 /* The stage is centred by offsets rounded to whole device pixels in HotelView.tsx:
-   a percentage centring lands on half pixels and blurs the 1x artwork. */
+   a percentage centring lands on half pixels and blurs the 1x artwork. It lies over the
+   scene, so only its widgets take the pointer: left solid, the empty stage swallowed the
+   clicks on the handles under it. */
 .hotelview-stage {
     position: absolute;
     top: var(--hotel-view-offset-y);
@@ -30,6 +32,7 @@
     width: var(--hotel-view-scaled-width);
     height: var(--hotel-view-scaled-height);
     z-index: 2;
+    pointer-events: none;
 }
 
 /* The edge artwork and the own avatar sit on a second canvas that fills the screen: scaled
@@ -112,7 +115,6 @@
 
 /* Staff handles: one round white pill per action, half outside the card corner. */
 .hotelview-scene-drag-handle,
-.hotelview-hall-of-fame-drag-handle,
 .hotelview-slot-drag-handle,
 .hotelview-slot-edit,
 .hotelview-scene-edit,
@@ -138,7 +140,6 @@
 }
 
 .hotelview-scene-drag-handle:hover,
-.hotelview-hall-of-fame-drag-handle:hover,
 .hotelview-slot-drag-handle:hover,
 .hotelview-slot-edit:hover,
 .hotelview-scene-edit:hover,
@@ -148,7 +149,6 @@
 }
 
 .hotelview-scene-drag-handle,
-.hotelview-hall-of-fame-drag-handle,
 .hotelview-slot-drag-handle {
     cursor: grab;
     touch-action: none;
@@ -159,8 +159,7 @@
     left: 8px;
 }
 
-.hotelview-scene-drag-handle:active,
-.hotelview-hall-of-fame-drag-handle:active {
+.hotelview-scene-drag-handle:active {
     cursor: grabbing;
 }
 
@@ -197,6 +196,7 @@
     min-height: 0;
     padding: 10px 14px 12px;
     border-radius: var(--hv-radius);
+    pointer-events: auto;
 }
 
 .hotelview-slot-edit {
@@ -232,27 +232,6 @@
 
 .hotelview-scene-edit {
     z-index: 4;
-}
-
-.hotelview-scene-edit-left {
-    bottom: 28px;
-    left: 24px;
-}
-
-.hotelview-scene-edit-right {
-    right: 24px;
-    bottom: 28px;
-}
-
-.hotelview-scene-edit-drape {
-    top: 14px;
-    left: 250px;
-}
-
-.hotelview-scene-edit-left,
-.hotelview-scene-edit-right,
-.hotelview-scene-edit-drape {
-    display: none;
 }
 
 .hotelview-scene-edit-background {
@@ -1089,47 +1068,27 @@
     pointer-events: none;
 }
 
-/* Ranks dragged out of the strip are placed in stage design pixels, on a stage-sized canvas
-   at the scene's scale, over the stage. It is centred on every screen, a narrow one included:
-   a rank stays at the spot the staff chose even when that spot falls outside the screen. */
+/* Ranks dragged out of the strip stand on the artwork, on a canvas shaped like the scene's
+   and laid over the stage. They are measured from the left screen edge, like the left
+   artwork and the own avatar: on a canvas centred in the screen the same spot landed
+   elsewhere on the artwork at every aspect ratio. */
 .hotelview-figures {
     position: absolute;
     top: 0;
-    left: var(--hotel-view-figures-x);
+    left: 0;
     z-index: 3;
     pointer-events: none;
 }
 
 .hotelview-hall-of-fame-free {
     position: relative;
-    width: 1172px;
+    width: var(--hotel-view-scene-width, 1172px);
     height: 822px;
     color: #fff;
     font-family: var(--hv-font);
     zoom: var(--hotel-view-scene-scale);
     image-rendering: auto;
     pointer-events: none;
-}
-
-/* Founders move the whole Hall of Fame for everyone from this pill; the rest of the
-   strip stays click-through so the avatars never block the artwork behind them. */
-.hotelview-hall-of-fame-drag-handle {
-    top: -58px;
-    right: 12px;
-    width: auto;
-    height: 30px;
-    padding: 0 14px;
-    background: var(--hv-accent);
-    background-image: var(--ui-pill-active-fill, none);
-    box-shadow: var(--ui-pill-active-glow, inset 0 0 0 2px rgba(255, 255, 255, .85));
-    color: var(--hv-accent-text);
-    font-size: 11.5px;
-}
-
-.hotelview-hall-of-fame-drag-handle:hover {
-    background: var(--hv-accent);
-    background-image: var(--ui-pill-active-fill, none);
-    filter: brightness(1.05);
 }
 
 .hotelview-hall-of-fame-user {

@@ -45,6 +45,9 @@ Olympus-UI is an HTML5 client for Habbo retros derived from Nitro React (via Oct
 - Bottom sheet menu replacing the Nitro bar: Navigator, Social, Mentions, Avatar tabs plus a profile card. Closes only on a vertical drag; two-column layout in landscape.
 - Tap on an avatar: contact card with main actions as discs and secondary ones in a list; Moderate as a disc, Mute and Ban in red.
 - Profile, achievements and similar windows fullscreen on touch; infostand above the chat.
+- Catalog tabs on phones: the strip scrolls instead of being cut, with an arrow on each side that has more tabs; a tap on the arrow pages the strip.
+- Battle Pass on phones drawn at zoom 1 instead of scaled down.
+- Hotel view on narrow screens: scene at full height, cropped at the sides; with spare height the scene rests on the bottom edge.
 
 ### Fixes
 
@@ -60,6 +63,18 @@ Olympus-UI is an HTML5 client for Habbo retros derived from Nitro React (via Oct
 - Wall items invisible with Arcturus: the parser read seven extra ints sent only by Polaris (fixed in the renderer).
 - Phone window responsive when opened from a friend or the launcher.
 - Avatar menu and name bubble anchored to the head; hover state no longer sticks.
+- A view that throws while rendering no longer replaces the whole client: every view mounted by `MainView` sits in its own `WidgetErrorBoundary`.
+- HTML coming from the server always goes through `SanitizeHtml`; user names are rendered as text.
+- Access token kept in memory and tied to its SSO ticket, cleared on logout; the remembered login stores no SSO ticket.
+- External plugins loaded only from the same origin or from listed `https` hosts, with an optional integrity hash; the game frame accepts web URLs only and is sandboxed.
+- No packet is sent from inside a React state updater (enforced by a test); event listeners register once per event type.
+- Navigator and housekeeping searches: a reply is shown only for the query it answers.
+- Catalog: a purchase refused for a short balance is closed; a targeted offer buys a valid quantity at the price shown; search prices requested in groups of 10 every 2 s; a catalog link opens the furni selected and in view.
+- Trade: items unlocked when the trade ends; clearing the amount no longer offers the whole stack.
+- Chat bubbles keep the order the messages arrived in.
+- Room background furni: "Save" no longer sends an `undefined` field (the packet was dropped).
+- Infostand figure at 2 device pixels per sprite pixel on a 100 % screen too.
+- Hotel view artwork oversampled 8× in 256 px tiles at any size: a fractional upscale no longer yields pixels of uneven width.
 
 ### Startup
 
@@ -78,18 +93,25 @@ Olympus-UI is an HTML5 client for Habbo retros derived from Nitro React (via Oct
 - Personal word filter masking incoming messages.
 - Discord linking via OAuth2: popup, return on `discord-callback.html`, code sent to the emulator in a packet. Hotel servers in `ui-config.json` (`discord.servers`).
 - User settings in a single window opened from the purse gear.
+- Name prefixes: flat inventory tab, purchase from the catalog or custom prefix starting from a palette colour, refusal reason shown, prefix drawn in chat bubbles.
+- Look editor: sub-category icons in the wide sidebar, three rows of swatches with the hue slider at the bottom.
 
 **Social**
 - Friends drawer: sphere with counters (green online, red requests/unread), tabs In room (room name from packet 4910), Around, Online, All (hotel search), Requests. Row actions: message, follow, invite.
 - `@name` mentions: notification, list, mark read, delete, preferences.
 - Single phone with launcher, messenger named after the hotel (`hotel.name` + `zapp`: private chat with read ticks, "typing", search, drag) and camera with roll. Photos and thumbnails saved to disk by the plugin (Arcturus 3.5.5 forwards them to a defunct external camera server).
 - "Friend online" bubble and room event card in the new style.
+- Messenger conversations stored by the plugin: delivery to offline friends, send acknowledgement, delete for everyone within 2 minutes, clear a conversation on one's own side, browser notifications.
+- `<hotel>gram` phone app (`hotel.name` + `gram`): feed with one post per screen, search tab with users and popular posts, photo or text posts, likes, comments, profile with follow, stories for users who published a photo in the last 24 hours.
+- The dock button with the phone icon opens the launcher.
 
 **Chat**
 - Chat bar: Talk / Whisper / Shout modes as pills (whisper shows the recipient's head), bubble style picker with original sprites, theme button, Commands popover (from the plugin) and Mentions.
 - "+" button: voice messages and GIFs (Klipy), handled by the plugin with a host whitelist.
 - Under 640 px: icon modes, full-width text field.
 - Disconnect reason screen (ban, kick, double session, …).
+- Emoji and Habbicons in one popover with two pills (`habbicons.enabled`); Habbicons take the hotel name (`<hotel>icons`, command `:<hotel>icon`) and have a flat collection window.
+- Commands popover: a command is suggested by any of its aliases.
 
 **Room**
 - Arc menu around the avatar (actions in a crown, description below); same layout for other avatars and pets (saddle, ride, scratch, train, pick up).
@@ -100,6 +122,9 @@ Olympus-UI is an HTML5 client for Habbo retros derived from Nitro React (via Oct
 - Flat, responsive Mod Tools (eleven windows); staff buttons working without the permission map, which Arcturus 3.5.5 does not send.
 - Room queue with status, official rooms in the navigator, remove background / paint, underpass, 2D/3D floorplan, camera speed, delete furni from inventory (the bin packet had no handler on Arcturus).
 - Navigator: Explore / Mine / categories / saved searches sidebar, pill tabs, tiled results, flat room creator with native-size layouts.
+- Floor plan editor with tabs beside the canvas: Surfaces (opacity and tint of floor and walls, colour behind the room), Ambient (colour grade of the room, fixed or on a day cycle following the hotel clock). Tiles under a furni can be edited: the furni follows the height change, and for removed tiles the "Pick up furni" pill decides between the owner's inventory and leaving the furni in place. Orange outline on the tile of every user in the room, in 2D and 3D.
+- Unpainted rooms drawn in flat colours from `room.default.floor` / `room.default.wall` (`renderer-config.json`).
+- "Me" popover removed: badge creator, group forums and guide tool on the "More" page of the own-avatar arc and in the mobile sheet.
 
 **Inventory, catalog, marketplace**
 - Two-pane inventory (grid + 2× preview), badge tab, eight wearable badges (`user.badges.max.slots`), filters, unlimited wardrobe slots (the plugin replaces packet 800).
@@ -109,21 +134,34 @@ Olympus-UI is an HTML5 client for Habbo retros derived from Nitro React (via Oct
 - HC extension confirmation; HC gift can be disabled (`hc.gifts.enabled`).
 
 **Progression and leaderboards**
-- Battle Pass replacing "Earnings": seasons, tiers with rewards, progress, claim; scrollable track on phones.
+- Battle Pass replacing "Earnings": season card, free and premium tracks (premium claimed with an active HC subscription), tasks with levels and XP (thirteen task types), reward claim. "Manage" for the ranks holding `acc_battlepass_manage`: season, rewards and tasks edited in the client; a refused save shows its reason.
 - Flat achievements with category images, counts and bars.
 - Badge Leaderboard: eight boards, `common → unique` rarity from owner count with configurable thresholds, player position highlighted. Packet 9370, no web API.
 - Badge display with owners and rarity; rare values from the plugin.
+- Staff badge manager (`:badgeslist`, `acc_badges_manage`): every badge page by page with its code, search and filters, manual rarity or back to the automatic one, upload of a PNG or GIF up to 40×40 with a staff-chosen code.
+
+**Games**
+- Flat game center window (`game.center.enabled`): SnowStorm featured with the original artwork, other games in a list. Opening it does not leave the room; the room is left when an arena takes the screen and is remembered for the return.
+- SnowStorm: games left for the day, game token offers, "Play now" locked with a countdown after leaving a game, queue position, animated "How to play" pages, lobby, arena HUD, results, rematch with the same teams, weekly / all-time / friends / group leaderboards as flat cards.
 
 **Hotel view**
 - Landing editable from the client (`acc_hotelview_edit`): background scene, five content slots, movable Hall of Fame, polls with reset, community goal (metric, target, deadline, reward) with server-computed progress.
+- Scene editor gallery: lists the real `images/reception` folder of the assets (plugin, over the game socket), uploads new images (png, gif, webp, jpg up to 4 MB), marks the image in use. One tab per window of the day/night schedule, the active one marked. A notice tells an outdated plugin from an assets folder not set in the setup.
+- Hall of Fame: number of ranks shown chosen in the editor, 1-20.
 - Hotel name from `ui-config.json` (`hotel.name`); `:olympus` / `:about` / `:info` window with version and credits; loading page with configurable logo and background.
 
 **Client controls**
 - Reload, fullscreen and users online as top-left pills drawn by the client. No CMS markup required around the iframe.
 
+**Setup and staff tools**
+- Setup wizard shown until the hotel is configured (requires the plugin): addresses with a check next to each field, assets folder and website public folder on the emulator's machine, player IP header and public address behind a proxy. Save errors spelled out by code.
+- "Reconfigure hotel" pill in the user settings for ranks at or above `olympus.ui.setup.min.rank`: reopens the wizard on the live configuration, saves without reloading.
+- Emulator statistics window (`:emustats`, `acc_modtool_room_info`): data over the game socket, packet 9470.
+- Interface strings read from the `UITexts` packs (`en`, `it`): no fixed text left in the mobile sheet, emulator statistics, badge creator, Builders Tool and loading screen.
+
 ### Architecture
 
-- The UI talks only to the emulator and the asset server. HTTP calls (`login.*`, `account.*`, emustats, `nitro-sec/bootstrap`) go to `api.url` (Arcturus plugin); assets from `asset.url`; game over the `socket.url` WebSocket. No CMS-side API.
+- The UI talks only to the emulator and the asset server. HTTP calls (`login.*`, `account.*`, `nitro-sec/bootstrap`) go to `api.url` (Arcturus plugin); assets from `asset.url`; game over the `socket.url` WebSocket. No CMS-side API.
 - `housekeeping.externalUrl` is the only CMS reference, a plain link; empty = button hidden.
 - Login ticket as in Nitro: `?sso=` in the URL, `NitroConfig['sso.ticket']` or the built-in login screen (`login.screen.enabled`). `dist/` can be served by AtomCMS, any other CMS or a static webserver.
 - Server features in the plugin for Arcturus Morningstar 3.5.5, WebSocket included (`NitroWebsockets` not required). Without the plugin the client behaves like Nitro and the extra windows stay empty. Custom packet headers declared in `OlympusMessages` (renderer) and in the plugin: keep them in sync.
@@ -172,6 +210,9 @@ Olympus-UI è un client HTML5 per Habbo retro derivato da Nitro React (via Octan
 - Menu a scorrimento dal basso al posto della barra Nitro: tab Navigatore, Social, Menzioni, Gestione avatar e card profilo. Chiusura solo con drag verticale; layout a due colonne in landscape.
 - Tap su un avatar: scheda contatto con azioni principali a disco e secondarie in lista; Modera a disco, Muto e Ban in rosso.
 - Profilo, traguardi e finestre simili a tutto schermo su touch; infostand sopra la chat.
+- Tab del catalogo su telefono: la striscia scorre invece di essere tagliata, con una freccia su ogni lato che ha altre tab; il tap sulla freccia fa avanzare la striscia di una pagina.
+- Battle Pass su telefono disegnato a zoom 1 invece che rimpicciolito.
+- Hotel view su schermi stretti: scena a tutta altezza, ritagliata ai lati; con altezza libera la scena poggia sul bordo inferiore.
 
 ### Correzioni
 
@@ -187,6 +228,18 @@ Olympus-UI è un client HTML5 per Habbo retro derivato da Nitro React (via Octan
 - Wall item invisibili con Arcturus: il parser leggeva sette interi extra inviati solo da Polaris (corretto nel renderer).
 - Finestra del telefono responsive anche se aperta da un amico o dal launcher.
 - Menu avatar e bolla del nome ancorati alla testa; hover non resta attivo.
+- Una vista che va in errore durante il rendering non sostituisce più l'intero client: ogni vista montata da `MainView` ha il proprio `WidgetErrorBoundary`.
+- L'HTML in arrivo dal server passa sempre da `SanitizeHtml`; i nomi utente sono resi come testo.
+- Token di accesso tenuto in memoria e legato al proprio ticket SSO, cancellato al logout; l'accesso ricordato non conserva alcun ticket SSO.
+- Plugin esterni caricati solo dalla stessa origine o da host `https` elencati, con hash di integrità facoltativo; il frame dei giochi accetta solo URL web ed è in sandbox.
+- Nessun pacchetto inviato dall'interno di un updater di stato React (verificato da un test); listener degli eventi registrati una volta per tipo di evento.
+- Ricerche di navigatore e housekeeping: una risposta viene mostrata solo per la ricerca a cui risponde.
+- Catalogo: un acquisto rifiutato per saldo insufficiente viene chiuso; un'offerta mirata acquista una quantità valida al prezzo mostrato; prezzi della ricerca richiesti a gruppi di 10 ogni 2 s; un link al catalogo apre il furno selezionato e in vista.
+- Scambio: oggetti sbloccati alla fine dello scambio; svuotare la quantità non offre più l'intera pila.
+- Le bolle della chat mantengono l'ordine di arrivo dei messaggi.
+- Furno di sfondo della stanza: «Salva» non invia più un campo `undefined` (il pacchetto veniva scartato).
+- Figura dell'infostand a 2 pixel fisici per pixel dello sprite anche su schermi al 100 %.
+- Artwork della hotel view sovracampionato 8× a tessere di 256 px a qualsiasi dimensione: un ingrandimento frazionario non produce più pixel di larghezza diversa.
 
 ### Avvio
 
@@ -205,18 +258,25 @@ Olympus-UI è un client HTML5 per Habbo retro derivato da Nitro React (via Octan
 - Filtro parole personale con mascheramento dei messaggi in arrivo.
 - Collegamento Discord via OAuth2: popup, ritorno su `discord-callback.html`, codice inviato all'emulatore via pacchetto. Server dell'hotel in `ui-config.json` (`discord.servers`).
 - Impostazioni utente in una finestra unica aperta dall'ingranaggio del purse.
+- Prefissi del nome: tab dell'inventario in flat, acquisto dal catalogo o prefisso personalizzato a partire da un colore della palette, motivo del rifiuto visibile, prefisso disegnato nelle bolle della chat.
+- Editor look: icone delle sottocategorie nella sidebar larga, tre righe di campioni con lo slider della tonalità in basso.
 
 **Social**
 - Cassetto amici: sfera con contatori (verde online, rosso richieste/non letti), tab In stanza (nome stanza da pacchetto 4910), In giro, Online, Tutti (ricerca hotel), Richieste. Azioni per riga: messaggio, segui, invita.
 - Menzioni `@nome`: notifica, elenco, segna come letto, elimina, preferenze.
 - Telefono unico con launcher, messenger che prende il nome dall'hotel (`hotel.name` + `zapp`: chat privata con spunte di lettura, «sta scrivendo», ricerca, drag) e camera con rullino. Foto e miniature salvate su file dal plugin (Arcturus 3.5.5 le inoltra a un camera server esterno non più esistente).
 - Bolla «amico online» e card evento stanza nel nuovo stile.
+- Conversazioni del messenger salvate dal plugin: consegna agli amici offline, conferma di invio, eliminazione per tutti entro 2 minuti, svuotamento della conversazione solo dal proprio lato, notifiche del browser.
+- App `<hotel>gram` nel telefono (`hotel.name` + `gram`): feed con un post per schermata, tab di ricerca con utenti e post popolari, post con foto o testo, like, commenti, profilo con «Segui», storie per chi ha pubblicato una foto nelle ultime 24 ore.
+- Il tasto del dock con l'icona del telefono apre il launcher.
 
 **Chat**
 - Chat bar: modalità Parla / Sussurra / Grida come pill (il sussurro mostra la testa del destinatario), selettore stile bolla con sprite originali, tasto tema, popover Comandi (dal plugin) e Menzioni.
 - Tasto «+»: messaggi vocali e GIF (Klipy), gestiti dal plugin con whitelist host.
 - Sotto 640 px: modalità a icone, campo di testo a tutta larghezza.
 - Schermata con il motivo della disconnessione (ban, kick, doppia sessione, …).
+- Emoji e Habbicon in un unico popover con due pill (`habbicons.enabled`); gli Habbicon prendono il nome dell'hotel (`<hotel>icons`, comando `:<hotel>icon`) e hanno una finestra Collezione in flat.
+- Popover Comandi: un comando viene suggerito con qualsiasi suo alias.
 
 **Stanza**
 - Menu ad arco intorno all'avatar (azioni in corona, descrizione sotto); stesso schema per altri avatar e pet (sella, monta, grattino, addestramento, prendi).
@@ -227,6 +287,9 @@ Olympus-UI è un client HTML5 per Habbo retro derivato da Nitro React (via Octan
 - Mod Tools flat e responsive (undici finestre); tasti staff funzionanti anche senza la mappa permessi, che Arcturus 3.5.5 non invia.
 - Coda stanza con stato, stanze ufficiali nel navigatore, rimuovi sfondo / pittura, underpass, floorplan 2D/3D, velocità camera, elimina furni dall'inventario (il pacchetto del cestino non aveva handler su Arcturus).
 - Navigatore: sidebar Esplora / Le mie / categorie / ricerche salvate, tab a pill, risultati a tile, creatore stanza flat con layout a dimensione nativa.
+- Editor della pianta a schede accanto al canvas: Superfici (opacità e tinta di pavimento e pareti, colore dietro la stanza), Ambiente (correzione colore della stanza, fissa o a ciclo giornaliero sull'orologio dell'hotel). Le caselle sotto un furno sono modificabili: il furno segue la variazione di quota e per le caselle eliminate la pill «Raccogli furni» decide fra inventario del proprietario e furno lasciato dov'è. Sagoma arancione sulla casella di ogni utente in stanza, in 2D e 3D.
+- Stanze senza pittura disegnate a colori piatti da `room.default.floor` / `room.default.wall` (`renderer-config.json`).
+- Popover «Io» rimosso: creatore di distintivi, forum dei gruppi e guide tool nella pagina «Altro» dell'arco del proprio avatar e nel menu mobile.
 
 **Inventario, catalogo, marketplace**
 - Inventario a due pannelli (griglia + anteprima 2×), tab distintivi, otto distintivi indossabili (`user.badges.max.slots`), filtri, guardaroba senza limite di slot (il plugin sostituisce il pacchetto 800).
@@ -236,21 +299,34 @@ Olympus-UI è un client HTML5 per Habbo retro derivato da Nitro React (via Octan
 - Conferma estensione HC; regalo HC disattivabile (`hc.gifts.enabled`).
 
 **Progressione e classifiche**
-- Battle Pass al posto di «Guadagni»: stagioni, tier con premi, progresso, riscatto; traccia scorrevole su telefono.
+- Battle Pass al posto di «Guadagni»: scheda stagione, binari gratuito e premium (il premium si riscatta con abbonamento HC attivo), compiti con livelli e XP (tredici tipi di compito), riscatto dei premi. «Gestisci» per i rank con `acc_battlepass_manage`: stagione, premi e compiti modificati dal client; un salvataggio rifiutato mostra il motivo.
 - Traguardi in flat con immagini delle categorie, conteggi e barre.
 - Classifica Distintivi: otto classifiche, rarità `common → unique` dal numero di possessori con soglie configurabili, posizione del giocatore evidenziata. Pacchetto 9370, nessuna API web.
 - Badge display con proprietari e rarità; valori rari dal plugin.
+- Gestione distintivi per lo staff (`:badgeslist`, `acc_badges_manage`): tutti i distintivi a pagine con il codice, ricerca e filtri, rarità manuale o ritorno a quella automatica, caricamento di un PNG o GIF fino a 40×40 con codice scelto dallo staff.
+
+**Giochi**
+- Finestra del game center in flat (`game.center.enabled`): SnowStorm in evidenza con la grafica originale, gli altri giochi in elenco. L'apertura non fa uscire dalla stanza; si esce quando un'arena occupa lo schermo e la stanza di ritorno viene ricordata.
+- SnowStorm: partite rimaste nel giorno, offerte di gettoni, «Gioca ora» bloccato con conto alla rovescia dopo un abbandono, posizione in coda, pagine animate «Come si gioca», lobby, HUD dell'arena, risultati, rivincita con le stesse squadre, classifiche settimanale / di sempre / amici / gruppi come card flat.
 
 **Hotel view**
 - Landing modificabile dal client (`acc_hotelview_edit`): scena di sfondo, cinque slot di contenuto, Hall of Fame spostabile, votazioni con reset, obiettivo di comunità (metrica, target, scadenza, premio) con progresso calcolato dal server.
+- Galleria dell'editor della scena: elenca la cartella reale `images/reception` degli asset (plugin, via socket di gioco), carica nuove immagini (png, gif, webp, jpg fino a 4 MB), segnala l'immagine in uso. Una scheda per ogni finestra del ciclo giorno/notte, con quella attiva evidenziata. Un avviso distingue un plugin non aggiornato da una cartella degli asset non impostata nel setup.
+- Hall of Fame: numero di posizioni mostrate scelto nell'editor, da 1 a 20.
 - Nome hotel da `ui-config.json` (`hotel.name`); finestra `:olympus` / `:about` / `:info` con versione e crediti; pagina di caricamento con logo e sfondo configurabili.
 
 **Controlli del client**
 - Ricarica, fullscreen e utenti online come pill in alto a sinistra, disegnate dal client. Nessun markup richiesto al CMS intorno all'iframe.
 
+**Setup e strumenti dello staff**
+- Wizard di setup mostrato finché l'hotel non è configurato (richiede il plugin): indirizzi con verifica accanto a ogni campo, cartella degli asset e cartella pubblica del sito sulla macchina dell'emulatore, header dell'IP dei giocatori e indirizzo pubblico dietro un proxy. Errori di salvataggio descritti per codice.
+- Pill «Riconfigura hotel» nelle impostazioni utente per i rank pari o superiori a `olympus.ui.setup.min.rank`: riapre il wizard sulla configurazione in uso, salva senza ricaricare.
+- Finestra delle statistiche dell'emulatore (`:emustats`, `acc_modtool_room_info`): dati dal socket di gioco, pacchetto 9470.
+- Testi dell'interfaccia letti dai pack `UITexts` (`en`, `it`): nessuna scritta fissa in menu mobile, statistiche dell'emulatore, creatore di distintivi, Builders Tool e schermata di caricamento.
+
 ### Architettura
 
-- La UI comunica solo con l'emulatore e con l'asset server. Chiamate HTTP (`login.*`, `account.*`, emustats, `nitro-sec/bootstrap`) su `api.url` (plugin Arcturus); asset da `asset.url`; gioco su WebSocket `socket.url`. Nessuna API lato CMS.
+- La UI comunica solo con l'emulatore e con l'asset server. Chiamate HTTP (`login.*`, `account.*`, `nitro-sec/bootstrap`) su `api.url` (plugin Arcturus); asset da `asset.url`; gioco su WebSocket `socket.url`. Nessuna API lato CMS.
 - `housekeeping.externalUrl` è l'unico riferimento al CMS, un semplice link; se vuoto il bottone non compare.
 - Ticket di accesso come in Nitro: `?sso=` nell'URL, `NitroConfig['sso.ticket']` o schermata di login integrata (`login.screen.enabled`). `dist/` è servibile da AtomCMS, da altri CMS o da un webserver statico.
 - Funzioni server nel plugin per Arcturus Morningstar 3.5.5, WebSocket incluso (`NitroWebsockets` non necessario). Senza plugin il client si comporta come Nitro e le finestre aggiuntive restano vuote. Header dei pacchetti custom dichiarati in `OlympusMessages` (renderer) e nel plugin: vanno mantenuti allineati.

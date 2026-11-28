@@ -14,7 +14,7 @@ import { BrandText, GetConfigurationValue, SendMessageComposer } from '../../api
 import { NitroCardContentView, NitroCardHeaderView, NitroCardView } from '../../common';
 import { useMessageEvent } from '../../hooks';
 import type { CodedError } from '../../api/badges/CustomBadgeApi';
-import { freeReceptionImageName, loadReceptionImages, RECEPTION_UPLOAD_ACCEPT, receptionImageFileName, type ReceptionImageFolder, receptionImageName, receptionImageTemplate, SCENE_IMAGE_FIELDS, type SceneImageField, withReceptionImage } from './receptionImages';
+import { freeReceptionImageName, loadReceptionImages, RECEPTION_UPLOAD_ACCEPT, receptionFolderNotice, receptionImageFileName, type ReceptionImageFolder, receptionImageName, receptionImageTemplate, SCENE_IMAGE_FIELDS, type SceneImageField, withReceptionImage } from './receptionImages';
 import { requestReceptionFolder, uploadReceptionImage } from './receptionImagesApi';
 import { AVATAR_ANIMATIONS, AVATAR_DIRECTIONS } from './avatarAnimation';
 import { HotelViewAvatar } from './HotelViewAvatar';
@@ -1118,9 +1118,7 @@ export const HotelView: FC = () => {
                                     <input ref={receptionFileInput} type="file" accept={RECEPTION_UPLOAD_ACCEPT} hidden onChange={(event) => { uploadReceptionFile(event.target.files?.[0]); event.target.value = ''; }} />
                                 </>}
                             </div>
-                            {receptionFolder && !receptionFolder.uploadEnabled && <p className="ui-alert ui-alert--warning hotelview-asset-gallery__note">{receptionFolder.source === 'folder'
-                                ? 'Uploads are off: this folder is not writable on the emulator\'s machine.'
-                                : 'The emulator could not list this folder: images added to it may be missing here and uploads are off. The assets folder is set in Settings → Reconfigure hotel.'}</p>}
+                            {receptionFolder && !receptionFolder.uploadEnabled && <p className="ui-alert ui-alert--warning hotelview-asset-gallery__note">{receptionFolderNotice(receptionFolder)}</p>}
                             {receptionError && <p className="ui-alert ui-alert--error hotelview-asset-gallery__note" role="alert">{receptionError}</p>}
                             {!receptionFolder && <p className="hotelview-asset-gallery__empty">Loading…</p>}
                             <div className="hotelview-asset-gallery__grid">

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { freeReceptionImageName, loadReceptionImages, parseReceptionManifest, RECEPTION_STOCK_IMAGES, receptionImageFileName, receptionImageName, receptionImageTemplate, withReceptionImage } from './receptionImages';
+import { freeReceptionImageName, loadReceptionImages, parseReceptionManifest, RECEPTION_STOCK_IMAGES, receptionFolderNotice, receptionImageFileName, receptionImageName, receptionImageTemplate, withReceptionImage } from './receptionImages';
 
 const jsonResponse = (body: unknown, ok = true) => ({ ok, json: async () => body }) as Response;
 const noAnswer = async () => {
@@ -39,14 +39,27 @@ describe('loadReceptionImages', () => {
     it('reads manifest.json next to the images when the plugin does not answer', async () => {
         const fetchImpl = vi.fn(async () => jsonResponse(['b.png', 'a.png']));
 
-        await expect(loadReceptionImages('http://cms/nitro-assets/images/', noAnswer, fetchImpl)).resolves.toEqual({ names: ['a.png', 'b.png'], source: 'fallback', uploadEnabled: false, maxBytes: 0 });
+        await expect(loadReceptionImages('http://cms/nitro-assets/images/', noAnswer, fetchImpl)).resolves.toEqual({ names: ['a.png', 'b.png'], source: 'fallback', fallbackReason: 'no_answer', uploadEnabled: false, maxBytes: 0 });
         expect(fetchImpl).toHaveBeenCalledWith('http://cms/nitro-assets/images/reception/manifest.json', { cache: 'no-store' });
     });
 
     it('reads the manifest when the emulator has no folder to list', async () => {
         const fetchImpl = vi.fn(async () => jsonResponse(['a.png']));
 
-        await expect(loadReceptionImages('http://cms/images', listing([], { available: false, uploadEnabled: false }), fetchImpl)).resolves.toMatchObject({ names: ['a.png'], source: 'fallback' });
+        await expect(loadReceptionImages('http://cms/images', listing([], { available: false, uploadEnabled: false }), fetchImpl)).resolves.toMatchObject({ names: ['a.png'], source: 'fallback', fallbackReason: 'no_folder' });
+    });
+
+    it('names the remedy that fits: update the plugin, set the folder, or fix its permissions', async () => {
+        const fetchImpl = async () => jsonResponse(['a.png']);
+        const outdated = receptionFolderNotice(await loadReceptionImages('http://cms/images', noAnswer, fetchImpl));
+        const unset = receptionFolderNotice(await loadReceptionImages('http://cms/images', listing([], { available: false, uploadEnabled: false }), fetchImpl));
+        const readOnly = receptionFolderNotice(await loadReceptionImages('', listing(['a.png'], { uploadEnabled: false })));
+
+        expect(outdated).toContain('plugin is older than this gallery');
+        expect(outdated).not.toContain('Reconfigure hotel');
+        expect(unset).toContain('Reconfigure hotel');
+        expect(readOnly).toContain('not writable');
+        expect(receptionFolderNotice(await loadReceptionImages('', listing(['a.png'])))).toBe('');
     });
 
     it('falls back to the stock artwork when the manifest is missing or broken', async () => {

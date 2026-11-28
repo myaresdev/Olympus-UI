@@ -385,6 +385,15 @@ export class BadgeAdminUploadComposer extends StubClass {
         super();
     }
 }
+export class ReceptionImagesEvent extends MessageEvent {}
+export class ReceptionImageResultEvent extends MessageEvent {}
+export const RECEPTION_IMAGE_CHUNK_BYTES = 400000;
+export class ReceptionImagesRequestComposer extends StubClass {}
+export class ReceptionImageUploadComposer extends StubClass {
+    constructor(public readonly name: string, public readonly totalBytes: number, public readonly offset: number, public readonly chunk: Uint8Array) {
+        super();
+    }
+}
 export class CustomBadgesEvent extends MessageEvent {}
 export class CustomBadgeResultEvent extends MessageEvent {}
 export class CustomBadgeTextsEvent extends MessageEvent {}

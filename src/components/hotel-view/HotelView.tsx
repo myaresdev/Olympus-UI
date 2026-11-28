@@ -13,13 +13,15 @@ import { CSSProperties, FC, FormEvent, PointerEvent, useEffect, useRef, useState
 import { BrandText, GetConfigurationValue, SendMessageComposer } from '../../api';
 import { NitroCardContentView, NitroCardHeaderView, NitroCardView } from '../../common';
 import { useMessageEvent } from '../../hooks';
-import { loadReceptionImages, receptionImageName, receptionImageTemplate, SCENE_IMAGE_FIELDS, type SceneImageField } from './receptionImages';
+import type { CodedError } from '../../api/badges/CustomBadgeApi';
+import { freeReceptionImageName, loadReceptionImages, RECEPTION_UPLOAD_ACCEPT, receptionImageFileName, type ReceptionImageFolder, receptionImageName, receptionImageTemplate, SCENE_IMAGE_FIELDS, type SceneImageField, withReceptionImage } from './receptionImages';
+import { requestReceptionFolder, uploadReceptionImage } from './receptionImagesApi';
 import { AVATAR_ANIMATIONS, AVATAR_DIRECTIONS } from './avatarAnimation';
 import { HotelViewAvatar } from './HotelViewAvatar';
 import { clampHallOfFameCount, defaultHallOfFameSlot, HALL_OF_FAME_DEFAULT_COUNT, HALL_OF_FAME_SLOTS, type HallOfFameSlotLayout, parseHallOfFameLayout, serializeHallOfFameLayout } from './hallOfFameLayout';
 import { type HotelViewSceneLayer, isScenePositionPlaced, SCENE_HEIGHT, SCENE_LAYER_DEFAULTS, SCENE_POSITION_MAX_X, SCENE_POSITION_MAX_Y, SCENE_POSITION_MIN_X, SCENE_POSITION_MIN_Y, SCENE_WIDTH, scenePositionFromBox, scenePositionStyle } from './scenePosition';
 import { defaultSceneBackground, GRADIENT_PRESETS, parseSceneBackground, type SceneBackground, type SceneBackgroundKind, sceneBackgroundImage, serializeSceneBackground, SOLID_PRESETS } from './sceneBackground';
-import { formatClockTime, type HotelClockSync, hotelMinutesOfDay, nextScheduleWindow, parseSceneSchedule, resolveScheduledBackground, type SceneScheduleWindow, serializeSceneSchedule } from './sceneSchedule';
+import { activeScheduleIndex, formatClockTime, type HotelClockSync, hotelMinutesOfDay, nextScheduleWindow, parseSceneSchedule, resolveScheduledBackground, type SceneScheduleWindow, serializeSceneSchedule } from './sceneSchedule';
 import { HotelViewSceneImage } from './HotelViewSceneImage';
 import { spriteBaseFactor } from './sharpRaster';
 import { snapStageOffset } from './stageScale';
@@ -249,7 +251,11 @@ export const HotelView: FC = () => {
     const [scenePick, setScenePick] = useState<SceneImageField | null>(null);
     const [layoutImage, setLayoutImage] = useState<HotelViewSceneLayer>('right');
     const [hallOfFameRankTab, setHallOfFameRankTab] = useState(0);
-    const [receptionImages, setReceptionImages] = useState<string[]>([]);
+    const [receptionFolder, setReceptionFolder] = useState<ReceptionImageFolder | null>(null);
+    const [receptionUpload, setReceptionUpload] = useState<{ name: string; sent: number; total: number } | null>(null);
+    const [receptionError, setReceptionError] = useState('');
+    const receptionFileInput = useRef<HTMLInputElement>(null);
+    const pickedTileRef = useRef<HTMLButtonElement>(null);
     const [editingGoal, setEditingGoal] = useState<IHotelViewLandingSlot | null>(null);
     const [goalEndsInput, setGoalEndsInput] = useState('');
     const [slotDrag, setSlotDrag] = useState<HotelViewSlotDrag | null>(null);
@@ -329,6 +335,7 @@ export const HotelView: FC = () => {
     const schedule = parseSceneSchedule(scene.backgroundSchedule);
     // `now` ticks every second, so the hotel minute is re-read on each render.
     const hotelMinutes = hotelMinutesOfDay(clockSync, performance.now());
+    const liveScheduleIndex = activeScheduleIndex(schedule, hotelMinutes);
     const scheduledWindow = scheduleTarget === 'base' ? undefined : schedule[scheduleTarget];
     // Live: the window matching the hotel clock. Editing: the background being edited,
     // judged on the real screen before Save.
@@ -477,19 +484,29 @@ export const HotelView: FC = () => {
     const imagesUrl = GetConfigurationValue<string>('images.url', '');
 
     useEffect(() => {
-        if (!editingScene) {
-            setScenePick(null);
-            return;
-        }
+        if (!editingScene) setScenePick(null);
+    }, [editingScene]);
 
-        if (receptionImages.length) return;
+    const galleryOpen = !!editingScene && !!scenePick;
+
+    // Asked again at every opening: images reach the folder from this gallery and from outside it.
+    useEffect(() => {
+        if (!galleryOpen) return;
 
         let cancelled = false;
 
-        loadReceptionImages(imagesUrl).then((names) => { if (!cancelled) setReceptionImages(names); });
+        setReceptionError('');
+        loadReceptionImages(imagesUrl, requestReceptionFolder).then((folder) => {
+            // A request the emulator dropped (rate limit) must not swap the real folder for the stock list.
+            if (!cancelled) setReceptionFolder((current) => (current?.source === 'folder' && folder.source === 'fallback' ? current : folder));
+        });
 
         return () => { cancelled = true; };
-    }, [editingScene, receptionImages.length, imagesUrl]);
+    }, [galleryOpen, imagesUrl]);
+
+    useEffect(() => {
+        if (galleryOpen) pickedTileRef.current?.scrollIntoView({ block: 'center' });
+    }, [galleryOpen, scenePick, receptionFolder]);
 
     const editingSchedule = editingScene ? parseSceneSchedule(editingScene.backgroundSchedule) : [];
     const editingWindow = scheduleTarget === 'base' ? undefined : editingSchedule[scheduleTarget];
@@ -500,12 +517,19 @@ export const HotelView: FC = () => {
         if (editingScene) setEditingScene({ ...editingScene, backgroundSchedule: serializeSceneSchedule(windows) });
     };
 
-    const setTargetBackground = (value: string) => {
-        if (!editingScene) return;
+    // Applied to the latest draft, not to the one of this render: an upload ends seconds after it started.
+    const withTargetBackground = (source: IHotelViewLandingScene, value: string): IHotelViewLandingScene => {
+        const windows = parseSceneSchedule(source.backgroundSchedule);
 
-        if (editingWindow) setEditingSchedule(editingSchedule.map((window, index) => (index === scheduleTarget ? { ...window, background: value } : window)));
-        else setEditingScene({ ...editingScene, backgroundUrl: value });
+        return scheduleTarget !== 'base' && windows[scheduleTarget]
+            ? { ...source, backgroundSchedule: serializeSceneSchedule(windows.map((window, index) => (index === scheduleTarget ? { ...window, background: value } : window))) }
+            : { ...source, backgroundUrl: value };
     };
+
+    const withSceneImage = (source: IHotelViewLandingScene, field: SceneImageField, value: string): IHotelViewLandingScene =>
+        (field === 'backgroundUrl' ? withTargetBackground(source, value) : { ...source, [field]: value });
+
+    const setTargetBackground = (value: string) => setEditingScene((current) => current && withTargetBackground(current, value));
 
     const setSceneBackground = (background: SceneBackground) => {
         if (!editingScene) return;
@@ -536,15 +560,46 @@ export const HotelView: FC = () => {
     };
 
     const pickSceneImage = (name: string | null) => {
-        if (!editingScene || !scenePick) return;
+        const field = scenePick;
 
-        const value = name ? receptionImageTemplate(name) : '';
-
-        if (scenePick === 'backgroundUrl') setTargetBackground(value);
-        else setEditingScene({ ...editingScene, [scenePick]: value });
+        if (field) setEditingScene((current) => current && withSceneImage(current, field, name ? receptionImageTemplate(name) : ''));
     };
 
     const pickedSceneImage = scenePick ? (scenePick === 'backgroundUrl' ? targetBackground : editingScene?.[scenePick] ?? '') : '';
+    const pickedSceneImageLabel = pickedSceneImage ? receptionImageName(pickedSceneImage) ?? pickedSceneImage : 'None';
+
+    const uploadReceptionFile = async (file: File | undefined) => {
+        const field = scenePick;
+
+        if (!file || !field || !receptionFolder?.uploadEnabled || receptionUpload) return;
+
+        const fileName = receptionImageFileName(file.name);
+
+        if (!fileName) {
+            setReceptionError('Pick a .png, .gif, .webp or .jpg image.');
+            return;
+        }
+
+        if (file.size > receptionFolder.maxBytes) {
+            setReceptionError(`The image exceeds ${Math.floor(receptionFolder.maxBytes / (1024 * 1024))} MB.`);
+            return;
+        }
+
+        const name = freeReceptionImageName(fileName, receptionFolder.names);
+
+        setReceptionError('');
+        setReceptionUpload({ name, sent: 0, total: file.size });
+
+        try {
+            await uploadReceptionImage(name, new Uint8Array(await file.arrayBuffer()), (sent) => setReceptionUpload({ name, sent, total: file.size }));
+            setReceptionFolder((current) => current && { ...current, names: withReceptionImage(current.names, name) });
+            setEditingScene((current) => current && withSceneImage(current, field, receptionImageTemplate(name)));
+        } catch (error) {
+            setReceptionError((error as CodedError).code ? (error as CodedError).message : 'The upload failed. Try again.');
+        } finally {
+            setReceptionUpload(null);
+        }
+    };
 
     const saveScene = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -793,7 +848,7 @@ export const HotelView: FC = () => {
             <div className="hotelview-stage">
                 <div ref={hotelViewRef} className="hotelview">
                     <div className="hotelview-background" />
-                    {landingData.canEdit && <button type="button" className="hotelview-scene-edit hotelview-scene-edit-background" onClick={() => { setScheduleTarget('base'); setEditingScene(scene); }} aria-label="Edit HotelView background" title="Edit HotelView background">BG</button>}
+                    {landingData.canEdit && <button type="button" className="hotelview-scene-edit hotelview-scene-edit-background" onClick={() => { setScheduleTarget(liveScheduleIndex >= 0 ? liveScheduleIndex : 'base'); setEditingScene(scene); }} aria-label="Edit HotelView background" title="Edit HotelView background">BG</button>}
                     <main className="hotelview-slots">
                         {landingData.slots.filter((slot) => slot.enabled || landingData.canEdit).map((slot) => (
                             <section key={slot.id} className={`hotelview-slot hotelview-slot-${slot.id} hotelview-slot-${slot.type}${slot.enabled ? '' : ' hotelview-slot-disabled'}`} style={getSlotPositionStyle(slot)}>
@@ -908,10 +963,10 @@ export const HotelView: FC = () => {
                             <fieldset className="hotelview-bg-editor hotelview-schedule-editor">
                                 <legend>Day/night schedule <span className="hotelview-schedule-editor__clock">{hotelMinutes === null ? 'hotel clock unavailable' : `hotel time ${formatClockTime(hotelMinutes)} · ${clockSync?.timeZone || 'browser zone'}`}</span></legend>
                                 <div className="hotelview-bg-editor__modes" role="tablist">
-                                    <button type="button" role="tab" aria-selected={scheduleTarget === 'base'} className={`ui-pill ui-pill--sm${scheduleTarget === 'base' ? ' ui-pill--accent' : ''}`} onClick={() => setScheduleTarget('base')}>Default</button>
+                                    <button type="button" role="tab" aria-selected={scheduleTarget === 'base'} className={`ui-pill ui-pill--sm${scheduleTarget === 'base' ? ' ui-pill--accent' : ''}`} onClick={() => setScheduleTarget('base')}>Default{liveScheduleIndex < 0 && editingSchedule.length > 0 && <span className="hotelview-schedule-editor__now">now</span>}</button>
                                     {editingSchedule.map((window, index) => (
                                         <span key={index} className="hotelview-schedule-editor__window">
-                                            <button type="button" role="tab" aria-selected={scheduleTarget === index} className={`ui-pill ui-pill--sm${scheduleTarget === index ? ' ui-pill--accent' : ''}`} onClick={() => setScheduleTarget(index)}>{window.from}–{window.to}</button>
+                                            <button type="button" role="tab" aria-selected={scheduleTarget === index} className={`ui-pill ui-pill--sm${scheduleTarget === index ? ' ui-pill--accent' : ''}`} onClick={() => setScheduleTarget(index)}>{window.from}–{window.to}{liveScheduleIndex === index && <span className="hotelview-schedule-editor__now">now</span>}</button>
                                             <button type="button" className="hotelview-schedule-editor__remove" onClick={() => removeScheduleWindow(index)} aria-label={`Remove window ${window.from}–${window.to}`}>✕</button>
                                         </span>
                                     ))}
@@ -1053,15 +1108,34 @@ export const HotelView: FC = () => {
                         <NitroCardView className="hotel-view-asset-picker ui-flat w-[520px] max-w-[95vw]" isResizable={false} theme="primary-slim" uniqueKey="hotel-view-asset-picker">
                         <NitroCardHeaderView headerText={`${SCENE_IMAGE_FIELDS.find((entry) => entry.field === scenePick)?.label} · images/reception`} onCloseClick={() => setScenePick(null)} />
                         <NitroCardContentView overflow="auto">
-                            {!receptionImages.length && <p className="hotelview-asset-gallery__empty">Loading…</p>}
+                            <div className="hotelview-asset-gallery__bar">
+                                <div className="hotelview-asset-gallery__current">
+                                    {pickedSceneImage ? <img src={resolveImageUrl(pickedSceneImage, imageLibraryUrl, assetUrl)} alt="" /> : <i />}
+                                    <span><small>In use</small><strong title={pickedSceneImageLabel}>{pickedSceneImageLabel}</strong></span>
+                                </div>
+                                {receptionFolder?.uploadEnabled && <>
+                                    <button type="button" className="ui-pill ui-pill--sm ui-pill--accent" disabled={!!receptionUpload} onClick={() => receptionFileInput.current?.click()}>{receptionUpload ? `Uploading ${Math.round((receptionUpload.sent / Math.max(1, receptionUpload.total)) * 100)}%` : 'Upload image'}</button>
+                                    <input ref={receptionFileInput} type="file" accept={RECEPTION_UPLOAD_ACCEPT} hidden onChange={(event) => { uploadReceptionFile(event.target.files?.[0]); event.target.value = ''; }} />
+                                </>}
+                            </div>
+                            {receptionFolder && !receptionFolder.uploadEnabled && <p className="ui-alert ui-alert--warning hotelview-asset-gallery__note">{receptionFolder.source === 'folder'
+                                ? 'Uploads are off: this folder is not writable on the emulator\'s machine.'
+                                : 'The emulator could not list this folder: images added to it may be missing here and uploads are off. The assets folder is set in Settings → Reconfigure hotel.'}</p>}
+                            {receptionError && <p className="ui-alert ui-alert--error hotelview-asset-gallery__note" role="alert">{receptionError}</p>}
+                            {!receptionFolder && <p className="hotelview-asset-gallery__empty">Loading…</p>}
                             <div className="hotelview-asset-gallery__grid">
-                                <button type="button" className={`hotelview-asset-tile hotelview-asset-tile--none${pickedSceneImage ? '' : ' is-selected'}`} onClick={() => pickSceneImage(null)}><span>None</span></button>
-                                {receptionImages.map((name) => (
-                                    <button key={name} type="button" className={`hotelview-asset-tile${receptionImageName(pickedSceneImage) === name ? ' is-selected' : ''}`} title={name} onClick={() => pickSceneImage(name)}>
-                                        <img src={resolveImageUrl(receptionImageTemplate(name), imageLibraryUrl, assetUrl)} alt="" loading="lazy" />
-                                        <span>{name}</span>
-                                    </button>
-                                ))}
+                                <button type="button" ref={pickedSceneImage ? undefined : pickedTileRef} aria-pressed={!pickedSceneImage} className={`hotelview-asset-tile hotelview-asset-tile--none${pickedSceneImage ? '' : ' is-selected'}`} onClick={() => pickSceneImage(null)}><span>None</span>{!pickedSceneImage && <em className="hotelview-asset-tile__mark">In use</em>}</button>
+                                {(receptionFolder?.names ?? []).map((name) => {
+                                    const picked = receptionImageName(pickedSceneImage) === name;
+
+                                    return (
+                                        <button key={name} type="button" ref={picked ? pickedTileRef : undefined} aria-pressed={picked} className={`hotelview-asset-tile${picked ? ' is-selected' : ''}`} title={name} onClick={() => pickSceneImage(name)}>
+                                            <img src={resolveImageUrl(receptionImageTemplate(name), imageLibraryUrl, assetUrl)} alt="" loading="lazy" />
+                                            <span>{name}</span>
+                                            {picked && <em className="hotelview-asset-tile__mark">In use</em>}
+                                        </button>
+                                    );
+                                })}
                             </div>
                         </NitroCardContentView>
                         </NitroCardView>

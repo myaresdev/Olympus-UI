@@ -784,6 +784,18 @@
     font-weight: 500;
 }
 
+.hotelview-schedule-editor__now {
+    margin-left: 6px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--ui-success, #1f9d55);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
 .hotelview-schedule-editor__window {
     display: inline-flex;
     align-items: center;
@@ -997,6 +1009,64 @@
 
 .hotel-view-asset-picker .nitro-card-content-shell {
     max-height: min(70vh, 640px);
+    padding-top: 4px;
+}
+
+.hotelview-asset-gallery__bar {
+    position: sticky;
+    z-index: 1;
+    /* Sticky insets count from the content box: without the shell's padding-top taken back, tiles show above the bar. */
+    top: -4px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px;
+    border-radius: 10px;
+    background: var(--ui-surface, #fff);
+    box-shadow: 0 1px 4px rgba(16, 24, 40, .18);
+}
+
+.hotelview-asset-gallery__current {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.hotelview-asset-gallery__current > img,
+.hotelview-asset-gallery__current > i {
+    flex: 0 0 auto;
+    width: 64px;
+    height: 40px;
+    object-fit: contain;
+    background: repeating-conic-gradient(rgba(16, 24, 40, .08) 0 25%, transparent 0 50%) 0 0 / 12px 12px;
+    border-radius: 6px;
+}
+
+.hotelview-asset-gallery__current > span {
+    display: grid;
+    min-width: 0;
+}
+
+.hotelview-asset-gallery__current small {
+    color: var(--ui-text-muted);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.hotelview-asset-gallery__current strong {
+    overflow: hidden;
+    color: var(--ui-text);
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.hotelview-asset-gallery__note {
+    font-size: 11.5px;
 }
 
 .hotelview-asset-gallery__grid {
@@ -1019,6 +1089,9 @@
     font: inherit;
     font-size: 10.5px;
     text-align: center;
+    position: relative;
+    /* Keeps a tile brought into view clear of the sticky bar. */
+    scroll-margin-top: 72px;
 }
 
 .hotelview-asset-tile:hover {
@@ -1028,6 +1101,22 @@
 .hotelview-asset-tile.is-selected {
     border-color: var(--ui-accent, #f2a93b);
     background: #fff;
+    box-shadow: 0 0 0 2px var(--ui-accent-soft, rgba(242, 169, 59, .35));
+}
+
+.hotelview-asset-tile__mark {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--ui-accent, #f2a93b);
+    color: var(--ui-accent-text, #1b2130);
+    font-size: 9px;
+    font-style: normal;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
 }
 
 .hotelview-asset-tile > img {

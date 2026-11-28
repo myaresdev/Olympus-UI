@@ -196,8 +196,24 @@ describe('hotel view layers', () => {
         expect(view).toContain('<fieldset className="hotelview-bg-editor hotelview-schedule-editor">');
         expect(view).toContain('<input type="time" value={editingWindow.from}');
         expect(view).toContain('<input value={targetBackground} placeholder="Image URL, or pick a colour above"');
-        expect(view).toContain("if (scenePick === 'backgroundUrl') setTargetBackground(value);");
+        expect(view).toContain("(field === 'backgroundUrl' ? withTargetBackground(source, value) : { ...source, [field]: value });");
         expect(view).toContain('backgroundImage: sceneBackgroundImage(targetBackground,');
         expect(rule('.hotelview-schedule-editor__bounds')).toContain('display: flex;');
+        // Opening on Default while a window is on air showed the default background and read as a failed save.
+        expect(view).toContain("setScheduleTarget(liveScheduleIndex >= 0 ? liveScheduleIndex : 'base'); setEditingScene(scene);");
+        expect(view).toContain('{liveScheduleIndex === index && <span className="hotelview-schedule-editor__now">now</span>}');
+    });
+
+    it('lists the real artwork folder at every opening and marks the image in use', () => {
+        expect(view).toContain('loadReceptionImages(imagesUrl, requestReceptionFolder)');
+        expect(view).toContain('}, [galleryOpen, imagesUrl]);');
+        expect(view).not.toContain('receptionImages.length');
+        expect(view).toContain('<span><small>In use</small><strong title={pickedSceneImageLabel}>{pickedSceneImageLabel}</strong></span>');
+        expect(view).toContain('{picked && <em className="hotelview-asset-tile__mark">In use</em>}');
+        expect(view).toContain("pickedTileRef.current?.scrollIntoView({ block: 'center' });");
+        expect(rule('.hotelview-asset-gallery__bar')).toContain('position: sticky;');
+        // The file goes to the emulator's machine through the game socket, never to a path of this browser.
+        expect(view).toContain('<input ref={receptionFileInput} type="file" accept={RECEPTION_UPLOAD_ACCEPT} hidden');
+        expect(view).toContain('await uploadReceptionImage(name, new Uint8Array(await file.arrayBuffer()),');
     });
 });

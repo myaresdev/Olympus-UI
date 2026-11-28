@@ -10,8 +10,8 @@ export const SCENE_IMAGE_FIELDS: Array<{ field: SceneImageField; label: string }
 const RECEPTION_PREFIX = '${images.url}/reception/';
 const IMAGE_FILE = /\.(png|gif|webp|jpe?g)$/i;
 
-// The artwork that ships with the default nitro-assets, used when the folder has
-// no manifest.json (stack/reception-manifest.ps1 writes one).
+// The artwork that ships with the default nitro-assets: the last resort when neither the
+// plugin nor a manifest.json next to the images lists the folder.
 export const RECEPTION_STOCK_IMAGES = [
     'US.png',
     'US_right.png',
@@ -59,17 +59,17 @@ export const receptionImageTemplate = (name: string) => RECEPTION_PREFIX + name;
 
 export const receptionImageName = (url: string) => (url.startsWith(RECEPTION_PREFIX) ? decodeURIComponent(url.slice(RECEPTION_PREFIX.length)) : null);
 
+const sortImageNames = (names: string[]) => Array.from(new Set(names)).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+
 export const parseReceptionManifest = (payload: unknown): string[] | null => {
     const list = Array.isArray(payload) ? payload : (payload as { images?: unknown } | null)?.images;
 
     if (!Array.isArray(list)) return null;
 
-    const names = list.filter((entry): entry is string => typeof entry === 'string' && IMAGE_FILE.test(entry) && !entry.includes('/'));
-
-    return Array.from(new Set(names)).sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+    return sortImageNames(list.filter((entry): entry is string => typeof entry === 'string' && IMAGE_FILE.test(entry) && !entry.includes('/')));
 };
 
-export const loadReceptionImages = async (imagesUrl: string, fetchImpl: typeof fetch = fetch): Promise<string[]> => {
+const loadReceptionManifest = async (imagesUrl: string, fetchImpl: typeof fetch): Promise<string[]> => {
     if (!imagesUrl) return RECEPTION_STOCK_IMAGES;
 
     try {
@@ -82,3 +82,74 @@ export const loadReceptionImages = async (imagesUrl: string, fetchImpl: typeof f
         return RECEPTION_STOCK_IMAGES;
     }
 };
+
+/** What the plugin answers about images/reception on the emulator's machine. */
+export interface ReceptionFolderListing {
+    available: boolean;
+    uploadEnabled: boolean;
+    maxBytes: number;
+    names: string[];
+}
+
+export interface ReceptionImageFolder {
+    names: string[];
+    /** `folder`: the plugin read the real folder. `fallback`: manifest.json or the stock list. */
+    source: 'folder' | 'fallback';
+    uploadEnabled: boolean;
+    maxBytes: number;
+}
+
+// The folder lives on the emulator's machine, so the plugin is the only one that sees what
+// is really in it. A plugin that predates the packet never answers: the request times out
+// and the gallery falls back to what the web server can tell.
+export const loadReceptionImages = async (imagesUrl: string, requestFolder: () => Promise<ReceptionFolderListing>, fetchImpl: typeof fetch = fetch): Promise<ReceptionImageFolder> => {
+    try {
+        const listing = await requestFolder();
+
+        if (listing.available) return { names: sortImageNames(listing.names), source: 'folder', uploadEnabled: listing.uploadEnabled, maxBytes: listing.maxBytes };
+    } catch {
+        // No answer: the fallback below applies.
+    }
+
+    return { names: await loadReceptionManifest(imagesUrl, fetchImpl), source: 'fallback', uploadEnabled: false, maxBytes: 0 };
+};
+
+export const RECEPTION_UPLOAD_ACCEPT = 'image/png,image/gif,image/webp,image/jpeg';
+
+const UPLOAD_STEM_LENGTH = 48;
+
+/** The name a picked file gets in the folder: the plugin takes letters, digits, - and _ only. */
+export const receptionImageFileName = (fileName: string): string | null => {
+    const extension = IMAGE_FILE.exec(fileName)?.[0].toLowerCase();
+
+    if (!extension) return null;
+
+    const stem = fileName
+        .slice(0, -extension.length)
+        .normalize('NFKD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^A-Za-z0-9_-]+/g, '_')
+        .replace(/^[_-]+|[_-]+$/g, '')
+        .slice(0, UPLOAD_STEM_LENGTH);
+
+    return stem ? stem + extension : null;
+};
+
+/** The plugin never overwrites, whatever the letter case: a taken name gets a numeric suffix. */
+export const freeReceptionImageName = (name: string, taken: string[]): string => {
+    const used = new Set(taken.map((entry) => entry.toLowerCase()));
+
+    if (!used.has(name.toLowerCase())) return name;
+
+    const dot = name.lastIndexOf('.');
+    const extension = name.slice(dot);
+
+    for (let copy = 2; ; copy++) {
+        const suffix = `_${copy}`;
+        const candidate = name.slice(0, dot).slice(0, UPLOAD_STEM_LENGTH - suffix.length) + suffix + extension;
+
+        if (!used.has(candidate.toLowerCase())) return candidate;
+    }
+};
+
+export const withReceptionImage = (names: string[], name: string) => sortImageNames([...names, name]);

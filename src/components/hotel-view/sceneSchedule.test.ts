@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatClockTime, hotelMinutesOfDay, hotelNowMs, isWithinWindow, minutesOfDayInZone, nextScheduleWindow, parseClockTime, parseSceneSchedule, resolveScheduledBackground, serializeSceneSchedule } from './sceneSchedule';
+import { activeScheduleIndex, formatClockTime, hotelMinutesOfDay, hotelNowMs, isWithinWindow, minutesOfDayInZone, nextScheduleWindow, parseClockTime, parseSceneSchedule, resolveScheduledBackground, serializeSceneSchedule } from './sceneSchedule';
 
 const night = { from: '21:00', to: '06:00', background: '#0b1c3d' };
 const day = { from: '06:00', to: '18:00', background: 'linear-gradient(180deg, #8fd3ff, #27afcf)' };
@@ -44,6 +44,16 @@ describe('scene schedule', () => {
         expect(resolveScheduledBackground('#27afcf', [night], 12 * 60)).toBe('#27afcf');
         expect(resolveScheduledBackground('#27afcf', schedule, null)).toBe('#27afcf');
         expect(resolveScheduledBackground('#27afcf', [day, { from: '10:00', to: '11:00', background: '#000' }], 10 * 60 + 30)).toBe(day.background);
+    });
+
+    it('tells which window is on air, so the editor opens on it', () => {
+        const schedule = [day, dusk, night];
+
+        expect(activeScheduleIndex(schedule, 4 * 60 + 7)).toBe(2);
+        expect(activeScheduleIndex(schedule, 12 * 60)).toBe(0);
+        expect(activeScheduleIndex([night], 12 * 60)).toBe(-1);
+        expect(activeScheduleIndex(schedule, null)).toBe(-1);
+        expect(activeScheduleIndex([], 12 * 60)).toBe(-1);
     });
 
     it('suggests the next window starting where the last one ends', () => {

@@ -62,11 +62,13 @@ export const parseSceneSchedule = (json: string): SceneScheduleWindow[] => {
 
 export const serializeSceneSchedule = (windows: SceneScheduleWindow[]): string => (windows.length ? JSON.stringify(windows) : '');
 
-/** The first window containing the hotel time wins; outside every window the base background shows. */
-export const resolveScheduledBackground = (backgroundUrl: string, schedule: SceneScheduleWindow[], hotelMinutes: number | null): string => {
-    if (hotelMinutes === null) return backgroundUrl;
+/** The first window containing the hotel time wins; -1 outside every window or without a hotel clock. */
+export const activeScheduleIndex = (schedule: SceneScheduleWindow[], hotelMinutes: number | null): number =>
+    hotelMinutes === null ? -1 : schedule.findIndex((window) => isWithinWindow(hotelMinutes, window));
 
-    const active = schedule.find((window) => isWithinWindow(hotelMinutes, window));
+/** Outside every window the base background shows. */
+export const resolveScheduledBackground = (backgroundUrl: string, schedule: SceneScheduleWindow[], hotelMinutes: number | null): string => {
+    const active = schedule[activeScheduleIndex(schedule, hotelMinutes)];
 
     return active ? active.background : backgroundUrl;
 };

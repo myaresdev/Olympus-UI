@@ -4,6 +4,8 @@ Olympus-UI started as a fork of [Nitro React](https://github.com/billsonnn/nitro
 
 Repository: <https://github.com/myaresdev/Olympus-UI> · Renderer: [Olympus-renderer](https://github.com/myaresdev/Olympus-renderer) · Server side: [Olympus-UI-plugin](https://github.com/myaresdev/Olympus-UI-plugin) (Arcturus Morningstar 3.5.5)
 
+Discord: [OION Labs](https://discord.gg/KfvrjXYbah) (support, install guide, announcements · supporto, guida d'installazione, annunci)
+
 ---
 
 ## 🇬🇧 Overview

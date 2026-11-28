@@ -1,10 +1,16 @@
+<p align="center">
+  <a href="https://discord.gg/KfvrjXYbah"><img src="https://img.shields.io/badge/Discord-OION%20Labs-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord: OION Labs" height="56"></a>
+  <br>
+  <b><a href="https://discord.gg/KfvrjXYbah">discord.gg/KfvrjXYbah</a></b>
+  <br>
+  support, install guide, announcements · supporto, guida d'installazione, annunci
+</p>
+
 # Olympus-UI
 
 Olympus-UI started as a fork of [Nitro React](https://github.com/billsonnn/nitro-react) and its companion [Nitro Renderer](https://github.com/billsonnn/nitro-renderer), by way of [Octane](https://github.com/duckietm/Octane) by DuckieTM. It has since been largely rewritten and is a separate product: this version is developed independently by MyAres / OION Labs and is not produced, maintained or endorsed by Billsonnn / Nitro or by DuckieTM / Octane. Credit for the original code bases goes to their authors.
 
 Repository: <https://github.com/myaresdev/Olympus-UI> · Renderer: [Olympus-renderer](https://github.com/myaresdev/Olympus-renderer) · Server side: [Olympus-UI-plugin](https://github.com/myaresdev/Olympus-UI-plugin) (Arcturus Morningstar 3.5.5)
-
-Discord: [OION Labs](https://discord.gg/KfvrjXYbah) (support, install guide, announcements · supporto, guida d'installazione, annunci)
 
 ---
 

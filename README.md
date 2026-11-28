@@ -169,6 +169,15 @@ Olympus-UI is an HTML5 client for Habbo retros derived from Nitro React (via Oct
 - Configuration: `renderer-config.json` (URLs, resolution, blur, logging), `ui-config.json` (hotel name, Discord, badge slots, HC gifts), `client-mode.json`. JSON or JSONC.
 - Octane → Olympus-UI rebrand (banner, log prefixes, chunk names, CI); repo URLs on `myaresdev`; Italian strings for the new windows; `:nitro` and `:billsonnn` replaced by `:olympus`; `CHANGELOG.md` covering the React 19 modernisation inherited from Octane.
 
+### Other CMSs
+
+- The client is not tied to a CMS: it needs a web server for `dist/` and a login ticket. Verified on AtomCMS ([atom-cms-client-for-olympus-ui](https://github.com/myaresdev/atom-cms-client-for-olympus-ui)); other CMSs for Arcturus Morningstar are not tested.
+- Static files: `dist/` from the CMS, from a separate webserver or from the plugin (`olympus.ui.dir`). With `emulatorConfigBaseUrl` set in `client-mode.json`, `renderer-config.json` and `ui-config.json` come from the plugin; empty = from `configuration/` next to the client (or `plainConfigBaseUrl`).
+- Login: the CMS writes the ticket to `users.auth_ticket` and opens `index.html?sso=<ticket>`; the client takes `sso` out of the address before the first request. The built-in login screen (`login.screen.enabled`) posts to `login.*.endpoint` (`/api/auth/*`), which Olympus-UI-plugin does not serve: on Arcturus Morningstar 3.5.5 the ticket comes from the CMS.
+- Client inside an `<iframe>`: `allow="microphone; fullscreen"` on the iframe when the client is served from another origin than the page. A `Permissions-Policy` header on the page that denies `microphone` blocks voice messages in any case (stock AtomCMS sends `microphone=()`).
+- Home, reload, fullscreen and users online are drawn by the client: the same controls on the CMS page are duplicates.
+- Messages to the page that embeds the client (`Nitro_LegacyExternalInterface`, e.g. `disconnect`) are optional: see [Olympus-renderer](https://github.com/myaresdev/Olympus-renderer), «Other CMSs».
+
 ---
 
 ## 🇮🇹 Panoramica
@@ -333,6 +342,15 @@ Olympus-UI è un client HTML5 per Habbo retro derivato da Nitro React (via Octan
 - `@olympus/renderer` risolto dagli alias Vite/Vitest/tsconfig sui sorgenti di `../olympus-renderer`; il renderer non viene pubblicato.
 - Configurazione: `renderer-config.json` (URL, risoluzione, blur, log), `ui-config.json` (nome hotel, Discord, slot distintivi, regali HC), `client-mode.json`. JSON o JSONC.
 - Rebrand Octane → Olympus-UI (banner, prefissi log, nomi chunk, CI); URL repo su `myaresdev`; stringhe italiane per le nuove finestre; `:nitro` e `:billsonnn` sostituiti da `:olympus`; `CHANGELOG.md` con la modernizzazione React 19 ereditata da Octane.
+
+### Altri CMS
+
+- Il client non è legato a un CMS: servono un web server per `dist/` e un ticket di accesso. Verificato su AtomCMS ([atom-cms-client-for-olympus-ui](https://github.com/myaresdev/atom-cms-client-for-olympus-ui)); altri CMS per Arcturus Morningstar non sono stati provati.
+- File statici: `dist/` dal CMS, da un webserver separato o dal plugin (`olympus.ui.dir`). Con `emulatorConfigBaseUrl` impostato in `client-mode.json`, `renderer-config.json` e `ui-config.json` arrivano dal plugin; se vuoto, da `configuration/` accanto al client (o da `plainConfigBaseUrl`).
+- Accesso: il CMS scrive il ticket in `users.auth_ticket` e apre `index.html?sso=<ticket>`; il client toglie `sso` dall'indirizzo prima della prima richiesta. La schermata di login integrata (`login.screen.enabled`) chiama `login.*.endpoint` (`/api/auth/*`), che Olympus-UI-plugin non serve: su Arcturus Morningstar 3.5.5 il ticket arriva dal CMS.
+- Client dentro un `<iframe>`: `allow="microphone; fullscreen"` sull'iframe quando il client è servito da un'origine diversa da quella della pagina. Un header `Permissions-Policy` della pagina che vieta `microphone` blocca i messaggi vocali in ogni caso (AtomCMS stock invia `microphone=()`).
+- Home, ricarica, fullscreen e utenti online sono disegnati dal client: gli stessi comandi sulla pagina del CMS sono doppioni.
+- I messaggi verso la pagina che ospita il client (`Nitro_LegacyExternalInterface`, es. `disconnect`) sono facoltativi: vedi [Olympus-renderer](https://github.com/myaresdev/Olympus-renderer), «Altri CMS».
 
 ---
 

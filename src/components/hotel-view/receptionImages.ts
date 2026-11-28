@@ -95,6 +95,8 @@ export interface ReceptionImageFolder {
     names: string[];
     /** `folder`: the plugin read the real folder. `fallback`: manifest.json or the stock list. */
     source: 'folder' | 'fallback';
+    /** Why the fallback applies: the plugin never answered (it predates the packet), or it has no folder to read. */
+    fallbackReason?: 'no_answer' | 'no_folder';
     uploadEnabled: boolean;
     maxBytes: number;
 }
@@ -103,15 +105,27 @@ export interface ReceptionImageFolder {
 // is really in it. A plugin that predates the packet never answers: the request times out
 // and the gallery falls back to what the web server can tell.
 export const loadReceptionImages = async (imagesUrl: string, requestFolder: () => Promise<ReceptionFolderListing>, fetchImpl: typeof fetch = fetch): Promise<ReceptionImageFolder> => {
+    let fallbackReason: ReceptionImageFolder['fallbackReason'] = 'no_folder';
+
     try {
         const listing = await requestFolder();
 
         if (listing.available) return { names: sortImageNames(listing.names), source: 'folder', uploadEnabled: listing.uploadEnabled, maxBytes: listing.maxBytes };
     } catch {
-        // No answer: the fallback below applies.
+        fallbackReason = 'no_answer';
     }
 
-    return { names: await loadReceptionManifest(imagesUrl, fetchImpl), source: 'fallback', uploadEnabled: false, maxBytes: 0 };
+    return { names: await loadReceptionManifest(imagesUrl, fetchImpl), source: 'fallback', fallbackReason, uploadEnabled: false, maxBytes: 0 };
+};
+
+// The two fallbacks have different remedies: sending the owner to the setup wizard for a
+// plugin that is merely out of date reads as a setting that does not stick.
+export const receptionFolderNotice = (folder: ReceptionImageFolder): string => {
+    if (folder.uploadEnabled) return '';
+    if (folder.source === 'folder') return 'Uploads are off: this folder is not writable on the emulator\'s machine.';
+    if (folder.fallbackReason === 'no_answer') return 'The emulator did not answer: its Olympus UI plugin is older than this gallery. Until the plugin is updated and the emulator restarted, images added to the folder are missing here and uploads are off.';
+
+    return 'The emulator has no assets folder to read: images added to it are missing here and uploads are off. The folder is set in Settings → Reconfigure hotel.';
 };
 
 export const RECEPTION_UPLOAD_ACCEPT = 'image/png,image/gif,image/webp,image/jpeg';

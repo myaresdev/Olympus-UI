@@ -27,13 +27,15 @@ export const describeError = (error: unknown): string => {
 
 const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
 
+export const isLoopbackHost = (hostname: string): boolean => LOOPBACK_HOSTS.has(hostname.toLowerCase());
+
 /**
  * Players must not see internal addresses or stack traces: the technical block shows only
  * when the page itself runs on the emulator's machine, or with the same debug switch the
  * secure-assets layer uses (`?secureDebug=1`, `localStorage nitro.secure.debug=1`).
  */
 export const shouldShowEmulatorDetails = (hostname: string, search: string, storageFlag: string | null): boolean => {
-    if (LOOPBACK_HOSTS.has(hostname.toLowerCase())) return true;
+    if (isLoopbackHost(hostname)) return true;
     if (new URLSearchParams(search).get('secureDebug') === '1') return true;
 
     return storageFlag === '1';

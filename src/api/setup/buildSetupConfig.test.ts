@@ -181,6 +181,35 @@ describe('behind a proxy', () => {
         expect(buildSetupConfig(direct, defaultAnswers(direct))).toEqual({ renderer: {}, ui: {} });
     });
 
+    it('proposes the socket on the host the browser reached when the emulator only sees its local address', () => {
+        const hidden: SetupState = {
+            ...withProxy(''),
+            discovered: {
+                ...state.discovered,
+                'base.url': 'http://127.0.0.1:8088',
+                renderer: { ...state.discovered.renderer, 'socket.url': 'ws://127.0.0.1:2096' }
+            }
+        };
+        const answers = defaultAnswers(hidden, 'https://hotel.example.com/emu');
+
+        expect(answers.socketUrl).toBe('wss://hotel.example.com:2096');
+        expect(buildSetupConfig(hidden, answers, 'https://hotel.example.com/emu')).toEqual({
+            renderer: { 'socket.url': 'wss://hotel.example.com:2096' },
+            ui: {},
+            proxy: { 'public.url': 'https://hotel.example.com/emu' }
+        });
+        expect(defaultAnswers(hidden, 'http://203.0.113.9:8088').socketUrl).toBe('ws://203.0.113.9:2096');
+        expect(defaultAnswers({ ...hidden, emulator: { ...hidden.emulator, tls: true } }, 'http://203.0.113.9:8088').socketUrl).toBe('wss://203.0.113.9:2096');
+    });
+
+    it('keeps the discovered socket when the emulator sees a public host or the browser runs on its machine', () => {
+        const seen: SetupState = { ...state, discovered: { ...state.discovered, renderer: { 'socket.url': 'wss://emu.hotel.example.com:2096' } } };
+
+        expect(defaultAnswers(seen, 'https://hotel.example.com/emu').socketUrl).toBe('wss://emu.hotel.example.com:2096');
+        expect(defaultAnswers(state, 'http://127.0.0.1:8088').socketUrl).toBe('ws://localhost:2096');
+        expect(defaultAnswers(state, 'not an address').socketUrl).toBe('ws://localhost:2096');
+    });
+
     it('leaves a plugin without these settings alone', () => {
         const answers = { ...defaultAnswers(state), ipHeader: 'X-Real-IP' };
 

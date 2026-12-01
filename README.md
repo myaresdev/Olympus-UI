@@ -20,7 +20,7 @@ Olympus-UI is an HTML5 client for Habbo retros derived from Nitro React (via Oct
 
 ### Rendering
 
-- Configurable canvas resolution: `renderer.resolution` (`device` default, `ceil`, `floor`, fixed number). `renderer.scaleMode` (`nearest` default, `linear`, `auto`) sets texture upscaling.
+- Configurable canvas resolution: `renderer.resolution` (`ceil`, `device`, `floor`, fixed number; `ceil` in the example configuration, `device` when the key is missing). `renderer.scaleMode` (`nearest` default, `linear`, `auto`) sets texture upscaling.
 - Renderer-generated images (heads, previews, spritesheets) at `ceil(dpr)`, integer resolution: CSS scales them with `image-rendering: pixelated`, no interpolation.
 - Infostand, look editor stage, dock, radial menu, catalog logo and phone heads drawn at integer pixel multiples.
 - Catalog furni preview at the real device pixel ratio.
@@ -29,9 +29,9 @@ Olympus-UI is an HTML5 client for Habbo retros derived from Nitro React (via Oct
 ### Performance
 
 - Profiled with `stack/tools/nitro-perf-hud.js`: GPU-bound, not JavaScript-bound. Hence the rewrite of most of the rendering pipeline and of settings handling in [Olympus-renderer](https://github.com/myaresdev/Olympus-renderer): resolution, `scaleMode` and back buffer are no longer compiled-in constants but values read from `renderer-config.json` at startup and applied at runtime.
-- `renderer.resolution: device` (default): canvas 1:1 with the screen, a single resample instead of a nearest 2× blit the browser then shrank.
+- `renderer.resolution: device`: canvas 1:1 with the screen, a single resample instead of a nearest 2× blit the browser then shrank. The example configuration ships `ceil` (integer ratio: sharper pixel art, more pixels to fill at 125-150 % system zoom).
 - `renderer.scaleMode` applied to every texture at bind time (patched `GlTextureSystem` in the renderer); `auto` picks `nearest` at integer resolution and `linear` otherwise. On device pixel ratio changes the renderer recomputes and forces a `resize`.
-- `renderer.useBackBuffer` (default `true`) passed to the PixiJS renderer; `ui.effects.blur: false` disables every `backdrop-filter` in the theme; `system.fps.max` (default 24) caps the ticker.
+- `renderer.useBackBuffer` (default `true`) passed to the PixiJS renderer; `ui.effects.blur: false` disables every `backdrop-filter` in the theme; `system.fps.max` (60 in the example configuration, 24 when the key is missing) caps the ticker.
 - WebGL renderer created with `roundPixels` and started in parallel with configuration loading (warmup), before the login screen.
 - Catalog images served by a dedicated asset server: page load ~100 ms (was 0.5-1 s).
 - None of these settings requires a rebuild.
@@ -194,7 +194,7 @@ Olympus-UI è un client HTML5 per Habbo retro derivato da Nitro React (via Octan
 
 ### Rendering
 
-- Risoluzione del canvas configurabile: `renderer.resolution` (`device` default, `ceil`, `floor`, numero fisso). `renderer.scaleMode` (`nearest` default, `linear`, `auto`) decide l'ingrandimento delle texture.
+- Risoluzione del canvas configurabile: `renderer.resolution` (`ceil`, `device`, `floor`, numero fisso; `ceil` nella configurazione di esempio, `device` se la chiave manca). `renderer.scaleMode` (`nearest` default, `linear`, `auto`) decide l'ingrandimento delle texture.
 - Immagini generate dal renderer (teste, anteprime, spritesheet) a `ceil(dpr)`, risoluzione intera: il CSS le scala con `image-rendering: pixelated` senza interpolazione.
 - Infostand, palco dell'editor look, dock, menu radiale, logo del catalogo e teste nel telefono disegnati a multipli interi di pixel.
 - Anteprima furni nel catalogo al device pixel ratio reale.
@@ -203,9 +203,9 @@ Olympus-UI è un client HTML5 per Habbo retro derivato da Nitro React (via Octan
 ### Prestazioni
 
 - Profilato con `stack/tools/nitro-perf-hud.js`: collo di bottiglia sulla GPU, non sul JavaScript. Da qui la riscrittura di gran parte della pipeline di rendering e della gestione delle impostazioni in [Olympus-renderer](https://github.com/myaresdev/Olympus-renderer): risoluzione, `scaleMode` e back buffer non sono più costanti compilate ma valori letti da `renderer-config.json` all'avvio e applicati a runtime.
-- `renderer.resolution: device` (default): canvas 1:1 con lo schermo, un solo ricampionamento invece del blit nearest 2× che il browser riduceva.
+- `renderer.resolution: device`: canvas 1:1 con lo schermo, un solo ricampionamento invece del blit nearest 2× che il browser riduceva. La configurazione di esempio imposta `ceil` (rapporto intero: pixel art più nitida, più pixel da riempire con zoom di sistema 125-150 %).
 - `renderer.scaleMode` applicato a ogni texture al momento del bind (`GlTextureSystem` patchato nel renderer); `auto` sceglie `nearest` a risoluzione intera e `linear` altrimenti. Al cambio di device pixel ratio il renderer ricalcola e forza un `resize`.
-- `renderer.useBackBuffer` (default `true`) passato al renderer PixiJS; `ui.effects.blur: false` disattiva tutti i `backdrop-filter` del tema; `system.fps.max` (default 24) limita il ticker.
+- `renderer.useBackBuffer` (default `true`) passato al renderer PixiJS; `ui.effects.blur: false` disattiva tutti i `backdrop-filter` del tema; `system.fps.max` (60 nella configurazione di esempio, 24 se la chiave manca) limita il ticker.
 - Renderer WebGL creato con `roundPixels` e avviato in parallelo al caricamento della configurazione (warmup), prima della schermata di login.
 - Immagini del catalogo servite da un asset server dedicato: caricamento pagina ~100 ms (prima 0,5-1 s).
 - Nessun rebuild richiesto per nessuno di questi parametri.

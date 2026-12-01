@@ -30,6 +30,12 @@ type Step = (typeof STEPS)[number];
 
 const pad = (index: number) => String(index).padStart(2, '0');
 
+const detectedAnswers = (state: SetupState, reopened: boolean): SetupAnswers => {
+    const detected = defaultAnswers(state, reachedEmulatorBase());
+
+    return reopened ? currentAnswers(detected) : detected;
+};
+
 const downloadJson = (name: string, content: Record<string, unknown>) => {
     const url = URL.createObjectURL(new Blob([JSON.stringify(content, null, 4)], { type: 'application/json' }));
     const anchor = document.createElement('a');
@@ -61,13 +67,13 @@ export const SetupView: FC<SetupViewProps> = ({ reopened = false, onClose }) => 
         getSetupState()
             .then((loaded) => {
                 setState(loaded);
-                setAnswers(reopened ? currentAnswers(defaultAnswers(loaded)) : defaultAnswers(loaded));
+                setAnswers(detectedAnswers(loaded, reopened));
             })
             .catch((error: Error) => setLoadError(error.message));
     }, [reopened]);
 
     const overrides = useMemo(() => (state ? buildSetupConfig(state, answers, reachedEmulatorBase()) : { renderer: {}, ui: {} }), [state, answers]);
-    const detected = useMemo(() => (state ? (reopened ? currentAnswers(defaultAnswers(state)) : defaultAnswers(state)) : null), [state, reopened]);
+    const detected = useMemo(() => (state ? detectedAnswers(state, reopened) : null), [state, reopened]);
     const stepIndex = STEPS.indexOf(step);
     const locked = !!state && state.auth.required && !token;
     const progress = locked || !state ? 0 : ((stepIndex + 1) / STEPS.length) * 100;

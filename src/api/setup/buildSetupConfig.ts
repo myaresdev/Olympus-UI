@@ -1,3 +1,4 @@
+import { isLoopbackHost } from './emulatorUnreachable';
 import type { SetupOverrides, SetupState } from './setupApi';
 
 export interface SetupAnswers {
@@ -44,8 +45,26 @@ export const rendererAssetKeys = (assetsUrl: string): Record<string, string> => 
     };
 };
 
-export const defaultAnswers = (state: SetupState): SetupAnswers => ({
-    socketUrl: state.discovered.renderer['socket.url'] ?? '',
+/**
+ * A proxy that forwards no host leaves the emulator seeing itself on its local address, and a socket there
+ * only opens on the emulator's machine: it is proposed on the host this browser reached the emulator at.
+ */
+const proposedSocketUrl = (state: SetupState, reachedBase: string): string => {
+    const discovered = state.discovered.renderer['socket.url'] ?? '';
+
+    try {
+        const reached = new URL(reachedBase);
+
+        if (!isLoopbackHost(new URL(discovered).hostname) || isLoopbackHost(reached.hostname)) return discovered;
+
+        return `${reached.protocol === 'https:' || state.emulator.tls ? 'wss' : 'ws'}://${reached.hostname}:${state.emulator['ws.port']}`;
+    } catch {
+        return discovered;
+    }
+};
+
+export const defaultAnswers = (state: SetupState, reachedBase = ''): SetupAnswers => ({
+    socketUrl: proposedSocketUrl(state, reachedBase),
     assetsUrl: state.discovered['assets.url'] ?? '',
     assetsDir: state.assets.folder ?? '',
     siteDir: state.site?.folder ?? '',

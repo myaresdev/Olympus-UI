@@ -27,6 +27,7 @@ import { ChatHistoryView } from './chat-history/ChatHistoryView';
 import { CustomizeNickIconView } from './customize/CustomizeNickIconView';
 import { DiscordSettingsView } from './discord/DiscordSettingsView';
 import { EmuStatsView } from './emustats/EmuStatsView';
+import { PluginUiHostView } from './plugin-ui/PluginUiHostView';
 import { FloorplanEditorView } from './floorplan-editor/FloorplanEditorView';
 import { FortuneWheelView } from './fortune-wheel/FortuneWheelView';
 import { FriendsView } from './friends/FriendsView';
@@ -197,6 +198,7 @@ export const MainView: FC<{}> = (props) => {
             <WidgetErrorBoundary name="BadgeLeaderboardView"><BadgeLeaderboardView /></WidgetErrorBoundary>
             <WidgetErrorBoundary name="BadgeAdminView"><BadgeAdminView /></WidgetErrorBoundary>
             <WidgetErrorBoundary name="EmuStatsView"><EmuStatsView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="PluginUiHostView"><PluginUiHostView /></WidgetErrorBoundary>
             <WidgetErrorBoundary name="AvatarEffectsView"><AvatarEffectsView /></WidgetErrorBoundary>
             <WidgetErrorBoundary name="HandItemsView"><HandItemsView /></WidgetErrorBoundary>
             <WidgetErrorBoundary name="AchievementsView"><AchievementsView /></WidgetErrorBoundary>

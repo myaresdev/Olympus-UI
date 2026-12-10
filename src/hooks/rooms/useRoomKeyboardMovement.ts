@@ -1,6 +1,6 @@
 import { GetRoomEngine, RoomObjectCategory, RoomUnitWalkComposer } from '@olympus/renderer';
 import { useEffect, useRef } from 'react';
-import { SendMessageComposer } from '../../api';
+import { roomKeyboardTaken, SendMessageComposer } from '../../api';
 import { useKeyboardMovement } from '../useKeyboardMovement';
 import { useRoom } from './useRoom';
 
@@ -45,6 +45,8 @@ export const useRoomKeyboardMovement = () => {
             const step = STEPS[event.key];
 
             if (!step) return;
+            // lent to a plugin's interface (a car being driven): the arrows are its own
+            if (roomKeyboardTaken()) return;
             if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
             if (isTyping()) return;
 

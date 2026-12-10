@@ -26,6 +26,7 @@ export * from './nitro';
 export * from './nitro/room';
 export * from './nitro/session';
 export * from './notification';
+export * from './plugin-ui';
 export * from './purse';
 export * from './room';
 export * from './room/events';

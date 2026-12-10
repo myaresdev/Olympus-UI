@@ -1,9 +1,18 @@
 import { GetSessionDataManager, HabboClubLevelEnum, RoomControllerLevel } from '@olympus/renderer';
 import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ChatMessageTypeEnum, GetClubMemberLevel, GetConfigurationValue, LocalizeText, localizeWithFallback, RoomWidgetUpdateChatInputContentEvent } from '../../../../api';
+import {
+    ChatMessageTypeEnum,
+    GetClubMemberLevel,
+    GetConfigurationValue,
+    LocalizeText,
+    localizeWithFallback,
+    roomKeyboardTaken,
+    RoomWidgetUpdateChatInputContentEvent
+} from '../../../../api';
 import { Text } from '../../../../common';
 import { useChatCommandSelector, useChatInputWidget, useChatMentions, useRoom, useSessionInfo, useUiEvent } from '../../../../hooks';
+import { PluginUiSlotView } from '../../../plugin-ui/PluginUiSlotView';
 import { ChatInputAttachmentView } from './ChatInputAttachmentView';
 import { ChatInputCommandSelectorView } from './ChatInputCommandSelectorView';
 import { ChatInputEmojiSelectorView } from './ChatInputEmojiSelectorView';
@@ -166,6 +175,19 @@ export const ChatInputView: FC<{}> = (props) => {
         (event: KeyboardEvent) => {
             if (floodBlocked || !inputRef.current || anotherInputHasFocus()) return;
 
+            // the keyboard is lent (a car being driven): the bar does not select itself on any key, only on Enter
+            const keyboardTaken = roomKeyboardTaken();
+
+            if (keyboardTaken && document.activeElement !== inputRef.current) {
+                // held down, Enter would select the bar and let go of it again and again
+                if ((event.key === 'Enter' || event.key === 'NumpadEnter') && !event.repeat) {
+                    event.preventDefault();
+                    setInputFocus();
+                }
+
+                return;
+            }
+
             if (document.activeElement !== inputRef.current) setInputFocus();
 
             if (commandSelectorVisible) {
@@ -232,7 +254,15 @@ export const ChatInputView: FC<{}> = (props) => {
                     return;
                 case 'NumpadEnter':
                 case 'Enter':
+                    if (keyboardTaken && event.repeat) return;
+
                     sendChatValue(value, event.shiftKey);
+
+                    // said: the keys go back to whoever took the keyboard
+                    if (keyboardTaken) inputRef.current.blur();
+                    return;
+                case 'Escape':
+                    if (keyboardTaken) inputRef.current.blur();
                     return;
                 case 'Backspace':
                     if (value) {
@@ -368,6 +398,8 @@ export const ChatInputView: FC<{}> = (props) => {
         // trailing button (habbicons disabled) redistributes the slack between the
         // trigger and the bubble, exposing the cap and opening a gap.
         <div className="nitro-chat-input-container swf-chat-input relative flex w-full items-center justify-start overflow-visible">
+            {/* What an emulator plugin shows above the chat bar (a car dashboard); nothing without such a plugin. */}
+            <PluginUiSlotView slot="chatTop" className="absolute bottom-full left-1/2 mb-2 flex w-max max-w-[96vw] -translate-x-1/2 flex-col items-center gap-1" />
             {commandSelectorVisible && (
                 <ChatInputCommandSelectorView
                     commands={filteredCommands}

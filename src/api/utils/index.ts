@@ -21,6 +21,7 @@ export * from './ProductImageUtility';
 export * from './Randomizer';
 export * from './RememberLogin';
 export * from './RoomChatFormatter';
+export * from './RoomKeyboard';
 export * from './SanitizeHtml';
 export * from './SetLocalStorage';
 export * from './SoundNames';

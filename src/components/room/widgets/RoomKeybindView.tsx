@@ -1,6 +1,6 @@
 import { PressKeybindComposer } from '@olympus/renderer';
 import { FC, useEffect } from 'react';
-import { SendMessageComposer } from '../../../api';
+import { roomKeyboardTaken, SendMessageComposer } from '../../../api';
 
 /**
  * Captures in-room key presses and forwards the pressed key code to the server (outgoing header 9311),
@@ -24,6 +24,9 @@ export const RoomKeybindView: FC<{}> = () =>
         const onKeyDown = (event: KeyboardEvent) =>
         {
             if (event.repeat) return;
+
+            // lent to a plugin's interface (a car being driven): the keys are its own, not the room's wired
+            if (roomKeyboardTaken()) return;
 
             const active = document.activeElement;
 

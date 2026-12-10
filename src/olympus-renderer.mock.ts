@@ -325,6 +325,9 @@ export class RoomQueueStatusEvent extends MessageEvent {}
 export class BadgeInfoEvent extends MessageEvent {}
 export class BadgeLeaderboardEvent extends MessageEvent {}
 export class EmuStatsEvent extends MessageEvent {}
+export class PluginUiFileEvent extends MessageEvent {}
+export class PluginUiModulesEvent extends MessageEvent {}
+export class PluginUiMessageEvent extends MessageEvent {}
 export class HabboClubExtendOfferMessageEvent extends MessageEvent {}
 export class WiredEnvironmentEvent extends MessageEvent {}
 export class RoomQueueSetData {
@@ -348,6 +351,8 @@ export class ChangeQueueMessageComposer extends StubClass {}
 export class GetBadgeInfoComposer extends StubClass {}
 export class GetBadgeLeaderboardComposer extends StubClass {}
 export class EmuStatsRequestComposer extends StubClass {}
+export class PluginUiRequestComposer extends StubClass {}
+export class PluginUiSendComposer extends StubClass {}
 export class GramFeedEvent extends MessageEvent {}
 export class GramCommentsEvent extends MessageEvent {}
 export class GramPostUpdateEvent extends MessageEvent {}

@@ -1533,6 +1533,7 @@
     "chatcmd.client.wired": "Wired Creator Tools (rights required)",
     "client.fullscreen.enter": "Fullscreen",
     "client.fullscreen.exit": "Exit fullscreen",
+    "client.home": "Hotel homepage",
     "client.online": "Users online",
     "client.reload": "Reload client",
     "commands.category.all": "All commands",

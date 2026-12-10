@@ -1,12 +1,13 @@
 import { FC, useCallback, useEffect, useState } from 'react';
 import { localizeWithFallback } from '../../api';
 import { useSessionInfo } from '../../hooks';
-import { armAutoFullscreen, fullscreenDocument, isFullscreen, ONLINE_COUNT_INTERVAL_MS, onlineCountUrl, parseOnlineCount, reloadClient, toggleFullscreen } from './clientControls';
+import { armAutoFullscreen, fullscreenDocument, homeUrl, isFullscreen, ONLINE_COUNT_INTERVAL_MS, onlineCountUrl, parseOnlineCount, reloadClient, toggleFullscreen } from './clientControls';
 
 const STROKE = { fill: 'none', stroke: 'currentColor', strokeLinecap: 'round', strokeLinejoin: 'round', strokeWidth: 2.2 } as const;
 
-const Glyph: FC<{ icon: 'reload' | 'enter' | 'exit' | 'users' }> = ({ icon }) => (
+const Glyph: FC<{ icon: 'home' | 'reload' | 'enter' | 'exit' | 'users' }> = ({ icon }) => (
     <svg aria-hidden="true" className="client-controls__glyph" height={18} viewBox="0 0 24 24" width={18}>
+        {icon === 'home' && <path d="M4 11.5 12 4.5l8 7M6.5 10v9.5h11V10" {...STROKE} />}
         {icon === 'reload' && (
             <>
                 <path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" {...STROKE} />
@@ -25,9 +26,8 @@ const Glyph: FC<{ icon: 'reload' | 'enter' | 'exit' | 'users' }> = ({ icon }) =>
 );
 
 /**
- * The client page's own controls (reload, fullscreen, users online), moved from the
- * CMS page into the UI so they share its look and give way to the windows. The
- * CMS "home" button is gone: the purse's logout already leaves the hotel.
+ * The client page's own controls (home, reload, fullscreen, users online), moved from
+ * the CMS page into the UI so they share its look and give way to the windows.
  */
 export const ClientControlsView: FC<{}> = () => {
     const { userInfo = null } = useSessionInfo();
@@ -79,12 +79,19 @@ export const ClientControlsView: FC<{}> = () => {
 
     if (!userInfo) return null;
 
+    const home = homeUrl();
+    const homeLabel = localizeWithFallback('client.home', 'Hotel homepage');
     const fullscreenLabel = fullscreen
         ? localizeWithFallback('client.fullscreen.exit', 'Exit fullscreen')
         : localizeWithFallback('client.fullscreen.enter', 'Fullscreen');
 
     return (
         <div className="client-controls">
+            {home && (
+                <a aria-label={homeLabel} className="client-controls__pill" href={home} target="_top" title={homeLabel}>
+                    <Glyph icon="home" />
+                </a>
+            )}
             <button aria-label={localizeWithFallback('client.reload', 'Reload client')} className="client-controls__pill" title={localizeWithFallback('client.reload', 'Reload client')} type="button" onClick={onReload}>
                 <Glyph icon="reload" />
             </button>

@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fullscreenDocument, onlineCountUrl, parseOnlineCount, toggleFullscreen } from './clientControls';
+import { fullscreenDocument, homeUrl, onlineCountUrl, parseOnlineCount, toggleFullscreen } from './clientControls';
 import { ClientControlsView } from './ClientControlsView';
 
 const config = new Map<string, unknown>([['url.prefix', 'http://cms.test/']]);
@@ -39,6 +39,29 @@ describe('client controls helpers', () => {
         config.set('cms.online_count.url', 'https://api.test/online');
         expect(onlineCountUrl()).toBe('https://api.test/online');
         config.delete('cms.online_count.url');
+    });
+
+    it('sends home to the site, to the configured page, or nowhere when the client is that page', () => {
+        const page = (href: string, framed: boolean) => {
+            const win = { location: new URL(href) } as unknown as { top: unknown };
+
+            win.top = framed ? {} : win;
+
+            return win as unknown as Window;
+        };
+
+        expect(homeUrl(page('http://client.test/', false))).toBe('http://cms.test/');
+        expect(homeUrl(page('http://cms.test/game/nitro', false))).toBe('http://cms.test/');
+        expect(homeUrl(page('http://cms.test/?sso=abc', false))).toBe('');
+        expect(homeUrl(page('http://cms.test/', true))).toBe('http://cms.test/');
+
+        config.set('cms.home.url', 'https://hotel.test/user/me');
+        expect(homeUrl(page('http://cms.test/', false))).toBe('https://hotel.test/user/me');
+        config.delete('cms.home.url');
+
+        config.delete('url.prefix');
+        expect(homeUrl(page('http://client.test/', false))).toBe('');
+        config.set('url.prefix', 'http://cms.test/');
     });
 
     it('goes fullscreen on the top document and falls back to its own when cross-origin', async () => {
@@ -89,6 +112,24 @@ describe('ClientControlsView', () => {
         expect(screen.getByLabelText('Fullscreen')).toBeTruthy();
         await waitFor(() => expect(screen.getByText('7')).toBeTruthy());
         expect(fetchMock.mock.calls[0][0]).toBe('http://cms.test/api/online-count');
+    });
+
+    it('links the whole page, not just the client frame, to the hotel homepage', () => {
+        render(<ClientControlsView />);
+
+        const home = screen.getByLabelText('Hotel homepage') as HTMLAnchorElement;
+
+        expect(home.href).toBe('http://cms.test/');
+        expect(home.target).toBe('_top');
+    });
+
+    it('has no home button without a site to go back to', () => {
+        config.delete('url.prefix');
+        render(<ClientControlsView />);
+        config.set('url.prefix', 'http://cms.test/');
+
+        expect(screen.queryByLabelText('Hotel homepage')).toBeNull();
+        expect(screen.getByLabelText('Reload client')).toBeTruthy();
     });
 
     it('asks for fullscreen when the button is pressed', async () => {

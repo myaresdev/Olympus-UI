@@ -13,6 +13,23 @@ export const onlineCountUrl = (): string => {
     return `${prefix}/api/online-count`;
 };
 
+/* The hotel's site, the page that embeds the client; the key lets a hotel send the button elsewhere.
+   A client served on its own is that page already: there is nowhere to go back to. */
+export const homeUrl = (win: Window = window): string => {
+    const configured = GetConfigurationValue<string>('cms.home.url', '') || GetConfigurationValue<string>('url.prefix', '');
+
+    if (!configured) return '';
+
+    try {
+        const home = new URL(configured, win.location.href);
+        const samePage = home.origin === win.location.origin && home.pathname.replace(/\/$/, '') === win.location.pathname.replace(/\/$/, '');
+
+        return win.top === win && samePage ? '' : home.href;
+    } catch {
+        return '';
+    }
+};
+
 export const parseOnlineCount = (payload: unknown): number | null => {
     const count = (payload as { data?: { onlineCount?: unknown } })?.data?.onlineCount;
 

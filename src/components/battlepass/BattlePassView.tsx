@@ -17,9 +17,12 @@ import { useHasPermission, useMessageEvent, useSessionInfo } from '../../hooks';
 import { BattlePassContentView, battlePassClaimableTiers } from './BattlePassContentView';
 import { BattlePassAdminData, BattlePassEditorView } from './BattlePassEditorView';
 
+const STATE_WAIT_MS = 1000;
+
 export const BattlePassView: FC<{}> = () => {
     const [isVisible, setIsVisible] = useState(false);
     const [state, setState] = useState<IBattlePassState | null>(null);
+    const [isLate, setIsLate] = useState(false);
     const [isEditorVisible, setIsEditorVisible] = useState(false);
     const [admin, setAdmin] = useState<BattlePassAdminData | null>(null);
     const { userFigure = '' } = useSessionInfo();
@@ -77,6 +80,16 @@ export const BattlePassView: FC<{}> = () => {
         SendMessageComposer(new RequestBattlePassComposer());
     }, [isVisible]);
 
+    // The window comes with its content: an empty one grows and moves when the state lands. A server that does not
+    // answer still gets the window, saying that it is loading.
+    useEffect(() => {
+        if (!isVisible || state) return;
+
+        const timer = window.setTimeout(() => setIsLate(true), STATE_WAIT_MS);
+
+        return () => window.clearTimeout(timer);
+    }, [isVisible, state]);
+
     const claim = useCallback((level: number, premium: boolean) => {
         SendMessageComposer(new ClaimBattlePassTierComposer(level, premium));
     }, []);
@@ -96,7 +109,7 @@ export const BattlePassView: FC<{}> = () => {
 
     return (
         <>
-            {isVisible && (
+            {isVisible && (state || isLate) && (
                 <NitroCardView className="battlepass-window min-w-0" theme="primary-slim" uniqueKey="battlepass">
                     <NitroCardHeaderView headerText="" onCloseClick={() => setIsVisible(false)}>
                         <div className="battlepass-header-brand">

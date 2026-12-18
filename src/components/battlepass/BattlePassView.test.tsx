@@ -96,14 +96,33 @@ describe('BattlePassView', () => {
 
     afterEach(cleanup);
 
-    it('stays closed until its link, then asks for a fresh state', () => {
+    it('stays closed until its link, asks for a fresh state and comes on screen with it', () => {
         render(<BattlePassView />);
         expect(screen.queryByTestId('window-battlepass')).toBeNull();
 
         open();
-        expect(screen.getByText('Battle Pass')).toBeInTheDocument();
         expect(sentOf(RequestBattlePassComposer)).toHaveLength(1);
+        expect(screen.queryByTestId('window-battlepass')).toBeNull();
+
+        emit(BattlePassEvent, { state });
+        expect(screen.getByText('Battle Pass')).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Gestisci' })).toBeNull();
+    });
+
+    it('shows the window loading when the state does not come', () => {
+        vi.useFakeTimers();
+
+        try {
+            render(<BattlePassView />);
+            open();
+            act(() => void vi.advanceTimersByTime(999));
+            expect(screen.queryByTestId('window-battlepass')).toBeNull();
+
+            act(() => void vi.advanceTimersByTime(1));
+            expect(screen.getByTestId('window-battlepass')).toBeInTheDocument();
+        } finally {
+            vi.useRealTimers();
+        }
     });
 
     it('claims with the level and the track, and passes the avatar and the links on', () => {
@@ -127,6 +146,7 @@ describe('BattlePassView', () => {
         shared.permissions.add('acc_battlepass_manage');
         render(<BattlePassView />);
         open();
+        emit(BattlePassEvent, { state });
 
         fireEvent.click(screen.getByRole('button', { name: 'Gestisci' }));
         expect(screen.getByTestId('window-battlepass-editor')).toBeInTheDocument();

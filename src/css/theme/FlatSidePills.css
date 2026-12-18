@@ -1,0 +1,44 @@
+/**
+ * Flat UI - the shortcuts under the purse (running event, events calendar).
+ * Each one is the shared pill of FlatForms.css, so it matches
+ * the HC badge above it; this file only lays the pills out in right-aligned
+ * rows, zoomed with the dock like the purse. Scoped under .side-pills.
+ */
+
+/* As wide as its pills, the purse width (PURSE_WIDTH) at most: the column is
+   narrower than the purse, so the row overhangs it on the left as the purse
+   does. The column is pointer-events none, only the pills take the pointer. */
+.side-pills {
+    display: flex;
+    width: max-content;
+    max-width: 270px;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    zoom: var(--tb-dock-scale);
+    pointer-events: none;
+}
+
+.side-pills .side-pills__pill {
+    flex: 0 0 auto;
+    pointer-events: auto;
+}
+
+/* The pill with free text gives way: its label is cut, the others keep their width. */
+.side-pills .side-pills__pill--grow {
+    flex: 0 1 auto;
+}
+
+.side-pills .side-pills__label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Glyphs take the theme accent, in the shade that reads on the pill. */
+.side-pills .side-pills__icon {
+    flex: 0 0 auto;
+    color: var(--ui-accent-border);
+    font-size: 13px;
+}

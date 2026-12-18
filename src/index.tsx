@@ -118,6 +118,8 @@ import './css/theme/FlatGroupForum.css';
 import './css/theme/FlatAvatarEditor.css';
 import './css/theme/FlatOlympusAbout.css';
 import './css/theme/FlatPurse.css';
+import './css/theme/FlatSidePills.css';
+import './css/theme/FlatEventsSchedule.css';
 import './css/theme/FlatClientControls.css';
 import './css/theme/FlatUserSettings.css';
 import './css/theme/FlatWordFilter.css';

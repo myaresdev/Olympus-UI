@@ -2,6 +2,7 @@ export * from './CloneObject';
 export * from './ColorUtils';
 export * from './ConvertSeconds';
 export * from './CopyToClipboard';
+export * from './EventsSchedule';
 export * from './FixedSizeStack';
 export * from './FriendlyTime';
 export * from './GetLocalStorage';

@@ -8,6 +8,7 @@ export * from './chat';
 export * from './chat-history';
 export * from './discord/useDiscordLink';
 export * from './events';
+export * from './events-schedule/useUpcomingEvents';
 export * from './fortune-wheel/useFortuneWheel';
 export * from './friends';
 export * from './game-center';

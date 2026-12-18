@@ -27,6 +27,7 @@ import { ChatHistoryView } from './chat-history/ChatHistoryView';
 import { CustomizeNickIconView } from './customize/CustomizeNickIconView';
 import { DiscordSettingsView } from './discord/DiscordSettingsView';
 import { EmuStatsView } from './emustats/EmuStatsView';
+import { EventsScheduleView } from './events-schedule/EventsScheduleView';
 import { PluginUiHostView } from './plugin-ui/PluginUiHostView';
 import { FloorplanEditorView } from './floorplan-editor/FloorplanEditorView';
 import { FortuneWheelView } from './fortune-wheel/FortuneWheelView';
@@ -233,6 +234,7 @@ export const MainView: FC<{}> = (props) => {
             <WidgetErrorBoundary name="FloorplanEditorView"><FloorplanEditorView /></WidgetErrorBoundary>
             <WidgetErrorBoundary name="FurniEditorView"><FurniEditorView /></WidgetErrorBoundary>
             <WidgetErrorBoundary name="RareValuesView"><RareValuesView /></WidgetErrorBoundary>
+            <WidgetErrorBoundary name="EventsScheduleView"><EventsScheduleView /></WidgetErrorBoundary>
             <WidgetErrorBoundary name="FortuneWheelView"><FortuneWheelView /></WidgetErrorBoundary>
             <WidgetErrorBoundary name="SoundboardView"><SoundboardView /></WidgetErrorBoundary>
             <WidgetErrorBoundary name="TraxEditorView"><TraxEditorView /></WidgetErrorBoundary>

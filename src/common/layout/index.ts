@@ -1,3 +1,4 @@
+export * from './LayoutAvatarHeadTileView';
 export * from './LayoutAvatarImageView';
 export * from './LayoutBackgroundImage';
 export * from './LayoutBadgeImageView';

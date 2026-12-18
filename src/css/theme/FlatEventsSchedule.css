@@ -1,0 +1,286 @@
+/**
+ * Flat UI - events schedule window: the live event band, the day with its
+ * arrows, a strip of hour cards that scrolls sideways, the selected hour and
+ * the event requests. Panes, pills, notes and fields are the shared ones of
+ * FlatForms.css (the window is .ui-flat); this file lays them out and paints
+ * the hour cards. Scoped under .events-schedule.
+ */
+
+/* One mark colour for the selected hour and the booked dot: the theme accent,
+   as on every other selected tile. */
+.events-schedule {
+    --events-mark: var(--ui-accent);
+}
+
+/* ---------- a pane laid out as a row: copy on the left, action on the right ---------- */
+
+.events-schedule .events-schedule__band {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px 10px 14px;
+}
+
+.events-schedule .events-schedule__copy {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+}
+
+.events-schedule .events-schedule__title {
+    max-width: 100%;
+    overflow: hidden;
+    color: var(--ui-text);
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ---------- live event ---------- */
+
+.events-schedule .events-schedule__band--live {
+    background: color-mix(in srgb, var(--ui-success) 14%, var(--ui-pane-strong));
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ui-success) 45%, transparent), inset 0 0 28px color-mix(in srgb, var(--ui-paper) 45%, transparent);
+}
+
+.events-schedule .events-schedule__band--live .ui-eyebrow {
+    color: color-mix(in srgb, var(--ui-success) 70%, var(--ui-text));
+}
+
+/* ---------- day ---------- */
+
+.events-schedule .events-schedule__date {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    color: var(--ui-text);
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* The browser gives weekday and month in lower case in most languages. */
+.events-schedule .events-schedule__date::first-letter {
+    text-transform: uppercase;
+}
+
+.events-schedule .events-schedule__chip {
+    padding: 3px 9px;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-accent-soft);
+    color: var(--ui-accent-soft-text);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.events-schedule .events-schedule__nav {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 6px;
+}
+
+.events-schedule .events-schedule__arrow {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 auto;
+    padding: 0;
+    font-size: 11px;
+}
+
+/* ---------- hour strip ---------- */
+
+.events-schedule .events-schedule__strip {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: stretch;
+    gap: 8px;
+}
+
+.events-schedule .events-schedule__scroll {
+    display: flex;
+    flex: 0 0 26px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ui-form-radius);
+    background: var(--ui-surface);
+    box-shadow: var(--ui-form-rim), var(--ui-form-lift);
+    color: var(--ui-text-muted);
+    font-size: 11px;
+    cursor: pointer;
+    transition: background-color .12s ease, color .12s ease;
+}
+
+.events-schedule .events-schedule__scroll:hover {
+    background: var(--ui-pill-fill-hover);
+    color: var(--ui-text);
+}
+
+/* The padding is room for the cards' shadow inside the scroll box; the
+   negative margin gives the same room back to the layout. */
+.events-schedule .events-schedule__slots {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 auto;
+    gap: 8px;
+    margin: -3px -3px -16px;
+    padding: 3px 3px 16px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+}
+
+.events-schedule .events-schedule__slots::-webkit-scrollbar {
+    display: none;
+}
+
+/* Six hours in view; on a narrow window the cards keep a readable width and
+   fewer of them show. */
+.events-schedule .events-schedule__slot {
+    display: flex;
+    height: 118px;
+    flex: 0 0 max(72px, calc((100% - 40px) / 6));
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+    min-width: 0;
+    padding: 9px 8px 8px;
+    border: 0;
+    border-radius: var(--ui-form-radius);
+    background: var(--ui-surface);
+    box-shadow: var(--ui-form-rim), var(--ui-form-lift);
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    text-align: left;
+    cursor: pointer;
+    scroll-snap-align: start;
+    transition: background-color .12s ease, box-shadow .12s ease;
+}
+
+.events-schedule .events-schedule__slot:hover {
+    background: var(--ui-pill-fill-hover);
+}
+
+.events-schedule .events-schedule__slot--booked {
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ui-success) 55%, transparent), var(--ui-form-lift);
+}
+
+.events-schedule .events-schedule__slot.is-selected {
+    background: color-mix(in srgb, var(--events-mark) 12%, var(--ui-surface));
+    box-shadow: inset 0 0 0 2px var(--events-mark), var(--ui-form-lift);
+}
+
+.events-schedule .events-schedule__slot-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.events-schedule .events-schedule__slot-time {
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.events-schedule .events-schedule__slot-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--events-mark);
+}
+
+.events-schedule .events-schedule__slot-head {
+    align-self: center;
+}
+
+/* A free hour: the outline of a head where the host would be. */
+.events-schedule .events-schedule__slot-ghost {
+    width: 26px;
+    height: 32px;
+    flex: 0 0 auto;
+    align-self: center;
+    margin: 6px 0;
+    border: 1.5px solid var(--ui-border-strong);
+    border-radius: 50% 50% 46% 46%;
+}
+
+.events-schedule .events-schedule__slot-label {
+    display: -webkit-box;
+    margin-top: auto;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1.2;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.events-schedule .events-schedule__slot-label--muted {
+    color: var(--ui-text-muted);
+    font-weight: 600;
+}
+
+/* ---------- selected hour ---------- */
+
+.events-schedule .events-schedule__detail {
+    min-height: 116px;
+    gap: 10px;
+    padding: 12px 14px;
+}
+
+.events-schedule .events-schedule__detail-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 9px;
+    border-bottom: 1px solid color-mix(in srgb, var(--ui-text) 12%, transparent);
+}
+
+.events-schedule .events-schedule__now {
+    padding: 3px 8px;
+    border-radius: var(--ui-radius-pill);
+    background: var(--ui-success);
+    color: var(--ui-text-inverse);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .4px;
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.events-schedule .events-schedule__event {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Staff only: title field and its actions, at the bottom of the pane. */
+.events-schedule .events-schedule__edit {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: auto;
+}
+
+.events-schedule .events-schedule__edit-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.events-schedule .events-schedule__edit-row .ui-pill {
+    flex: 0 0 auto;
+}

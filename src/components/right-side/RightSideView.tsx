@@ -1,5 +1,6 @@
 import { FC } from 'react';
 import { Column } from '../../common';
+import { EventsPillView } from '../events-schedule/EventsPillView';
 import { OfferView } from '../catalog/views/targeted-offer/OfferView';
 import { GroupRoomInformationView } from '../groups/views/GroupRoomInformationView';
 import { NotificationCenterView } from '../notification-center/NotificationCenterView';
@@ -12,6 +13,7 @@ export const RightSideView: FC<{}> = (props) => {
         <div className="absolute top-0 right-1 z-10 w-[min(230px,calc(100vw-16px))] sm:w-[min(230px,calc(100vw-20px))] h-[calc(100%-55px)] pointer-events-none">
             <Column gap={1} position="relative" alignItems="end" className="w-full">
                 <PurseView />
+                <EventsPillView />
                 <GroupRoomInformationView />
                 <MysteryBoxExtensionView />
                 <OfferView />

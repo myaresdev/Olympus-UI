@@ -17,6 +17,7 @@ import { CreateLinkEvent, LocalizeText, localizeWithFallback, SendMessageCompose
 import navigatorLogo from '../../assets/images/toolbar/icons/rooms.png';
 import { NitroCardHeaderView, NitroCardTabsItemView, NitroCardTabsView, NitroCardView, WidgetErrorBoundary } from '../../common';
 import {
+    askEntryRoom,
     useMessageEvent,
     useNavigatorData,
     useNavigatorRoomInfoPopupStore,
@@ -100,6 +101,7 @@ export const NavigatorView: FC<{}> = () => {
                         }
                         const roomId = Number.parseInt(target, 10);
                         if (!Number.isNaN(roomId) && String(roomId) === target) {
+                            if (!navigatorData.settingsReceived) askEntryRoom();
                             TryVisitRoom(roomId);
                             return;
                         }

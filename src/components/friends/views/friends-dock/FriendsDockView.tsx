@@ -12,7 +12,7 @@ import { resolveAvatarFigure } from '../friends-list/resolveAvatarFigure';
 import { resolveAvatarGender } from '../friends-list/resolveAvatarGender';
 import friendSphereIcon from '../../../../assets/images/friends/friend-sphere.png';
 import { FriendsDockFriendRow } from './FriendsDockFriendRow';
-import { countPendingAlerts, dockText, filterFriendsByName, FriendRoomGroup, FriendsDockTab, groupFriendsByRoom, realFriends, splitFriendsByPresence } from './friendsDock.helpers';
+import { countPendingAlerts, dockText, filterFriendsByName, FriendRoomGroup, FriendsDockShow, FriendsDockTab, groupFriendsByRoom, NO_DOCK_SHOW, realFriends, splitFriendsByPresence } from './friendsDock.helpers';
 
 /* The mockup shows a single row of heads per room; the rest collapses into a "+N" chip. */
 const MAX_ROOM_HEADS = 6;
@@ -35,7 +35,8 @@ const isFriendInCurrentRoom = (friendId: number) => {
     return !!session.userDataManager.getUserData(friendId);
 };
 
-export const FriendsDockView: FC<{}> = () => {
+/** Each `friends-dock/show` link counted in `show` opens the drawer, on the tab it names. */
+export const FriendsDockView: FC<{ show?: FriendsDockShow }> = ({ show = NO_DOCK_SHOW }) => {
     const { friends = [], onlineFriends = [], offlineFriends = [], requests = [], friendRooms = null, canRequestFriend = null } = useFriendsState();
     const { requestFriend, requestResponse, requestFriendRooms } = useFriendsActions();
     const { visibleThreads = [] } = useMessenger();
@@ -50,8 +51,24 @@ export const FriendsDockView: FC<{}> = () => {
     const [roomTick, setRoomTick] = useState(0);
     const rootRef = useRef<HTMLDivElement>(null);
     const panelRef = useRef<HTMLDivElement>(null);
+    const awaitsRequests = useRef(false);
 
     const bumpRoom = useCallback(() => setRoomTick((value) => value + 1), []);
+
+    useEffect(() => {
+        if (!show.count) return;
+
+        setIsOpen(true);
+
+        if (!show.tab) return;
+
+        setTab(show.tab);
+
+        // A link to all the friends means every one of them: the offline ones stay folded otherwise.
+        if (show.tab === 'all') setIsOfflineExpanded(true);
+        // On the way in from the site the link can come before the requests have.
+        if (show.tab === 'requests') awaitsRequests.current = true;
+    }, [show]);
 
     useNitroEvent<RoomEngineObjectEvent>([RoomEngineObjectEvent.ADDED, RoomEngineObjectEvent.REMOVED], (event) => {
         if (event.category === RoomObjectCategory.UNIT) bumpRoom();
@@ -83,7 +100,8 @@ export const FriendsDockView: FC<{}> = () => {
     }, [isOpen]);
 
     useEffect(() => {
-        if (tab === 'requests' && !requests.length) setTab('online');
+        if (requests.length) awaitsRequests.current = false;
+        else if (tab === 'requests' && !awaitsRequests.current) setTab('online');
     }, [tab, requests.length]);
 
     useEffect(() => {

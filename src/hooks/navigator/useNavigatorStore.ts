@@ -50,6 +50,7 @@ import {
 } from '../../api';
 import { useMessageEvent, useNitroEvent } from '../events';
 import { useNotification } from '../notification';
+import { takeEntryRoom } from './entryRoom';
 import { useNavigatorFavouritesStore } from './navigatorFavouritesStore';
 import { useNavigatorUiStore } from './navigatorUiStore';
 
@@ -301,6 +302,7 @@ export const useNavigatorStore = () => {
         NitroEventType.SOCKET_RECONNECTING,
         useCallback(() => {
             settingsReceivedRef.current = false;
+            takeEntryRoom();
             setNavigatorData((prev) => ({ ...prev, settingsReceived: false }));
         }, [])
     );
@@ -313,7 +315,8 @@ export const useNavigatorStore = () => {
             const firstSettings = !settingsReceivedRef.current;
             settingsReceivedRef.current = true;
             setNavigatorData((prev) => ({ ...prev, homeRoomId: parser.homeRoomId, settingsReceived: true }));
-            if (!firstSettings) return;
+            const roomAsked = takeEntryRoom();
+            if (!firstSettings || roomAsked) return;
             if (GetRoomSessionManager().viewerSession) return;
 
             let forwardType = -1;
@@ -329,8 +332,12 @@ export const useNavigatorStore = () => {
             if (forwardType === 2) {
                 TryVisitRoom(forwardId);
             } else if (forwardType === -1 && parser.roomIdToEnter > 0) {
+                // Entering a room closes the navigator, for that is where rooms are picked. Nobody picked this one: a
+                // navigator already open (the framing page asked for it on the way in) stays.
+                const navigatorOpen = useNavigatorUiStore.getState().isVisible;
                 CreateLinkEvent('navigator/close');
                 CreateRoomSession(parser.roomIdToEnter !== parser.homeRoomId ? parser.roomIdToEnter : parser.homeRoomId);
+                if (navigatorOpen) useNavigatorUiStore.getState().show();
             }
         }, [])
     );

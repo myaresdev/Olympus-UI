@@ -55,6 +55,7 @@ import { ExternalPluginLoader } from './plugins/ExternalPluginLoader';
 import { RadioView } from './radio/RadioView';
 import { RareValuesView } from './rare-values/RareValuesView';
 import { ClientControlsView } from './client-controls/ClientControlsView';
+import { hostLinks } from './client-controls/clientControls';
 import { RightSideView } from './right-side/RightSideView';
 import { RoomView } from './room/RoomView';
 import { RoomQueueView } from './room-queue/RoomQueueView';
@@ -100,7 +101,14 @@ export const MainView: FC<{}> = (props) => {
 
         GetRoomSessionManager().tryRestoreSession();
 
+        // Ahead of what the server sent meanwhile, which the connection hands over next: a room the framing page
+        // asked for has to be known by the time the hotel decides where to bring the user in.
+        hostLinks.listen();
+        hostLinks.hotelUp();
+
         GetCommunication().connection.ready();
+
+        return () => hostLinks.hotelDown();
     }, []);
 
     useEffect(() => {

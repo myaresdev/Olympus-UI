@@ -1,5 +1,6 @@
 export type { DoorStateSnapshot } from '../rooms/widgets/useDoorState';
 export { useDoorState } from '../rooms/widgets/useDoorState';
+export { askEntryRoom } from './entryRoom';
 export type { NavigatorRoomInfoAnchorKind, NavigatorRoomInfoPopupActions, NavigatorRoomInfoPopupState } from './navigatorRoomInfoPopupStore';
 export { useNavigatorRoomInfoPopupStore } from './navigatorRoomInfoPopupStore';
 export type { NavigatorUiActions, NavigatorUiState } from './navigatorUiStore';

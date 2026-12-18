@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { MessengerFriend } from '../../../../api';
-import { countPendingAlerts, filterFriendsByName, groupFriendsByRoom, realFriends, splitFriendsByPresence } from './friendsDock.helpers';
+import { countPendingAlerts, filterFriendsByName, groupFriendsByRoom, NO_DOCK_SHOW, nextDockShow, realFriends, splitFriendsByPresence } from './friendsDock.helpers';
 
 vi.mock('../../../../api', () => ({ LocalizeText: (key: string) => key }));
 
@@ -56,5 +56,14 @@ describe('friends dock helpers', () => {
         const alice = friend(1, 'Alice');
 
         expect(groupFriendsByRoom([alice], [], -1)).toEqual({ rooms: [], idle: [alice] });
+    });
+
+    it('counts every show link and keeps the tab it names, when the dock has it', () => {
+        const first = nextDockShow(NO_DOCK_SHOW, 'all');
+
+        expect(first).toEqual({ count: 1, tab: 'all' });
+        expect(nextDockShow(first, 'requests')).toEqual({ count: 2, tab: 'requests' });
+        expect(nextDockShow(first)).toEqual({ count: 2, tab: null });
+        expect(nextDockShow(first, 'constructor')).toEqual({ count: 2, tab: null });
     });
 });

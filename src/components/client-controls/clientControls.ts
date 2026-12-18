@@ -1,4 +1,4 @@
-import { GetConfigurationValue } from '../../api';
+import { CreateLinkEvent, GetConfigurationValue, homeRequestMessage, linksReadyMessage, readHostLink, standbyOrigins } from '../../api';
 
 export const ONLINE_COUNT_INTERVAL_MS = 15000;
 
@@ -29,6 +29,69 @@ export const homeUrl = (win: Window = window): string => {
         return '';
     }
 };
+
+/* A page that keeps the client alive while the visitor is elsewhere on the site says so with `home=host` in the
+   client's address. There the button asks that page to bring the visitor back where they were on the site and the
+   session stays; the link to the homepage, which any other page gets, unloads the client. */
+export const hostTakesHome = (win: Window = window): boolean => win.parent !== win && new URLSearchParams(win.location.search).get('home') === 'host';
+
+const hostOrigins = (win: Window): string[] => standbyOrigins(win.location.origin, GetConfigurationValue<unknown>('legacy.parent.origin', ''));
+
+const tellHost = (message: string, win: Window): void => {
+    for (const origin of hostOrigins(win)) win.parent.postMessage(message, origin);
+};
+
+export const askHostForHome = (win: Window = window): void => tellHost(homeRequestMessage(), win);
+
+/* The page that frames the client can have it open a window on the way in: it names a link of the client, the kind
+   the client's own buttons fire. This tells that page links are taken from now on and hands each one it sends to
+   `open`. Returns the teardown. */
+export const takeHostLinks = (open: (link: string) => void, win: Window = window): (() => void) => {
+    if (win.parent === win) return () => undefined;
+
+    const origins = hostOrigins(win);
+    const onMessage = (event: MessageEvent) => {
+        const link = readHostLink(event, win.parent, origins);
+
+        if (link) open(link);
+    };
+
+    win.addEventListener('message', onMessage);
+    tellHost(linksReadyMessage(), win);
+
+    return () => win.removeEventListener('message', onMessage);
+};
+
+/* A client opened ahead of the visit gets the link with the click that brings the visitor in, before the hotel
+   exists. `listen` starts taking links, once; one that comes before `hotelUp` waits and is opened then, in the order
+   it came, so the hotel comes on screen with the window in it and not the window a while after the hotel. */
+export const createHostLinks = (open: (link: string) => void, win: Window = window) => {
+    const waiting: string[] = [];
+    let listening = false;
+    let up = false;
+
+    return {
+        listen: (): void => {
+            if (listening) return;
+
+            listening = true;
+            takeHostLinks((link) => {
+                if (up) open(link);
+                else waiting.push(link);
+            }, win);
+        },
+        hotelUp: (): void => {
+            up = true;
+
+            for (const link of waiting.splice(0)) open(link);
+        },
+        hotelDown: (): void => {
+            up = false;
+        }
+    };
+};
+
+export const hostLinks = createHostLinks(CreateLinkEvent);
 
 export const parseOnlineCount = (payload: unknown): number | null => {
     const count = (payload as { data?: { onlineCount?: unknown } })?.data?.onlineCount;

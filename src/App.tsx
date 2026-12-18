@@ -31,16 +31,26 @@ import {
     exchangeSsoTicketForAccessToken,
     GetRememberLogin,
     GetUIVersion,
+    isStandbyRequested,
     localizeWithFallback,
     persistAccessTokenFromPayload,
+    readStandbyEntry,
     SendMessageComposer,
+    standbyLoadedMessage,
+    standbyOrigins,
+    standbyReadyMessage,
+    standbySettledMessage,
     StoreRememberLoginFromPayload,
+    warmAudio,
+    warmFonts,
+    warmHandshake,
     withRememberLock
 } from './api';
 import { useCreditsHandshake } from './api/credits/useCreditsHandshake';
 import { describeError, type EmulatorUnreachable } from './api/setup/emulatorUnreachable';
 import { Base } from './common';
 import { parseConfigBoolean, parseResolutionMode, parseScaleMode } from './common/rendererPerformanceConfig';
+import { hostLinks } from './components/client-controls/clientControls';
 import { LoadingView } from './components/loading/LoadingView';
 import { LoginView } from './components/login/LoginView';
 import { MainView } from './components/MainView';
@@ -89,6 +99,12 @@ const preloadImage = (url: string): void => {
     } catch {}
 };
 
+// Safari has no requestIdleCallback.
+const whenIdle = (work: () => void): void => {
+    if (window.requestIdleCallback) window.requestIdleCallback(work, { timeout: 500 });
+    else window.setTimeout(work, 50);
+};
+
 const asStringArray = (value: unknown): string[] => {
     if (Array.isArray(value)) return value.filter((item) => typeof item === 'string');
     if (typeof value === 'string' && value.length) return [value];
@@ -97,6 +113,15 @@ const asStringArray = (value: unknown): string[] => {
 };
 
 const hasRememberLogin = (): boolean => !!GetRememberLogin();
+
+const standbyRequested = (): boolean => isStandbyRequested(window.location.search, window.parent !== window, !!window.NitroConfig?.['sso.ticket']);
+
+/** Last child of the hotel's Suspense boundary: its effect runs when the hotel replaces the "Loading…" fallback, not before. */
+const HotelShown: FC<{ onShown: () => void }> = ({ onShown }) => {
+    useEffect(() => onShown(), [onShown]);
+
+    return null;
+};
 
 export const App: FC<{}> = (props) => {
     const connectionState = useConnectionState();
@@ -108,7 +133,7 @@ export const App: FC<{}> = (props) => {
     const [emulatorProblem, setEmulatorProblem] = useState<EmulatorUnreachable | null>(null);
     const [homeUrl, setHomeUrl] = useState('');
     const [showLogin, setShowLogin] = useState(false);
-    const [isEnteringHotel, setIsEnteringHotel] = useState(() => !!window.NitroConfig?.['sso.ticket'] || hasRememberLogin());
+    const [isEnteringHotel, setIsEnteringHotel] = useState(() => !!window.NitroConfig?.['sso.ticket'] || hasRememberLogin() || standbyRequested());
     const [prepareTrigger, setPrepareTrigger] = useState(0);
     const [loadingProgress, setLoadingProgress] = useState(0);
     const [loadingTask, setLoadingTask] = useState('');
@@ -135,6 +160,7 @@ export const App: FC<{}> = (props) => {
     }, []);
     const warmupPromiseRef = useRef<Promise<void>>(null);
     const rendererPromiseRef = useRef<Promise<any>>(null);
+    const gameDataPromiseRef = useRef<Promise<void> | null>(null);
     const gameInitPromiseRef = useRef<Promise<void> | null>(null);
     const bootstrapDoneRef = useRef(false);
     const lastPrepareTriggerRef = useRef<number | null>(null);
@@ -144,6 +170,9 @@ export const App: FC<{}> = (props) => {
     const previousConnectionPhaseRef = useRef(connectionState.phase);
     const socketOpenedRef = useRef(false);
     const sessionEndedRef = useRef(false);
+    const standbyRef = useRef(standbyRequested());
+    const standbyOriginsRef = useRef<string[]>([]);
+    const standbyTicketRef = useRef(false);
 
     const clearStoredCredentials = useCallback(() => {
         ClearStoredChatHistory();
@@ -220,6 +249,46 @@ export const App: FC<{}> = (props) => {
         },
         [applySsoTicket]
     );
+
+    // Posted per origin rather than through LegacyExternalInterface: Firefox reports no ancestor origins, so with
+    // no legacy.parent.origin that channel is silent even towards a page of the client's own origin.
+    const tellStandbyHost = useCallback((message: string) => {
+        for (const origin of standbyOriginsRef.current) window.parent.postMessage(message, origin);
+    }, []);
+
+    // Standby ends with the ticket that enters: whatever follows it (a refused ticket, a logout) takes the ordinary
+    // paths.
+    const awaitStandbyTicket = useCallback(() => {
+        const origins = standbyOrigins(window.location.origin, GetConfiguration().getValue<unknown>('legacy.parent.origin', ''));
+        const onMessage = (event: MessageEvent) => {
+            const entry = readStandbyEntry(event, window.parent, origins);
+
+            if (!entry) return;
+
+            window.removeEventListener('message', onMessage);
+            standbyTicketRef.current = true;
+            handleAuthenticated(entry.ticket);
+        };
+
+        standbyRef.current = false;
+        standbyOriginsRef.current = origins;
+        window.addEventListener('message', onMessage);
+        tellStandbyHost(standbyReadyMessage());
+        hostLinks.listen();
+    }, [handleAuthenticated, tellStandbyHost]);
+
+    // The page that sent the ticket may keep the client out of sight until the ticket has been played: the hotel is
+    // on screen (HotelShown) or, here, the screen that says why it is not.
+    const settleStandby = useCallback(() => {
+        if (!standbyTicketRef.current) return;
+
+        standbyTicketRef.current = false;
+        tellStandbyHost(standbySettledMessage());
+    }, [tellStandbyHost]);
+
+    useEffect(() => {
+        if (showLogin || errorMessage.length || emulatorProblem) settleStandby();
+    }, [showLogin, errorMessage, emulatorProblem, settleStandby]);
 
     const tryRememberLoginUnlocked = useCallback(async (): Promise<string> => {
         const remembered = GetRememberLogin();
@@ -466,6 +535,22 @@ export const App: FC<{}> = (props) => {
         [startRenderer, bumpProgress, taskLabel]
     );
 
+    // What the game loads before it opens the socket. None of it needs a ticket, so a client in standby runs it ahead.
+    const startGameData = useCallback(() => {
+        if (gameDataPromiseRef.current) return gameDataPromiseRef.current;
+
+        gameDataPromiseRef.current = (async () => {
+            await GetSessionDataManager().init();
+            bumpProgress(78, taskLabel('loading.task.userdata', 'Loading user data...'));
+            await GetRoomSessionManager().init();
+            bumpProgress(85, taskLabel('loading.task.rooms', 'Loading rooms...'));
+            await GetRoomEngine().init();
+            bumpProgress(92, taskLabel('loading.task.engine', 'Loading graphics engine...'));
+        })();
+
+        return gameDataPromiseRef.current;
+    }, [bumpProgress, taskLabel]);
+
     useEffect(() => {
         syncViewportCssVars();
 
@@ -532,6 +617,27 @@ export const App: FC<{}> = (props) => {
                         NitroLogger.error('[LoginScreen] Failed to load renderer-config.json — cannot resolve login.screen.enabled', configInitError);
                     }
 
+                    if (standbyRef.current && !configInitError) {
+                        // The embedding page decides who enters: a remembered login would connect before it asks.
+                        setIsReady(false);
+                        setShowLogin(false);
+                        const encodersAsked = warmHandshake(navigator.mediaCapabilities);
+                        void warmAudio(new Audio());
+                        startWarmup(width, height)
+                            .then(() => startRenderer(width, height))
+                            .then(() => startGameData())
+                            .then(() => {
+                                tellStandbyHost(standbyLoadedMessage());
+
+                                return Promise.all([encodersAsked, warmFonts(document, whenIdle)]);
+                            })
+                            // Encoders and fonts are what makes the fingerprint slow: with both asked for it is taken here, not after the click.
+                            .then(() => whenIdle(() => GetCommunication().prepareHandshake()))
+                            .catch((error) => NitroLogger.error('[Standby] Warmup failed', error));
+                        awaitStandbyTicket();
+                        return;
+                    }
+
                     if (loginScreenEnabled) {
                         const rememberedSsoTicket = await tryRememberLogin();
 
@@ -568,12 +674,7 @@ export const App: FC<{}> = (props) => {
 
                 if (!gameInitPromiseRef.current) {
                     gameInitPromiseRef.current = (async () => {
-                        await GetSessionDataManager().init();
-                        bumpProgress(78, taskLabel('loading.task.userdata', 'Loading user data...'));
-                        await GetRoomSessionManager().init();
-                        bumpProgress(85, taskLabel('loading.task.rooms', 'Loading rooms...'));
-                        await GetRoomEngine().init();
-                        bumpProgress(92, taskLabel('loading.task.engine', 'Loading graphics engine...'));
+                        await startGameData();
                         await GetCommunication().init();
                         bumpProgress(98, taskLabel('generic.reconnecting', 'Connecting to server...'));
                     })();
@@ -624,7 +725,18 @@ export const App: FC<{}> = (props) => {
             if (heartbeatIntervalRef.current !== null) window.clearInterval(heartbeatIntervalRef.current);
             if (rememberRotateIntervalRef.current !== null) window.clearInterval(rememberRotateIntervalRef.current);
         };
-    }, [prepareTrigger, startWarmup, startRenderer, tryRememberLogin, applySsoTicket, rotateRememberLogin, bumpProgress, taskLabel]);
+    }, [
+        prepareTrigger,
+        startWarmup,
+        startRenderer,
+        startGameData,
+        tryRememberLogin,
+        applySsoTicket,
+        awaitStandbyTicket,
+        rotateRememberLogin,
+        bumpProgress,
+        taskLabel
+    ]);
 
     if (emulatorProblem) return <EmulatorUnreachableView problem={emulatorProblem} />;
 
@@ -638,6 +750,7 @@ export const App: FC<{}> = (props) => {
                 <SharedHookRegistry fallback={<LoadingView message="Loading…" />}>
                     <MainView />
                     <ReconnectView />
+                    <HotelShown onShown={settleStandby} />
                 </SharedHookRegistry>
             )}
             <Base id="draggable-windows-container" />

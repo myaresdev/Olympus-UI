@@ -2,6 +2,21 @@ import { LocalizeText, MessengerFriend } from '../../../../api';
 
 export type FriendsDockTab = 'room' | 'online' | 'all' | 'requests';
 
+const DOCK_TABS: FriendsDockTab[] = ['room', 'online', 'all', 'requests'];
+
+/** The `friends-dock/show[/<tab>]` links received so far: `count` grows with each one, `tab` is the tab the last one asked for. */
+export interface FriendsDockShow {
+    count: number;
+    tab: FriendsDockTab | null;
+}
+
+export const NO_DOCK_SHOW: FriendsDockShow = { count: 0, tab: null };
+
+export const nextDockShow = (show: FriendsDockShow, tab?: string): FriendsDockShow => ({
+    count: show.count + 1,
+    tab: DOCK_TABS.find((known) => known === tab) ?? null
+});
+
 /* The Italian client ships without keys for the new dock, so every label
    falls back to the mockup wording instead of surfacing the raw key. */
 export const dockText = (key: string, fallback: string, parameters: string[] = null, replacements: string[] = null) => {

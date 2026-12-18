@@ -1,13 +1,26 @@
-import { FC, useCallback, useEffect, useState } from 'react';
+import { FC, MouseEvent, useCallback, useEffect, useState } from 'react';
 import { localizeWithFallback } from '../../api';
 import { useSessionInfo } from '../../hooks';
-import { armAutoFullscreen, fullscreenDocument, homeUrl, isFullscreen, ONLINE_COUNT_INTERVAL_MS, onlineCountUrl, parseOnlineCount, reloadClient, toggleFullscreen } from './clientControls';
+import {
+    armAutoFullscreen,
+    askHostForHome,
+    fullscreenDocument,
+    homeUrl,
+    hostTakesHome,
+    isFullscreen,
+    ONLINE_COUNT_INTERVAL_MS,
+    onlineCountUrl,
+    parseOnlineCount,
+    reloadClient,
+    toggleFullscreen
+} from './clientControls';
 
 const STROKE = { fill: 'none', stroke: 'currentColor', strokeLinecap: 'round', strokeLinejoin: 'round', strokeWidth: 2.2 } as const;
 
-const Glyph: FC<{ icon: 'home' | 'reload' | 'enter' | 'exit' | 'users' }> = ({ icon }) => (
+const Glyph: FC<{ icon: 'home' | 'back' | 'reload' | 'enter' | 'exit' | 'users' }> = ({ icon }) => (
     <svg aria-hidden="true" className="client-controls__glyph" height={18} viewBox="0 0 24 24" width={18}>
         {icon === 'home' && <path d="M4 11.5 12 4.5l8 7M6.5 10v9.5h11V10" {...STROKE} />}
+        {icon === 'back' && <path d="M19.5 12h-15M11 5.5 4.5 12l6.5 6.5" {...STROKE} />}
         {icon === 'reload' && (
             <>
                 <path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" {...STROKE} />
@@ -74,13 +87,21 @@ export const ClientControlsView: FC<{}> = () => {
         return armAutoFullscreen();
     }, []);
 
+    const onHome = useCallback((event: MouseEvent<HTMLAnchorElement>) => {
+        if (!hostTakesHome()) return;
+
+        event.preventDefault();
+        askHostForHome();
+    }, []);
     const onReload = useCallback(() => reloadClient(), []);
     const onFullscreen = useCallback(() => void toggleFullscreen(), []);
 
     if (!userInfo) return null;
 
     const home = homeUrl();
-    const homeLabel = localizeWithFallback('client.home', 'Hotel homepage');
+    // Where the page keeps the client the button leads back to the page the visitor came from, anywhere else to the homepage.
+    const back = hostTakesHome();
+    const homeLabel = back ? localizeWithFallback('client.back', 'Back to the site') : localizeWithFallback('client.home', 'Hotel homepage');
     const fullscreenLabel = fullscreen
         ? localizeWithFallback('client.fullscreen.exit', 'Exit fullscreen')
         : localizeWithFallback('client.fullscreen.enter', 'Fullscreen');
@@ -88,11 +109,17 @@ export const ClientControlsView: FC<{}> = () => {
     return (
         <div className="client-controls">
             {home && (
-                <a aria-label={homeLabel} className="client-controls__pill" href={home} target="_top" title={homeLabel}>
-                    <Glyph icon="home" />
+                <a aria-label={homeLabel} className="client-controls__pill" href={home} target="_top" title={homeLabel} onClick={onHome}>
+                    <Glyph icon={back ? 'back' : 'home'} />
                 </a>
             )}
-            <button aria-label={localizeWithFallback('client.reload', 'Reload client')} className="client-controls__pill" title={localizeWithFallback('client.reload', 'Reload client')} type="button" onClick={onReload}>
+            <button
+                aria-label={localizeWithFallback('client.reload', 'Reload client')}
+                className="client-controls__pill"
+                title={localizeWithFallback('client.reload', 'Reload client')}
+                type="button"
+                onClick={onReload}
+            >
                 <Glyph icon="reload" />
             </button>
             <button aria-label={fullscreenLabel} className="client-controls__pill" title={fullscreenLabel} type="button" onClick={onFullscreen}>

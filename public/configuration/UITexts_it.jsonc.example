@@ -1730,6 +1730,7 @@
     "chatcmd.client.habbicon": "Apri il selettore degli Habbicon",
     "chatcmd.client.rari": "Valori dei Rari",
     "chatcmd.client.wired": "Wired Creator Tools (solo con i diritti)",
+    "client.back": "Torna al sito",
     "client.fullscreen.enter": "Schermo intero",
     "client.fullscreen.exit": "Esci da schermo intero",
     "client.home": "Homepage dell'hotel",

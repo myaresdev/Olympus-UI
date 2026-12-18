@@ -61,6 +61,10 @@ const createSharedHookResource = <T,>(useSourceHook: SourceHook<T>): SharedHookR
 
             resource.ready = true;
             resolveReady();
+            // The promise alone has React retry what waited, and the commit of a retry is held until 300 ms have
+            // passed since the last fallback went up: hosts that read other hosts queued one such wait after the
+            // other. A render of the registry takes the same boundaries through at once.
+            queueRegistryChange();
         },
         request: () => {
             if (requestedResources.has(resource as SharedHookResource<unknown>)) return;

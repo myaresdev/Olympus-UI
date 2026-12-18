@@ -105,6 +105,15 @@ describe('EventsScheduleView', () => {
         expect(state.sent.map((composer) => [composer.name, ...composer.args])).toEqual([['request', from]]);
     });
 
+    it('is headed like the other flat windows: the shared brand block, no title of its own in the bar', () => {
+        const container = open();
+
+        expect(container.querySelector('.events-schedule.ui-flat.ui-flat--brand')).not.toBeNull();
+        expect(container.querySelector('.nitro-card-header-shell .ui-brand .ui-brand__icon svg')).not.toBeNull();
+        expect(container.querySelector('.nitro-card-header-shell .ui-brand__title')?.textContent).toBe('Events Schedule');
+        expect(container.querySelector('.nitro-card-header-shell .nitro-card-title')?.textContent).toBe('');
+    });
+
     it('announces the running event in the top band, with the way into its room', () => {
         state.live = event(19, 'Maze night', 'Skeleton', 42);
 

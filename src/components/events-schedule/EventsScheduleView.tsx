@@ -10,7 +10,7 @@ import {
     SaveScheduledEventComposer
 } from '@olympus/renderer';
 import { FC, useEffect, useMemo, useRef, useState } from 'react';
-import { FaChevronLeft, FaChevronRight, FaPlay } from 'react-icons/fa';
+import { FaCalendarAlt, FaChevronLeft, FaChevronRight, FaPlay } from 'react-icons/fa';
 import {
     daySlotStarts,
     EVENT_MAX_DAYS_AHEAD,
@@ -127,8 +127,17 @@ export const EventsScheduleView: FC<{}> = () => {
           : localizeWithFallback('events.schedule.requests.hint', 'Ask the staff to host an event');
 
     return (
-        <NitroCard className="events-schedule ui-flat w-[580px] max-w-[96vw]" uniqueKey="events-schedule">
-            <NitroCard.Header headerText={localizeWithFallback('events.schedule.title', 'Events Schedule')} onCloseClick={() => setIsVisible(false)} />
+        <NitroCard className="events-schedule ui-flat ui-flat--brand w-[580px] max-w-[96vw]" uniqueKey="events-schedule">
+            <NitroCard.Header headerText="" onCloseClick={() => setIsVisible(false)}>
+                <div className="ui-brand">
+                    <div className="ui-brand__icon">
+                        <FaCalendarAlt size={22} />
+                    </div>
+                    <div className="ui-brand__copy">
+                        <span className="ui-brand__title">{localizeWithFallback('events.schedule.title', 'Events Schedule')}</span>
+                    </div>
+                </div>
+            </NitroCard.Header>
             <NitroCard.Content>
                 <div className={`ui-pane events-schedule__band${live ? ' events-schedule__band--live' : ''}`}>
                     <div className="events-schedule__copy">

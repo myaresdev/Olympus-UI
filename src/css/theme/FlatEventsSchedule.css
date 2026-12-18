@@ -204,15 +204,15 @@
     align-self: center;
 }
 
-/* A free hour: the outline of a head where the host would be. */
+/* A free hour: an empty circle where the host's head would be. */
 .events-schedule .events-schedule__slot-ghost {
-    width: 26px;
+    width: 32px;
     height: 32px;
     flex: 0 0 auto;
     align-self: center;
     margin: 6px 0;
     border: 1.5px solid var(--ui-border-strong);
-    border-radius: 50% 50% 46% 46%;
+    border-radius: 50%;
 }
 
 .events-schedule .events-schedule__slot-label {

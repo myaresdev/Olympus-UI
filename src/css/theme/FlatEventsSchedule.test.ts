@@ -67,6 +67,18 @@ describe('flat events schedule', () => {
         }
     });
 
+    it('draws a free hour as a circle', () => {
+        const ghost = rule('.events-schedule .events-schedule__slot-ghost');
+
+        expect(ghost.match(/\bwidth: (\d+px);/)?.[1]).toBe(ghost.match(/\bheight: (\d+px);/)?.[1]);
+        expect(ghost).toContain('border-radius: 50%;');
+    });
+
+    it('leaves the title to the shared brand header', () => {
+        expect(code).not.toMatch(/nitro-card-(title|header)/);
+        expect(view).toContain('className="ui-brand__title"');
+    });
+
     it('marks the selected hour and the booked dot with the accent colour, a booked card with the success one', () => {
         expect(rule('.events-schedule .events-schedule__slot.is-selected')).toContain('inset 0 0 0 2px var(--events-mark)');
         expect(rule('.events-schedule .events-schedule__slot-dot')).toContain('background: var(--events-mark);');
